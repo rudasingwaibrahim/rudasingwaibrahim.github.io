@@ -56,4 +56,11 @@ erreurs:
 - "Dériver $(2x-5)^3$ en $3(2x-5)^2$ : il manque le facteur $u'=2$"
 - "Lire les variations sur le signe de $f(x)$ au lieu du signe de $f'(x)$"
 - "Donner une valeur approchée sans la méthode (balayage, dichotomie) ni la précision"
+python:
+- titre: "Résoudre f(x) = 0 : balayage, dichotomie, Newton"
+  fichier: /assets/python/bts-mec1/ch5-balayage-dichotomie-newton.ipynb
+  module: /assets/python/bts-mec1/verif_bts_mec1_ch5.py
+  duree: "45 min"
+  contenu: "Balayage · Dichotomie · Méthode de Newton · Dérivée et DL en 0 au logiciel (sympy) · Courbe et tangente"
+---
 {% include cours-cards.html %}

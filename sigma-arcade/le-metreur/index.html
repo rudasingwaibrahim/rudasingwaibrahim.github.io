@@ -1,0 +1,777 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Le Métreur · Sigma Arcade</title>
+<meta name="description" content="BTS MEC 1re année, configurations géométriques : surfaces et contours, murs à peindre ouvertures déduites, pentes et chevrons, volumes de béton, échelles de plans, agrandissement-réduction, sections planes et repérage. Une table à dessin de chantier où chaque bonne réponse mètre la pièce.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/sigma-arcade/sigma-theme.css">
+<style>
+/* ===== Moteur commun « Terminale spé » (inliné dans chaque jeu) — mise en page Sigma Arcade ===== */
+:root{
+--ink:var(--sg-text);--mut:var(--sg-muted);--line:var(--sg-border-strong);--soft:var(--sg-border);
+--ac:var(--sg-accent);--acsoft:var(--sg-accent-soft);--on:var(--sg-on-accent);--ok:var(--sg-ok);--ko:var(--sg-coral);
+--gold:var(--sg-gold);--gold2:var(--sg-gold-bright);--solid:var(--sg-panel-solid);--raise:var(--sg-raise);--pos:var(--sg-pos);--neg:var(--sg-neg)}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{overflow-x:clip}
+body{margin:0;color:var(--ink);font:17px/1.55 var(--sg-font)}
+header{max-width:1320px;margin:auto;padding:18px max(3vw,16px) 4px}
+h1{font-size:clamp(32px,4vw,46px);font-weight:800;letter-spacing:-.01em;line-height:1.08;margin:2px 0 6px}
+header p{margin:0;color:var(--mut);max-width:74ch}
+.back{display:inline-flex;align-items:center;min-height:32px;margin:0 0 6px;font-weight:600;text-decoration:none;border-bottom:2px solid var(--ac)}
+button{font-family:var(--sg-font)}
+button:focus-visible,input:focus-visible,summary:focus-visible,.stage:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
+.lv{max-width:1320px;margin:10px auto 0;padding:0 max(3vw,16px);display:flex;flex-wrap:wrap;gap:7px;align-items:center}
+.lv button{min-height:44px;padding:0 12px;border-radius:999px;border:1.5px solid var(--line);background:transparent;color:var(--ink);font:600 15px var(--sg-font);cursor:pointer;transition:background .15s,border-color .15s}
+.lv button:hover{background:var(--sg-hover);border-color:var(--ac)}
+.lv button[aria-pressed=true]{background:var(--ac);color:var(--on);border-color:var(--ac);box-shadow:0 6px 20px -10px var(--sg-glow)}
+.lv .ck{margin-left:6px;color:var(--gold2);letter-spacing:-1px}
+.lv button[aria-pressed=true] .ck{color:#3b2c00}
+.lv .sp{flex:1}
+.lv .tool{border-style:dashed;font-size:14px;padding:0 11px}
+.lv .tool[aria-pressed=true]{background:var(--acsoft);color:var(--ink);border-color:var(--ac);box-shadow:none}
+.app{max-width:1320px;margin:auto;padding:14px max(3vw,16px) 48px;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(330px,1fr);gap:clamp(18px,2.4vw,32px);align-items:start}
+.scol{position:sticky;top:10px}
+.stage{position:relative;aspect-ratio:1000/560;border-radius:16px;overflow:hidden;border:1px solid var(--soft);box-shadow:var(--sg-shadow-card);background:#040914;user-select:none;-webkit-user-select:none}
+.stage svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.stage svg text{font-family:var(--sg-font)}
+.badge{position:absolute;left:10px;top:10px;z-index:2;font:600 13px var(--sg-font);padding:3px 11px;border-radius:999px;background:rgba(4,9,20,.72);color:var(--mut);border:1px solid var(--soft);pointer-events:none;max-width:calc(100% - 20px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.badge:empty{display:none}
+.capt{margin-top:10px;min-height:54px;padding:10px 16px;border-radius:14px;background:linear-gradient(150deg,#10213d,#081224 75%);border:1px solid var(--soft);
+  font:700 clamp(18px,1.9vw,23px)/1.35 var(--sg-font);text-align:center;font-variant-numeric:tabular-nums;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:0 .45em}
+.capt .k{color:var(--gold2)}.capt .b{color:#9fb4ff}.capt .p{color:var(--pos)}.capt .n{color:var(--neg)}.capt .g{color:var(--ok)}.capt .m{color:var(--mut);font-weight:600}.capt .r{color:var(--ko)}
+.legend{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 16px;margin:8px 0 0;font-size:14px;color:var(--mut)}
+.legend i{display:inline-block;width:18px;height:4px;border-radius:2px;margin-right:6px;vertical-align:4px}
+.panel{background:var(--sg-panel);border:1px solid var(--soft);box-shadow:var(--sg-shadow-card);border-radius:16px;padding:20px clamp(16px,2.2vw,26px)}
+.chap{font-size:13px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:#aebfff}
+.panel h2{font-size:24px;line-height:1.2;margin:2px 0 10px}
+.cours{margin:0 0 14px;border:1px solid var(--soft);border-radius:12px;background:rgba(255,255,255,.025)}
+.cours summary{cursor:pointer;min-height:44px;display:flex;align-items:center;padding:0 14px;font-weight:600;color:var(--mut);list-style:none}
+.cours summary::-webkit-details-marker{display:none}
+.cours summary::before{content:"▸";margin-right:8px;transition:transform .2s}
+.cours[open] summary::before{transform:rotate(90deg)}
+.cours .rule{padding:0 14px 12px;border-left:4px solid var(--gold);margin:0 14px 12px;font-size:16px}
+.cours .rule p{margin:6px 0}
+.qhead{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px}
+.dots{display:flex;gap:6px;flex-wrap:wrap}
+.dot{width:14px;height:14px;border-radius:50%;background:var(--line)}
+.dot.c{background:var(--ac);box-shadow:0 0 0 3px var(--acsoft)}.dot.g{background:var(--ok)}.dot.r{background:var(--ko)}
+.qn{font-size:14px;color:var(--mut);font-variant-numeric:tabular-nums}
+.prompt{font-size:18px;line-height:1.55;margin:0 0 12px}
+.prompt b{color:var(--gold2)}
+.part{margin:12px 0 0;padding-top:12px;border-top:1px solid var(--soft)}
+.part:first-child{border-top:0;padding-top:0;margin-top:0}
+.part.done{opacity:.78}
+.ask{font-weight:600;margin:0 0 10px}
+.btn{min-height:48px;padding:0 20px;border-radius:12px;border:1.5px solid var(--line);background:var(--raise);color:var(--ink);font:600 16px var(--sg-font);cursor:pointer;transition:background .15s,border-color .15s,transform .1s}
+.btn:hover:not(:disabled){border-color:var(--ac);background:#18305a}.btn:active:not(:disabled){transform:translateY(1px)}
+.btn.or{background:var(--ac);color:var(--on);border-color:var(--ac);box-shadow:0 6px 20px -8px var(--sg-glow)}.btn.or:hover:not(:disabled){background:#86a2ff;border-color:#86a2ff}
+.btn.gh{background:transparent}.btn.gh:hover:not(:disabled){background:var(--sg-hover)}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.btns{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px}
+.opts{display:grid;gap:10px}
+.opts.g2{grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr))}
+.opt{min-height:52px;padding:10px 16px;border-radius:12px;border:1.5px solid var(--line);background:var(--solid);color:var(--ink);font:600 17px/1.45 var(--sg-font);text-align:left;cursor:pointer;transition:border-color .15s,background .15s;font-variant-numeric:tabular-nums}
+.opt:hover:not(:disabled){border-color:var(--ac);background:rgba(108,142,255,.1)}
+.opt.ok{border-color:var(--ok);background:rgba(95,210,124,.14)}.opt.ko{border-color:var(--ko);background:rgba(255,107,107,.1);opacity:.75}
+.opt.rv{border-color:var(--gold);background:rgba(200,168,75,.12)}
+.opt:disabled{cursor:default}
+.fill{font:700 clamp(19px,2.2vw,22px)/2.2 var(--sg-font);font-variant-numeric:tabular-nums}
+.in{width:4.6em;height:46px;margin:0 3px;padding:0 6px;font:700 20px var(--sg-font);text-align:center;border:1.5px solid var(--line);border-bottom:3px solid var(--ac);border-radius:10px;background:var(--solid);color:var(--ink);vertical-align:middle}
+.in.w{width:6.4em}
+.in.ok{border-color:var(--ok);color:var(--ok)}.in.ko{border-color:var(--ko);color:var(--ko)}.in.rv{border-color:var(--gold);color:var(--gold2)}
+.in:disabled{opacity:1}
+.sl{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.sl input[type=range]{flex:1 1 220px;height:44px;accent-color:var(--ac);cursor:pointer}
+.sl output{font:700 20px var(--sg-font);font-variant-numeric:tabular-nums;min-width:6em;color:var(--gold2)}
+.hint{color:var(--mut);font-size:15px;margin:8px 0 0}
+.v{font-style:italic}
+.nw{white-space:nowrap}
+sup,sub{font-size:.7em;line-height:0}
+.fr{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;margin:0 .12em;line-height:1.15;font-size:.95em}
+.fr>span{padding:0 .22em}
+.fr>span:first-child{border-bottom:2px solid currentColor}
+.ov{text-decoration:overline}
+.vec{display:inline-block;position:relative;padding-top:.18em}
+.vec::before{content:"";position:absolute;left:.05em;right:.05em;top:.05em;border-top:1.6px solid currentColor}
+.vec::after{content:"";position:absolute;right:0;top:-.12em;border:.2em solid transparent;border-left:.32em solid currentColor;border-right:0}
+.tbw{overflow-x:auto;margin:4px 0 10px;-webkit-overflow-scrolling:touch}
+.tb{border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:17px}
+.tb th,.tb td{padding:5px 11px;border:1px solid var(--soft);text-align:center;white-space:nowrap}
+.tb th{font-weight:700;color:#aebfff;background:rgba(108,142,255,.08)}
+.sk-q .tb{font-size:17px;margin:6px 0}
+.code{margin:4px 0 12px;border-radius:14px;background:linear-gradient(160deg,#0c1426,#070d1b);border:1px solid rgba(127,178,255,.25);padding:12px 14px;font:500 15px/1.6 var(--sg-mono);color:#dbe6ff;overflow-x:auto;white-space:pre}
+.fb{display:flex;gap:12px;align-items:flex-start;margin-top:14px;padding:12px 14px;border-radius:12px;background:rgba(255,107,107,.07);border-left:4px solid var(--ko)}
+.fb.good{background:rgba(95,210,124,.08);border-left-color:var(--ok)}
+.fb.rv{background:rgba(200,168,75,.09);border-left-color:var(--gold)}
+.fb .mk svg{width:52px;height:52px;flex:none}
+.fb b.t{display:block;font-size:18px}
+.fb p{margin:2px 0 0}
+.mk{display:inline-flex;flex:none}
+.fb>div{min-width:0;flex:1}
+@keyframes pop{from{transform:scale(.6);opacity:0}to{transform:none;opacity:1}}
+@media (max-width:860px){
+  .app{grid-template-columns:minmax(0,1fr);padding-top:8px}
+  .scol{top:0;z-index:6;margin:0 calc(-1 * max(3vw,16px));padding:6px max(3vw,16px) 8px;background:#060d1a;border-bottom:1px solid var(--soft)}
+  .stage{max-height:36svh;margin:auto}
+  .capt{margin-top:6px;min-height:40px;padding:5px 10px;font-size:16px;border-radius:10px}
+  .legend{display:none}
+}
+@media (max-width:700px){header{padding-top:62px}}
+@media (max-width:520px){
+  .badge{display:none}
+  .lv{gap:6px}.lv button{padding:0 11px;font-size:14px}
+  .panel{padding:16px 14px}
+  .panel h2{font-size:21px}
+  .prompt{font-size:17px}
+  .opt{font-size:16px;padding:10px 12px}
+  .tb{font-size:15.5px}.tb th,.tb td{padding:4px 8px}
+  .code{font-size:13.5px}
+}
+.chipch{max-width:1320px;margin:10px auto 0;padding:0 max(3vw,16px);color:var(--mut);font-size:15px}
+.chipch b{color:var(--gold2)}.chipch a{display:inline-flex;align-items:center;min-height:44px;margin-left:10px;color:var(--ink);font-weight:600;border-bottom:2px solid var(--ac);text-decoration:none}
+
+.sys{display:inline-flex;flex-direction:column;vertical-align:middle;padding:2px 8px 2px 10px;margin:2px 4px;border-left:2px solid currentColor;border-radius:10px 0 0 10px;line-height:1.35;font-size:.95em}
+
+</style>
+</head>
+<body>
+<header>
+<a class="back" href="/sigma-arcade/">← Sigma Arcade</a>
+<h1>Le Métreur</h1>
+<p>Une table à dessin de chantier, la nuit. Chaque question pose une pièce, une toiture ou un solide coté&nbsp;; ta bonne réponse le métre&nbsp;: la surface se hachure, le béton remplit le volume, le chevron se pose. Mesurer, calculer, commander&nbsp;: c'est le métier de métreur.</p>
+</header>
+<nav class="lv" id="lv" aria-label="Niveaux"></nav>
+<main class="app">
+<div class="scol" id="scol">
+  <div class="stage" id="stage" role="img" aria-label="Table à dessin : pièces, murs, toitures et solides cotés, qui se hachurent ou se remplissent de béton quand le métré est juste" tabindex="-1">
+    <svg id="scene" viewBox="0 0 1000 560" preserveAspectRatio="xMidYMid meet" aria-hidden="true"></svg>
+    <span class="badge" id="badge"></span>
+  </div>
+  <div class="capt" id="capt" aria-live="polite"></div>
+  <div class="legend" id="legend"><span><i style="background:#7fe0c8"></i>surface métrée</span><span><i style="background:#9fb4c8"></i>béton</span><span><i style="background:#e8c766"></i>cotes</span></div>
+</div>
+<section class="panel" id="panel">
+  <div class="chap" id="chap"></div>
+  <h2 id="lvt"></h2>
+  <details class="cours" id="cours"><summary>Le cours</summary><div class="rule" id="rule"></div></details>
+  <div class="qhead"><div class="dots" id="dots"></div><span class="qn" id="qn"></span></div>
+  <div id="q" aria-live="polite"></div>
+</section>
+</main>
+<script>window.SIGMA_MUSIC_STYLE='aventure'</script>
+<script src="/sigma-arcade/sigma-music.js"></script>
+<script src="/sigma-arcade/sigma-kit.js"></script>
+<script>
+/* ===== Moteur commun des jeux Sigma Arcade « Terminale spé » (inliné dans chaque jeu) =====
+   TS.run(GAME) avec GAME = {slug,title,chapter,music,levels:[{t,rule,n,gen(i)}],scene:{init(svg),reset(lv)},finals:{bronze,argent,or}}
+   Une question : {prompt, setup?, cap0?, parts:[part…]}. Parties :
+     {k:'choice', ask, opts:[{h, ok, why}], g2?, sol?, onOk?, chk?}
+     {k:'fill', ask, tpl:'… {0} …', blanks:[{a:[réponses], w?}], why?:(vals)=>html, sol?, onOk?, chk?}
+     {k:'slide', ask, min, max, step, v0, fmt(v), on(v), ok(v), target, why?(v), sol?, onOk?}
+   Deuxième erreur : la réponse est donnée (jamais d'échec), la question n'est pas comptée « du premier coup ». */
+(function () {
+'use strict';
+const $ = (s, r = document) => r.querySelector(s);
+const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const TS = window.TS = { speed: 1 };
+const sleep = TS.sleep = ms => new Promise(r => setTimeout(r, RM ? Math.min(ms, 20) : ms * TS.speed));
+TS.tween = (ms, fn, ease) => {
+  ease = ease || (e => e < .5 ? 2 * e * e : 1 - Math.pow(-2 * e + 2, 2) / 2);
+  if (RM || TS.speed < .05) { fn(1); return Promise.resolve(); }
+  ms *= TS.speed;
+  return new Promise(res => { const t0 = performance.now(); function f(t) { const k = Math.min(1, (t - t0) / ms); fn(ease(k)); if (k < 1) requestAnimationFrame(f); else res(); } requestAnimationFrame(f); });
+};
+/* ---------- hasard ---------- */
+const rint = TS.rint = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+const pick = TS.pick = a => a[Math.floor(Math.random() * a.length)];
+const shuffle = TS.shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+TS.nz = (a, b) => { let v; do v = rint(a, b); while (v === 0); return v; };
+const gcd = TS.gcd = (a, b) => { a = Math.abs(a); b = Math.abs(b); while (b) [a, b] = [b, a % b]; return a || 1; };
+/* ---------- écritures françaises ---------- */
+const M = '−', NB = ' ';
+TS.M = M; TS.NB = NB;
+TS.num = (x, dec) => {   // nombre → « −3,25 »
+  if (dec !== undefined) x = Math.round(x * Math.pow(10, dec)) / Math.pow(10, dec);
+  if (Object.is(x, -0)) x = 0;
+  let s = String(Math.abs(x));
+  if (/e/.test(s)) s = Math.abs(x).toFixed(12).replace(/0+$/, '').replace(/\.$/, '');
+  if (dec !== undefined && dec > 0 && s.indexOf('.') < 0 && false) s += '';
+  const [i, d] = s.split('.');
+  const ii = i.length > 4 ? i.replace(/\B(?=(\d{3})+(?!\d))/g, ' ') : i;
+  return (x < 0 ? M : '') + ii + (d ? ',' + d : '');
+};
+TS.fix = (x, dec) => {   // arrondi affiché avec exactement dec décimales
+  const r = Math.round(x * Math.pow(10, dec)) / Math.pow(10, dec);
+  let s = Math.abs(r).toFixed(dec).replace('.', ',');
+  return (r < 0 && Number(s.replace(',', '.')) !== 0 ? M : '') + s;
+};
+TS.Q = (n, d = 1) => { if (d < 0) { n = -n; d = -d; } const g = gcd(n, d); return { n: n / g, d: d / g }; };
+TS.frac = (a, b) => `<span class="fr"><span>${a}</span><span>${b}</span></span>`;
+TS.fq = (n, d = 1, o = {}) => {   // fraction réduite en HTML (signe devant)
+  const q = TS.Q(n, d);
+  if (q.d === 1) return TS.num(q.n);
+  return (q.n < 0 ? M : '') + TS.frac(Math.abs(q.n), q.d);
+};
+TS.ft = (n, d = 1) => { const q = TS.Q(n, d); return q.d === 1 ? TS.num(q.n) : TS.num(q.n) + '/' + q.d; };   // fraction en ligne « −3/4 »
+TS.fs = (n, d = 1) => { const q = TS.Q(n, d); return q.d === 1 ? String(q.n) : '(' + q.n + ')/(' + q.d + ')'; }; // fraction sympy
+TS.v = s => `<span class="v">${s}</span>`;
+TS.sup = s => `<sup>${s}</sup>`;
+TS.vec = s => `<span class="vec">${s}</span>`;
+/* polynôme / combinaison linéaire : terms = [[coef, 'x²'], [coef, 'x'], [coef, '']] → « 3x² − x + 2 » */
+TS.lin = (terms, o = {}) => {
+  let out = '';
+  for (const [c0, m] of terms) {
+    let c = c0; if (c === 0) continue;
+    const neg = c < 0, a = Math.abs(c);
+    let body = m === '' ? TS.num(a) : (a === 1 ? '' : TS.num(a)) + m;
+    if (!out) out = (neg ? M : '') + body; else out += (neg ? ' ' + M + ' ' : ' + ') + body;
+  }
+  return out || '0';
+};
+/* ---------- sons (bruitages) ---------- */
+let AC = null;
+const sfxOn = () => { try { return localStorage.getItem('sigma-fanfare') !== '0'; } catch (e) { return true; } };
+TS.sfx = type => {
+  if (!sfxOn()) return;
+  try {
+    AC = AC || new (window.AudioContext || window.webkitAudioContext)();
+    const notes = { ok: [[660, 0], [880, .09]], ko: [[220, 0], [180, .1]], tick: [[1200, 0]], whoosh: [[300, 0], [520, .06], [760, .12]], ding: [[988, 0], [1318, .08]] }[type] || [[600, 0]];
+    for (const [f, t] of notes) {
+      const o = AC.createOscillator(), g = AC.createGain(), t0 = AC.currentTime + t;
+      o.type = type === 'ko' ? 'triangle' : 'sine'; o.frequency.value = f;
+      g.gain.setValueAtTime(.0001, t0); g.gain.exponentialRampToValueAtTime(type === 'tick' ? .04 : .09, t0 + .015); g.gain.exponentialRampToValueAtTime(.0001, t0 + .22);
+      o.connect(g).connect(AC.destination); o.start(t0); o.stop(t0 + .25);
+    }
+  } catch (e) {}
+};
+/* ---------- épreuves finales ---------- */
+const strip = h => String(h).replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
+TS.qcm = (o) => {   // {prompt, good, bad:[…], explain, chk, tpl}
+  const all = [o.good].concat(o.bad);
+  const keys = all.map(h => strip(h).toLowerCase());
+  if (new Set(keys).size !== keys.length) throw new Error('choix en double : ' + keys.join(' | '));
+  const idx = shuffle(all.map((_, i) => i));
+  const q = { type: 'qcm', prompt: o.prompt, choices: idx.map(i => all[i]), answer: idx.indexOf(0), explain: o.explain, tpl: o.tpl || '' };
+  if (o.chk) { q.chk = Object.assign({}, o.chk); if (o.chk.vals) q.chk.vals = idx.map(i => o.chk.vals[i]); }
+  return q;
+};
+TS.trous = (o) => {   // {prompt, blanks:[[réponses…]…], explain, chk, braces}
+  const q = { type: 'trous', prompt: o.prompt, blanks: o.blanks.map(a => ({ answers: a, size: o.size || Math.max(3, Math.max(...a.map(s => String(s).length)) + 1) })), explain: o.explain, tpl: o.tpl || '' };
+  if (o.braces) q.braces = true;
+  if (o.chk) q.chk = o.chk;
+  return q;
+};
+/* bank[L-1] = {q:[gen(d)…], t:[gen(d)…]} ; d = 0 (Bronze), 1 (Argent), 2 (Or) → 10 questions : 6 QCM + 4 trous, tous niveaux */
+TS.compose = (bank, d) => {
+  for (let att = 0; att < 60; att++) {
+    try {
+      const L = shuffle(bank.map((_, i) => i + 1));
+      const tL = L.slice(0, 4), qL = L.slice(4);
+      while (qL.length < 6) qL.push(pick(bank.map((_, i) => i + 1)));
+      const out = [], seen = new Set();
+      const mk = (lv, kind) => {
+        for (let k = 0; k < 30; k++) {
+          const g = pick(bank[lv - 1][kind]); const q = g(d); q.level = lv;
+          const key = strip(q.prompt);
+          if (seen.has(key)) continue; seen.add(key); return q;
+        }
+        throw new Error('doublons');
+      };
+      tL.forEach(lv => out.push(mk(lv, 't')));
+      qL.forEach(lv => out.push(mk(lv, 'q')));
+      return shuffle(out);
+    } catch (e) { if (att === 59) throw e; }
+  }
+};
+/* ---------- moteur de jeu ---------- */
+const G = TS.G = { lv: 1, qi: 0, qs: [], res: [], pi: 0, tries: 0, busy: false, first: true, game: null };
+let GAME = null;
+const kitNorm = s => String(s).toLowerCase().replace(/\s+/g, '').replace(/[−–—]/g, '-').replace(/,/g, '.').replace(/[×*·]/g, 'x').replace(/^\+/, '');
+TS.cap = h => { $('#capt').innerHTML = h || ''; };
+TS.badge = h => { $('#badge').innerHTML = h || ''; };
+function stars(lv) { try { const g = SigmaKit.passport().games[GAME.slug]; const n = g && g.levels && g.levels[lv] || 0; return n ? '★'.repeat(n) : ''; } catch (e) { return ''; } }
+function lvBar() {
+  const nav = $('#lv'); nav.innerHTML = '';
+  GAME.levels.forEach((L, i) => {
+    if (GAME.only && !GAME.only.includes(i + 1)) return;
+    const b = document.createElement('button'); b.type = 'button'; b.dataset.lv = i + 1;
+    b.setAttribute('aria-pressed', String(G.lv === i + 1));
+    const s = stars(i + 1);
+    b.innerHTML = `${i + 1}. ${L.t}${s ? `<span class="ck" aria-label="${s.length} étoile${s.length > 1 ? 's' : ''}">${s}</span>` : ''}`;
+    b.onclick = () => { if (!G.busy) start(i + 1); };
+    nav.appendChild(b);
+  });
+  const sp = document.createElement('span'); sp.className = 'sp'; nav.appendChild(sp);
+  const t = document.createElement('button'); t.type = 'button'; t.className = 'tool'; t.id = 'sfx';
+  const lab = () => { const on = sfxOn(); t.setAttribute('aria-pressed', String(on)); t.textContent = '♪ Bruitages : ' + (on ? 'oui' : 'non'); };
+  t.onclick = () => { try { localStorage.setItem('sigma-fanfare', sfxOn() ? '0' : '1'); } catch (e) {} lab(); };
+  lab(); nav.appendChild(t);
+}
+function dots() {
+  $('#dots').innerHTML = G.qs.map((_, i) => `<span class="dot${i === G.qi ? ' c' : G.res[i] === true ? ' g' : G.res[i] === false ? ' r' : ''}"></span>`).join('');
+  $('#qn').textContent = `Question ${G.qi + 1} sur ${G.qs.length}`;
+}
+async function start(lv) {
+  G.lv = lv; G.qi = 0; G.res = []; G.busy = false;
+  const L = GAME.levels[lv - 1];
+  G.qs = Array.from({ length: L.n || 5 }, () => null);
+  $('#chap').textContent = `${GAME.chapter} · Niveau ${lv} sur ${GAME.levels.length}`;
+  $('#lvt').textContent = `Niveau ${lv} · ${L.t}`;
+  $('#rule').innerHTML = L.rule;
+  $('#cours').open = !GAME.coursClosed && !!(window.innerWidth > 860 && !stars(lv));
+  lvBar();
+  if (GAME.scene.reset) GAME.scene.reset(lv);
+  await showQ();
+}
+TS.start = start;
+async function showQ() {
+  const L = GAME.levels[G.lv - 1];
+  const q = G.qs[G.qi] = L.gen(G.qi);
+  G.pi = 0; G.first = true; G.busy = true;
+  dots();
+  const box = $('#q');
+  box.innerHTML = `<p class="prompt">${q.prompt}</p><div id="parts"></div>`;
+  if (GAME.scene.reset) GAME.scene.reset(G.lv);
+  TS.badge(q.badge || ''); TS.cap(q.cap0 || '');
+  try { if (q.setup) await q.setup(); } catch (e) { console.error(e); } finally { G.busy = false; }
+  showPart();
+}
+function fb(part, kind, html) {
+  const el = part._el.querySelector('.fb') || part._el.appendChild(document.createElement('div'));
+  el.className = 'fb' + (kind === 'ok' ? ' good' : kind === 'rv' ? ' rv' : '');
+  const mood = kind === 'ok' ? 'joie' : 'pense';
+  const t = kind === 'ok' ? 'Exact !' : kind === 'rv' ? 'Voici la réponse.' : 'Pas tout à fait…';
+  el.innerHTML = `<span class="mk">${SigmaKit.maki(mood)}</span><div><b class="t">${t}</b><p>${html || ''}</p></div>`;
+  /* encouragements (module commun, via le kit) : une phrase par réponse, sous le message ;
+     réponse donnée après deux essais : renvoi vers la correction */
+  try { if (SigmaKit.encourage) SigmaKit.encourage(kind === 'ok', kind === 'ok' ? { after: el } : { after: el, hint: kind === 'rv' ? 'correction' : 'conseil' }); } catch (e) { }
+}
+function showPart() {
+  const q = G.qs[G.qi], part = q.parts[G.pi];
+  G.tries = 0;
+  const el = document.createElement('div'); el.className = 'part'; part._el = el;
+  $('#parts').appendChild(el);
+  if (part.ask) el.insertAdjacentHTML('beforeend', `<p class="ask">${part.ask}</p>`);
+  if (part.k === 'choice') {
+    const box = document.createElement('div'); box.className = 'opts' + (part.g2 ? ' g2' : '');
+    part.opts.forEach((o, k) => {
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'opt'; b.dataset.k = k; b.innerHTML = o.h;
+      b.onclick = () => answerChoice(part, k); box.appendChild(b);
+    });
+    el.appendChild(box);
+  } else if (part.k === 'fill') {
+    let i = 0;
+    const h = part.tpl.replace(/\{(\d+)\}/g, (_, n) => `<input class="in${part.blanks[+n].w ? ' w' : ''}" data-b="${n}" autocomplete="off" autocapitalize="off" spellcheck="false" inputmode="${part.blanks[+n].txt ? 'text' : 'decimal'}" aria-label="Réponse ${+n + 1}">`);
+    el.insertAdjacentHTML('beforeend', `<div class="fill">${h}</div><div class="btns"><button type="button" class="btn or" data-ok>Valider</button></div>`);
+    el.querySelectorAll('.in').forEach(inp => inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); answerFill(part); } }));
+    el.querySelector('[data-ok]').onclick = () => answerFill(part);
+    setTimeout(() => { const f = el.querySelector('.in'); if (f && window.innerWidth > 860) f.focus({ preventScroll: true }); }, 30);
+  } else if (part.k === 'slide') {
+    el.insertAdjacentHTML('beforeend', `<div class="sl"><input type="range" min="${part.min}" max="${part.max}" step="${part.step}" value="${part.v0}" aria-label="${strip(part.ask || 'Curseur')}"><output></output></div><div class="btns"><button type="button" class="btn or" data-ok>Valider</button></div>`);
+    const r = el.querySelector('input'), out = el.querySelector('output');
+    const upd = () => { const v = +r.value; out.innerHTML = part.fmt ? part.fmt(v) : TS.num(v); if (part.on) part.on(v); };
+    r.addEventListener('input', upd); upd();
+    el.querySelector('[data-ok]').onclick = () => answerSlide(part);
+  }
+}
+async function success(part, revealed) {
+  G.busy = true;
+  part._el.querySelectorAll('button,input').forEach(b => b.disabled = true);
+  part._el.classList.add('done');
+  fb(part, revealed ? 'rv' : 'ok', part.sol || '');
+  if (!revealed) TS.sfx('ok');
+  try { if (part.onOk) await part.onOk(); } catch (e) { console.warn(e); }
+  G.busy = false;
+  const q = G.qs[G.qi];
+  if (G.pi + 1 < q.parts.length) { G.pi++; showPart(); return; }
+  G.res[G.qi] = G.first; dots();
+  const last = G.qi + 1 >= G.qs.length;
+  const nx = document.createElement('div'); nx.className = 'btns';
+  nx.innerHTML = `<button type="button" class="btn or" id="nx">${last ? 'Terminer le niveau' : 'Question suivante →'}</button>`;
+  $('#parts').appendChild(nx);
+  const b = $('#nx'); b.onclick = () => next();
+  if (window.innerWidth > 860) b.focus({ preventScroll: true });
+}
+function miss(part, html) { G.first = false; G.tries++; TS.sfx('ko'); fb(part, 'ko', html); }
+async function answerChoice(part, k) {
+  if (G.busy) return;
+  const o = part.opts[k], btn = part._el.querySelector(`.opt[data-k="${k}"]`);
+  if (o.ok) { btn.classList.add('ok'); success(part, false); return; }
+  btn.classList.add('ko'); btn.disabled = true;
+  miss(part, o.why || 'Relis la question et le cours.');
+  if (part.onMiss) { G.busy = true; try { await part.onMiss(k); } catch (e) { console.warn(e); } G.busy = false; }
+  if (G.tries >= 2) { const kk = part.opts.findIndex(x => x.ok); part._el.querySelector(`.opt[data-k="${kk}"]`).classList.add('rv'); success(part, true); }
+}
+function answerFill(part) {
+  if (G.busy) return;
+  const ins = [...part._el.querySelectorAll('.in')];
+  const vals = ins.map(i => i.value);
+  if (vals.some(v => !v.trim())) { ins.find(i => !i.value.trim()).focus(); return; }
+  const good = ins.map((inp, n) => part.blanks[n].a.some(a => kitNorm(a) === kitNorm(inp.value)));
+  ins.forEach((inp, n) => { inp.classList.toggle('ok', good[n]); inp.classList.toggle('ko', !good[n]); });
+  if (good.every(Boolean)) { success(part, false); return; }
+  miss(part, typeof part.why === 'function' ? part.why(vals, good) : (part.why || 'Vérifie ton calcul.'));
+  if (G.tries >= 2) { ins.forEach((inp, n) => { if (!good[n]) { inp.value = part.blanks[n].a[0]; inp.classList.remove('ko'); inp.classList.add('rv'); } }); success(part, true); }
+}
+function answerSlide(part) {
+  if (G.busy) return;
+  const r = part._el.querySelector('input[type=range]'), v = +r.value;
+  if (part.ok(v)) { success(part, false); return; }
+  miss(part, typeof part.why === 'function' ? part.why(v) : (part.why || 'Ajuste encore le curseur.'));
+  if (G.tries >= 2) { r.value = part.target; r.dispatchEvent(new Event('input')); success(part, true); }
+}
+async function next() {
+  if (G.busy) return;
+  if (G.qi + 1 < G.qs.length) { G.qi++; await showQ(); return; }
+  const score = G.res.filter(x => x === true).length;
+  const v = await SigmaKit.levelComplete({ level: G.lv, score, total: G.qs.length });
+  lvBar();
+  const nxt = GAME.only ? GAME.only.find(l => l > G.lv) : G.lv + 1;
+  if (v === 'next' && nxt && nxt <= GAME.levels.length) start(nxt);
+  else if (v === 'next' && GAME.only) start(G.lv);
+  else if (v === 'replay') start(G.lv);
+}
+/* crochet de test */
+window.TSG = {
+  state() {
+    const q = G.qs[G.qi], p = q && q.parts[G.pi];
+    let ans = null;
+    if (p) ans = p.k === 'choice' ? p.opts.findIndex(o => o.ok) : p.k === 'fill' ? p.blanks.map(b => b.a[0]) : p.target;
+    return { lv: G.lv, qi: G.qi, n: G.qs.length, pi: G.pi, np: q ? q.parts.length : 0, kind: p ? p.k : null, ans, busy: G.busy, nOpts: p && p.opts ? p.opts.length : 0, done: !!document.querySelector('#nx') };
+  },
+  dumpLevel(lv, i) {   // pour l'audit : question sérialisée (sans fonctions)
+    const q = GAME.levels[lv - 1].gen(i);
+    return { prompt: q.prompt, parts: q.parts.map(p => ({ k: p.k, ask: p.ask || '', opts: p.opts ? p.opts.map(o => ({ h: o.h, ok: !!o.ok, why: o.why || '' })) : null, tpl: p.tpl || null, blanks: p.blanks || null, min: p.min, max: p.max, step: p.step, target: p.target, okT: p.k === 'slide' ? p.ok(p.target) : null, okMin: p.k === 'slide' ? p.ok(p.min) : null, chk: p.chk || null, sol: p.sol || '' })) };
+  },
+  finals: () => GAME.finals,
+  start: lv => start(lv)
+};
+TS.run = (game) => {
+  GAME = game; G.game = game;
+  SigmaKit.init({ game: game.slug, title: game.title, levels: game.levels.length, levelNames: game.levels.map(l => l.t), music: game.music || 'aventure', finals: game.finals });
+  game.scene.init($('#scene'));
+  lvBar();
+  let lv = 1;
+  const m = location.hash.match(/niveau-?(\d)/); if (m) lv = Math.min(game.levels.length, Math.max(1, +m[1]));
+  if (game.only && game.only.length) {
+    if (!game.only.includes(lv)) lv = game.only[0];
+    const c = document.createElement('p'); c.className = 'chipch'; c.id = 'chipch';
+    c.innerHTML = game.chipHTML || 'Filtre actif.';
+    $('#lv').insertAdjacentElement('afterend', c);
+  }
+  start(lv);
+};
+})();
+
+</script>
+<script>
+/* ===== Le Métreur — Configurations géométriques (BTS MEC 1re année, chapitre 3) =====
+   IDÉE : une table à dessin de chantier. Chaque question pose une pièce, une toiture ou un solide coté ; une bonne
+   réponse « métré » la pièce : la surface se hachure, le volume se remplit de béton, le chevron se pose. On mesure,
+   on calcule, on commande (arrondi par excès), comme un métreur.
+   Contenus : périmètres et aires, surface de murs (ouvertures déduites), Pythagore et pente, volumes des solides
+   usuels, échelles (méthode générale), agrandissement-réduction (k, k², k³), sections planes et repérage. */
+'use strict';
+const { v, frac, num, fq, M, NB, pick, rint, shuffle, nz, sleep, tween } = TS;
+const nb = (x, d) => { const a = [TS.num(x, d)]; if (d !== undefined) a.push(TS.fix(x, d)); a.push(String(+x.toFixed(d === undefined ? 6 : d))); return [...new Set(a.map(s => s.replace(/ /g, '').replace(/ /g, '')))]; };
+const sq = s => `${s}<sup>2</sup>`;
+const m2 = ' m²', m3 = ' m³';
+/* ---------- scène : table à dessin ---------- */
+let svg = null;
+const st = { items: [], fill: 0, title: '' };
+const C = { ink: '#dfe7ff', dim: '#e8c766', hatch: '#7fe0c8', conc: '#9fb4c8', wall: '#ff9b7a', grid: 'rgba(127,170,255,.10)' };
+function draw() {
+  if (!svg) return;
+  let h = `<defs><pattern id="me-g" width="25" height="25" patternUnits="userSpaceOnUse"><path d="M25 0H0V25" fill="none" stroke="${C.grid}" stroke-width="1"/></pattern>
+    <pattern id="me-h" width="12" height="12" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="12" stroke="${C.hatch}" stroke-width="3"/></pattern>
+    <linearGradient id="me-bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0c1a33"/><stop offset="1" stop-color="#06101f"/></linearGradient></defs>
+    <rect width="1000" height="560" fill="url(#me-bg)"/><rect width="1000" height="560" fill="url(#me-g)"/>`;
+  for (const o of st.items) h += shape(o);
+  if (st.title) h += `<text x="500" y="44" text-anchor="middle" font-size="26" font-weight="700" fill="${C.dim}">${st.title}</text>`;
+  svg.innerHTML = h;
+}
+const T = (x, y, s, o = {}) => `<text x="${x}" y="${y}" text-anchor="${o.a || 'middle'}" font-size="${o.size || 22}" font-weight="${o.w || 700}" fill="${o.col || C.dim}">${s}</text>`;
+function shape(o) {
+  const f = st.fill, op = (0.15 + 0.75 * f).toFixed(2);
+  if (o.t === 'rect') return `<rect x="${o.x}" y="${o.y}" width="${o.w}" height="${o.h}" fill="url(#me-h)" fill-opacity="${op}" stroke="${C.ink}" stroke-width="3"/>` + (o.cut ? `<rect x="${o.x + o.w - o.cw}" y="${o.y}" width="${o.cw}" height="${o.ch}" fill="#0b1830" stroke="${C.ink}" stroke-width="3" stroke-dasharray="8 6"/>` : '') + T(o.x + o.w / 2, o.y + o.h + 34, o.lw) + T(o.x - 16, o.y + o.h / 2 + 8, o.lh, { a: 'end' });
+  if (o.t === 'tri') return `<path d="M${o.x} ${o.y + o.h} H${o.x + o.w} L${o.x + o.c} ${o.y}Z" fill="url(#me-h)" fill-opacity="${op}" stroke="${C.ink}" stroke-width="3"/><line x1="${o.x + o.c}" y1="${o.y}" x2="${o.x + o.c}" y2="${o.y + o.h}" stroke="${C.dim}" stroke-dasharray="6 5" stroke-width="2"/>` + T(o.x + o.w / 2, o.y + o.h + 34, o.lw) + T(o.x + o.c + 12, o.y + o.h / 2, o.lh, { a: 'start' });
+  if (o.t === 'trap') return `<path d="M${o.x} ${o.y + o.h} H${o.x + o.W} L${o.x + o.d + o.w} ${o.y} H${o.x + o.d}Z" fill="url(#me-h)" fill-opacity="${op}" stroke="${C.ink}" stroke-width="3"/>` + T(o.x + o.W / 2, o.y + o.h + 34, o.lW) + T(o.x + o.d + o.w / 2, o.y - 14, o.lw) + T(o.x + o.W + 16, o.y + o.h / 2 + 8, o.lh, { a: 'start' });
+  if (o.t === 'disk') return `<circle cx="${o.x}" cy="${o.y}" r="${o.r}" fill="url(#me-h)" fill-opacity="${op}" stroke="${C.ink}" stroke-width="3"/><line x1="${o.x}" y1="${o.y}" x2="${o.x + o.r}" y2="${o.y}" stroke="${C.dim}" stroke-width="2.5"/>` + T(o.x + o.r / 2, o.y - 12, o.lr);
+  if (o.t === 'wall') { let s = `<rect x="${o.x}" y="${o.y}" width="${o.w}" height="${o.h}" fill="${C.wall}" fill-opacity="${(0.12 + 0.5 * f).toFixed(2)}" stroke="${C.ink}" stroke-width="3"/>`; for (const g of o.ops) s += `<rect x="${g.x}" y="${g.y}" width="${g.w}" height="${g.h}" fill="#0b1830" stroke="${C.dim}" stroke-width="2"/>`; return s + T(o.x + o.w / 2, o.y + o.h + 34, o.lw) + T(o.x - 16, o.y + o.h / 2 + 8, o.lh, { a: 'end' }); }
+  if (o.t === 'roof') { const k = o.k === undefined ? 1 : o.k; return `<path d="M${o.x} ${o.y + o.h} H${o.x + o.d}" stroke="${C.ink}" stroke-width="3"/><line x1="${o.x + o.d}" y1="${o.y + o.h}" x2="${o.x + o.d}" y2="${o.y}" stroke="${C.ink}" stroke-width="3" stroke-dasharray="7 6"/>` + `<line x1="${o.x}" y1="${o.y + o.h}" x2="${(o.x + o.d * k).toFixed(1)}" y2="${(o.y + o.h - o.h * k).toFixed(1)}" stroke="#c9884b" stroke-width="12" stroke-linecap="round"/>` + T(o.x + o.d / 2, o.y + o.h + 34, o.ld) + T(o.x + o.d + 14, o.y + o.h / 2, o.lh, { a: 'start' }) + (o.lc ? T(o.x + o.d / 2 - 30, o.y + o.h / 2 - 16, o.lc, { col: '#ffcf9a' }) : ''); }
+  if (o.t === 'cyl' || o.t === 'cone') { const rx = o.r, ry = o.r * .28, top = o.y, bot = o.y + o.h, lvl = bot - (bot - top) * f; let s = '';
+    if (o.t === 'cyl') s += `<path d="M${o.x - rx} ${lvl} V${bot} A${rx} ${ry} 0 0 0 ${o.x + rx} ${bot} V${lvl}Z" fill="${C.conc}" fill-opacity=".55"/><ellipse cx="${o.x}" cy="${top}" rx="${rx}" ry="${ry}" fill="none" stroke="${C.ink}" stroke-width="3"/><path d="M${o.x - rx} ${top} V${bot} A${rx} ${ry} 0 0 0 ${o.x + rx} ${bot} V${top}" fill="none" stroke="${C.ink}" stroke-width="3"/>`;
+    else s += `<path d="M${o.x - rx} ${bot} L${o.x} ${top} L${o.x + rx} ${bot} A${rx} ${ry} 0 0 1 ${o.x - rx} ${bot}Z" fill="${C.conc}" fill-opacity="${(0.1 + 0.5 * f).toFixed(2)}" stroke="${C.ink}" stroke-width="3"/><ellipse cx="${o.x}" cy="${bot}" rx="${rx}" ry="${ry}" fill="none" stroke="${C.ink}" stroke-width="2" stroke-dasharray="6 5"/>`;
+    return s + `<line x1="${o.x}" y1="${bot}" x2="${o.x + rx}" y2="${bot}" stroke="${C.dim}" stroke-width="2.5"/>` + T(o.x + rx / 2, bot + 40, o.lr) + T(o.x + rx + 18, (top + bot) / 2, o.lh, { a: 'start' }); }
+  if (o.t === 'box') { const dx = o.w * .35, dy = o.w * .22, X = o.x, Y = o.y, W = o.w, H = o.h, lvl = H * f;
+    return `<rect x="${X}" y="${Y + H - lvl}" width="${W}" height="${lvl}" fill="${C.conc}" fill-opacity=".5"/><path d="M${X} ${Y} H${X + W} V${Y + H} H${X}Z M${X} ${Y} L${X + dx} ${Y - dy} H${X + W + dx} L${X + W} ${Y} M${X + W + dx} ${Y - dy} V${Y + H - dy} L${X + W} ${Y + H}" fill="none" stroke="${C.ink}" stroke-width="3"/>` + T(X + W / 2, Y + H + 34, o.lw) + T(X - 14, Y + H / 2, o.lh, { a: 'end' }) + T(X + W + dx / 2 + 18, Y + H - dy / 2 + 6, o.ll, { a: 'start' }); }
+  if (o.t === 'scale') return `<rect x="${o.x}" y="${o.y}" width="${o.w * (0.35 + 0.65 * (o.k || 0))}" height="${o.h * (0.35 + 0.65 * (o.k || 0))}" fill="url(#me-h)" fill-opacity="${op}" stroke="${C.ink}" stroke-width="3"/>` + T(o.x, o.y - 14, o.lab, { a: 'start' });
+  if (o.t === 'txt') return T(o.x, o.y, o.s, o);
+  if (o.t === 'axes') { let s = `<line x1="${o.x}" y1="${o.y}" x2="${o.x + 360}" y2="${o.y}" stroke="${C.ink}" stroke-width="2"/><line x1="${o.x}" y1="${o.y}" x2="${o.x}" y2="${o.y - 300}" stroke="${C.ink}" stroke-width="2"/>`;
+    if (o.p) { const px = o.x + o.p[0] * o.s, py = o.y - o.p[1] * o.s; s += `<line x1="${o.x}" y1="${o.y}" x2="${px}" y2="${py}" stroke="${C.dim}" stroke-width="3"/><circle cx="${px}" cy="${py}" r="9" fill="${C.hatch}"/>` + T(px + 14, py - 10, 'M', { a: 'start', col: C.hatch }); }
+    return s; }
+  return '';
+}
+const SC = {
+  init(s) { svg = s; draw(); },
+  reset() { st.items = []; st.fill = 0; st.title = ''; TS.cap(''); draw(); },
+  add(o) { st.items.push(o); draw(); return o; },
+  title(s) { st.title = s; draw(); },
+  async fill() { TS.sfx('whoosh'); await tween(700, e => { st.fill = e; draw(); }); },
+  async anim(o, key, a, b, ms = 700) { await tween(ms, e => { o[key] = a + (b - a) * e; draw(); }); }, draw, st
+};
+const ok = async (cap) => { await SC.fill(); if (cap) TS.cap(`<span class="k">${cap}</span>`); };
+/* ---------- niveau 1 : périmètres et aires ---------- */
+function q1(i) {
+  const kind = ['rect', 'tri', 'trap', 'disk'][(i + rint(0, 3)) % 4];
+  if (kind === 'rect') { const L = rint(4, 12) + pick([0, 0.5]), l = rint(3, 8) + pick([0, 0.5]); const A = L * l, P = 2 * (L + l);
+    return { prompt: `Une pièce rectangulaire mesure ${num(L)} m sur ${num(l)} m. Calcule sa surface de plancher et la longueur de plinthes (contour complet).`, cap0: '<span class="m">Plan de la pièce</span>',
+      setup: async () => SC.add({ t: 'rect', x: 330, y: 120, w: 340, h: 240, lw: num(L) + ' m', lh: num(l) + ' m' }),
+      parts: [{ k: 'fill', ask: 'Surface et contour :', tpl: 'Aire = {0} m² &nbsp; Périmètre = {1} m', blanks: [{ a: nb(A) }, { a: nb(P) }], why: (vals, g) => g[0] ? `Le contour est 2 × (L + ℓ).` : `L'aire d'un rectangle est L × ℓ.`, sol: `${num(L)} × ${num(l)} = ${num(A)} m² ; 2 × (${num(L)} + ${num(l)}) = ${num(P)} m.`, chk: { t: 'expr', truth: `${L}*${l}`, ans: String(A) }, onOk: () => ok('Surface métrée') }] }; }
+  if (kind === 'tri') { const b = rint(4, 12), h = rint(2, 8); const A = b * h / 2;
+    return { prompt: `Un pignon triangulaire a une base de ${b} m et une hauteur de ${h} m. Calcule son aire.`, cap0: '<span class="m">Pignon</span>',
+      setup: async () => SC.add({ t: 'tri', x: 300, y: 110, w: 400, h: 250, c: 200, lw: b + ' m', lh: h + ' m' }),
+      parts: [{ k: 'fill', ask: 'Aire du triangle :', tpl: 'Aire = {0} m²', blanks: [{ a: nb(A) }], why: `Aire d'un triangle : (base × hauteur) / 2.`, sol: `(${b} × ${h}) / 2 = ${num(A)} m².`, chk: { t: 'expr', truth: `${b}*${h}/2`, ans: String(A) }, onOk: () => ok('Pignon métré') }] }; }
+  if (kind === 'trap') { const B = rint(6, 12), b = rint(2, B - 2), h = rint(2, 6); const A = (B + b) * h / 2;
+    return { prompt: `Un talus a une section en trapèze : grande base ${B} m, petite base ${b} m, hauteur ${h} m. Calcule l'aire de la section.`, cap0: '<span class="m">Section du talus</span>',
+      setup: async () => SC.add({ t: 'trap', x: 280, y: 140, W: 440, w: 440 * b / B, d: (440 - 440 * b / B) / 2, h: 220, lW: B + ' m', lw: b + ' m', lh: h + ' m' }),
+      parts: [{ k: 'choice', ask: 'Quelle formule utiliser&nbsp;?', opts: shuffle([{ h: `(B + b) × h / 2`, ok: true }, { h: `B × b × h / 2`, ok: false, why: 'On additionne les deux bases (demi-somme des bases), on ne les multiplie pas.' }, { h: `(B + b) × h`, ok: false, why: 'Il manque la division par 2 : c\'est la demi-somme des bases.' }]), sol: 'Demi-somme des bases multipliée par la hauteur.' },
+        { k: 'fill', ask: 'Aire :', tpl: 'Aire = {0} m²', blanks: [{ a: nb(A) }], why: `(${B} + ${b}) × ${h} / 2.`, sol: `(${B} + ${b}) × ${h} / 2 = ${num(A)} m².`, chk: { t: 'expr', truth: `(${B}+${b})*${h}/2`, ans: String(A) }, onOk: () => ok('Section métrée') }] }; }
+  const r = rint(2, 9); const A = Math.PI * r * r;
+  return { prompt: `Un regard circulaire a un rayon de ${num(r)} dm. Calcule l'aire de son ouverture, arrondie au dixième de dm².`, cap0: '<span class="m">Regard circulaire</span>',
+    setup: async () => SC.add({ t: 'disk', x: 500, y: 280, r: 170, lr: num(r) + ' dm' }),
+    parts: [{ k: 'fill', ask: 'Aire du disque :', tpl: 'Aire ≈ {0} dm²', blanks: [{ a: nb(A, 1) }], why: `Aire d'un disque : π × r² (et non 2πr, qui est le périmètre).`, sol: `π × ${num(r)}² ≈ ${TS.fix(A, 1)} dm².`, chk: { t: 'approx', truth: `pi*${r}**2`, ans: (Math.round(A * 10) / 10).toFixed(1), tol: 0.051 }, onOk: () => ok('Ouverture métrée') }] };
+}
+/* ---------- niveau 2 : surface de murs, ouvertures déduites ---------- */
+function q2(i) {
+  const L = pick([6, 7.5, 8, 8.4, 10]), l = pick([4, 5, 5.6, 6]), H = pick([2.5, 2.7]), nf = rint(1, 3);
+  const brut = 2 * (L + l) * H, ouv = 0.9 * 2.1 + nf * 1.2 * 1.25, net = brut - ouv;
+  return { prompt: `Un local de ${num(L)} m × ${num(l)} m, hauteur ${num(H)} m, a une porte de 0,90 × 2,10 m et ${nf} fenêtre${nf > 1 ? 's' : ''} de 1,20 × 1,25 m. On veut la surface de murs à peindre.`, cap0: '<span class="m">Élévation des murs (développée)</span>',
+    setup: async () => { const ops = [{ x: 360, y: 230, w: 50, h: 130 }]; for (let k = 0; k < nf; k++) ops.push({ x: 470 + k * 120, y: 230, w: 75, h: 70 }); SC.add({ t: 'wall', x: 250, y: 200, w: 520, h: 160, ops, lw: `périmètre 2 × (${num(L)} + ${num(l)})`, lh: num(H) + ' m' }); },
+    parts: [{ k: 'fill', ask: 'Surface brute des murs (périmètre × hauteur) :', tpl: 'S<sub>brute</sub> = {0} m²', blanks: [{ a: nb(brut, 2) }], why: `Périmètre 2 × (L + ℓ) = ${num(2 * (L + l))} m, puis × ${num(H)}.`, sol: `${num(2 * (L + l))} × ${num(H)} = ${TS.num(brut, 2)} m².`, chk: { t: 'expr', truth: `2*(${L}+${l})*${H}`, ans: String(+brut.toFixed(4)) } },
+      { k: 'fill', ask: 'On déduit les ouvertures :', tpl: 'S<sub>murs</sub> = {0} m² (au centième)', blanks: [{ a: nb(net, 2) }], why: `Porte : 0,9 × 2,1 = 1,89 m² ; chaque fenêtre : 1,2 × 1,25 = 1,5 m².`, sol: `${TS.num(brut, 2)} − 1,89 − ${nf} × 1,5 = ${TS.fix(net, 2)} m².`, chk: { t: 'approx', truth: `2*(${L}+${l})*${H}-0.9*2.1-${nf}*1.2*1.25`, ans: net.toFixed(2), tol: 0.006 }, onOk: () => ok('Murs métrés') }] };
+}
+/* ---------- niveau 3 : Pythagore et pente ---------- */
+function q3(i) {
+  if (i % 2 === 0) { const d = pick([3, 4, 4.2, 5, 6]), p = pick([25, 30, 35, 40, 50]); const h = p / 100 * d, l = Math.sqrt(d * d + h * h);
+    const st3 = {};
+    return { prompt: `Une toiture a une demi-portée de ${num(d)} m et une pente de ${p} %. On cherche le dénivelé puis la longueur du chevron.`, cap0: '<span class="m">Coupe de la toiture</span>',
+      setup: async () => { st3.o = SC.add({ t: 'roof', x: 280, y: 170, d: 420, h: 420 * p / 100, ld: num(d) + ' m', lh: 'h', k: 0 }); },
+      parts: [{ k: 'fill', ask: 'Dénivelé h = pente × distance horizontale :', tpl: 'h = {0} m', blanks: [{ a: nb(h, 2) }], why: `Pente de ${p} % : h = ${num(p / 100)} × ${num(d)}.`, sol: `h = ${num(p / 100)} × ${num(d)} = ${TS.num(h, 2)} m.`, chk: { t: 'expr', truth: `${p}/100*${d}`, ans: String(+h.toFixed(6)) } },
+        { k: 'fill', ask: 'Longueur du chevron (Pythagore), au centimètre :', tpl: 'ℓ ≈ {0} m', blanks: [{ a: nb(l, 2) }], why: `ℓ = √(d² + h²).`, sol: `ℓ = √(${num(d)}² + ${TS.num(h, 2)}²) ≈ ${TS.fix(l, 2)} m.`, chk: { t: 'approx', truth: `sqrt(${d}**2+(${p}*${d}/100)**2)`, ans: l.toFixed(2), tol: 0.006 },
+          onOk: async () => { await SC.anim(st3.o, 'k', 0, 1); TS.cap('<span class="k">Chevron posé</span>'); } }] };
+  }
+  const tr = pick([[3, 4, 5], [5, 12, 13], [6, 8, 10], [8, 15, 17], [9, 12, 15], [12, 16, 20], [1.5, 2, 2.5]]); const a = tr[0], b = tr[1];
+  const c2 = (i % 4 === 3) ? tr[2] + pick([0.5, 1]) : tr[2];
+  return { prompt: `Un triangle a pour côtés ${num(a)} m, ${num(b)} m et ${num(c2)} m. Est-il rectangle&nbsp;?`, cap0: '<span class="m">Contrôle d\'équerrage (réciproque de Pythagore)</span>',
+    setup: async () => SC.add({ t: 'tri', x: 330, y: 130, w: 340, h: 230, c: 0, lw: num(b) + ' m', lh: num(a) + ' m' }),
+    parts: [{ k: 'choice', ask: `${num(a)}² + ${num(b)}² = ${num(a * a + b * b)} et ${num(c2)}² = ${num(c2 * c2)}. Conclusion&nbsp;:`, opts: [{ h: 'Il est rectangle', ok: c2 * c2 === a * a + b * b, why: `${num(a * a + b * b)} ≠ ${num(c2 * c2)} : l'égalité de Pythagore n'est pas vérifiée.` }, { h: 'Il n\'est pas rectangle', ok: c2 * c2 !== a * a + b * b, why: `${num(a * a + b * b)} = ${num(c2 * c2)} : d'après la réciproque du théorème de Pythagore, il est rectangle.` }],
+      sol: c2 * c2 === a * a + b * b ? 'Égalité vérifiée : rectangle (réciproque de Pythagore). C\'est la règle du 3-4-5 des maçons.' : 'L\'égalité n\'est pas vérifiée : le triangle n\'est pas rectangle.', onOk: () => ok('Équerrage contrôlé') }] };
+}
+/* ---------- niveau 4 : volumes ---------- */
+function q4(i) {
+  const kind = ['dalle', 'poteaux', 'cone', 'pyr'][(i + rint(0, 3)) % 4];
+  if (kind === 'dalle') { const L = rint(5, 12), l = rint(3, 8), e = pick([0.12, 0.15, 0.2]); const V = L * l * e;
+    return { prompt: `Une dalle de ${L} m × ${l} m a une épaisseur de ${e * 100} cm. Volume de béton&nbsp;?`, cap0: '<span class="m">Dalle à couler</span>',
+      setup: async () => SC.add({ t: 'box', x: 300, y: 260, w: 380, h: 90, lw: L + ' m', lh: TS.num(e) + ' m', ll: l + ' m' }),
+      parts: [{ k: 'fill', ask: 'Volume (on convertit l\'épaisseur en mètres) :', tpl: 'V = {0} m³', blanks: [{ a: nb(V, 3) }], why: `${e * 100} cm = ${num(e)} m, puis L × ℓ × e.`, sol: `${L} × ${l} × ${num(e)} = ${TS.num(V, 3)} m³.`, chk: { t: 'expr', truth: `${L}*${l}*${e}`, ans: String(+V.toFixed(6)) }, onOk: () => ok('Dalle coulée') }] }; }
+  if (kind === 'poteaux') { const n = rint(4, 10), d = pick([0.2, 0.25, 0.3, 0.4]), h = pick([2.5, 2.8, 3]); const V = n * Math.PI * (d / 2) ** 2 * h;
+    return { prompt: `${n} poteaux cylindriques de diamètre ${num(d)} m et de hauteur ${num(h)} m. Volume total de béton, au centième de m³&nbsp;?`, cap0: '<span class="m">Poteaux à couler</span>',
+      setup: async () => SC.add({ t: 'cyl', x: 500, y: 110, h: 280, r: 90, lr: 'r = d / 2', lh: num(h) + ' m' }),
+      parts: [{ k: 'choice', ask: 'Le rayon d\'un poteau est&nbsp;:', opts: shuffle([{ h: `${num(d / 2)} m`, ok: true }, { h: `${num(d)} m`, ok: false, why: 'Le diamètre n\'est pas le rayon : r = d / 2.' }, { h: `${num(2 * d)} m`, ok: false, why: 'Le rayon est la moitié du diamètre.' }]), sol: `r = ${num(d)} / 2 = ${num(d / 2)} m.` },
+        { k: 'fill', ask: 'Volume total n × π r² h :', tpl: 'V ≈ {0} m³', blanks: [{ a: nb(V, 2) }], why: `${n} × π × ${num(d / 2)}² × ${num(h)}.`, sol: `${n} × π × ${num(d / 2)}² × ${num(h)} ≈ ${TS.fix(V, 2)} m³.`, chk: { t: 'approx', truth: `${n}*pi*(${d}/2)**2*${h}`, ans: V.toFixed(2), tol: 0.006 }, onOk: () => ok('Poteaux coulés') }] }; }
+  if (kind === 'cone') { const r = rint(1, 4), h = rint(2, 6); const V = Math.PI * r * r * h / 3;
+    return { prompt: `Un tas de sable conique a un rayon de base de ${r} m et une hauteur de ${h} m. Volume, au dixième de m³&nbsp;?`, cap0: '<span class="m">Tas de sable</span>',
+      setup: async () => SC.add({ t: 'cone', x: 500, y: 110, h: 280, r: 170, lr: r + ' m', lh: h + ' m' }),
+      parts: [{ k: 'fill', ask: 'Volume d\'un cône (π r² h) / 3 :', tpl: 'V ≈ {0} m³', blanks: [{ a: nb(V, 1) }], why: `Pyramide ou cône : on divise par 3.`, sol: `π × ${r}² × ${h} / 3 ≈ ${TS.fix(V, 1)} m³.`, chk: { t: 'approx', truth: `pi*${r}**2*${h}/3`, ans: V.toFixed(1), tol: 0.051 }, onOk: () => ok('Volume mesuré') }] }; }
+  const c = rint(2, 8), h = rint(3, 9); const V = c * c * h / 3;
+  return { prompt: `Une toiture en pyramide a une base carrée de ${c} m de côté et une hauteur de ${h} m. Volume des combles&nbsp;?`, cap0: '<span class="m">Combles en pyramide</span>',
+    setup: async () => SC.add({ t: 'cone', x: 500, y: 110, h: 280, r: 170, lr: c + ' m', lh: h + ' m' }),
+    parts: [{ k: 'fill', ask: 'V = (aire de la base × hauteur) / 3 :', tpl: 'V ≈ {0} m³ (au centième)', blanks: [{ a: nb(V, 2) }], why: `Base : ${c}² = ${c * c} m², puis × ${h} / 3.`, sol: `${c * c} × ${h} / 3 ≈ ${TS.fix(V, 2)} m³.`, chk: { t: 'approx', truth: `${c}**2*${h}/3`, ans: V.toFixed(2), tol: 0.006 }, onOk: () => ok('Combles métrés') }] };
+}
+/* ---------- niveau 5 : échelles (méthode générale) ---------- */
+function q5(i) {
+  const E = pick([50, 100, 200, 500]), lp = pick([3, 4.5, 6, 7.5, 8, 12]); const reel_cm = lp * E, reel_m = reel_cm / 100;
+  if (i % 2 === 0) return { prompt: `Sur un plan à l'échelle 1/${E}, un mur mesure ${num(lp)} cm. Quelle est sa longueur réelle&nbsp;?`, cap0: `<span class="m">Plan au 1/${E}</span>`,
+    setup: async () => SC.add({ t: 'rect', x: 360, y: 180, w: 280, h: 160, lw: num(lp) + ' cm sur le plan', lh: '' }),
+    parts: [{ k: 'fill', ask: `Longueur réelle = longueur sur le plan × ${E}&nbsp;:`, tpl: '{0} cm, soit {1} m', blanks: [{ a: nb(reel_cm) }, { a: nb(reel_m) }], why: `1 cm sur le plan représente ${E} cm en réalité. Puis 100 cm = 1 m.`, sol: `${num(lp)} × ${E} = ${num(reel_cm)} cm = ${num(reel_m)} m.`, chk: { t: 'expr', truth: `${lp}*${E}`, ans: String(reel_cm) }, onOk: () => ok('Cote reportée') }] };
+  const r = pick([4, 6, 7.5, 9, 12, 15]); const p = r * 100 / E;
+  return { prompt: `On doit dessiner au 1/${E} un mur de ${num(r)} m. Quelle longueur sur le plan&nbsp;?`, cap0: `<span class="m">Plan au 1/${E}</span>`,
+    setup: async () => SC.add({ t: 'rect', x: 360, y: 180, w: 280, h: 160, lw: num(r) + ' m en réalité', lh: '' }),
+    parts: [{ k: 'fill', ask: `On convertit en cm puis on divise par ${E}&nbsp;:`, tpl: '{0} cm sur le plan', blanks: [{ a: nb(p, 2) }], why: `${num(r)} m = ${num(r * 100)} cm, puis ÷ ${E}.`, sol: `${num(r * 100)} ÷ ${E} = ${TS.num(p, 2)} cm.`, chk: { t: 'expr', truth: `${r}*100/${E}`, ans: String(+p.toFixed(6)) }, onOk: () => ok('Mur dessiné') }] };
+}
+/* ---------- niveau 6 : agrandissement et réduction ---------- */
+function q6(i) {
+  const k = pick([2, 3, 0.5, 1.5]), A = pick([12, 20, 36, 48]), V = pick([8, 24, 40, 64]);
+  const o = {};
+  return { prompt: `Une maquette est agrandie ou réduite dans le rapport k = ${num(k)}. Une surface mesurait ${A} cm² et un volume ${V} cm³.`, cap0: `<span class="m">Rapport k = ${num(k)}</span>`,
+    setup: async () => { o.s = SC.add({ t: 'scale', x: 360, y: 150, w: 300, h: 220, k: k >= 1 ? 0.4 : 1, lab: `k = ${num(k)}` }); },
+    parts: [{ k: 'choice', ask: 'Les aires sont multipliées par&nbsp;:', opts: shuffle([{ h: `k² = ${num(k * k)}`, ok: true }, { h: `k = ${num(k)}`, ok: false, why: 'Seules les longueurs sont multipliées par k ; les aires le sont par k².' }, { h: `k³ = ${num(k ** 3)}`, ok: false, why: 'k³ concerne les volumes.' }]), sol: `Aires × k² = ${num(k * k)}.` },
+      { k: 'fill', ask: 'Nouvelle aire et nouveau volume :', tpl: 'A = {0} cm² &nbsp; V = {1} cm³', blanks: [{ a: nb(A * k * k) }, { a: nb(V * k ** 3) }], why: `A × k² et V × k³.`, sol: `${A} × ${num(k * k)} = ${num(A * k * k)} cm² ; ${V} × ${num(k ** 3)} = ${num(V * k ** 3)} cm³.`, chk: { t: 'expr', truth: `${A}*(${k})**2`, ans: String(A * k * k) },
+        onOk: async () => { await SC.anim(o.s, 'k', o.s.k, k >= 1 ? 1 : 0.4); await ok('Maquette mise à l\'échelle'); } }] };
+}
+/* ---------- niveau 7 : sections planes et repérage ---------- */
+const SECT = [
+  { q: 'Un plan perpendiculaire à l\'axe d\'un cylindre le coupe selon :', ok: 'un disque de même rayon', bad: ['un rectangle', 'une ellipse'], why: 'Plan perpendiculaire à l\'axe : disque ; parallèle à l\'axe : rectangle.' },
+  { q: 'Un plan parallèle à l\'axe d\'un cylindre le coupe selon :', ok: 'un rectangle', bad: ['un disque', 'un triangle'], why: 'La section contient deux génératrices : c\'est un rectangle.' },
+  { q: 'Un plan parallèle à la base d\'une pyramide la coupe selon :', ok: 'une réduction de la base', bad: ['un triangle quelconque', 'un agrandissement de la base'], why: 'Rapport k = distance au sommet / hauteur.' },
+  { q: 'Un plan parallèle à une face d\'un pavé droit le coupe selon :', ok: 'un rectangle identique à la face', bad: ['un triangle', 'un trapèze'], why: 'La section est la face translatée.' },
+  { q: 'Un plan à la distance d < R du centre d\'une sphère de rayon R la coupe selon :', ok: 'un cercle de rayon √(R² − d²)', bad: ['un cercle de rayon R − d', 'un point'], why: 'Pythagore dans le triangle centre – centre de la section – point du cercle.' }];
+function q7(i) {
+  if (i % 2 === 0) { const S = SECT[(i / 2 + rint(0, 4)) % SECT.length];
+    return { prompt: S.q, cap0: '<span class="m">Section plane</span>', setup: async () => SC.add({ t: 'cyl', x: 500, y: 130, h: 240, r: 110, lr: '', lh: '' }),
+      parts: [{ k: 'choice', ask: 'La section est&nbsp;:', opts: shuffle([{ h: S.ok, ok: true }].concat(S.bad.map(b => ({ h: b, ok: false, why: S.why })))), sol: S.why, onOk: () => ok('Section identifiée') }] }; }
+  const r = pick([10, 20, 25, 30]), th = pick([0, 30, 60, 90]); const x = r * Math.cos(th * Math.PI / 180), y = r * Math.sin(th * Math.PI / 180);
+  return { prompt: `Depuis une station O, un point M est visé à ${r} m sous l'angle θ = ${th}° (coordonnées polaires). Calcule ses coordonnées cartésiennes, au centimètre.`, cap0: '<span class="m">Implantation depuis la station</span>',
+    setup: async () => SC.add({ t: 'axes', x: 330, y: 440, s: 9, p: [x, y] }),
+    parts: [{ k: 'fill', ask: 'x = r cos θ et y = r sin θ :', tpl: 'x ≈ {0} m &nbsp; y ≈ {1} m', blanks: [{ a: nb(x, 2) }, { a: nb(y, 2) }], why: `Calculatrice en mode degré : x = ${r} cos ${th}°, y = ${r} sin ${th}°.`, sol: `x ≈ ${TS.fix(x, 2)} m ; y ≈ ${TS.fix(y, 2)} m.`, chk: { t: 'approx', truth: `${r}*cos(${th}*pi/180)`, ans: x.toFixed(2), tol: 0.006 }, onOk: () => ok('Point implanté') }] };
+}
+
+/* ===== Le Métreur — épreuves finales (Bronze, Argent, Or) : 6 QCM + 4 textes à trous, tous niveaux ===== */
+const FQ = {
+1: { q: [d => { const L = rint(4, 9), l = rint(2, 6); return Object.assign(TS.qcm({ prompt: `Aire d'un rectangle de ${L} m sur ${l} m&nbsp;:`, good: `${L * l} m²`, bad: [`${2 * (L + l)} m²`, `${L + l} m²`, `${L * l * 2} m²`], explain: 'Aire = L × ℓ ; 2 × (L + ℓ) est le périmètre.', tpl: 'rect', chk: { t: 'expr', truth: `${L}*${l}`, ans: String(L * l) } }), { steps: 1 + d }); },
+       d => { const B = rint(6, 10), b = rint(2, 5), h = rint(2, 6); const A = (B + b) * h / 2; return Object.assign(TS.qcm({ prompt: `Aire d'un trapèze de bases ${B} m et ${b} m, de hauteur ${h} m&nbsp;:`, good: `${num(A)} m²`, bad: [`${num((B + b) * h)} m²`, `${num(B * b * h / 2)} m²`, `${num(B * h / 2)} m²`].filter((x, k, a) => x !== `${num(A)} m²` && a.indexOf(x) === k).slice(0, 3), explain: 'Aire = (B + b) × h / 2.', tpl: 'trap' }), { steps: 2 + d }); }],
+   t: [d => { const r = rint(2, 6); const A = Math.PI * r * r; return Object.assign(TS.trous({ prompt: `L'aire d'un disque de rayon ${r} m, arrondie au dixième, est {0} m².`, blanks: [nb(A, 1)], explain: `π × ${r}² ≈ ${TS.fix(A, 1)}.`, chk: { t: 'approx', truth: `pi*${r}**2`, ans: A.toFixed(1), tol: 0.051 }, tpl: 'disk' }), { steps: 1 + d }); }] },
+2: { q: [d => { const P = pick([24, 28, 30]), H = pick([2.5, 2.7]); const S = P * H; return Object.assign(TS.qcm({ prompt: `Un local a un périmètre de ${P} m et une hauteur de ${num(H)} m. Une porte de 2 m² et une fenêtre de 1,5 m² sont à déduire. Surface des murs&nbsp;:`, good: `${num(S - 3.5)} m²`, bad: [`${num(S)} m²`, `${num(S + 3.5)} m²`, `${num(S - 2)} m²`], explain: 'Surface brute (périmètre × hauteur) moins les ouvertures.', tpl: 'murs', chk: { t: 'expr', truth: `${P}*${H}-3.5`, ans: String(+(S - 3.5).toFixed(4)) } }), { steps: 2 + d }); }],
+   t: [d => { const S = pick([41.4, 52.3, 69.21, 36.8]); const pots = Math.ceil(S / 5 / 2.5); return Object.assign(TS.trous({ prompt: `Pour ${num(S)} m² de murs, une peinture couvre 5 m² par litre (deux couches), en pots de 2,5 L : il faut commander {0} pots.`, blanks: [[String(pots)]], explain: `${num(S)} ÷ 5 ÷ 2,5 ≈ ${TS.fix(S / 12.5, 2)}, arrondi par excès.`, chk: { t: 'expr', truth: `ceiling(${S}/5/2.5)`, ans: String(pots) }, tpl: 'pots' }), { steps: 2 + d }); }] },
+3: { q: [d => { const p = pick([20, 30, 40, 50]), dd = pick([4, 5, 6]); const h = p * dd / 100; return Object.assign(TS.qcm({ prompt: `Une toiture de pente ${p} % a une demi-portée de ${dd} m. Le dénivelé vaut&nbsp;:`, good: `${num(h)} m`, bad: [`${num(p * dd)} m`, `${num(dd / p * 100)} m`, `${num(p / 100)} m`].filter((x, k, a) => x !== `${num(h)} m` && a.indexOf(x) === k).slice(0, 3), explain: 'Pente = dénivelé / distance horizontale, donc h = p × d.', tpl: 'pente', chk: { t: 'expr', truth: `${p}*${dd}/100`, ans: String(h) } }), { steps: 1 + d }); }],
+   t: [d => { const tr = pick([[3, 4, 5], [6, 8, 10], [5, 12, 13], [9, 12, 15]]); return Object.assign(TS.trous({ prompt: `Un triangle rectangle a des côtés de l'angle droit de ${tr[0]} m et ${tr[1]} m : son hypoténuse mesure {0} m.`, blanks: [[String(tr[2])]], explain: `√(${tr[0]}² + ${tr[1]}²) = ${tr[2]}.`, chk: { t: 'expr', truth: `sqrt(${tr[0]}**2+${tr[1]}**2)`, ans: String(tr[2]) }, tpl: 'pyth' }), { steps: 1 + d }); }] },
+4: { q: [d => Object.assign(TS.qcm({ prompt: 'Le volume d\'un cône de rayon r et de hauteur h est :', good: 'π r² h / 3', bad: ['π r² h', '2π r h', '4π r³ / 3'], explain: 'Pyramide ou cône : aire de la base × hauteur, divisée par 3.', tpl: 'cone' }), { steps: 1 + d }),
+       d => { const n = rint(4, 8); return Object.assign(TS.qcm({ prompt: `${n} poteaux de diamètre 0,30 m et de hauteur 2,80 m. Volume de béton (au centième)&nbsp;:`, good: `${TS.fix(n * Math.PI * 0.0225 * 2.8, 2)} m³`, bad: [`${TS.fix(n * Math.PI * 0.09 * 2.8, 2)} m³`, `${TS.fix(n * 2 * Math.PI * 0.15 * 2.8, 2)} m³`, `${TS.fix(Math.PI * 0.0225 * 2.8, 2)} m³`], explain: 'Rayon 0,15 m (moitié du diamètre) : n × π × 0,15² × 2,8.', tpl: 'poteaux' }), { steps: 3 + d }); }],
+   t: [d => { const L = rint(4, 10), l = rint(3, 6), e = pick([0.15, 0.2]); const V = L * l * e; return Object.assign(TS.trous({ prompt: `Une dalle de ${L} m × ${l} m et de ${e * 100} cm d'épaisseur contient {0} m³ de béton.`, blanks: [nb(V, 3)], explain: `${L} × ${l} × ${num(e)} = ${num(V)}.`, chk: { t: 'expr', truth: `${L}*${l}*${e}`, ans: String(+V.toFixed(6)) }, tpl: 'dalle' }), { steps: 1 + d }); }] },
+5: { q: [d => { const E = pick([50, 100, 200]), lp = pick([4, 6, 8]); return Object.assign(TS.qcm({ prompt: `Sur un plan au 1/${E}, un mur mesure ${lp} cm. Sa longueur réelle est&nbsp;:`, good: `${num(lp * E / 100)} m`, bad: [`${num(lp * E)} m`, `${num(lp / E)} m`, `${num(lp * E / 1000)} m`], explain: `Longueur réelle = ${lp} × ${E} = ${lp * E} cm, puis conversion en mètres.`, tpl: 'echelle', chk: { t: 'expr', truth: `${lp}*${E}/100`, ans: String(lp * E / 100) } }), { steps: 2 + d }); }],
+   t: [d => { const E = pick([50, 100, 200]), r = pick([5, 8, 10]); return Object.assign(TS.trous({ prompt: `Pour dessiner au 1/${E} un mur de ${r} m, on trace un segment de {0} cm.`, blanks: [nb(r * 100 / E)], explain: `${r} m = ${r * 100} cm, puis ÷ ${E}.`, chk: { t: 'expr', truth: `${r}*100/${E}`, ans: String(r * 100 / E) }, tpl: 'echelle2' }), { steps: 2 + d }); }] },
+6: { q: [d => { const k = pick([2, 3]); return Object.assign(TS.qcm({ prompt: `Toutes les longueurs d'une cuve sont multipliées par ${k}. Son volume est multiplié par&nbsp;:`, good: `${k ** 3}`, bad: [`${k}`, `${k * k}`, `${3 * k}`].filter((x, i, a) => x !== String(k ** 3) && a.indexOf(x) === i), explain: 'Volumes × k³.', tpl: 'k3' }), { steps: 1 + d }); }],
+   t: [d => { const k = pick([2, 3, 0.5]); const A = pick([12, 20, 36]); return Object.assign(TS.trous({ prompt: `Dans un agrandissement ou une réduction de rapport ${num(k)}, une aire de ${A} m² devient {0} m².`, blanks: [nb(A * k * k)], explain: `Aires × k² = ${num(k * k)}.`, chk: { t: 'expr', truth: `${A}*(${k})**2`, ans: String(A * k * k) }, tpl: 'k2' }), { steps: 1 + d }); }] },
+7: { q: [d => { const S = pick(SECT); return Object.assign(TS.qcm({ prompt: S.q, good: S.ok, bad: S.bad, explain: S.why, tpl: 'section' }), { steps: 1 + d }); },
+       d => Object.assign(TS.qcm({ prompt: 'Pour repérer les marches d\'un escalier hélicoïdal, le repérage le plus adapté est :', good: 'cylindrique (r ; θ ; z)', bad: ['cartésien seul', 'sphérique (ρ ; θ ; φ)', 'polaire dans le plan'], explain: 'Distance à l\'axe, angle de rotation, hauteur.', tpl: 'repere' }), { steps: 2 + d })],
+   t: [d => { const R = pick([5, 13, 10]), dd = { 5: 3, 13: 5, 10: 6 }[R]; const r = Math.sqrt(R * R - dd * dd); return Object.assign(TS.trous({ prompt: `Une sphère de rayon ${R} m est coupée par un plan à ${dd} m de son centre : la section est un cercle de rayon {0} m.`, blanks: [[String(r)]], explain: `√(${R}² − ${dd}²) = ${r}.`, chk: { t: 'expr', truth: `sqrt(${R}**2-${dd}**2)`, ans: String(r) }, tpl: 'sphere' }), { steps: 2 + d }); }] }
+};
+const BANK = [1, 2, 3, 4, 5, 6, 7].map(l => FQ[l]);
+const FINALS = { bronze: () => TS.compose(BANK, 0), argent: () => TS.compose(BANK, 1), or: () => TS.compose(BANK, 2) };
+
+TS.run({ slug: 'le-metreur', title: 'Le Métreur', chapter: 'BTS MEC 1 · Configurations géométriques', music: 'aventure', scene: SC, finals: FINALS, levels: [
+  { t: 'Surfaces et contours', n: 4, gen: q1, rule: '<p>Rectangle : aire L × ℓ, périmètre 2 × (L + ℓ). Triangle : (base × hauteur) / 2. Trapèze : (B + b) × h / 2. Disque : π r² (périmètre 2πr). On convertit toutes les longueurs dans la même unité avant de calculer.</p>' },
+  { t: 'Murs à peindre', n: 4, gen: q2, rule: '<p>Surface brute des murs = périmètre × hauteur. On déduit les ouvertures (portes, fenêtres) : largeur × hauteur de chacune. Pour une commande, on arrondit par excès.</p>' },
+  { t: 'Chevrons et équerrage', n: 4, gen: q3, rule: '<p>Pente p = dénivelé / distance horizontale (en %). Dénivelé h = p × d ; rampant ℓ = √(d² + h²) (Pythagore). Réciproque : si a² + b² = c², le triangle est rectangle.</p>' },
+  { t: 'Béton et volumes', n: 4, gen: q4, rule: '<p>Pavé : L × ℓ × e. Cylindre : π r² h (r = d / 2). Cône et pyramide : (aire de la base × h) / 3. 1 m³ = 1 000 L.</p>' },
+  { t: 'Échelles', n: 4, gen: q5, rule: '<p>Au 1/n, 1 cm sur le plan représente n cm en réalité : longueur réelle = longueur sur le plan × n, puis on convertit (100 cm = 1 m). Pour dessiner : on convertit en cm puis on divise par n.</p>' },
+  { t: 'Agrandir, réduire', n: 3, gen: q6, rule: '<p>Dans un agrandissement ou une réduction de rapport k : longueurs × k, aires × k², volumes × k³ ; les angles sont conservés.</p>' },
+  { t: 'Sections et repérage', n: 4, gen: q7, rule: '<p>Cylindre : plan perpendiculaire à l\'axe → disque ; parallèle à l\'axe → rectangle. Pyramide, cône : plan parallèle à la base → réduction de la base. Sphère : cercle de rayon √(R² − d²). Polaires : x = r cos θ, y = r sin θ.</p>' }] });
+
+</script>
+<!-- PLATINE:debut -->
+<script>
+/* Sigma Arcade · épreuve Platine (après l’Or, ouverte à tous) : raisonnement et démonstration — le-metreur */
+(function(){'use strict';
+if(!window.SigmaKit||!SigmaKit.addFinal)return;
+{const st=document.createElement('style');st.textContent='.sk-pq .m,.sk-pt .m,.sk-fb .m{white-space:nowrap}';document.head.appendChild(st)}
+/* ===== Sigma Arcade · épreuve Platine (raisonnement et démonstration) — bibliothèque commune =====
+   Inséré par /home/claude/conf/out/platine/src/build.py entre les marqueurs PLATINE ; ne pas éditer dans le jeu. */
+const ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const nz=(a,b)=>{let v;do{v=ri(a,b)}while(v===0);return v};
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const sh=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const gcd=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b]}return a};
+const M=n=>n<0?'−'+fx(-n):fx(n);                       // nombre : −3 ; 2,5
+const P=n=>n<0?'('+M(n)+')':M(n);                      // après un signe : (−3)
+const fx=n=>{const s=String(Math.round(n*1e9)/1e9);return s.replace('.',',')};
+const AP=(v,d)=>Math.abs(v*10**d-Math.round(v*10**d))<1e-9?'=':'≈';   // « = » si la valeur arrondie est exacte
+const V=s=>`<i>${s}</i>`;
+const N=s=>`<span class="m">${s}</span>`;              // écriture insécable
+const S=n=>n<0?' − '+fx(-n):' + '+fx(n);                // terme suivant : « + 3 » ou « − 3 »
+// fraction réduite p/q (q ≠ 0) en texte : 3/4, −2/5, 2
+function F(p,q){if(q<0){p=-p;q=-q}const g=gcd(p,q)||1;p/=g;q/=g;return q===1?M(p):(p<0?'−':'')+Math.abs(p)+'/'+q}
+// monôme c·x^k dans une somme ; premier terme sans « + »
+function term(c,x,k,first){if(c===0)return'';const a=Math.abs(c),neg=c<0;
+  const body=k===0?fx(a):(a===1?'':fx(a))+x+(k===1?'':k===2?'²':k===3?'³':'^'+k);
+  return first?(neg?'−':'')+body:(neg?' − ':' + ')+body}
+// polynôme à partir de [[c,k],…] (dans l'ordre d'écriture), variable en italique
+function poly(cs,x){x=x||V('x');let s='',f=true;for(const [c,k] of cs){if(c===0)continue;s+=term(c,x,k,f);f=false}return s||'0'}
+const lin=(a,b,x)=>poly([[a,1],[b,0]],x);              // ax + b
+// sympy : nombre en écriture Python
+const Y=n=>'('+n+')';
+// leurres fractionnaires : fractions distinctes de p/q (au moins 2), complétées par (p ± 1)/q
+function LF(p,q,c){const ok=F(p,q),o=[];for(const [a,b] of c.concat([[p+1,q],[p-1,q],[p+2,q],[p,q+1]]))if(b!==0&&F(a,b)!==ok&&!o.includes(F(a,b)))o.push(F(a,b));return o.slice(0,Math.max(2,c.length))}
+// leurres numériques : valeurs distinctes de v (au moins k), complétées par v ± 1, v ± 2…
+function LN(v,c,k,ex){k=k||2;ex=ex||[];const o=[];for(const z of c.concat([v+1,v-1,v+2,v-2,v+3,v-3,v+4]))if(z!==v&&!o.includes(z)&&!ex.includes(z)&&Number.isFinite(z))o.push(z);return o.slice(0,Math.max(k,c.filter(z=>z!==v).length)).map(M)}
+const tx=s=>String(s).replace(/<[^>]+>/g,'');                 // texte brut (listes déroulantes)
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+
+/* ---------- constructeurs de questions (format du kit) ---------- */
+const QK={
+  demo:o=>({type:'demo',tag:'Démonstration à compléter',title:o.title,consigne:o.consigne||'Compléter la démonstration : choisir la bonne réponse dans chaque case.',
+    prompt:o.html,blanks:o.blanks.map(b=>({ok:tx(b[0]),bad:b[1].map(tx)})),explain:o.explain,chk:o.chk||[]}),
+  ordre:o=>({type:'ordre',tag:'Étapes à remettre dans l’ordre',title:o.title,consigne:o.consigne||'Remettre les étapes du raisonnement dans l’ordre.',
+    prompt:o.prompt||'',steps:o.steps,explain:o.explain,chk:o.chk||[]}),
+  faute:o=>({type:'faute',tag:'Trouver l’étape fausse',title:o.title,consigne:o.consigne||'Ce raisonnement contient une seule étape fausse. Trouver la ligne fausse, puis expliquer pourquoi.',
+    prompt:o.prompt||'',lines:o.lines,wrong:o.wrong,reasons:[o.why].concat(o.bad),explain:o.explain,chk:o.chk||[]}),
+  vf:o=>{const c=sh(o.choices.map(x=>({t:x[0],ok:!!x[1]})));
+    return{type:'qcm',tag:'Vrai ou faux ?',title:o.title,consigne:o.consigne||'Choisir la réponse correctement justifiée.',prompt:o.prompt,
+      choices:c.map(x=>x.t),answer:c.findIndex(x=>x.ok),explain:o.explain,chk:o.chk||[]}},
+  tpj:o=>({type:'qcm',fixed:true,tag:'Toujours, parfois ou jamais ?',title:o.title,consigne:o.consigne||'Choisir la bonne réponse.',prompt:o.prompt,
+    choices:['Toujours','Parfois','Jamais'],answer:['toujours','parfois','jamais'].indexOf(o.ans),explain:o.explain,chk:o.chk||[]}),
+  prop:o=>{const c=sh([{t:o.ok,ok:1}].concat(o.bad.map(t=>({t,ok:0}))));
+    return{type:'qcm',tag:o.tag||'Quelle propriété justifie l’étape ?',title:o.title,consigne:o.consigne||'Choisir la propriété qui justifie ce passage.',prompt:o.prompt,
+      choices:c.map(x=>x.t),answer:c.findIndex(x=>x.ok),explain:o.explain,chk:o.chk||[]}}
+};
+/* ---------- tirage d'une épreuve : 10 questions, un gabarit au plus une fois ---------- */
+const PATTERN=['demo','qcm','faute','ordre','qcm','demo','faute','qcm','ordre','qcm'];
+function platine(){
+  const bag={};for(const k of ['demo','qcm','faute','ordre'])bag[k]=sh(BANK.filter(g=>g.k===k||(k==='qcm'&&['vf','tpj','prop'].includes(g.k))));
+  return PATTERN.map(k=>{const g=bag[k].pop();const q=QK[g.k](g.f());q.id=g.id;return q});
+}
+
+/* Le Métreur — BTS MEC 1re année, configurations géométriques : métrés, volumes, pentes, échelles, k, k², k³. */
+const BANK=[
+{id:'D1',k:'demo',f:()=>{const L=ri(5,9),l=ri(3,5),H=pick([2.5,2.7]);const P=2*(L+l),S=P*H;
+  return{title:`Surface brute des murs d'un local de ${L} m × ${l} m, hauteur ${fx(H)} m`,
+  html:`<ol><li>Le contour du local est 2 × (${L} + ${l}) = {0} m.</li><li>Les murs, mis bout à bout, forment un rectangle de longueur ce contour et de largeur la {1}.</li><li>Surface brute : {2} m².</li></ol>`,
+  blanks:[[fx(P),LN(P,[L+l,L*l])],['hauteur',['longueur','diagonale']],[fx(S),LN(Math.round(S*100)/100,[Math.round(L*l*H*100)/100,Math.round((L+l)*H*100)/100])]],
+  explain:`Surface brute = périmètre × hauteur ; on déduira ensuite les ouvertures.`,chk:[['eq',`2*(${L}+${l})`,`${P}`],['eq',`2*(${L}+${l})*${H*10}/10`,`${Math.round(S*10)}/10`]]}}},
+{id:'D2',k:'demo',f:()=>{const d=pick([3,4,5]),p=pick([30,40,75]);const h=d*p/100;
+  return{title:`Rampant d'une toiture de demi-portée ${d} m et de pente ${p} %`,
+  html:`<ol><li>Pente = dénivelé / distance horizontale, donc h = ${fx(p/100)} × ${d} = {0} m.</li><li>Le chevron est l'{1} du triangle rectangle de côtés ${d} m et h.</li><li>Par le théorème de {2}, ℓ = √(${d}² + h²).</li></ol>`,
+  blanks:[[fx(h),[fx(p*d),fx(d/p)]],['hypoténuse',['angle droit','médiane']],['Pythagore',['Thalès','Euclide']]],
+  explain:`Dénivelé et distance horizontale sont les côtés de l'angle droit.`,chk:[['eq',`${p}*${d}/100`,`${h}`]]}}},
+{id:'D3',k:'demo',f:()=>{const k=pick([2,3]);
+  return{title:`Agrandissement de rapport ${k} d'un cube d'arête a`,
+  html:`<ol><li>La nouvelle arête vaut {0} × a.</li><li>Aire d'une face : (${k}a)² = {1} × a².</li><li>Volume : (${k}a)³ = {2} × a³.</li></ol>`,
+  blanks:[[String(k),LN(k,[k*k,k**3])],[String(k*k),LN(k*k,[k,2*k,k*k+1])],[String(k**3),LN(k**3,[3*k,k*k,k**3+1])]],
+  explain:`Longueurs × k, aires × k², volumes × k³.`,chk:[['eq',`${k}**2`,`${k*k}`],['eq',`${k}**3`,`${k**3}`]]}}},
+{id:'F1',k:'faute',f:()=>{const L=ri(5,10),l=ri(3,6),e=pick([12,15,20]);
+  return{title:'Volume de béton d\'une dalle',prompt:`Dalle de ${L} m × ${l} m, épaisseur ${e} cm.`,
+  lines:[`V = L × ℓ × e.`,`V = ${L} × ${l} × ${e}.`,`V = ${L*l*e} m³.`],wrong:1,
+  why:`L'épaisseur doit être convertie en mètres : ${e} cm = ${fx(e/100)} m, donc V = ${fx(L*l*e/100)} m³.`,bad:['La formule d\'un pavé est L × ℓ × e / 3.','Il fallait additionner les trois dimensions.'],
+  explain:'On convertit toutes les longueurs dans la même unité avant de calculer.',chk:[['eq',`${L}*${l}*${e}/100`,`${L*l*e/100}`]]}}},
+{id:'F2',k:'faute',f:()=>{const r=ri(1,3),h=ri(3,6);
+  return{title:'Volume d\'un tas de sable conique',prompt:`Rayon ${r} m, hauteur ${h} m.`,
+  lines:[`Aire de la base : π × ${r}² = ${r*r}π m².`,`V = ${r*r}π × ${h} = ${r*r*h}π m³.`,`V ≈ ${fx(Math.round(r*r*h*Math.PI*100)/100)} m³.`],wrong:1,
+  why:`Pour un cône, on divise par 3 : V = ${r*r}π × ${h} / 3 = ${fx(r*r*h/3)}π m³.`,bad:['L\'aire de la base est 2π × r.','π vaut 3,14 exactement.'],
+  explain:'Pyramide et cône : (aire de la base × hauteur) / 3.',chk:[['eq',`pi*${r}**2*${h}/3`,`${r*r*h}*pi/3`]]}}},
+{id:'F3',k:'faute',f:()=>{const S=pick([41,52,63]);const p=S/12.5;
+  return{title:'Commande de peinture',prompt:`${S} m² ; 5 m² par litre (deux couches) ; pots de 2,5 L.`,
+  lines:[`Litres : ${S} / 5 = ${fx(S/5)} L.`,`Pots : ${fx(S/5)} / 2,5 = ${fx(Math.round(p*100)/100)}.`,`On commande ${Math.floor(p)} pots.`],wrong:2,
+  why:`On arrondit par excès : ${Math.ceil(p)} pots, sinon il manque de la peinture.`,bad:['Il fallait multiplier par 2,5.','Le rendement est de 10 m² par litre en deux couches.'],
+  explain:'Une quantité à commander s\'arrondit toujours par excès.',chk:[['eq',`ceiling(${S}/12.5)`,`${Math.ceil(p)}`]]}}},
+{id:'O1',k:'ordre',f:()=>({title:'Métré d\'une surface de murs à peindre',steps:['Relever les dimensions et les convertir dans la même unité.','Calculer le périmètre du local.','Multiplier par la hauteur : surface brute.','Déduire l\'aire de chaque ouverture.','Diviser par le rendement et arrondir la commande par excès.'],explain:'C\'est la démarche d\'un avant-métré.',chk:[]})},
+{id:'O2',k:'ordre',f:()=>({title:'Passer d\'une cote sur plan au 1/50 à la longueur réelle',steps:['Mesurer la longueur sur le plan (en cm).','Multiplier par 50 : longueur réelle en cm.','Convertir en mètres (diviser par 100).','Contrôler la vraisemblance (ordre de grandeur d\'un mur).'],explain:'Méthode générale : 1 cm sur le plan représente 50 cm.',chk:[]})},
+{id:'V1',k:'vf',f:()=>({title:'Vrai ou faux ?',prompt:'« Une pente de 100 % correspond à un angle de 90°. »',choices:[['Faux : tan α = 1, donc α = 45°.',1],['Vrai : 100 % est le maximum.',0],['Vrai : la rampe est verticale.',0]],explain:'Pente = tan α ; une rampe verticale aurait une pente infinie.',chk:[['eq','atan(1)*180/pi','45']]})},
+{id:'V2',k:'vf',f:()=>({title:'Vrai ou faux ?',prompt:'« Si on double toutes les dimensions d\'une cuve, on double son volume. »',choices:[['Faux : le volume est multiplié par 2³ = 8.',1],['Vrai : tout est multiplié par 2.',0],['Faux : il est multiplié par 4.',0]],explain:'Dans un agrandissement de rapport k, les volumes sont multipliés par k³ = 8 ici.',chk:[['eq','2**3','8']]})},
+{id:'P1',k:'tpj',f:()=>({title:'Toujours, parfois ou jamais ?',prompt:'Un plan parallèle à la base d\'une pyramide la coupe selon une réduction de la base :',ans:'toujours',explain:'Rapport k = distance au sommet / hauteur.',chk:[]})},
+{id:'R1',k:'prop',f:()=>{const w=pick([0,1,2]);const Rr=['Théorème de Pythagore','Réciproque du théorème de Pythagore','Effet d\'une réduction sur les aires (× k²)','Formule du volume d\'un cylindre'];
+  const pr=['Chevron : ℓ = √(4² + 1,5²).','Côtés 6, 8, 10 : 36 + 64 = 100, le triangle est rectangle.','Plan au 1/2 : une aire réelle de 48 m² devient 12 m² à l\'échelle de la maquette.'][w];
+  return{title:'Quelle propriété justifie cette étape ?',prompt:pr,ok:Rr[w],bad:Rr.filter((_,j)=>j!==w).slice(0,3),explain:Rr[w]+' : c\'est la propriété qui permet de passer de l\'énoncé au résultat.',chk:[]}}}
+];
+
+SigmaKit.addFinal('platine',platine,{n:PATTERN.length});
+window.__platine={bank:BANK,draw:platine};
+})();
+</script>
+<!-- PLATINE:fin -->
+</body>
+</html>

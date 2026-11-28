@@ -48,6 +48,12 @@ ds:
   pdf: bts-mec1-ch3-ds-02-sujet.pdf
 - num: 3
   pdf: bts-mec1-ch3-ds-03-sujet.pdf
+python:
+- titre: "Métrés, volumes de béton et toitures"
+  fichier: /assets/python/bts-mec1/ch3-metres-volumes.ipynb
+  module: /assets/python/bts-mec1/verif_bts_mec1_ch3.py
+  duree: "40 min"
+  contenu: "Aire d'un trapèze · Surface de murs (ouvertures déduites) · Poteaux cylindriques · Tronc de cône · Chevron et angle de pente"
 erreurs:
 - "Mélanger les unités : tout convertir dans la même unité avant de calculer (cm et m)"
 - "Oublier de déduire les ouvertures (portes, fenêtres) d'une surface de murs"

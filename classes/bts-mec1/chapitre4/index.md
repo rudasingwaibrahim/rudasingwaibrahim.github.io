@@ -57,5 +57,11 @@ erreurs:
 - "Produit scalaire : oublier le signe moins quand le projeté est de sens contraire"
 - "Oublier de régler la calculatrice en mode degré avant d'utiliser $\\cos^{-1}$"
 - "Produit vectoriel : changer l'ordre des vecteurs ($\\vec v \\wedge \\vec u = -\\vec u \\wedge \\vec v$) ou oublier de diviser par 2 pour l'aire d'un triangle"
+python:
+- titre: "Barycentre, produit scalaire et produit vectoriel"
+  fichier: /assets/python/bts-mec1/ch4-barycentre-produits.ipynb
+  module: /assets/python/bts-mec1/verif_bts_mec1_ch4.py
+  duree: "40 min"
+  contenu: "Barycentre de points pondérés · Centre de gravité d'un assemblage · Produit scalaire, travail · Produit vectoriel · Aire d'un triangle"
 ---
 {% include cours-cards.html %}

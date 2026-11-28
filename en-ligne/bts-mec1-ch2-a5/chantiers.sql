@@ -1,0 +1,23 @@
+-- Base « chantiers » du cours (BTS MEC 1, chapitre 2), recopiée de /assets/data/bts-mec1-ch2/chantiers.db
+CREATE TABLE commande(id_cmd INTEGER PRIMARY KEY, chantier TEXT, id_mat INTEGER REFERENCES materiau(id_mat), quantite REAL);
+INSERT INTO "commande" VALUES(1,'C1',2,12.0);
+INSERT INTO "commande" VALUES(2,'C1',3,850.0);
+INSERT INTO "commande" VALUES(3,'C2',4,6.0);
+INSERT INTO "commande" VALUES(4,'C2',6,10.0);
+INSERT INTO "commande" VALUES(5,'C1',7,140.0);
+INSERT INTO "commande" VALUES(6,'C3',8,95.0);
+INSERT INTO "commande" VALUES(7,'C3',1,40.0);
+CREATE TABLE fournisseur(id_fourn INTEGER PRIMARY KEY, nom TEXT, delai_jours INTEGER);
+INSERT INTO "fournisseur" VALUES(1,'BétonPlus',2);
+INSERT INTO "fournisseur" VALUES(2,'Bois et Cie',5);
+INSERT INTO "fournisseur" VALUES(3,'Quincaillerie Centrale',1);
+INSERT INTO "fournisseur" VALUES(4,'IsolTech',7);
+CREATE TABLE materiau(id_mat INTEGER PRIMARY KEY, designation TEXT, unite TEXT, prix_unitaire REAL, id_fourn INTEGER REFERENCES fournisseur(id_fourn));
+INSERT INTO "materiau" VALUES(1,'Ciment 35 kg','sac',9.8,1);
+INSERT INTO "materiau" VALUES(2,'Béton prêt à l''emploi','m3',118.0,1);
+INSERT INTO "materiau" VALUES(3,'Parpaing 20x20x50','u',1.45,1);
+INSERT INTO "materiau" VALUES(4,'Poutre chêne 4 m','u',86.0,2);
+INSERT INTO "materiau" VALUES(5,'Contreplaqué 18 mm','m2',24.5,2);
+INSERT INTO "materiau" VALUES(6,'Vis inox (boîte de 200)','boîte',12.9,3);
+INSERT INTO "materiau" VALUES(7,'Laine de verre 100 mm','m2',6.2,4);
+INSERT INTO "materiau" VALUES(8,'Panneau polyuréthane 80 mm','m2',19.9,4);

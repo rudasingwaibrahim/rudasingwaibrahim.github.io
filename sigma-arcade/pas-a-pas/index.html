@@ -1,0 +1,760 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pas à pas · Sigma Arcade</title>
+<meta name="description" content="BTS MEC 1re année, éléments d'algorithmique et de programmation : types, états mémoire, instruction conditionnelle, boucles for et while, listes, requêtes SQL sur une base de chantier. La machine exécute le programme ligne par ligne sous tes yeux.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/sigma-arcade/sigma-theme.css">
+<style>
+/* ===== Moteur commun « Terminale spé » (inliné dans chaque jeu) — mise en page Sigma Arcade ===== */
+:root{
+--ink:var(--sg-text);--mut:var(--sg-muted);--line:var(--sg-border-strong);--soft:var(--sg-border);
+--ac:var(--sg-accent);--acsoft:var(--sg-accent-soft);--on:var(--sg-on-accent);--ok:var(--sg-ok);--ko:var(--sg-coral);
+--gold:var(--sg-gold);--gold2:var(--sg-gold-bright);--solid:var(--sg-panel-solid);--raise:var(--sg-raise);--pos:var(--sg-pos);--neg:var(--sg-neg)}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{overflow-x:clip}
+body{margin:0;color:var(--ink);font:17px/1.55 var(--sg-font)}
+header{max-width:1320px;margin:auto;padding:18px max(3vw,16px) 4px}
+h1{font-size:clamp(32px,4vw,46px);font-weight:800;letter-spacing:-.01em;line-height:1.08;margin:2px 0 6px}
+header p{margin:0;color:var(--mut);max-width:74ch}
+.back{display:inline-flex;align-items:center;min-height:32px;margin:0 0 6px;font-weight:600;text-decoration:none;border-bottom:2px solid var(--ac)}
+button{font-family:var(--sg-font)}
+button:focus-visible,input:focus-visible,summary:focus-visible,.stage:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
+.lv{max-width:1320px;margin:10px auto 0;padding:0 max(3vw,16px);display:flex;flex-wrap:wrap;gap:7px;align-items:center}
+.lv button{min-height:44px;padding:0 12px;border-radius:999px;border:1.5px solid var(--line);background:transparent;color:var(--ink);font:600 15px var(--sg-font);cursor:pointer;transition:background .15s,border-color .15s}
+.lv button:hover{background:var(--sg-hover);border-color:var(--ac)}
+.lv button[aria-pressed=true]{background:var(--ac);color:var(--on);border-color:var(--ac);box-shadow:0 6px 20px -10px var(--sg-glow)}
+.lv .ck{margin-left:6px;color:var(--gold2);letter-spacing:-1px}
+.lv button[aria-pressed=true] .ck{color:#3b2c00}
+.lv .sp{flex:1}
+.lv .tool{border-style:dashed;font-size:14px;padding:0 11px}
+.lv .tool[aria-pressed=true]{background:var(--acsoft);color:var(--ink);border-color:var(--ac);box-shadow:none}
+.app{max-width:1320px;margin:auto;padding:14px max(3vw,16px) 48px;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(330px,1fr);gap:clamp(18px,2.4vw,32px);align-items:start}
+.scol{position:sticky;top:10px}
+.stage{position:relative;aspect-ratio:1000/560;border-radius:16px;overflow:hidden;border:1px solid var(--soft);box-shadow:var(--sg-shadow-card);background:#040914;user-select:none;-webkit-user-select:none}
+.stage svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.stage svg text{font-family:var(--sg-font)}
+.badge{position:absolute;left:10px;top:10px;z-index:2;font:600 13px var(--sg-font);padding:3px 11px;border-radius:999px;background:rgba(4,9,20,.72);color:var(--mut);border:1px solid var(--soft);pointer-events:none;max-width:calc(100% - 20px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.badge:empty{display:none}
+.capt{margin-top:10px;min-height:54px;padding:10px 16px;border-radius:14px;background:linear-gradient(150deg,#10213d,#081224 75%);border:1px solid var(--soft);
+  font:700 clamp(18px,1.9vw,23px)/1.35 var(--sg-font);text-align:center;font-variant-numeric:tabular-nums;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:0 .45em}
+.capt .k{color:var(--gold2)}.capt .b{color:#9fb4ff}.capt .p{color:var(--pos)}.capt .n{color:var(--neg)}.capt .g{color:var(--ok)}.capt .m{color:var(--mut);font-weight:600}.capt .r{color:var(--ko)}
+.legend{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 16px;margin:8px 0 0;font-size:14px;color:var(--mut)}
+.legend i{display:inline-block;width:18px;height:4px;border-radius:2px;margin-right:6px;vertical-align:4px}
+.panel{background:var(--sg-panel);border:1px solid var(--soft);box-shadow:var(--sg-shadow-card);border-radius:16px;padding:20px clamp(16px,2.2vw,26px)}
+.chap{font-size:13px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:#aebfff}
+.panel h2{font-size:24px;line-height:1.2;margin:2px 0 10px}
+.cours{margin:0 0 14px;border:1px solid var(--soft);border-radius:12px;background:rgba(255,255,255,.025)}
+.cours summary{cursor:pointer;min-height:44px;display:flex;align-items:center;padding:0 14px;font-weight:600;color:var(--mut);list-style:none}
+.cours summary::-webkit-details-marker{display:none}
+.cours summary::before{content:"▸";margin-right:8px;transition:transform .2s}
+.cours[open] summary::before{transform:rotate(90deg)}
+.cours .rule{padding:0 14px 12px;border-left:4px solid var(--gold);margin:0 14px 12px;font-size:16px}
+.cours .rule p{margin:6px 0}
+.qhead{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px}
+.dots{display:flex;gap:6px;flex-wrap:wrap}
+.dot{width:14px;height:14px;border-radius:50%;background:var(--line)}
+.dot.c{background:var(--ac);box-shadow:0 0 0 3px var(--acsoft)}.dot.g{background:var(--ok)}.dot.r{background:var(--ko)}
+.qn{font-size:14px;color:var(--mut);font-variant-numeric:tabular-nums}
+.prompt{font-size:18px;line-height:1.55;margin:0 0 12px}
+.prompt b{color:var(--gold2)}
+.part{margin:12px 0 0;padding-top:12px;border-top:1px solid var(--soft)}
+.part:first-child{border-top:0;padding-top:0;margin-top:0}
+.part.done{opacity:.78}
+.ask{font-weight:600;margin:0 0 10px}
+.btn{min-height:48px;padding:0 20px;border-radius:12px;border:1.5px solid var(--line);background:var(--raise);color:var(--ink);font:600 16px var(--sg-font);cursor:pointer;transition:background .15s,border-color .15s,transform .1s}
+.btn:hover:not(:disabled){border-color:var(--ac);background:#18305a}.btn:active:not(:disabled){transform:translateY(1px)}
+.btn.or{background:var(--ac);color:var(--on);border-color:var(--ac);box-shadow:0 6px 20px -8px var(--sg-glow)}.btn.or:hover:not(:disabled){background:#86a2ff;border-color:#86a2ff}
+.btn.gh{background:transparent}.btn.gh:hover:not(:disabled){background:var(--sg-hover)}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.btns{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px}
+.opts{display:grid;gap:10px}
+.opts.g2{grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr))}
+.opt{min-height:52px;padding:10px 16px;border-radius:12px;border:1.5px solid var(--line);background:var(--solid);color:var(--ink);font:600 17px/1.45 var(--sg-font);text-align:left;cursor:pointer;transition:border-color .15s,background .15s;font-variant-numeric:tabular-nums}
+.opt:hover:not(:disabled){border-color:var(--ac);background:rgba(108,142,255,.1)}
+.opt.ok{border-color:var(--ok);background:rgba(95,210,124,.14)}.opt.ko{border-color:var(--ko);background:rgba(255,107,107,.1);opacity:.75}
+.opt.rv{border-color:var(--gold);background:rgba(200,168,75,.12)}
+.opt:disabled{cursor:default}
+.fill{font:700 clamp(19px,2.2vw,22px)/2.2 var(--sg-font);font-variant-numeric:tabular-nums}
+.in{width:4.6em;height:46px;margin:0 3px;padding:0 6px;font:700 20px var(--sg-font);text-align:center;border:1.5px solid var(--line);border-bottom:3px solid var(--ac);border-radius:10px;background:var(--solid);color:var(--ink);vertical-align:middle}
+.in.w{width:6.4em}
+.in.ok{border-color:var(--ok);color:var(--ok)}.in.ko{border-color:var(--ko);color:var(--ko)}.in.rv{border-color:var(--gold);color:var(--gold2)}
+.in:disabled{opacity:1}
+.sl{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.sl input[type=range]{flex:1 1 220px;height:44px;accent-color:var(--ac);cursor:pointer}
+.sl output{font:700 20px var(--sg-font);font-variant-numeric:tabular-nums;min-width:6em;color:var(--gold2)}
+.hint{color:var(--mut);font-size:15px;margin:8px 0 0}
+.v{font-style:italic}
+.nw{white-space:nowrap}
+sup,sub{font-size:.7em;line-height:0}
+.fr{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;margin:0 .12em;line-height:1.15;font-size:.95em}
+.fr>span{padding:0 .22em}
+.fr>span:first-child{border-bottom:2px solid currentColor}
+.ov{text-decoration:overline}
+.vec{display:inline-block;position:relative;padding-top:.18em}
+.vec::before{content:"";position:absolute;left:.05em;right:.05em;top:.05em;border-top:1.6px solid currentColor}
+.vec::after{content:"";position:absolute;right:0;top:-.12em;border:.2em solid transparent;border-left:.32em solid currentColor;border-right:0}
+.tbw{overflow-x:auto;margin:4px 0 10px;-webkit-overflow-scrolling:touch}
+.tb{border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:17px}
+.tb th,.tb td{padding:5px 11px;border:1px solid var(--soft);text-align:center;white-space:nowrap}
+.tb th{font-weight:700;color:#aebfff;background:rgba(108,142,255,.08)}
+.sk-q .tb{font-size:17px;margin:6px 0}
+.code{margin:4px 0 12px;border-radius:14px;background:linear-gradient(160deg,#0c1426,#070d1b);border:1px solid rgba(127,178,255,.25);padding:12px 14px;font:500 15px/1.6 var(--sg-mono);color:#dbe6ff;overflow-x:auto;white-space:pre}
+.fb{display:flex;gap:12px;align-items:flex-start;margin-top:14px;padding:12px 14px;border-radius:12px;background:rgba(255,107,107,.07);border-left:4px solid var(--ko)}
+.fb.good{background:rgba(95,210,124,.08);border-left-color:var(--ok)}
+.fb.rv{background:rgba(200,168,75,.09);border-left-color:var(--gold)}
+.fb .mk svg{width:52px;height:52px;flex:none}
+.fb b.t{display:block;font-size:18px}
+.fb p{margin:2px 0 0}
+.mk{display:inline-flex;flex:none}
+.fb>div{min-width:0;flex:1}
+@keyframes pop{from{transform:scale(.6);opacity:0}to{transform:none;opacity:1}}
+@media (max-width:860px){
+  .app{grid-template-columns:minmax(0,1fr);padding-top:8px}
+  .scol{top:0;z-index:6;margin:0 calc(-1 * max(3vw,16px));padding:6px max(3vw,16px) 8px;background:#060d1a;border-bottom:1px solid var(--soft)}
+  .stage{max-height:36svh;margin:auto}
+  .capt{margin-top:6px;min-height:40px;padding:5px 10px;font-size:16px;border-radius:10px}
+  .legend{display:none}
+}
+@media (max-width:700px){header{padding-top:62px}}
+@media (max-width:520px){
+  .badge{display:none}
+  .lv{gap:6px}.lv button{padding:0 11px;font-size:14px}
+  .panel{padding:16px 14px}
+  .panel h2{font-size:21px}
+  .prompt{font-size:17px}
+  .opt{font-size:16px;padding:10px 12px}
+  .tb{font-size:15.5px}.tb th,.tb td{padding:4px 8px}
+  .code{font-size:13.5px}
+}
+.chipch{max-width:1320px;margin:10px auto 0;padding:0 max(3vw,16px);color:var(--mut);font-size:15px}
+.chipch b{color:var(--gold2)}.chipch a{display:inline-flex;align-items:center;min-height:44px;margin-left:10px;color:var(--ink);font-weight:600;border-bottom:2px solid var(--ac);text-decoration:none}
+
+.sys{display:inline-flex;flex-direction:column;vertical-align:middle;padding:2px 8px 2px 10px;margin:2px 4px;border-left:2px solid currentColor;border-radius:10px 0 0 10px;line-height:1.35;font-size:.95em}
+.pc{font-family:ui-monospace,'SFMono-Regular',Menlo,Consolas,monospace;font-size:.92em;background:rgba(255,255,255,.07);border:1px solid rgba(200,215,255,.25);border-radius:6px;padding:1px 6px;white-space:pre-wrap;overflow-wrap:anywhere}
+.pl{margin:10px 0 0;padding:10px 12px;border-radius:10px;background:#071226;border:1px solid rgba(127,170,255,.35);font:600 15px/1.55 ui-monospace,'SFMono-Regular',Menlo,Consolas,monospace;color:#e6ecff;white-space:pre-wrap;overflow-wrap:anywhere}
+.pl .ln{display:inline-block;width:1.6em;color:#6f83b8;user-select:none}
+
+</style>
+</head>
+<body>
+<header>
+<a class="back" href="/sigma-arcade/">← Sigma Arcade</a>
+<h1>Pas à pas</h1>
+<p>Sur l'écran de chantier, le programme&nbsp;; à côté, la mémoire&nbsp;: une rangée de casiers étiquetés. Prévois ce que fait le programme&nbsp;; si tu as raison, la machine l'exécute pas à pas&nbsp;: la ligne courante s'allume et les casiers changent de valeur.</p>
+</header>
+<nav class="lv" id="lv" aria-label="Niveaux"></nav>
+<main class="app">
+<div class="scol" id="scol">
+  <div class="stage" id="stage" role="img" aria-label="Écran de programme à lignes numérotées, casiers de mémoire étiquetés par les noms de variables et console" tabindex="-1">
+    <svg id="scene" viewBox="0 0 1000 560" preserveAspectRatio="xMidYMid meet" aria-hidden="true"></svg>
+    <span class="badge" id="badge"></span>
+  </div>
+  <div class="capt" id="capt" aria-live="polite"></div>
+  <div class="legend" id="legend"><span><i style="background:#e8c766"></i>ligne exécutée, variable modifiée</span><span><i style="background:#7fe0c8"></i>affichage</span></div>
+</div>
+<section class="panel" id="panel">
+  <div class="chap" id="chap"></div>
+  <h2 id="lvt"></h2>
+  <details class="cours" id="cours"><summary>Le cours</summary><div class="rule" id="rule"></div></details>
+  <div class="qhead"><div class="dots" id="dots"></div><span class="qn" id="qn"></span></div>
+  <div id="q" aria-live="polite"></div>
+</section>
+</main>
+<script>window.SIGMA_MUSIC_STYLE='aventure'</script>
+<script src="/sigma-arcade/sigma-music.js"></script>
+<script src="/sigma-arcade/sigma-kit.js"></script>
+<script>
+/* ===== Moteur commun des jeux Sigma Arcade « Terminale spé » (inliné dans chaque jeu) =====
+   TS.run(GAME) avec GAME = {slug,title,chapter,music,levels:[{t,rule,n,gen(i)}],scene:{init(svg),reset(lv)},finals:{bronze,argent,or}}
+   Une question : {prompt, setup?, cap0?, parts:[part…]}. Parties :
+     {k:'choice', ask, opts:[{h, ok, why}], g2?, sol?, onOk?, chk?}
+     {k:'fill', ask, tpl:'… {0} …', blanks:[{a:[réponses], w?}], why?:(vals)=>html, sol?, onOk?, chk?}
+     {k:'slide', ask, min, max, step, v0, fmt(v), on(v), ok(v), target, why?(v), sol?, onOk?}
+   Deuxième erreur : la réponse est donnée (jamais d'échec), la question n'est pas comptée « du premier coup ». */
+(function () {
+'use strict';
+const $ = (s, r = document) => r.querySelector(s);
+const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const TS = window.TS = { speed: 1 };
+const sleep = TS.sleep = ms => new Promise(r => setTimeout(r, RM ? Math.min(ms, 20) : ms * TS.speed));
+TS.tween = (ms, fn, ease) => {
+  ease = ease || (e => e < .5 ? 2 * e * e : 1 - Math.pow(-2 * e + 2, 2) / 2);
+  if (RM || TS.speed < .05) { fn(1); return Promise.resolve(); }
+  ms *= TS.speed;
+  return new Promise(res => { const t0 = performance.now(); function f(t) { const k = Math.min(1, (t - t0) / ms); fn(ease(k)); if (k < 1) requestAnimationFrame(f); else res(); } requestAnimationFrame(f); });
+};
+/* ---------- hasard ---------- */
+const rint = TS.rint = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+const pick = TS.pick = a => a[Math.floor(Math.random() * a.length)];
+const shuffle = TS.shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+TS.nz = (a, b) => { let v; do v = rint(a, b); while (v === 0); return v; };
+const gcd = TS.gcd = (a, b) => { a = Math.abs(a); b = Math.abs(b); while (b) [a, b] = [b, a % b]; return a || 1; };
+/* ---------- écritures françaises ---------- */
+const M = '−', NB = ' ';
+TS.M = M; TS.NB = NB;
+TS.num = (x, dec) => {   // nombre → « −3,25 »
+  if (dec !== undefined) x = Math.round(x * Math.pow(10, dec)) / Math.pow(10, dec);
+  if (Object.is(x, -0)) x = 0;
+  let s = String(Math.abs(x));
+  if (/e/.test(s)) s = Math.abs(x).toFixed(12).replace(/0+$/, '').replace(/\.$/, '');
+  if (dec !== undefined && dec > 0 && s.indexOf('.') < 0 && false) s += '';
+  const [i, d] = s.split('.');
+  const ii = i.length > 4 ? i.replace(/\B(?=(\d{3})+(?!\d))/g, ' ') : i;
+  return (x < 0 ? M : '') + ii + (d ? ',' + d : '');
+};
+TS.fix = (x, dec) => {   // arrondi affiché avec exactement dec décimales
+  const r = Math.round(x * Math.pow(10, dec)) / Math.pow(10, dec);
+  let s = Math.abs(r).toFixed(dec).replace('.', ',');
+  return (r < 0 && Number(s.replace(',', '.')) !== 0 ? M : '') + s;
+};
+TS.Q = (n, d = 1) => { if (d < 0) { n = -n; d = -d; } const g = gcd(n, d); return { n: n / g, d: d / g }; };
+TS.frac = (a, b) => `<span class="fr"><span>${a}</span><span>${b}</span></span>`;
+TS.fq = (n, d = 1, o = {}) => {   // fraction réduite en HTML (signe devant)
+  const q = TS.Q(n, d);
+  if (q.d === 1) return TS.num(q.n);
+  return (q.n < 0 ? M : '') + TS.frac(Math.abs(q.n), q.d);
+};
+TS.ft = (n, d = 1) => { const q = TS.Q(n, d); return q.d === 1 ? TS.num(q.n) : TS.num(q.n) + '/' + q.d; };   // fraction en ligne « −3/4 »
+TS.fs = (n, d = 1) => { const q = TS.Q(n, d); return q.d === 1 ? String(q.n) : '(' + q.n + ')/(' + q.d + ')'; }; // fraction sympy
+TS.v = s => `<span class="v">${s}</span>`;
+TS.sup = s => `<sup>${s}</sup>`;
+TS.vec = s => `<span class="vec">${s}</span>`;
+/* polynôme / combinaison linéaire : terms = [[coef, 'x²'], [coef, 'x'], [coef, '']] → « 3x² − x + 2 » */
+TS.lin = (terms, o = {}) => {
+  let out = '';
+  for (const [c0, m] of terms) {
+    let c = c0; if (c === 0) continue;
+    const neg = c < 0, a = Math.abs(c);
+    let body = m === '' ? TS.num(a) : (a === 1 ? '' : TS.num(a)) + m;
+    if (!out) out = (neg ? M : '') + body; else out += (neg ? ' ' + M + ' ' : ' + ') + body;
+  }
+  return out || '0';
+};
+/* ---------- sons (bruitages) ---------- */
+let AC = null;
+const sfxOn = () => { try { return localStorage.getItem('sigma-fanfare') !== '0'; } catch (e) { return true; } };
+TS.sfx = type => {
+  if (!sfxOn()) return;
+  try {
+    AC = AC || new (window.AudioContext || window.webkitAudioContext)();
+    const notes = { ok: [[660, 0], [880, .09]], ko: [[220, 0], [180, .1]], tick: [[1200, 0]], whoosh: [[300, 0], [520, .06], [760, .12]], ding: [[988, 0], [1318, .08]] }[type] || [[600, 0]];
+    for (const [f, t] of notes) {
+      const o = AC.createOscillator(), g = AC.createGain(), t0 = AC.currentTime + t;
+      o.type = type === 'ko' ? 'triangle' : 'sine'; o.frequency.value = f;
+      g.gain.setValueAtTime(.0001, t0); g.gain.exponentialRampToValueAtTime(type === 'tick' ? .04 : .09, t0 + .015); g.gain.exponentialRampToValueAtTime(.0001, t0 + .22);
+      o.connect(g).connect(AC.destination); o.start(t0); o.stop(t0 + .25);
+    }
+  } catch (e) {}
+};
+/* ---------- épreuves finales ---------- */
+const strip = h => String(h).replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
+TS.qcm = (o) => {   // {prompt, good, bad:[…], explain, chk, tpl}
+  const all = [o.good].concat(o.bad);
+  const keys = all.map(h => strip(h).toLowerCase());
+  if (new Set(keys).size !== keys.length) throw new Error('choix en double : ' + keys.join(' | '));
+  const idx = shuffle(all.map((_, i) => i));
+  const q = { type: 'qcm', prompt: o.prompt, choices: idx.map(i => all[i]), answer: idx.indexOf(0), explain: o.explain, tpl: o.tpl || '' };
+  if (o.chk) { q.chk = Object.assign({}, o.chk); if (o.chk.vals) q.chk.vals = idx.map(i => o.chk.vals[i]); }
+  return q;
+};
+TS.trous = (o) => {   // {prompt, blanks:[[réponses…]…], explain, chk, braces}
+  const q = { type: 'trous', prompt: o.prompt, blanks: o.blanks.map(a => ({ answers: a, size: o.size || Math.max(3, Math.max(...a.map(s => String(s).length)) + 1) })), explain: o.explain, tpl: o.tpl || '' };
+  if (o.braces) q.braces = true;
+  if (o.chk) q.chk = o.chk;
+  return q;
+};
+/* bank[L-1] = {q:[gen(d)…], t:[gen(d)…]} ; d = 0 (Bronze), 1 (Argent), 2 (Or) → 10 questions : 6 QCM + 4 trous, tous niveaux */
+TS.compose = (bank, d) => {
+  for (let att = 0; att < 60; att++) {
+    try {
+      const L = shuffle(bank.map((_, i) => i + 1));
+      const tL = L.slice(0, 4), qL = L.slice(4);
+      while (qL.length < 6) qL.push(pick(bank.map((_, i) => i + 1)));
+      const out = [], seen = new Set();
+      const mk = (lv, kind) => {
+        for (let k = 0; k < 30; k++) {
+          const g = pick(bank[lv - 1][kind]); const q = g(d); q.level = lv;
+          const key = strip(q.prompt);
+          if (seen.has(key)) continue; seen.add(key); return q;
+        }
+        throw new Error('doublons');
+      };
+      tL.forEach(lv => out.push(mk(lv, 't')));
+      qL.forEach(lv => out.push(mk(lv, 'q')));
+      return shuffle(out);
+    } catch (e) { if (att === 59) throw e; }
+  }
+};
+/* ---------- moteur de jeu ---------- */
+const G = TS.G = { lv: 1, qi: 0, qs: [], res: [], pi: 0, tries: 0, busy: false, first: true, game: null };
+let GAME = null;
+const kitNorm = s => String(s).toLowerCase().replace(/\s+/g, '').replace(/[−–—]/g, '-').replace(/,/g, '.').replace(/[×*·]/g, 'x').replace(/^\+/, '');
+TS.cap = h => { $('#capt').innerHTML = h || ''; };
+TS.badge = h => { $('#badge').innerHTML = h || ''; };
+function stars(lv) { try { const g = SigmaKit.passport().games[GAME.slug]; const n = g && g.levels && g.levels[lv] || 0; return n ? '★'.repeat(n) : ''; } catch (e) { return ''; } }
+function lvBar() {
+  const nav = $('#lv'); nav.innerHTML = '';
+  GAME.levels.forEach((L, i) => {
+    if (GAME.only && !GAME.only.includes(i + 1)) return;
+    const b = document.createElement('button'); b.type = 'button'; b.dataset.lv = i + 1;
+    b.setAttribute('aria-pressed', String(G.lv === i + 1));
+    const s = stars(i + 1);
+    b.innerHTML = `${i + 1}. ${L.t}${s ? `<span class="ck" aria-label="${s.length} étoile${s.length > 1 ? 's' : ''}">${s}</span>` : ''}`;
+    b.onclick = () => { if (!G.busy) start(i + 1); };
+    nav.appendChild(b);
+  });
+  const sp = document.createElement('span'); sp.className = 'sp'; nav.appendChild(sp);
+  const t = document.createElement('button'); t.type = 'button'; t.className = 'tool'; t.id = 'sfx';
+  const lab = () => { const on = sfxOn(); t.setAttribute('aria-pressed', String(on)); t.textContent = '♪ Bruitages : ' + (on ? 'oui' : 'non'); };
+  t.onclick = () => { try { localStorage.setItem('sigma-fanfare', sfxOn() ? '0' : '1'); } catch (e) {} lab(); };
+  lab(); nav.appendChild(t);
+}
+function dots() {
+  $('#dots').innerHTML = G.qs.map((_, i) => `<span class="dot${i === G.qi ? ' c' : G.res[i] === true ? ' g' : G.res[i] === false ? ' r' : ''}"></span>`).join('');
+  $('#qn').textContent = `Question ${G.qi + 1} sur ${G.qs.length}`;
+}
+async function start(lv) {
+  G.lv = lv; G.qi = 0; G.res = []; G.busy = false;
+  const L = GAME.levels[lv - 1];
+  G.qs = Array.from({ length: L.n || 5 }, () => null);
+  $('#chap').textContent = `${GAME.chapter} · Niveau ${lv} sur ${GAME.levels.length}`;
+  $('#lvt').textContent = `Niveau ${lv} · ${L.t}`;
+  $('#rule').innerHTML = L.rule;
+  $('#cours').open = !GAME.coursClosed && !!(window.innerWidth > 860 && !stars(lv));
+  lvBar();
+  if (GAME.scene.reset) GAME.scene.reset(lv);
+  await showQ();
+}
+TS.start = start;
+async function showQ() {
+  const L = GAME.levels[G.lv - 1];
+  const q = G.qs[G.qi] = L.gen(G.qi);
+  G.pi = 0; G.first = true; G.busy = true;
+  dots();
+  const box = $('#q');
+  box.innerHTML = `<p class="prompt">${q.prompt}</p><div id="parts"></div>`;
+  if (GAME.scene.reset) GAME.scene.reset(G.lv);
+  TS.badge(q.badge || ''); TS.cap(q.cap0 || '');
+  try { if (q.setup) await q.setup(); } catch (e) { console.error(e); } finally { G.busy = false; }
+  showPart();
+}
+function fb(part, kind, html) {
+  const el = part._el.querySelector('.fb') || part._el.appendChild(document.createElement('div'));
+  el.className = 'fb' + (kind === 'ok' ? ' good' : kind === 'rv' ? ' rv' : '');
+  const mood = kind === 'ok' ? 'joie' : 'pense';
+  const t = kind === 'ok' ? 'Exact !' : kind === 'rv' ? 'Voici la réponse.' : 'Pas tout à fait…';
+  el.innerHTML = `<span class="mk">${SigmaKit.maki(mood)}</span><div><b class="t">${t}</b><p>${html || ''}</p></div>`;
+  /* encouragements (module commun, via le kit) : une phrase par réponse, sous le message ;
+     réponse donnée après deux essais : renvoi vers la correction */
+  try { if (SigmaKit.encourage) SigmaKit.encourage(kind === 'ok', kind === 'ok' ? { after: el } : { after: el, hint: kind === 'rv' ? 'correction' : 'conseil' }); } catch (e) { }
+}
+function showPart() {
+  const q = G.qs[G.qi], part = q.parts[G.pi];
+  G.tries = 0;
+  const el = document.createElement('div'); el.className = 'part'; part._el = el;
+  $('#parts').appendChild(el);
+  if (part.ask) el.insertAdjacentHTML('beforeend', `<p class="ask">${part.ask}</p>`);
+  if (part.k === 'choice') {
+    const box = document.createElement('div'); box.className = 'opts' + (part.g2 ? ' g2' : '');
+    part.opts.forEach((o, k) => {
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'opt'; b.dataset.k = k; b.innerHTML = o.h;
+      b.onclick = () => answerChoice(part, k); box.appendChild(b);
+    });
+    el.appendChild(box);
+  } else if (part.k === 'fill') {
+    let i = 0;
+    const h = part.tpl.replace(/\{(\d+)\}/g, (_, n) => `<input class="in${part.blanks[+n].w ? ' w' : ''}" data-b="${n}" autocomplete="off" autocapitalize="off" spellcheck="false" inputmode="${part.blanks[+n].txt ? 'text' : 'decimal'}" aria-label="Réponse ${+n + 1}">`);
+    el.insertAdjacentHTML('beforeend', `<div class="fill">${h}</div><div class="btns"><button type="button" class="btn or" data-ok>Valider</button></div>`);
+    el.querySelectorAll('.in').forEach(inp => inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); answerFill(part); } }));
+    el.querySelector('[data-ok]').onclick = () => answerFill(part);
+    setTimeout(() => { const f = el.querySelector('.in'); if (f && window.innerWidth > 860) f.focus({ preventScroll: true }); }, 30);
+  } else if (part.k === 'slide') {
+    el.insertAdjacentHTML('beforeend', `<div class="sl"><input type="range" min="${part.min}" max="${part.max}" step="${part.step}" value="${part.v0}" aria-label="${strip(part.ask || 'Curseur')}"><output></output></div><div class="btns"><button type="button" class="btn or" data-ok>Valider</button></div>`);
+    const r = el.querySelector('input'), out = el.querySelector('output');
+    const upd = () => { const v = +r.value; out.innerHTML = part.fmt ? part.fmt(v) : TS.num(v); if (part.on) part.on(v); };
+    r.addEventListener('input', upd); upd();
+    el.querySelector('[data-ok]').onclick = () => answerSlide(part);
+  }
+}
+async function success(part, revealed) {
+  G.busy = true;
+  part._el.querySelectorAll('button,input').forEach(b => b.disabled = true);
+  part._el.classList.add('done');
+  fb(part, revealed ? 'rv' : 'ok', part.sol || '');
+  if (!revealed) TS.sfx('ok');
+  try { if (part.onOk) await part.onOk(); } catch (e) { console.warn(e); }
+  G.busy = false;
+  const q = G.qs[G.qi];
+  if (G.pi + 1 < q.parts.length) { G.pi++; showPart(); return; }
+  G.res[G.qi] = G.first; dots();
+  const last = G.qi + 1 >= G.qs.length;
+  const nx = document.createElement('div'); nx.className = 'btns';
+  nx.innerHTML = `<button type="button" class="btn or" id="nx">${last ? 'Terminer le niveau' : 'Question suivante →'}</button>`;
+  $('#parts').appendChild(nx);
+  const b = $('#nx'); b.onclick = () => next();
+  if (window.innerWidth > 860) b.focus({ preventScroll: true });
+}
+function miss(part, html) { G.first = false; G.tries++; TS.sfx('ko'); fb(part, 'ko', html); }
+async function answerChoice(part, k) {
+  if (G.busy) return;
+  const o = part.opts[k], btn = part._el.querySelector(`.opt[data-k="${k}"]`);
+  if (o.ok) { btn.classList.add('ok'); success(part, false); return; }
+  btn.classList.add('ko'); btn.disabled = true;
+  miss(part, o.why || 'Relis la question et le cours.');
+  if (part.onMiss) { G.busy = true; try { await part.onMiss(k); } catch (e) { console.warn(e); } G.busy = false; }
+  if (G.tries >= 2) { const kk = part.opts.findIndex(x => x.ok); part._el.querySelector(`.opt[data-k="${kk}"]`).classList.add('rv'); success(part, true); }
+}
+function answerFill(part) {
+  if (G.busy) return;
+  const ins = [...part._el.querySelectorAll('.in')];
+  const vals = ins.map(i => i.value);
+  if (vals.some(v => !v.trim())) { ins.find(i => !i.value.trim()).focus(); return; }
+  const good = ins.map((inp, n) => part.blanks[n].a.some(a => kitNorm(a) === kitNorm(inp.value)));
+  ins.forEach((inp, n) => { inp.classList.toggle('ok', good[n]); inp.classList.toggle('ko', !good[n]); });
+  if (good.every(Boolean)) { success(part, false); return; }
+  miss(part, typeof part.why === 'function' ? part.why(vals, good) : (part.why || 'Vérifie ton calcul.'));
+  if (G.tries >= 2) { ins.forEach((inp, n) => { if (!good[n]) { inp.value = part.blanks[n].a[0]; inp.classList.remove('ko'); inp.classList.add('rv'); } }); success(part, true); }
+}
+function answerSlide(part) {
+  if (G.busy) return;
+  const r = part._el.querySelector('input[type=range]'), v = +r.value;
+  if (part.ok(v)) { success(part, false); return; }
+  miss(part, typeof part.why === 'function' ? part.why(v) : (part.why || 'Ajuste encore le curseur.'));
+  if (G.tries >= 2) { r.value = part.target; r.dispatchEvent(new Event('input')); success(part, true); }
+}
+async function next() {
+  if (G.busy) return;
+  if (G.qi + 1 < G.qs.length) { G.qi++; await showQ(); return; }
+  const score = G.res.filter(x => x === true).length;
+  const v = await SigmaKit.levelComplete({ level: G.lv, score, total: G.qs.length });
+  lvBar();
+  const nxt = GAME.only ? GAME.only.find(l => l > G.lv) : G.lv + 1;
+  if (v === 'next' && nxt && nxt <= GAME.levels.length) start(nxt);
+  else if (v === 'next' && GAME.only) start(G.lv);
+  else if (v === 'replay') start(G.lv);
+}
+/* crochet de test */
+window.TSG = {
+  state() {
+    const q = G.qs[G.qi], p = q && q.parts[G.pi];
+    let ans = null;
+    if (p) ans = p.k === 'choice' ? p.opts.findIndex(o => o.ok) : p.k === 'fill' ? p.blanks.map(b => b.a[0]) : p.target;
+    return { lv: G.lv, qi: G.qi, n: G.qs.length, pi: G.pi, np: q ? q.parts.length : 0, kind: p ? p.k : null, ans, busy: G.busy, nOpts: p && p.opts ? p.opts.length : 0, done: !!document.querySelector('#nx') };
+  },
+  dumpLevel(lv, i) {   // pour l'audit : question sérialisée (sans fonctions)
+    const q = GAME.levels[lv - 1].gen(i);
+    return { prompt: q.prompt, parts: q.parts.map(p => ({ k: p.k, ask: p.ask || '', opts: p.opts ? p.opts.map(o => ({ h: o.h, ok: !!o.ok, why: o.why || '' })) : null, tpl: p.tpl || null, blanks: p.blanks || null, min: p.min, max: p.max, step: p.step, target: p.target, okT: p.k === 'slide' ? p.ok(p.target) : null, okMin: p.k === 'slide' ? p.ok(p.min) : null, chk: p.chk || null, sol: p.sol || '' })) };
+  },
+  finals: () => GAME.finals,
+  start: lv => start(lv)
+};
+TS.run = (game) => {
+  GAME = game; G.game = game;
+  SigmaKit.init({ game: game.slug, title: game.title, levels: game.levels.length, levelNames: game.levels.map(l => l.t), music: game.music || 'aventure', finals: game.finals });
+  game.scene.init($('#scene'));
+  lvBar();
+  let lv = 1;
+  const m = location.hash.match(/niveau-?(\d)/); if (m) lv = Math.min(game.levels.length, Math.max(1, +m[1]));
+  if (game.only && game.only.length) {
+    if (!game.only.includes(lv)) lv = game.only[0];
+    const c = document.createElement('p'); c.className = 'chipch'; c.id = 'chipch';
+    c.innerHTML = game.chipHTML || 'Filtre actif.';
+    $('#lv').insertAdjacentElement('afterend', c);
+  }
+  start(lv);
+};
+})();
+
+</script>
+<script>
+/* ===== Pas à pas — Éléments d'algorithmique et de programmation (BTS MEC 1re année, chapitre 2) =====
+   IDÉE : le programme est affiché ligne par ligne sur un écran de chantier ; à droite, la mémoire est une rangée de
+   casiers étiquetés (les variables). Quand la réponse est juste, la machine exécute le programme pas à pas : la ligne
+   courante s'allume, les casiers changent de valeur. C'est la « chronologie des états mémoire » du programme officiel.
+   Contenus : types (int, float, str, bool, list), affectation et états mémoire, if / elif / else, boucle for,
+   boucle while, listes (créer, append, len, sum, indice positif), requêtes SQL sur la base « chantiers » du cours. */
+'use strict';
+const { v, frac, num, fq, M, NB, pick, rint, shuffle, nz, sleep, tween } = TS;
+const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const code = s => `<code class="pc">${esc(s)}</code>`;
+const listing = L => `<pre class="pl">${L.map((l, k) => `<span class="ln">${k + 1}</span>${esc(l)}`).join('\n')}</pre>`;
+const pyv = x => typeof x === 'string' ? `"${x}"` : Array.isArray(x) ? '[' + x.map(pyv).join(', ') + ']' : x === true ? 'True' : x === false ? 'False' : (Number.isInteger(x) && x._f ? x + '.0' : String(x));
+const pf = x => { const s = String(Math.round(x * 1e9) / 1e9); return s.indexOf('.') < 0 && s.indexOf('e') < 0 ? s + '.0' : s; };   // affichage Python d'un float
+const nbv = x => [String(x), String(x).replace('.', ',')];
+/* ---------- scène : écran de code + casiers mémoire ---------- */
+let svg = null;
+const st = { lines: [], cur: -1, vars: [], out: [], flash: '' };
+function draw() {
+  if (!svg) return;
+  let h = `<defs><linearGradient id="pp-bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0d1b36"/><stop offset="1" stop-color="#050b18"/></linearGradient></defs><rect width="1000" height="560" fill="url(#pp-bg)"/>
+    <rect x="30" y="30" width="560" height="500" rx="16" fill="#071226" stroke="rgba(127,170,255,.35)" stroke-width="2"/><text x="52" y="66" font-size="24" fill="#9fb4ff" font-weight="700">programme</text>
+    <rect x="620" y="30" width="350" height="330" rx="16" fill="#071226" stroke="rgba(232,199,102,.4)" stroke-width="2"/><text x="642" y="66" font-size="24" fill="#e8c766" font-weight="700">mémoire</text>
+    <rect x="620" y="380" width="350" height="150" rx="16" fill="#071226" stroke="rgba(127,224,200,.4)" stroke-width="2"/><text x="642" y="414" font-size="24" fill="#7fe0c8" font-weight="700">console</text>`;
+  const lh = Math.min(52, 420 / Math.max(1, st.lines.length));
+  st.lines.forEach((l, k) => {
+    const y = 104 + k * lh;
+    if (k === st.cur) h += `<rect x="40" y="${y - lh * .72}" width="540" height="${lh}" rx="8" fill="rgba(232,199,102,.18)" stroke="#e8c766" stroke-width="1.5"/>`;
+    h += `<text x="52" y="${y}" font-size="${Math.min(26, lh * .6)}" fill="#6f83b8" font-family="ui-monospace,Menlo,Consolas,monospace">${k + 1}</text><text x="80" y="${y}" font-size="${Math.min(34, lh * .7, 900 / Math.max(14, ...st.lines.map(x => x.length)))}" fill="#e6ecff" font-family="ui-monospace,Menlo,Consolas,monospace" xml:space="preserve">${esc(l)}</text>`;
+  });
+  st.vars.forEach((o, k) => {
+    const x = 638 + (k % 2) * 164, y = 80 + Math.floor(k / 2) * 92;
+    h += `<rect x="${x}" y="${y}" width="154" height="84" rx="10" fill="${o.hot ? 'rgba(232,199,102,.22)' : 'rgba(255,255,255,.04)'}" stroke="${o.hot ? '#e8c766' : 'rgba(200,215,255,.35)'}" stroke-width="2"/>
+      <text x="${x + 10}" y="${y + 26}" font-size="22" fill="#9fb4ff" font-family="ui-monospace,Menlo,Consolas,monospace">${esc(o.n)}</text>
+      <text x="${x + 77}" y="${y + 70}" text-anchor="middle" font-size="${String(o.v).length > 12 ? 17 : String(o.v).length > 7 ? 24 : 34}" font-weight="700" fill="#fff" font-family="ui-monospace,Menlo,Consolas,monospace">${esc(o.v)}</text>`;
+  });
+  st.out.slice(-3).forEach((l, k) => { h += `<text x="642" y="${452 + k * 32}" font-size="26" fill="#7fe0c8" font-family="ui-monospace,Menlo,Consolas,monospace">${esc(String(l).slice(0, 20))}</text>`; });
+  svg.innerHTML = h;
+}
+const SC = {
+  init(s) { svg = s; draw(); },
+  reset() { st.lines = []; st.cur = -1; st.vars = []; st.out = []; TS.cap(''); draw(); },
+  prog(lines, vars) { st.lines = lines; st.vars = (vars || []).map(n => ({ n, v: '?', hot: false })); st.cur = -1; st.out = []; draw(); },
+  /* trace : [{l: ligne (0-based), set: {var: valeur affichée}, out: 'texte'}] */
+  async run(trace, ms = 360) {
+    for (const s of trace) {
+      st.cur = s.l; st.vars.forEach(o => { o.hot = false; });
+      if (s.set) for (const [n, val] of Object.entries(s.set)) { let o = st.vars.find(x => x.n === n); if (!o) { o = { n, v: '?' }; st.vars.push(o); } o.v = val; o.hot = true; }
+      if (s.out !== undefined) st.out.push(s.out);
+      TS.sfx('tick'); draw(); await sleep(ms);
+    }
+    st.cur = -1; st.vars.forEach(o => { o.hot = false; }); draw();
+  }, draw, st
+};
+/* ---------- niveau 1 : types ---------- */
+const TYPES = [
+  { v: '12', t: 'int', why: 'nombre entier sans point' }, { v: '-3', t: 'int', why: 'entier (négatif)' }, { v: '9.80', t: 'float', why: 'nombre écrit avec un point' }, { v: '7 / 2', t: 'float', why: 'la division / donne toujours un float' },
+  { v: '2.0', t: 'float', why: 'le point fait un float, même si la partie décimale est nulle' }, { v: '"béton"', t: 'str', why: 'texte entre guillemets' }, { v: '"8"', t: 'str', why: 'entre guillemets, 8 est un texte' },
+  { v: "'C1'", t: 'str', why: 'texte entre apostrophes' }, { v: 'True', t: 'bool', why: 'booléen vrai' }, { v: '50 < 30', t: 'bool', why: 'une comparaison vaut True ou False' }, { v: '[5.2, 3.8]', t: 'list', why: 'valeurs entre crochets' }, { v: '17 // 5', t: 'int', why: 'le quotient // de deux entiers est un entier' }];
+function q1(i) {
+  const T = TYPES[(i * 3 + rint(0, TYPES.length - 1)) % TYPES.length];
+  return { prompt: `Quel est le type de la valeur ${code(T.v)}&nbsp;?`, cap0: '<span class="m">type( … ) dans la console</span>',
+    setup: async () => SC.prog([`x = ${T.v}`, 'print(type(x))'], ['x']),
+    parts: [{ k: 'choice', g2: true, ask: 'type(x) affiche&nbsp;:', opts: ['int', 'float', 'str', 'bool', 'list'].map(t => ({ h: code(t), ok: t === T.t, why: `Ce n'est pas ${t} : ${T.why}.` })), sol: `${T.t} : ${T.why}.`,
+      onOk: async () => { await SC.run([{ l: 0, set: { x: T.v } }, { l: 1, out: `<class '${T.t}'>` }]); TS.cap(`<span class="k">${T.t}</span>`); } }] };
+}
+/* ---------- niveau 2 : états mémoire ---------- */
+function q2(i) {
+  const a0 = rint(2, 9), b0 = rint(2, 9), k = rint(2, 5), c1 = rint(2, 4), c2 = rint(2, 5);
+  const a1 = a0 + k, b1 = c1 * a1 + c2 * b0;
+  const L = [`a = ${a0}`, `b = ${b0}`, `a = a + ${k}`, `b = ${c1}*a + ${c2}*b`];
+  const py = L.join('\n');
+  return { prompt: 'Suis les états mémoire, ligne par ligne. Quelles sont les valeurs de a et b à la fin&nbsp;?' + listing(L), cap0: '<span class="m">Une ligne après l\'autre</span>',
+    setup: async () => SC.prog(L, ['a', 'b']),
+    parts: [{ k: 'fill', ask: 'À la fin du programme :', tpl: 'a = {0} &nbsp; b = {1}', blanks: [{ a: nbv(a1) }, { a: nbv(b1) }], why: (vals, g) => g[0] ? `Ligne 4 : on utilise la NOUVELLE valeur de a (${a1}) et l'ancienne valeur de b (${b0}).` : `Ligne 3 : a reçoit ${a0} + ${k}.`,
+      sol: `a = ${a0} + ${k} = ${a1} ; b = ${c1} × ${a1} + ${c2} × ${b0} = ${b1}.`, chk: { t: 'fixed', py, want: { a: a1, b: b1 } },
+      onOk: async () => { await SC.run([{ l: 0, set: { a: a0 } }, { l: 1, set: { b: b0 } }, { l: 2, set: { a: a1 } }, { l: 3, set: { b: b1 } }]); TS.cap('<span class="k">États mémoire suivis</span>'); } }] };
+}
+/* ---------- niveau 3 : instruction conditionnelle ---------- */
+function q3(i) {
+  const s1 = pick([80, 100, 120]), s2 = pick([250, 300, 400]), p = [50, 80, 120];
+  const s = pick([s1 - 20, s1, s1 + 1, s2, s2 + 50, rint(s1 + 5, s2 - 5)]);
+  const res = s <= s1 ? p[0] : s <= s2 ? p[1] : p[2], li = s <= s1 ? 2 : s <= s2 ? 4 : 6;
+  const L = [`s = ${s}`, `if s <= ${s1}:`, `    tarif = ${p[0]}`, `elif s <= ${s2}:`, `    tarif = ${p[1]}`, 'else:', `    tarif = ${p[2]}`, 'print(tarif)'];
+  return { prompt: `Tarif de livraison selon la surface s (en m²). Qu'affiche le programme&nbsp;?` + listing(L), cap0: '<span class="m">Un seul bloc est exécuté</span>',
+    setup: async () => SC.prog(L, ['s', 'tarif']),
+    parts: [{ k: 'choice', ask: 'Affichage&nbsp;:', opts: shuffle(p.map(x => ({ h: code(x), ok: x === res, why: `Teste les conditions dans l'ordre : ${s} <= ${s1} est ${s <= s1 ? 'vrai' : 'faux'}${s > s1 ? `, ${s} <= ${s2} est ${s <= s2 ? 'vrai' : 'faux'}` : ''}.` }))),
+      sol: `Le premier bloc dont la condition est vraie est exécuté : tarif = ${res}.`, chk: { t: 'fixed', py: L.join('\n'), want: { tarif: res } },
+      onOk: async () => { const tr = [{ l: 0, set: { s } }, { l: 1 }]; if (s > s1) { tr.push({ l: 3 }); if (s > s2) tr.push({ l: 5 }); } tr.push({ l: li, set: { tarif: res } }, { l: 7, out: String(res) }); await SC.run(tr); TS.cap(`<span class="k">Affiche ${res}</span>`); } }] };
+}
+/* ---------- niveau 4 : boucle bornée ---------- */
+function q4(i) {
+  if (i % 2 === 0) { const a = rint(1, 3), b = a + rint(3, 5), c = rint(2, 4); let t = 0; const tr = [{ l: 0, set: { total: 0 } }]; for (let j = a; j < b; j++) { t += c * j; tr.push({ l: 1, set: { i: j } }, { l: 2, set: { total: t } }); } tr.push({ l: 3, out: String(t) });
+    const L = ['total = 0', `for i in range(${a}, ${b}):`, `    total = total + ${c}*i`, 'print(total)'];
+    return { prompt: 'Combien de tours fait la boucle, et que affiche le programme&nbsp;?' + listing(L), cap0: `<span class="m">range(${a}, ${b}) s'arrête à ${b - 1}</span>`,
+      setup: async () => SC.prog(L, ['total', 'i']),
+      parts: [{ k: 'fill', ask: 'Nombre de tours et affichage :', tpl: '{0} tours &nbsp; affichage : {1}', blanks: [{ a: nbv(b - a) }, { a: nbv(t) }], why: (vals, g) => g[0] ? `i prend les valeurs ${a} à ${b - 1} ; on ajoute ${c} × i à chaque tour.` : `range(${a}, ${b}) donne les entiers de ${a} à ${b - 1} : ${b - a} valeurs.`,
+        sol: `i = ${Array.from({ length: b - a }, (_, j) => a + j).join(', ')} ; total = ${t}.`, chk: { t: 'fixed', py: L.slice(0, 3).join('\n'), want: { total: t } }, onOk: async () => { await SC.run(tr, 300); TS.cap('<span class="k">Accumulateur</span>'); } }] }; }
+  const murs = Array.from({ length: rint(3, 5) }, () => pick([2.5, 3.5, 4, 5, 5.5, 6])); const tot = Math.round(murs.reduce((x, y) => x + y, 0) * 10) / 10;
+  const L = [`murs = ${pyv(murs)}`, 'metre = 0', 'for m in murs:', '    metre = metre + m', 'print(metre)'];
+  const tr = [{ l: 0, set: { murs: murs.length + ' murs' } }, { l: 1, set: { metre: 0 } }]; let acc = 0; murs.forEach(m => { acc = Math.round((acc + m) * 10) / 10; tr.push({ l: 2, set: { m } }, { l: 3, set: { metre: acc } }); }); const flt = murs.some(m => !Number.isInteger(m)); tr.push({ l: 4, out: flt ? pf(tot) : String(tot) });
+  return { prompt: 'Métré linéaire de murs : que contient metre à la fin&nbsp;?' + listing(L), cap0: '<span class="m">Boucle sur une liste</span>',
+    setup: async () => SC.prog(L, ['murs', 'metre', 'm']),
+    parts: [{ k: 'fill', ask: 'Valeur finale :', tpl: 'metre = {0}', blanks: [{ a: nbv(tot) }], why: 'L\'accumulateur part de 0 et ajoute chaque longueur.', sol: `${murs.map(String).join(' + ')} = ${tot}.`, chk: { t: 'fixed', py: L.slice(0, 4).join('\n'), want: { metre: tot } }, onOk: async () => { await SC.run(tr, 300); TS.cap('<span class="k">Métré cumulé</span>'); } }] };
+}
+/* ---------- niveau 5 : boucle non bornée ---------- */
+function q5(i) {
+  const up = i % 2 === 0;
+  const c0 = pick([100, 1000, 2000]), t = up ? pick([4, 5, 8, 10]) : pick([10, 15, 20, 25]);
+  let c = c0, n = 0; const tr = [{ l: 0, set: { cout: c0 } }, { l: 1, set: { n: 0 } }];
+  while (up ? c < 2 * c0 : c > c0 / 2) { c = c * (up ? 1 + t / 100 : 1 - t / 100); n++; tr.push({ l: 2 }, { l: 3, set: { cout: Math.round(c * 100) / 100 } }, { l: 4, set: { n } }); }
+  tr.push({ l: 5, out: String(n) });
+  const L = [`cout = ${c0}`, 'n = 0', up ? `while cout < ${2 * c0}:` : `while cout > ${c0 / 2}:`, `    cout = cout * ${up ? 1 + t / 100 : 1 - t / 100}`, '    n = n + 1', 'print(n)'];
+  return { prompt: (up ? `Un coût de ${c0} € augmente de ${t} % par an. Au bout de combien d'années aura-t-il doublé&nbsp;?` : `Un engin de ${c0} € perd ${t} % de sa valeur par an. Au bout de combien d'années vaudra-t-il moins de la moitié&nbsp;?`) + listing(L), cap0: '<span class="m">On tourne tant que la condition est vraie</span>',
+    setup: async () => SC.prog(L, ['cout', 'n']),
+    parts: [{ k: 'fill', ask: 'Le programme affiche :', tpl: 'n = {0}', blanks: [{ a: nbv(n) }], why: `Calcule ${up ? 1 + t / 100 : 1 - t / 100} puissance n à la calculatrice : la boucle s'arrête dès que la condition devient fausse.`, sol: `Après ${n} tours, la condition devient fausse : n = ${n}.`, chk: { t: 'fixed', py: L.slice(0, 5).join('\n'), want: { n } }, onOk: async () => { await SC.run(tr, Math.max(90, 2600 / tr.length)); TS.cap(`<span class="k">${n} ans</span>`); } }] };
+}
+/* ---------- niveau 6 : listes ---------- */
+function q6(i) {
+  const L0 = Array.from({ length: rint(3, 4) }, () => rint(2, 30)), x = rint(5, 40), j = rint(0, L0.length - 1);
+  const kind = i % 3;
+  if (kind === 0) { const prog = [`L = ${pyv(L0)}`, `L.append(${x})`, 'n = len(L)', `y = L[${j}]`];
+    return { prompt: 'Que valent n et y à la fin&nbsp;?' + listing(prog), cap0: '<span class="m">Les indices commencent à 0</span>', setup: async () => SC.prog(prog, ['L', 'n', 'y']),
+      parts: [{ k: 'fill', ask: 'Valeurs finales :', tpl: 'n = {0} &nbsp; y = {1}', blanks: [{ a: nbv(L0.length + 1) }, { a: nbv(L0[j]) }], why: (vals, g) => g[0] ? `L[${j}] est l'élément d'indice ${j} : le premier a l'indice 0.` : 'append ajoute un élément : la liste en contient un de plus.', sol: `n = ${L0.length + 1} et y = L[${j}] = ${L0[j]}.`, chk: { t: 'fixed', py: prog.join('\n'), want: { n: L0.length + 1, y: L0[j] } },
+        onOk: async () => { await SC.run([{ l: 0, set: { L: pyv(L0) } }, { l: 1, set: { L: pyv(L0.concat([x])) } }, { l: 2, set: { n: L0.length + 1 } }, { l: 3, set: { y: L0[j] } }]); } }] }; }
+  if (kind === 1) { const s = L0.reduce((a, b) => a + b, 0); const prog = [`L = ${pyv(L0)}`, 's = sum(L)', 'm = s / len(L)'];
+    return { prompt: 'Que valent s et len(L)&nbsp;?' + listing(prog), cap0: '<span class="m">sum et len</span>', setup: async () => SC.prog(prog, ['L', 's', 'm']),
+      parts: [{ k: 'fill', ask: 'Valeurs :', tpl: 's = {0} &nbsp; len(L) = {1}', blanks: [{ a: nbv(s) }, { a: nbv(L0.length) }], why: 'sum additionne les éléments, len les compte.', sol: `s = ${L0.join(' + ')} = ${s} ; len(L) = ${L0.length}.`, chk: { t: 'fixed', py: prog.slice(0, 2).join('\n') + '\nn = len(L)', want: { s, n: L0.length } },
+        onOk: async () => { await SC.run([{ l: 0, set: { L: pyv(L0) } }, { l: 1, set: { s } }, { l: 2, set: { m: Math.round(s / L0.length * 100) / 100 } }]); } }] }; }
+  const n = rint(3, 5), c = rint(2, 9); const res = Array.from({ length: n }, (_, k) => c * k); const prog = ['L = []', `for k in range(${n}):`, `    L.append(${c}*k)`, 'print(L)'];
+  const tr = [{ l: 0, set: { L: '[]' } }]; res.forEach((r, k) => tr.push({ l: 1, set: { k } }, { l: 2, set: { L: pyv(res.slice(0, k + 1)) } })); tr.push({ l: 3, out: pyv(res) });
+  return { prompt: 'Qu\'affiche ce programme&nbsp;?' + listing(prog), cap0: '<span class="m">Remplir une liste avec append</span>', setup: async () => SC.prog(prog, ['L', 'k']),
+    parts: [{ k: 'choice', ask: 'Affichage&nbsp;:', opts: shuffle([{ h: code(pyv(res)), ok: true }, { h: code(pyv(res.map((r, k) => c * (k + 1)))), ok: false, why: `range(${n}) commence à 0 : k vaut 0, 1, …, ${n - 1}.` }, { h: code(pyv(res.concat([c * n]))), ok: false, why: `range(${n}) s'arrête à ${n - 1} : la liste a ${n} éléments.` }]), sol: `k = 0 à ${n - 1} : ${pyv(res)}.`, chk: { t: 'fixed', py: prog.slice(0, 3).join('\n'), want: { L: res } }, onOk: async () => { await SC.run(tr, 280); } }] };
+}
+/* ---------- niveau 7 : requêtes SQL sur la base « chantiers » ---------- */
+const MAT = [[1, 'Ciment 35 kg', 'sac', 9.8, 1], [2, "Béton prêt à l'emploi", 'm3', 118, 1], [3, 'Parpaing 20x20x50', 'u', 1.45, 1], [4, 'Poutre chêne 4 m', 'u', 86, 2], [5, 'Contreplaqué 18 mm', 'm2', 24.5, 2], [6, 'Vis inox (boîte de 200)', 'boîte', 12.9, 3], [7, 'Laine de verre 100 mm', 'm2', 6.2, 4], [8, 'Panneau polyuréthane 80 mm', 'm2', 19.9, 4]];
+const SQLQ = [
+  { q: "SELECT designation FROM materiau WHERE unite = 'm2'", f: m => m[2] === 'm2' },
+  { q: 'SELECT designation FROM materiau WHERE prix_unitaire > 20', f: m => m[3] > 20 },
+  { q: "SELECT designation FROM materiau WHERE unite = 'm2' AND prix_unitaire < 20", f: m => m[2] === 'm2' && m[3] < 20 },
+  { q: "SELECT designation FROM materiau WHERE unite = 'u' OR id_fourn = 4", f: m => m[2] === 'u' || m[4] === 4 },
+  { q: 'SELECT designation FROM materiau WHERE NOT id_fourn = 1', f: m => m[4] !== 1 },
+  { q: 'SELECT designation FROM materiau WHERE prix_unitaire >= 10 AND prix_unitaire <= 25', f: m => m[3] >= 10 && m[3] <= 25 },
+  { q: 'SELECT designation FROM materiau WHERE id_fourn = 1 OR id_fourn = 2', f: m => m[4] === 1 || m[4] === 2 }];
+function q7(i) {
+  const Q = SQLQ[(i + rint(0, SQLQ.length - 1)) % SQLQ.length]; const rows = MAT.filter(Q.f); const n = rows.length;
+  const parts = Q.q.replace(' WHERE ', '\nWHERE ').split('\n');
+  return { prompt: `Base « chantiers », table materiau (8 matériaux : ciment 9,80 € le sac ; béton 118 € le m³ ; parpaing 1,45 € l'unité ; poutre 86 € l'unité ; contreplaqué 24,50 € le m² ; vis 12,90 € la boîte ; laine de verre 6,20 € le m² ; panneau 19,90 € le m² ; fournisseurs : 1 pour les trois premiers, 2 pour poutre et contreplaqué, 3 pour les vis, 4 pour les deux isolants). Combien de lignes renvoie la requête&nbsp;?` + listing(parts), cap0: '<span class="m">WHERE filtre les lignes</span>',
+    setup: async () => SC.prog(parts, ['lignes']),
+    parts: [{ k: 'choice', g2: true, ask: 'Nombre de lignes&nbsp;:', opts: shuffle([...new Set([n, n + 1, Math.max(0, n - 1), n + 2])].slice(0, 4).map(x => ({ h: String(x), ok: x === n, why: 'Applique la condition à chacun des 8 matériaux : AND exige les deux conditions, OR au moins une, NOT le contraire.' }))),
+      sol: `${n} ligne${n > 1 ? 's' : ''} : ${rows.map(r => r[1]).join(' ; ')}.`, chk: { t: 'fixed', sql: Q.q, rows: n },
+      onOk: async () => { await SC.run([{ l: 0 }, { l: parts.length - 1, set: { lignes: n } }].concat(rows.slice(0, 3).map(r => ({ l: parts.length - 1, out: r[1] }))), 380); } }] };
+}
+
+/* ===== Pas à pas — épreuves finales (Bronze, Argent, Or) ===== */
+const FQ = {
+1: { q: [d => { const T = pick(TYPES); return Object.assign(TS.qcm({ prompt: `Le type de la valeur ${code(T.v)} en Python est&nbsp;:`, good: code(T.t), bad: ['int', 'float', 'str', 'bool', 'list'].filter(t => t !== T.t).slice(0, 3).map(code), explain: `${T.t} : ${T.why}.`, tpl: 'type' }), { steps: 1 + d }); }],
+   t: [d => Object.assign(TS.trous({ prompt: `En Python, ${code('7 / 2')} vaut {0} et ${code('7 // 2')} vaut {1}.`, blanks: [['3.5', '3,5'], ['3']], explain: '/ donne un float ; // donne le quotient entier.', chk: { t: 'fixed', py: 'a = 7 / 2\nb = 7 // 2', want: { a: 3.5, b: 3 } }, tpl: 'div' }), { steps: 1 + d })] },
+2: { q: [d => { const a = rint(2, 9), k = rint(2, 6); return Object.assign(TS.qcm({ prompt: `Après ${code('a = ' + a)} puis ${code('a = a * ' + k)}, la variable a vaut&nbsp;:`, good: String(a * k), bad: [String(a), String(k), String(a + k), String(a * k + a), String(a * k - 1)].filter((x, i, A) => x !== String(a * k) && A.indexOf(x) === i).slice(0, 3), explain: 'On calcule avec l\'ancienne valeur, puis on range le résultat dans a.', tpl: 'aff', chk: { t: 'fixed', py: `a = ${a}\na = a * ${k}`, want: { a: a * k } } }), { steps: 1 + d }); }],
+   t: [d => { const x = rint(2, 6), y = rint(2, 6); return Object.assign(TS.trous({ prompt: `Après ${code('x = ' + x)}, ${code('y = ' + y)}, ${code('y = x * y')} et ${code('y = y - 2*x')}, y vaut {0}.`, blanks: [[String(x * y - 2 * x)]], explain: `y = ${x} × ${y} = ${x * y}, puis ${x * y} − ${2 * x}.`, chk: { t: 'fixed', py: `x = ${x}\ny = ${y}\ny = x * y\ny = y - 2*x`, want: { y: x * y - 2 * x } }, tpl: 'etats' }), { steps: 2 + d }); }] },
+3: { q: [d => Object.assign(TS.qcm({ prompt: 'Dans une instruction if / elif / else :', good: 'un seul bloc est exécuté : le premier dont la condition est vraie', bad: ['tous les blocs dont la condition est vraie sont exécutés', 'le bloc else est toujours exécuté', 'les conditions sont testées de la dernière à la première'], explain: 'Dès qu\'une condition est vraie, son bloc est exécuté et on saute la suite.', tpl: 'if' }), { steps: 1 + d })],
+   t: [d => { const s = pick([50, 100, 150]); return Object.assign(TS.trous({ prompt: `La condition ${code('s > 50 and s <= 150')} vaut {0} pour s = ${s}.`, blanks: [[s > 50 && s <= 150 ? 'True' : 'False', s > 50 && s <= 150 ? 'vrai' : 'faux']], explain: 'and : les deux conditions doivent être vraies.', chk: { t: 'fixed', py: `s = ${s}\nc = s > 50 and s <= 150`, want: { c: s > 50 && s <= 150 } }, tpl: 'and' }), { steps: 1 + d }); }] },
+4: { q: [d => { const a = rint(0, 3), b = a + rint(3, 7); return Object.assign(TS.qcm({ prompt: `Combien de tours fait la boucle ${code(`for i in range(${a}, ${b}):`)}&nbsp;?`, good: String(b - a), bad: [String(b - a + 1), String(b), String(b - a - 1)].filter((x, i, A) => A.indexOf(x) === i), explain: `range(${a}, ${b}) va de ${a} à ${b - 1}.`, tpl: 'range', chk: { t: 'expr', truth: `${b}-${a}`, ans: String(b - a) } }), { steps: 1 + d }); }],
+   t: [d => { const n = rint(3, 6); const s = n * (n + 1) / 2; return Object.assign(TS.trous({ prompt: `${code('t = 0')} puis ${code(`for i in range(1, ${n + 1}):`)} ${code('t = t + i')} : à la fin, t vaut {0}.`, blanks: [[String(s)]], explain: `1 + 2 + … + ${n} = ${s}.`, chk: { t: 'fixed', py: `t = 0\nfor i in range(1, ${n + 1}):\n    t = t + i`, want: { t: s } }, tpl: 'somme' }), { steps: 2 + d }); }] },
+5: { q: [d => Object.assign(TS.qcm({ prompt: 'On ne sait pas d\'avance combien de fois répéter un calcul : on utilise', good: 'une boucle while', bad: ['une boucle for', 'une instruction if', 'une liste'], explain: 'La boucle non bornée tourne tant que sa condition est vraie.', tpl: 'while' }), { steps: 1 + d }),
+       d => Object.assign(TS.qcm({ prompt: `Pourquoi le programme ${code('c = 100')} ; ${code('while c < 200:')} ${code('n = n + 1')} ne s'arrête-t-il jamais&nbsp;?`, good: 'c ne change pas : la condition reste toujours vraie', bad: ['n n\'est pas initialisé', '200 est trop grand', 'il manque un print'], explain: 'La variable testée doit changer à chaque tour.', tpl: 'infini' }), { steps: 2 + d })],
+   t: [d => { const z0 = rint(1, 5), p = rint(2, 4), lim = pick([20, 30, 50]); let z = z0; while (z < lim) z += p; return Object.assign(TS.trous({ prompt: `${code('z = ' + z0)} ; ${code(`while z < ${lim}:`)} ${code(`z = z + ${p}`)} : à la fin, z vaut {0}.`, blanks: [[String(z)]], explain: `z augmente de ${p} jusqu'à dépasser ou atteindre ${lim}.`, chk: { t: 'fixed', py: `z = ${z0}\nwhile z < ${lim}:\n    z = z + ${p}`, want: { z } }, tpl: 'whilez' }), { steps: 2 + d }); }] },
+6: { q: [d => { const L0 = [rint(2, 9), rint(10, 19), rint(20, 29)]; const j = rint(0, 2); return Object.assign(TS.qcm({ prompt: `Avec ${code(pyv(L0))} rangée dans L, ${code(`L[${j}]`)} vaut&nbsp;:`, good: String(L0[j]), bad: L0.filter((_, k) => k !== j).map(String).concat(['une erreur']), explain: 'Les indices commencent à 0.', tpl: 'indice' }), { steps: 1 + d }); }],
+   t: [d => { const L0 = [rint(2, 9), rint(2, 9), rint(2, 9)]; return Object.assign(TS.trous({ prompt: `${code('L = ' + pyv(L0))} puis ${code('L.append(10)')} : len(L) vaut {0} et sum(L) vaut {1}.`, blanks: [['4'], [String(L0[0] + L0[1] + L0[2] + 10)]], explain: 'append ajoute un élément à la fin ; sum additionne.', chk: { t: 'fixed', py: `L = ${pyv(L0)}\nL.append(10)\nn = len(L)\ns = sum(L)`, want: { n: 4, s: L0[0] + L0[1] + L0[2] + 10 } }, tpl: 'listes' }), { steps: 2 + d }); }] },
+7: { q: [d => Object.assign(TS.qcm({ prompt: 'Dans une table, l\'attribut qui identifie chaque ligne de façon unique est :', good: 'la clé primaire', bad: ['la clé étrangère', 'la requête', 'la jointure'], explain: 'Deux lignes ne peuvent pas avoir la même clé primaire.', tpl: 'cle' }), { steps: 1 + d }),
+       d => { const Q = pick(SQLQ); const n = MAT.filter(Q.f).length; return Object.assign(TS.qcm({ prompt: `Table materiau du cours (8 matériaux). Combien de lignes renvoie ${code(Q.q)}&nbsp;?`, good: String(n), bad: [n + 1, Math.max(0, n - 1) === n ? n + 2 : Math.max(0, n - 1), n + 3].map(String).filter((x, i, A) => x !== String(n) && A.indexOf(x) === i), explain: `Le filtre WHERE garde ${n} matériau${n > 1 ? 'x' : ''}.`, tpl: 'sql', chk: { t: 'fixed', sql: Q.q, rows: n } }), { steps: 3 + d }); }],
+   t: [d => Object.assign(TS.trous({ prompt: 'Une requête SQL s\'écrit SELECT … {0} … WHERE … ; pour trier, on ajoute {1} … DESC.', blanks: [['FROM'], ['ORDER BY', 'order by']], explain: 'SELECT colonnes FROM table WHERE condition ORDER BY colonne.', chk: { t: 'fixed' }, tpl: 'syntaxe' }), { steps: 1 + d })] }
+};
+const BANK = [1, 2, 3, 4, 5, 6, 7].map(l => FQ[l]);
+const FINALS = { bronze: () => TS.compose(BANK, 0), argent: () => TS.compose(BANK, 1), or: () => TS.compose(BANK, 2) };
+
+TS.run({ slug: 'pas-a-pas', title: 'Pas à pas', chapter: 'BTS MEC 1 · Algorithmique et programmation', music: 'aventure', scene: SC, finals: FINALS, levels: [
+  { t: 'Types de valeurs', n: 5, gen: q1, rule: '<p>int : entier ; float : nombre avec un point (et tout résultat de /) ; str : texte entre guillemets ; bool : True ou False ; list : valeurs entre crochets.</p>' },
+  { t: 'États mémoire', n: 4, gen: q2, rule: '<p>x = valeur range la valeur dans la variable x ; l\'ancienne valeur est perdue. On suit un programme ligne par ligne, en notant à chaque ligne la valeur de chaque variable.</p>' },
+  { t: 'Si… sinon', n: 4, gen: q3, rule: '<p>if / elif / else : les conditions sont testées dans l\'ordre ; seul le premier bloc dont la condition est vraie est exécuté. Le bloc est délimité par l\'indentation.</p>' },
+  { t: 'Boucle for', n: 4, gen: q4, rule: '<p>for i in range(a, b) : i prend les valeurs a, a + 1, …, b − 1 (b − a tours). Un accumulateur part de 0 et ajoute une valeur à chaque tour.</p>' },
+  { t: 'Boucle while', n: 4, gen: q5, rule: '<p>while condition : le bloc est répété tant que la condition est vraie ; la variable testée doit changer à chaque tour, sinon la boucle ne s\'arrête jamais.</p>' },
+  { t: 'Listes', n: 4, gen: q6, rule: '<p>L = [ … ] crée une liste ; L[0] est le premier élément (indices à partir de 0) ; L.append(x) ajoute x à la fin ; len(L) compte les éléments ; sum(L) les additionne ; for x in L parcourt la liste.</p>' },
+  { t: 'Requêtes SQL', n: 4, gen: q7, rule: '<p>SELECT colonnes FROM table WHERE condition : la condition garde les lignes qui la vérifient. AND : les deux conditions ; OR : au moins une ; NOT : le contraire.</p>' }] });
+
+</script>
+<!-- PLATINE:debut -->
+<script>
+/* Sigma Arcade · épreuve Platine (après l’Or, ouverte à tous) : raisonnement et démonstration — pas-a-pas */
+(function(){'use strict';
+if(!window.SigmaKit||!SigmaKit.addFinal)return;
+{const st=document.createElement('style');st.textContent='.sk-pq .m,.sk-pt .m,.sk-fb .m{white-space:nowrap}';document.head.appendChild(st)}
+/* ===== Sigma Arcade · épreuve Platine (raisonnement et démonstration) — bibliothèque commune =====
+   Inséré par /home/claude/conf/out/platine/src/build.py entre les marqueurs PLATINE ; ne pas éditer dans le jeu. */
+const ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const nz=(a,b)=>{let v;do{v=ri(a,b)}while(v===0);return v};
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const sh=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const gcd=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b]}return a};
+const M=n=>n<0?'−'+fx(-n):fx(n);                       // nombre : −3 ; 2,5
+const P=n=>n<0?'('+M(n)+')':M(n);                      // après un signe : (−3)
+const fx=n=>{const s=String(Math.round(n*1e9)/1e9);return s.replace('.',',')};
+const AP=(v,d)=>Math.abs(v*10**d-Math.round(v*10**d))<1e-9?'=':'≈';   // « = » si la valeur arrondie est exacte
+const V=s=>`<i>${s}</i>`;
+const N=s=>`<span class="m">${s}</span>`;              // écriture insécable
+const S=n=>n<0?' − '+fx(-n):' + '+fx(n);                // terme suivant : « + 3 » ou « − 3 »
+// fraction réduite p/q (q ≠ 0) en texte : 3/4, −2/5, 2
+function F(p,q){if(q<0){p=-p;q=-q}const g=gcd(p,q)||1;p/=g;q/=g;return q===1?M(p):(p<0?'−':'')+Math.abs(p)+'/'+q}
+// monôme c·x^k dans une somme ; premier terme sans « + »
+function term(c,x,k,first){if(c===0)return'';const a=Math.abs(c),neg=c<0;
+  const body=k===0?fx(a):(a===1?'':fx(a))+x+(k===1?'':k===2?'²':k===3?'³':'^'+k);
+  return first?(neg?'−':'')+body:(neg?' − ':' + ')+body}
+// polynôme à partir de [[c,k],…] (dans l'ordre d'écriture), variable en italique
+function poly(cs,x){x=x||V('x');let s='',f=true;for(const [c,k] of cs){if(c===0)continue;s+=term(c,x,k,f);f=false}return s||'0'}
+const lin=(a,b,x)=>poly([[a,1],[b,0]],x);              // ax + b
+// sympy : nombre en écriture Python
+const Y=n=>'('+n+')';
+// leurres fractionnaires : fractions distinctes de p/q (au moins 2), complétées par (p ± 1)/q
+function LF(p,q,c){const ok=F(p,q),o=[];for(const [a,b] of c.concat([[p+1,q],[p-1,q],[p+2,q],[p,q+1]]))if(b!==0&&F(a,b)!==ok&&!o.includes(F(a,b)))o.push(F(a,b));return o.slice(0,Math.max(2,c.length))}
+// leurres numériques : valeurs distinctes de v (au moins k), complétées par v ± 1, v ± 2…
+function LN(v,c,k,ex){k=k||2;ex=ex||[];const o=[];for(const z of c.concat([v+1,v-1,v+2,v-2,v+3,v-3,v+4]))if(z!==v&&!o.includes(z)&&!ex.includes(z)&&Number.isFinite(z))o.push(z);return o.slice(0,Math.max(k,c.filter(z=>z!==v).length)).map(M)}
+const tx=s=>String(s).replace(/<[^>]+>/g,'');                 // texte brut (listes déroulantes)
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+
+/* ---------- constructeurs de questions (format du kit) ---------- */
+const QK={
+  demo:o=>({type:'demo',tag:'Démonstration à compléter',title:o.title,consigne:o.consigne||'Compléter la démonstration : choisir la bonne réponse dans chaque case.',
+    prompt:o.html,blanks:o.blanks.map(b=>({ok:tx(b[0]),bad:b[1].map(tx)})),explain:o.explain,chk:o.chk||[]}),
+  ordre:o=>({type:'ordre',tag:'Étapes à remettre dans l’ordre',title:o.title,consigne:o.consigne||'Remettre les étapes du raisonnement dans l’ordre.',
+    prompt:o.prompt||'',steps:o.steps,explain:o.explain,chk:o.chk||[]}),
+  faute:o=>({type:'faute',tag:'Trouver l’étape fausse',title:o.title,consigne:o.consigne||'Ce raisonnement contient une seule étape fausse. Trouver la ligne fausse, puis expliquer pourquoi.',
+    prompt:o.prompt||'',lines:o.lines,wrong:o.wrong,reasons:[o.why].concat(o.bad),explain:o.explain,chk:o.chk||[]}),
+  vf:o=>{const c=sh(o.choices.map(x=>({t:x[0],ok:!!x[1]})));
+    return{type:'qcm',tag:'Vrai ou faux ?',title:o.title,consigne:o.consigne||'Choisir la réponse correctement justifiée.',prompt:o.prompt,
+      choices:c.map(x=>x.t),answer:c.findIndex(x=>x.ok),explain:o.explain,chk:o.chk||[]}},
+  tpj:o=>({type:'qcm',fixed:true,tag:'Toujours, parfois ou jamais ?',title:o.title,consigne:o.consigne||'Choisir la bonne réponse.',prompt:o.prompt,
+    choices:['Toujours','Parfois','Jamais'],answer:['toujours','parfois','jamais'].indexOf(o.ans),explain:o.explain,chk:o.chk||[]}),
+  prop:o=>{const c=sh([{t:o.ok,ok:1}].concat(o.bad.map(t=>({t,ok:0}))));
+    return{type:'qcm',tag:o.tag||'Quelle propriété justifie l’étape ?',title:o.title,consigne:o.consigne||'Choisir la propriété qui justifie ce passage.',prompt:o.prompt,
+      choices:c.map(x=>x.t),answer:c.findIndex(x=>x.ok),explain:o.explain,chk:o.chk||[]}}
+};
+/* ---------- tirage d'une épreuve : 10 questions, un gabarit au plus une fois ---------- */
+const PATTERN=['demo','qcm','faute','ordre','qcm','demo','faute','qcm','ordre','qcm'];
+function platine(){
+  const bag={};for(const k of ['demo','qcm','faute','ordre'])bag[k]=sh(BANK.filter(g=>g.k===k||(k==='qcm'&&['vf','tpj','prop'].includes(g.k))));
+  return PATTERN.map(k=>{const g=bag[k].pop();const q=QK[g.k](g.f());q.id=g.id;return q});
+}
+
+/* Pas à pas — BTS MEC 1re année, algorithmique et programmation : états mémoire, boucles, listes, SQL. */
+const BANK=[
+{id:'D1',k:'demo',f:()=>{const a=ri(2,6),k=ri(2,5);
+  return{title:`États mémoire de : a = ${a} ; b = ${k} ; a = a + b ; b = a * b`,
+  html:`<ol><li>Après la ligne 3, a vaut {0}.</li><li>À la ligne 4, on utilise la {1} valeur de a.</li><li>À la fin, b vaut {2}.</li></ol>`,
+  blanks:[[String(a+k),LN(a+k,[a,a*k])],['nouvelle',['ancienne','première']],[String((a+k)*k),LN((a+k)*k,[a*k,a+k])]],
+  explain:'Les lignes s\'exécutent dans l\'ordre ; une affectation remplace l\'ancienne valeur.',chk:[['eq',`(${a}+${k})*${k}`,`${(a+k)*k}`]]}}},
+{id:'D2',k:'demo',f:()=>{const n=ri(4,7);
+  return{title:`Somme 1 + 2 + … + ${n} par une boucle`,
+  html:`<ol><li>On part de s = {0}.</li><li>for i in range(1, {1}) fait prendre à i les valeurs 1 à ${n}.</li><li>À chaque tour, s = s + i ; à la fin s = {2}.</li></ol>`,
+  blanks:[['0',['1',String(n)]],[String(n+1),[String(n),String(n-1)]],[String(n*(n+1)/2),[String(n*n),String(n*(n-1)/2)]]],
+  explain:'range(a, b) donne les entiers de a à b − 1 ; l\'accumulateur part de 0.',chk:[['eq',`${n}*(${n}+1)/2`,`${n*(n+1)/2}`]]}}},
+{id:'D3',k:'demo',f:()=>({title:'Jointure entre materiau et fournisseur',
+  html:`<ol><li>Le délai est dans la table fournisseur, la désignation dans la table {0}.</li><li>On relie les tables : JOIN fournisseur {1} materiau.id_fourn = fournisseur.id_fourn.</li><li>materiau.id_fourn est une clé {2}.</li></ol>`,
+  blanks:[['materiau',['commande','fournisseur']],['ON',['WHERE','ORDER BY']],['étrangère',['primaire','booléenne']]],explain:'Clé étrangère = clé primaire de l\'autre table.',chk:[]})},
+{id:'F1',k:'faute',f:()=>{const L=[ri(2,9),ri(10,19),ri(20,29)];
+  return{title:'Lire une liste',prompt:`L = [${L.join(', ')}]`,lines:['len(L) vaut 3.',`L[1] vaut ${L[0]}.`,`sum(L) vaut ${L[0]+L[1]+L[2]}.`],wrong:1,
+  why:`Les indices commencent à 0 : L[1] vaut ${L[1]}.`,bad:['len(L) vaut 2.','sum(L) n\'existe pas en Python.'],explain:'Les indices commencent à 0 : le premier élément est L[0], le deuxième L[1].',chk:[]}}},
+{id:'F2',k:'faute',f:()=>({title:'Doublement d\'un coût',prompt:'c = 100 ; n = 0 ; while c < 200 : …',lines:['c = 100 et n = 0.','Dans la boucle : n = n + 1.','La boucle s\'arrête quand c atteint 200.'],wrong:1,
+  why:'c ne change jamais : il faut aussi écrire c = c * 1.04 (par exemple) dans la boucle, sinon elle ne s\'arrête pas.',bad:['n doit valoir 1 au départ.','La condition doit être c > 200.'],explain:'La variable testée doit changer à chaque tour.',chk:[]})},
+{id:'F3',k:'faute',f:()=>({title:'Matériaux au m² de moins de 20 €',prompt:'Requête sur la table materiau.',lines:['SELECT designation FROM materiau','WHERE unite = \'m2\' OR prix_unitaire < 20'],wrong:1,
+  why:'Les deux conditions doivent être vraies : AND, et non OR.',bad:['Il faut FROM avant SELECT.','m2 doit s\'écrire sans apostrophes.'],explain:'AND : les deux ; OR : au moins une.',chk:[]})},
+{id:'O1',k:'ordre',f:()=>({title:'Écrire et contrôler une fonction',steps:['Écrire la ligne def avec le nom et les arguments.','Écrire la docstring (rôle, arguments, valeur renvoyée).','Écrire le calcul et le return.','Appeler la fonction sur une valeur dont on connaît le résultat.','Comparer avec le calcul fait à la main.'],explain:'Spécification, documentation, vérification.',chk:[]})},
+{id:'O2',k:'ordre',f:()=>({title:'Requête SQL triée',steps:['SELECT designation, prix_unitaire','FROM materiau','WHERE prix_unitaire > 20','ORDER BY prix_unitaire DESC;'],explain:'SELECT … FROM … WHERE … ORDER BY …',chk:[]})},
+{id:'V1',k:'vf',f:()=>({title:'Vrai ou faux ?',prompt:'« for i in range(1, 5) fait 5 tours. »',choices:[['Faux : i vaut 1, 2, 3, 4 : 4 tours.',1],['Vrai : de 1 à 5.',0],['Faux : 6 tours.',0]],explain:'range(a, b) s\'arrête à b − 1 : range(1, 5) donne 1, 2, 3, 4.',chk:[['eq','5-1','4']]})},
+{id:'V2',k:'vf',f:()=>({title:'Vrai ou faux ?',prompt:'« 7 / 2 vaut 3 en Python. »',choices:[['Faux : 7 / 2 vaut 3.5 ; c\'est 7 // 2 qui vaut 3.',1],['Vrai : la division donne un entier.',0],['Faux : 7 / 2 provoque une erreur.',0]],explain:'/ donne un float ; // donne le quotient entier.',chk:[['eq','Rational(7,2)','7/2']]})},
+{id:'P1',k:'tpj',f:()=>({title:'Toujours, parfois ou jamais ?',prompt:'Dans if / elif / else, plusieurs blocs sont exécutés :',ans:'jamais',explain:'Seul le premier bloc dont la condition est vraie est exécuté.',chk:[]})},
+{id:'R1',k:'prop',f:()=>{const w=pick([0,1,2]);const Rr=['Une clé primaire identifie chaque ligne','L\'indentation délimite un bloc','== teste une égalité, = affecte','range(a, b) exclut b'];
+  const pr=['Deux commandes ne peuvent pas avoir le même id_cmd.','print est décalé sous le if : il n\'est exécuté que si la condition est vraie.','if a == 3 : on compare a à 3 sans le modifier.'][w];
+  return{title:'Quelle règle explique cette observation ?',prompt:pr,ok:Rr[w],bad:Rr.filter((_,j)=>j!==w).slice(0,3),explain:Rr[w]+' : c\'est la règle de Python ou de SQL qui explique ce comportement.',chk:[]}}}
+];
+
+SigmaKit.addFinal('platine',platine,{n:PATTERN.length});
+window.__platine={bank:BANK,draw:platine};
+})();
+</script>
+<!-- PLATINE:fin -->
+</body>
+</html>

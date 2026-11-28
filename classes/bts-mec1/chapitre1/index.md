@@ -48,6 +48,12 @@ ds:
   pdf: bts-mec1-ch1-ds-02-sujet.pdf
 - num: 3
   pdf: bts-mec1-ch1-ds-03-sujet.pdf
+python:
+- titre: "Conversions binaires, évolutions et indices"
+  fichier: /assets/python/bts-mec1/ch1-numeration-evolutions.ipynb
+  module: /assets/python/bts-mec1/verif_bts_mec1_ch1.py
+  duree: "35 min"
+  contenu: "Binaire → décimal · Décimal → binaire (divisions par 2) · Coefficient multiplicateur · Taux global · Taux réciproque · Indice base 100"
 erreurs:
 - "Additionner des pourcentages d'évolution : deux hausses de 50 % donnent +125 %, pas +100 %"
 - "Croire qu'une hausse de $t$ % puis une baisse de $t$ % se compensent : $1{,}5 \\times 0{,}5 = 0{,}75$"

@@ -48,6 +48,17 @@ ds:
   pdf: bts-mec1-ch2-ds-02-sujet.pdf
 - num: 3
   pdf: bts-mec1-ch2-ds-03-sujet.pdf
+python:
+- titre: "Premiers programmes de chantier"
+  fichier: /assets/python/bts-mec1/ch2-programmes-chantier.ipynb
+  module: /assets/python/bts-mec1/verif_bts_mec1_ch2.py
+  duree: "45 min"
+  contenu: "États mémoire · if / elif / else · Boucle for · Boucle while · Fonctions documentées et contrôlées · Listes · Graphique matplotlib"
+- titre: "Requêtes SQL sur la base « chantiers »"
+  fichier: /assets/python/bts-mec1/ch2-requetes-sql-chantiers.ipynb
+  module: /assets/python/bts-mec1/verif_bts_mec1_ch2_sql.py
+  duree: "40 min"
+  contenu: "SELECT … FROM · WHERE avec AND, OR, NOT · ORDER BY ASC / DESC · Jointure sur clé étrangère · Montant d'une commande"
 erreurs:
 - "Oublier l'indentation : le bloc d'un if, d'un for ou d'une fonction doit être décalé"
 - "Confondre = (affectation) et == (test d'égalité)"
