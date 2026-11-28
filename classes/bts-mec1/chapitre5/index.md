@@ -34,10 +34,12 @@ ds_blancs:
   contenu: "Format CCF · Degré 2, bordure d'un regard"
   duree: "55 min · /10"
   pdf: bts-mec1-ch5-dsblanc-01-sujet.pdf
+  correction: bts-mec1-ch5-dsblanc-01-corrige.pdf
 - num: 2
   contenu: "Format CCF · Coût moyen, vitesse instantanée"
   duree: "55 min · /10"
   pdf: bts-mec1-ch5-dsblanc-02-sujet.pdf
+  correction: bts-mec1-ch5-dsblanc-02-corrige.pdf
 ds_published: false
 ds:
 - num: 1
@@ -54,5 +56,4 @@ erreurs:
 - "Dériver $(2x-5)^3$ en $3(2x-5)^2$ : il manque le facteur $u'=2$"
 - "Lire les variations sur le signe de $f(x)$ au lieu du signe de $f'(x)$"
 - "Donner une valeur approchée sans la méthode (balayage, dichotomie) ni la précision"
----
 {% include cours-cards.html %}
