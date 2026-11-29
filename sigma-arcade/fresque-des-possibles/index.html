@@ -13,7 +13,7 @@
    IDEA : la nuit, l'élève peint une fresque sur le mur du lycée. Le mur est quadrillé : une case = une issue,
           le mur entier = l'univers Ω. Peindre un événement, c'est peindre ses cases.
    PICTURE : A en bleu, B en jaune ; là où les deux peintures se superposent, la case devient VERTE : A ∩ B.
-          Au compteur, chaque case verte passe deux fois : P(A) + P(B) la compte deux fois, on retire P(A ∩ B).
+          Pour A ∪ B, on compte les cases peintes : une case verte est une seule issue, elle ne compte qu'une fois.
    COLOUR and TYPE : nuit « océan profond », accent violet-bleu pour l'action, or pour les réussites, corail pour les erreurs ;
           bleu, jaune, vert et violet sont les couleurs des bombes de peinture (objets) ; Outfit.
    LAYOUT : mur et légende à gauche (collés en haut sur téléphone), carnet du graffeur à droite. */
@@ -29,7 +29,7 @@ body{margin:0;color:var(--ink);font:17px/1.55 var(--sg-font)}
 header{max-width:1320px;margin:auto;padding:18px max(3vw,16px) 4px}
 h1{font-size:clamp(32px,4vw,46px);font-weight:800;letter-spacing:-.01em;line-height:1.08;margin:2px 0 6px}
 header p{margin:0;color:var(--mut);max-width:74ch}
-.back{display:inline-flex;align-items:center;min-height:32px;margin:0 0 6px;font-weight:600;text-decoration:none;border-bottom:2px solid var(--ac)}
+.back{display:inline-flex;align-items:center;min-height:44px;margin:0 0 6px;font-weight:600;text-decoration:none;border-bottom:2px solid var(--ac)}
 button{font-family:var(--sg-font)}
 button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
 .ov{text-decoration:overline;text-decoration-thickness:.09em;text-underline-offset:0}
@@ -181,6 +181,39 @@ button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid
 }
 @media (prefers-reduced-motion:reduce){.win,.chip.hint{animation:none}.t,.t *{transition:none!important}}
 </style>
+<!-- ERGO:debut -->
+<style>
+/* Ergonomie : lien retour ≥ 44 px ; au téléphone, la question arrive dans le premier écran */
+.back{min-height:44px}
+.intro-bas{max-width:1320px;margin:0 auto 40px;padding:0 max(3vw,16px);color:var(--sg-muted)}
+@media (max-width:860px){
+  header{padding-top:8px!important;padding-bottom:0;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:10px;row-gap:4px}
+  header>*{grid-column:1/-1}
+  header .back{margin:0;justify-self:start}
+  header h1{grid-column:1;font-size:clamp(22px,6.2vw,30px);line-height:1.12;margin:0}
+  header .sk-final-btn{grid-column:2;margin:0!important}
+  
+  .lv{flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;scrollbar-width:none;margin-top:8px;padding-bottom:2px;scroll-padding:0 16px}
+  .lv::-webkit-scrollbar{display:none}
+  .lv>*{flex:0 0 auto}
+  .lv .sp{flex:0 0 4px}
+  .app{padding-top:6px}
+}
+</style>
+<script>
+document.addEventListener('DOMContentLoaded',function(){
+  var p=document.querySelector('header > p'),m=document.querySelector('main');
+  if(p&&m){var mark=document.createComment('intro');p.parentNode.insertBefore(mark,p);var mq=matchMedia('(max-width:860px)');
+    var f=function(){if(mq.matches){if(!p.classList.contains('intro-bas')){p.classList.add('intro-bas');m.parentNode.insertBefore(p,m.nextSibling)}}
+      else if(p.classList.contains('intro-bas')){p.classList.remove('intro-bas');mark.parentNode.insertBefore(p,mark.nextSibling)}};
+    f();if(mq.addEventListener)mq.addEventListener('change',f);else mq.addListener(f)}
+  var lv=document.getElementById('lv');
+  if(lv&&window.MutationObserver){var show=function(){var b=lv.querySelector('button[aria-pressed="true"]');if(!b||lv.scrollWidth<=lv.clientWidth+1)return;
+      var r=b.getBoundingClientRect(),n=lv.getBoundingClientRect();if(r.left<n.left+8)lv.scrollLeft+=r.left-n.left-16;else if(r.right>n.right-8)lv.scrollLeft+=r.right-n.right+16};
+    new MutationObserver(show).observe(lv,{subtree:true,childList:true,attributes:true,attributeFilter:['aria-pressed']});show()}
+});
+</script>
+<!-- ERGO:fin -->
 </head>
 <body>
 <header>
@@ -519,7 +552,7 @@ const ANIM={
     cap(both.size?`${a.length} + ${b.length} = <span class="r">${a.length+b.length}</span> <span class="m">· mais seulement ${u} cases peintes&nbsp;:</span> `+(both.size>1?`<span class="m">les</span> <span class="cG">${both.size} cases vertes</span> <span class="m">sont comptées deux fois</span>`:`<span class="m">la</span> <span class="cG">case verte</span> <span class="m">est comptée deux fois</span>`)
       :`${a.length} + ${b.length} = <span class="k">${u}</span> <span class="m">· aucune case comptée deux fois</span>`)},
   async fix(){const e=ST.e,a=setOf(e,Q.evA),b=setOf(e,Q.evB),c=a.filter(k=>b.includes(k)).length;dupTags(false);if(ST.gauge&&c)await gaugeFix();
-    cap(`${a.length} + ${b.length} − <span class="cG">${c}</span> = <span class="k">${a.length+b.length-c}</span> cases <span class="m">· chaque case peinte comptée une seule fois</span>`)},
+    cap(`<span class="k">${a.length+b.length-c}</span> cases peintes <span class="m">· ${c?'chaque case <span class="cG">verte</span> comptée une seule fois':'chaque case comptée une seule fois'}</span>`)},
   async grow(){await growTree();cap(`${ST.e.n} issues au bout des branches`)},
   async reveal(){if(Q.miss!=null)bandSet(Q.miss,Q.bandLabFull[Q.miss])},
   async paintGrp(){const ks=setOf(ST.e,Q.ev);await sprayTiles(ks,'A',35)}
@@ -785,8 +818,8 @@ function L6incomp(){const id=pick(['jet10','jet12']),e=E(id),[a,b]=pairAB(e,{dis
   return {exp:id,evA:a,evB:b,prompt:`${e.txt}<br><span class="pa">A</span> = ${q(ph(a))} et <span class="pb">B</span> = ${q(ph(b))}.`,cap0:'Deux bombes&nbsp;: bleu pour A, jaune pour B',
     parts:[{t:'act',do:'mix',label:'▶ Peindre A en bleu, puis B en jaune'},
       {t:'choice',ask:'A ∩ B est-il vide (aucune issue commune)&nbsp;?',ch:[{h:'Oui&nbsp;: aucune case verte, A ∩ B ne contient aucune issue.',ok:true},{h:'Non&nbsp;: A et B ont des issues communes.',why:'Regarde le mur&nbsp;: aucune case n’est verte.'},{h:'Non&nbsp;: il faudrait que P(A) + P(B) = 1.',why:'Ça, c’est le cas d’un événement et de son contraire. Ici, il suffit de chercher les cases vertes&nbsp;: il n’y en a pas.'}],m:{k:'incq',exp:id,a,b,kind:'yn'}},
-      {t:'fill',ask:'A ∩ B ne contient aucune issue&nbsp;: les issues de A ∪ B sont celles de A et celles de B, sans répétition. Donc&nbsp;:',tpl:`P(A ∪ B) = ${fr(A.length,e.n)} + ${fr(B.length,e.n)} = {0}`,bl:[{t:'f',v:[A.length+B.length,e.n],mode:'val',m:{k:'pu',exp:id,a,b}}],why:'On additionne les probabilités des issues de A ∪ B&nbsp;: aucune n’est comptée deux fois.'}],
-    done:'A ∩ B ne contient aucune issue&nbsp;: aucune n’est comptée deux fois, donc P(A ∪ B) = P(A) + P(B).'}}
+      {t:'fill',ask:'Compte les issues de A ∪ B (toutes les cases peintes, bleues ou jaunes)&nbsp;:',tpl:`P(A ∪ B) = {0}`,bl:[{t:'f',v:[A.length+B.length,e.n],mode:'val',m:{k:'pu',exp:id,a,b}}],why:`A ∪ B&nbsp;: toutes les cases peintes. Compte-les une par une, puis divise par les ${e.n} issues.`}],
+    done:`Aucune case verte&nbsp;: A ∪ B est formé des ${A.length+B.length} cases peintes, P(A ∪ B) = ${fr(A.length+B.length,e.n)}.`}}
 function L6dec(){const e=E('jet20'),[a,b]=pairAB(e,{max:12}),A=setOf(e,a),B=setOf(e,b),U=e.iss.map(i=>i.k).filter(k=>A.includes(k)||B.includes(k));
   return {exp:'jet20',evA:a,evB:b,prompt:`${e.txt}<br><span class="pa">A</span> = ${q(ph(a))} et <span class="pb">B</span> = ${q(ph(b))}.`,cap0:'Deux bombes&nbsp;: bleu pour A, jaune pour B',
     parts:[{t:'act',do:'mix',label:'▶ Peindre A en bleu, puis B en jaune'},
@@ -824,7 +857,7 @@ const LV=[
   gens:[L4de,L4mot,L4cartes,L4dec,L4astuce]},
  {t:'Le bandeau',rule:'<p>Une <b>loi de probabilité</b> donne la probabilité de chaque issue. La somme de toutes les probabilités vaut 1.</p><p>Exemple&nbsp;: urne de 6 vertes, 3 jaunes, 11 noires (20 boules)&nbsp;: P(V) = 0,3, P(J) = 0,15, P(N) = 0,55 et 0,3 + 0,15 + 0,55 = 1.</p><p>Pour un événement, on additionne les probabilités de ses issues.</p>',
   gens:[L5urne,L5miss,L5ev,L5tables,L5roue]},
- {t:'Le mélange',rule:'<p>A ∩ B&nbsp;: issues communes à A et B. A ∪ B&nbsp;: issues appartenant à A ou à B.</p><p>Pour calculer P(A ∪ B), on compte les issues de A ∪ B&nbsp;: une issue commune à A et à B (case verte) ne se compte qu’<b>une seule fois</b>.</p><p>Si A ∩ B ne contient aucune issue (aucune case verte), P(A ∪ B) = P(A) + P(B).</p><p>Sur le mur&nbsp;: bleu (A) + jaune (B) = <b style="color:var(--pG)">vert</b> (A ∩ B).</p>',
+ {t:'Le mélange',rule:'<p>A ∩ B&nbsp;: issues communes à A et B. A ∪ B&nbsp;: issues appartenant à A ou à B.</p><p>Pour calculer P(A ∪ B), on compte les issues de A ∪ B&nbsp;: une issue commune à A et à B (case verte) ne se compte qu’<b>une seule fois</b>.</p><p>Sur le mur&nbsp;: bleu (A) + jaune (B) = <b style="color:var(--pG)">vert</b> (A ∩ B).</p>',
   gens:[L6de,L6sets,L6cartes,L6incomp,L6dec]},
  {t:'L’arbre',rule:'<p>Un <b>arbre des possibles</b> représente toutes les issues d’une expérience à plusieurs étapes. Chaque branche correspond à une possibilité.</p><p>Méthode&nbsp;: lister toutes les branches, repérer les issues favorables, compter. Exemple&nbsp;: deux lancers d’une pièce, 4 issues PP, PF, FP, FF équiprobables&nbsp;; P(«&nbsp;au moins une fois PILE&nbsp;») = 3/4.</p>',
   gens:[L7pp,L7pp2,L7pr3,L7pd,L7rr]}];
@@ -950,7 +983,7 @@ function to_jet(){const k=pick([3,4,6,7]),c=Math.floor(20/k);return TR(3,`${E('j
 function o_cardUnion(){const v=pick([[{t:'suit',s:'C'},'un cœur',{t:'rank',r:'R'},'un roi'],[{t:'red'},'une carte rouge',{t:'rank',r:'A'},'un as'],[{t:'suit',s:'T'},'un trèfle',{t:'fig'},'une figure'],[{t:'suit',s:'P'},'un pique',{t:'rank',r:'D'},'une dame'],[{t:'red'},'une carte rouge',{t:'fig'},'une figure']]);
   const A=P('cartes',v[0])[0],B=P('cartes',v[2])[0],I=P('cartes',{t:'and',a:v[0],b:v[2]})[0],u=A+B-I;
   return QC(6,`${C32} Quelle est la probabilité de tirer ${v[1]} ou ${v[3]}${v[3]==='une figure'?' (valet, dame ou roi)':''}&nbsp;?`,V(u,32),lures([u,32],[[A+B,32],[I,32],[A+B-2*I,32],[A,32]]).map(vh),
-    `A ∪ B contient ${A} + ${B} − ${I} = ${u} cartes (les ${I} cartes communes ne se comptent qu’une fois)&nbsp;: P(A ∪ B) = ${fr(u,32)}${gcd(u,32)>1?' = '+V(u,32):''}.`,{k:'pu',exp:'cartes',a:v[0],b:v[2],kind:'val',st:3})}
+    `A ∪ B contient ${u} cartes (on les compte une à une&nbsp;: les ${I} cartes communes ne se comptent qu’une fois)&nbsp;: P(A ∪ B) = ${fr(u,32)}${gcd(u,32)>1?' = '+V(u,32):''}.`,{k:'pu',exp:'cartes',a:v[0],b:v[2],kind:'val',st:3})}
 function o_pd(){const v=pick([[{t:'seq',x:{t:'is',v:'F'},y:{t:'ge',k:5}},'FACE puis un nombre ≥ 5',[2,6]],[{t:'seq',x:{t:'is',v:'P'},y:{t:'pair'}},'PILE puis un nombre pair',[3,6]],[{t:'seq',x:{t:'is',v:'F'},y:{t:'le',k:4}},'FACE puis un nombre ≤ 4',[4,6]],[{t:'seq',x:{t:'is',v:'P'},y:{t:'mult',k:3}},'PILE puis un multiple de 3',[2,6]]]);
   const r=P('pd',v[0]);return QC(7,`On lance une pièce équilibrée, puis un dé équilibré à 6 faces. La probabilité d’obtenir ${q(v[1])} est&nbsp;:`,V(r[0],12),lures(r,[v[2],[r[0],8],[r[0]+6,12],[1,12]]).map(vh),
     `L’arbre a 2 × 6 = 12 issues équiprobables, dont ${r[0]} favorables&nbsp;: ${fr(r[0],12)} = ${V(r[0],12)}.`,{k:'p',exp:'pd',ev:v[0],kind:'val',st:3})}
@@ -968,7 +1001,7 @@ function o_setUnion(){const e=E('de6'),evs=[[{t:'pair'},'nombre pair'],[{t:'impa
       `A = ${setL(A)}, B = ${setL(B)}&nbsp;: A ∪ B réunit les issues de A ou de B, ${setL(U)}.`,{k:'set',exp:'de6',ev:{t:'or',a:x[0],b:y[0]},kind:'set',st:2})}}
 function to_cardUnion(){const v=pick([[{t:'red'},'une carte rouge',{t:'rank',r:'R'},'un roi'],[{t:'suit',s:'C'},'un cœur',{t:'rank',r:'A'},'un as'],[{t:'suit',s:'K'},'un carreau',{t:'fig'},'une figure (valet, dame ou roi)']]);
   const A=P('cartes',v[0])[0],B=P('cartes',v[2])[0],I=P('cartes',{t:'and',a:v[0],b:v[2]})[0],u=A+B-I;
-  return TR(6,`${C32} La probabilité de tirer ${v[1]} ou ${v[3]} est {0}.`,[{answers:ans(u,32,`${u}/32`),size:5,m:{k:'pu',exp:'cartes',a:v[0],b:v[2]}}],`On compte les cartes de A ∪ B&nbsp;: ${A} + ${B} − ${I} = ${u} (les cartes communes une seule fois), donc ${fr(u,32)} = ${V(u,32)}.`,{st:3})}
+  return TR(6,`${C32} La probabilité de tirer ${v[1]} ou ${v[3]} est {0}.`,[{answers:ans(u,32,`${u}/32`),size:5,m:{k:'pu',exp:'cartes',a:v[0],b:v[2]}}],`On compte les cartes de A ∪ B une à une&nbsp;: ${u} cartes (les cartes communes une seule fois), donc ${fr(u,32)} = ${V(u,32)}.`,{st:3})}
 function to_pp(){const v=pick([[{t:'same'},'deux fois la même face'],[{t:'exa',v:'P',n:1},'exactement une fois PILE'],[{t:'exa',v:'F',n:2},'deux fois FACE'],[{t:'atl',v:'F'},'au moins une fois FACE']]),[c]=P('pp',v[0]);
   return TR(7,`On lance deux fois de suite une pièce équilibrée. La probabilité d’obtenir ${q(v[1])} est {0}.`,[{answers:ans(c,4,`${c}/4`),size:5,m:{k:'p',exp:'pp',ev:v[0]}}],`Issues PP, PF, FP, FF&nbsp;: ${c} favorable${c>1?'s':''} sur 4.`,{st:2})}
 function to_loi2(){let p;for(;;){p=[ri(1,5)*5,ri(2,8)*5,ri(1,6)*5,0];p[3]=100-p[0]-p[1]-p[2];if(p[3]>=5&&new Set(p).size===4)break}
@@ -1081,7 +1114,7 @@ const BANK=[
   html:`<p>On lance un dé équilibré à ${n} faces, numérotées de 1 à ${n}. A est l'événement « obtenir ${lst(A)} ».</p><ol>
 <li>Chaque issue de Ω est dans A ou dans ${Ab}, et jamais dans les deux. Donc ${PA('A')} + ${PA(Ab)} = ${PA('Ω')} = {0}.</li>
 <li>Ici ${PA('A')} = {1}/${n}, car les issues sont {2}.</li><li>Donc ${PA(Ab)} = 1 − ${k}/${n} = {3}.</li></ol>`,
-  blanks:[['1',['0','2']],[String(k),LN(k,[n-k])],['équiprobables',['incompatibles','contraires']],[F(n-k,n),LF(n-k,n,[[k,n],[n-k,2*n]])]],
+  blanks:[['1',['0','2']],[String(k),LN(k,[n-k])],['équiprobables',['contraires','impossibles']],[F(n-k,n),LF(n-k,n,[[k,n],[n-k,2*n]])]],
   explain:`La probabilité de Ω est 1 et ${PA('A')} + ${PA(Ab)} est la somme des probabilités de toutes les issues. Avec l'équiprobabilité, ${PA('A')} = Card(A)/Card(Ω) = ${k}/${n}, donc ${PA(Ab)} = ${F(n-k,n)}.`,
   chk:[['eq',`1-Rational(${k},${n})`,`Rational(${n-k},${n})`],['blank',3,`Eq(@,Rational(${n-k},${n}))`]]}}},
 {id:'D2',k:'demo',f:()=>{const pa=pick([[3,10],[2,5],[1,4],[3,5],[7,10]]),pb=pick([[1,2],[3,4],[2,5],[9,10]]);const pab=[pa[0]*pb[0],pa[1]*pb[1]];
@@ -1104,12 +1137,12 @@ const BANK=[
   steps:[`Les issues sont équiprobables : chacune a pour probabilité 1/6.`,`A est formé des issues 2, 4, 6 et B des issues 1, 2, 3.`,`A ∪ B est formé des issues 1, 2, 3, 4, 6 (l'issue 2 n'est comptée qu'une fois).`,`${PA('A ∪ B')} = 5/6.`],
   explain:`A ∪ B contient les issues qui sont dans A <b>ou</b> dans B. Additionner ${PA('A')} + ${PA('B')} = 1 compterait deux fois l'issue 2.`,
   chk:[['eq',`Union(${FS(A)},${FS(B)})`,FS(U)],['eq','Rational(5,6)',`Rational(${U.length},6)`]]}}},
-{id:'O2',k:'ordre',f:()=>{const pa=pick([[1,3],[2,5],[1,4]]),pb=pick([[1,2],[3,4]]),pc=pick([[1,5],[2,3],[1,10]]);
-  const p=[pa[0]*pb[0]*pc[1]+(pa[1]-pa[0])*pc[0]*pb[1],pa[1]*pb[1]*pc[1]];
-  return{title:'Calculer P(B) avec un arbre',prompt:`${PA('A')} = ${F(...pa)}, ${V('P')}<sub>A</sub>(B) = ${F(...pb)}, ${V('P')}<sub>${Ab}</sub>(B) = ${F(...pc)}.`,
-  steps:[`On construit l'arbre : A et ${Ab} au premier niveau, B et B̄ au second.`,`${PA(Ab)} = 1 − ${F(...pa)} = ${F(pa[1]-pa[0],pa[1])}.`,`${PA('A ∩ B')} = ${F(...pa)} × ${F(...pb)} = ${F(pa[0]*pb[0],pa[1]*pb[1])} et ${PA(Ab+' ∩ B')} = ${F(pa[1]-pa[0],pa[1])} × ${F(...pc)} = ${F((pa[1]-pa[0])*pc[0],pa[1]*pc[1])}.`,`B est réalisé par deux chemins : ${PA('B')} = ${F(pa[0]*pb[0],pa[1]*pb[1])} + ${F((pa[1]-pa[0])*pc[0],pa[1]*pc[1])} = ${F(...p)}.`],
-  explain:`On additionne les probabilités des chemins qui mènent à B, chacune calculée comme un produit le long du chemin.`,
-  chk:[['eq',`Rational(${pa[0]},${pa[1]})*Rational(${pb[0]},${pb[1]})+(1-Rational(${pa[0]},${pa[1]}))*Rational(${pc[0]},${pc[1]})`,`Rational(${p[0]},${p[1]})`]]}}},
+{id:'O2',k:'ordre',f:()=>{const pa=pick([[1,3],[2,5],[1,4],[3,5]]),pb=pick([[1,4],[2,5],[3,10],[1,3]]);
+  const q=[pb[1]-pb[0],pb[1]],r=[pa[0]*q[0],pa[1]*q[1]];
+  return{title:'Calculer P(A ∩ B̄) avec un arbre',prompt:`${PA('A')} = ${F(...pa)} et ${V('P')}<sub>A</sub>(B) = ${F(...pb)}.`,
+  steps:[`On construit l'arbre : A et ${Ab} au premier niveau, B et B̄ au second.`,`On complète les branches issues de A : ${V('P')}<sub>A</sub>(B̄) = 1 − ${F(...pb)} = ${F(...q)}.`,`On repère le chemin A → B̄, qui mène à A ∩ B̄, et on multiplie les probabilités de ses deux branches.`,`${PA('A ∩ B̄')} = ${F(...pa)} × ${F(...q)} = ${F(...r)}.`],
+  explain:`Les branches issues d'un même nœud ont pour somme 1, d'où ${V('P')}<sub>A</sub>(B̄) ; puis on multiplie les probabilités le long du chemin A → B̄.`,
+  chk:[['eq',`1-Rational(${pb[0]},${pb[1]})`,`Rational(${q[0]},${q[1]})`],['eq',`Rational(${pa[0]},${pa[1]})*(1-Rational(${pb[0]},${pb[1]}))`,`Rational(${r[0]},${r[1]})`]]}}},
 {id:'F1',k:'faute',f:()=>{const p=pick([[3,10],[2,5],[1,8],[7,20]]);
   return{title:'La probabilité de l\'événement contraire',
   lines:[`${PA('A')} = ${F(...p)}.`,`${PA(Ab)} = 1/${PA('A')}`,`${PA(Ab)} = ${F(p[1],p[0])}`],wrong:1,
@@ -1142,14 +1175,14 @@ const BANK=[
 {id:'P1',k:'tpj',f:()=>{const w=pick([0,1,2]);
   if(w===0)return{title:'Toujours, parfois ou jamais ?',prompt:`A et B sont deux événements. ${PA('A ∩ B')} ≤ ${PA('A')} :`,ans:'toujours',
     explain:`Les issues de A ∩ B sont toutes dans A : la somme de leurs probabilités est au plus ${PA('A')}.`,chk:[['T','Rational(1,6)<=Rational(3,6)']]};
-  if(w===1)return{title:'Toujours, parfois ou jamais ?',prompt:`A et B sont deux événements. ${PA('A ∪ B')} = ${PA('A')} + ${PA('B')} :`,ans:'parfois',
-    explain:`Vrai si A et B n'ont aucune issue commune (dé : « 1 » et « 2 »), faux sinon (dé : « pair » et « 2 » : 1/2 ≠ 1/2 + 1/6).`,chk:[['ne','Rational(1,2)','Rational(1,2)+Rational(1,6)'],['eq','Rational(2,6)','Rational(1,6)+Rational(1,6)']]};
+  if(w===1)return{title:'Toujours, parfois ou jamais ?',prompt:`A et B sont deux événements. ${PA('A')} ≤ ${PA('A ∪ B')} :`,ans:'toujours',
+    explain:`Les issues de A sont toutes dans A ∪ B : la somme de leurs probabilités est au plus ${PA('A ∪ B')}. Dé : A = « pair », B = « 1 » : ${PA('A')} = 3/6 et ${PA('A ∪ B')} = 4/6.`,chk:[['T','Rational(3,6)<=Rational(4,6)']]};
   return{title:'Toujours, parfois ou jamais ?',prompt:`A est un événement. ${PA('A')} + ${PA(Ab)} = 2 :`,ans:'jamais',
     explain:`${PA('A')} + ${PA(Ab)} = 1 pour tout événement A.`,chk:[['ne','1','2']]}}},
 {id:'R1',k:'prop',f:()=>{const w=pick([0,1,2]);
-  const R=[`${PA(Ab)} = 1 − ${PA('A')}`,`${PA('A ∩ B')} = ${PA('A')} × ${V('P')}<sub>A</sub>(B)`,`${PA('A')} = Card(A)/Card(Ω) en cas d'équiprobabilité`,`${PA('A ∪ B')} = ${PA('A')} + ${PA('B')} dans tous les cas`];
+  const R=[`${PA(Ab)} = 1 − ${PA('A')}`,`${PA('A ∩ B')} = ${PA('A')} × ${V('P')}<sub>A</sub>(B)`,`${PA('A')} = Card(A)/Card(Ω) en cas d'équiprobabilité`,`${V('P')}<sub>A</sub>(B) = ${V('P')}<sub>B</sub>(A) dans tous les cas`];
   const pr=[`${PA('A')} = 0,35, donc la probabilité que A ne soit pas réalisé est 0,65.`,`${PA('A')} = 0,4 et ${V('P')}<sub>A</sub>(B) = 0,5, donc ${PA('A ∩ B')} = 0,2.`,`On tire une carte au hasard dans un jeu de 32 cartes contenant 8 cœurs : la probabilité de tirer un cœur est 8/32.`][w];
-  return{title:'Quelle propriété justifie ce calcul ?',prompt:pr,ok:R[w],bad:R.filter((_,j)=>j!==w),explain:`${R[w]}. La dernière formule est fausse quand A et B ont des issues communes.`,chk:[['eq','1-Rational(35,100)','Rational(65,100)'],['eq','Rational(4,10)*Rational(5,10)','Rational(2,10)']]}}}
+  return{title:'Quelle propriété justifie ce calcul ?',prompt:pr,ok:R[w],bad:R.filter((_,j)=>j!==w),explain:`${R[w]}. La dernière égalité est fausse en général : ${V('P')}<sub>A</sub>(B) et ${V('P')}<sub>B</sub>(A) ne se calculent pas sur la même sous-population.`,chk:[['eq','1-Rational(35,100)','Rational(65,100)'],['eq','Rational(4,10)*Rational(5,10)','Rational(2,10)']]}}}
 ];
 
 SigmaKit.addFinal('platine',platine,{n:PATTERN.length});
