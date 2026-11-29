@@ -12,6 +12,9 @@
    - exif   : lecture locale des métadonnées EXIF d'une photo JPEG.
    - confid : réglages de confidentialité d'un profil fictif (aucun vrai réseau, aucun compte).
    - reseau : graphe de relations (distances, rayon, diamètre, centre).
+   - robot  : robot simulé piloté par une table de correspondance de commandes (« A70 », « L1 »…).
+   - ihm    : objet connecté simulé (pièce : lampe, ventilateur, volet ; capteurs de température et de luminosité)
+              et construction d'une IHM simple (2 à 4 boutons, 1 ou 2 affichages de capteurs).
    Aucun cookie, aucun compte, aucune requête vers un autre site (seulement des fichiers du site lui-même). */
 (function () {
   'use strict';
@@ -848,6 +851,142 @@
     this.bilan.textContent = 'Rayon : ' + r + ' ; diamètre : ' + D + ' ; centre : ' + c.join(', ') + '.';
   };
 
+  /* ───────────── Commandes texte : table de correspondance (thème Informatique embarquée) ─────────────
+     Une commande = une lettre suivie d'un nombre entier, sans espace (ex. « A70 »). Le message peut contenir
+     plusieurs commandes séparées par des espaces. Rien n'est évalué comme du code : simple lecture de texte. */
+  function decoder(msg, table) {
+    var res = [];
+    String(msg || '').trim().split(/\s+/).forEach(function (c) {
+      if (!c) return;
+      if (c.length > 8) { res.push({ c: c.slice(0, 8) + '…', err: 'commande trop longue : ignorée' }); return; }
+      var m = /^([A-Za-z])(\d+)?$/.exec(c);
+      var t = m && table[m[1].toUpperCase()];
+      if (!t) { res.push({ c: c, err: 'commande inconnue : ignorée' }); return; }
+      var n = m[2] == null ? null : Number(m[2]);
+      if (t.vals === 'aucun') { if (n != null) { res.push({ c: c, err: 'cette commande s’écrit sans nombre : ignorée' }); return; } }
+      else if (n == null) { res.push({ c: c, err: 'il manque le nombre : ignorée' }); return; }
+      else if (t.vals === '01' && n !== 0 && n !== 1) { res.push({ c: c, err: 'seules les valeurs 0 et 1 sont prévues : ignorée' }); return; }
+      else if (t.vals === '100' && (n < 0 || n > 100)) { res.push({ c: c, err: 'valeur hors de 0 à 100 : ignorée' }); return; }
+      res.push({ c: c.toUpperCase(), k: m[1].toUpperCase(), n: n });
+    });
+    if (res.length > 20) res = res.slice(0, 20).concat([{ c: '…', err: 'plus de 20 commandes : la suite est ignorée' }]);
+    return res;
+  }
+
+  var T_ROBOT = { A: { vals: '100', txt: function (n) { return 'moteur gauche (A) à ' + n + ' %'; } },
+                  B: { vals: '100', txt: function (n) { return 'moteur droit (B) à ' + n + ' %'; } },
+                  L: { vals: '01', txt: function (n) { return n ? 'phare allumé' : 'phare éteint'; } },
+                  S: { vals: 'aucun', txt: function () { return 'arrêt des deux moteurs'; } } };
+  function RobotBox(root) {
+    var self = this;
+    this.root = root; this.st = { A: 0, B: 0, L: 0 };
+    this.inp = root.querySelector('[data-rb-in]'); this.journal = root.querySelector('[data-rb-journal]');
+    this.etat = root.querySelector('[data-rb-etat]'); this.svg = root.querySelector('[data-rb-svg]');
+    root.querySelector('[data-rb-send]').addEventListener('click', function () { self.envoyer(self.inp.value); });
+    this.inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); self.envoyer(self.inp.value); } });
+    root.querySelector('[data-rb-reset]').addEventListener('click', function () { self.st = { A: 0, B: 0, L: 0 }; self.journal.textContent = ''; self.show(); });
+    this.show();
+  }
+  RobotBox.prototype.envoyer = function (msg) {
+    var self = this, d = decoder(msg, T_ROBOT);
+    if (!d.length) return;
+    var li = el('li'); li.appendChild(el('b', null, 'Reçu « ' + String(msg).trim().slice(0, 60) + ' » : '));
+    li.appendChild(doc.createTextNode(d.map(function (x) {
+      if (x.err) return x.c + ' → ' + x.err;
+      if (x.k === 'S') { self.st.A = 0; self.st.B = 0; } else self.st[x.k] = x.n;
+      return x.c + ' → ' + T_ROBOT[x.k].txt(x.n);
+    }).join(' ; ') + '.'));
+    this.journal.insertBefore(li, this.journal.firstChild);
+    while (this.journal.children.length > 8) this.journal.removeChild(this.journal.lastChild);
+    this.show();
+  };
+  RobotBox.prototype.mouvement = function () {
+    var a = this.st.A, b = this.st.B;
+    if (a === 0 && b === 0) return 'à l’arrêt';
+    if (a === b) return 'avance tout droit (' + a + ' %)';
+    return a > b ? 'tourne vers la droite (roue gauche plus rapide)' : 'tourne vers la gauche (roue droite plus rapide)';
+  };
+  RobotBox.prototype.show = function () {
+    var st = this.st, e = this.etat; e.textContent = '';
+    [['Moteur gauche (A)', st.A + ' %'], ['Moteur droit (B)', st.B + ' %'], ['Phare', st.L ? 'allumé' : 'éteint'], ['Mouvement', this.mouvement()]].forEach(function (l) {
+      var li = el('li'); li.appendChild(el('b', null, l[0] + ' : ')); li.appendChild(doc.createTextNode(l[1])); e.appendChild(li);
+    });
+    var s = this.svg; while (s.firstChild) s.removeChild(s.firstChild);
+    var NS = 'http://www.w3.org/2000/svg';
+    function sv(t, a, p) { var n = doc.createElementNS(NS, t); Object.keys(a).forEach(function (k) { n.setAttribute(k, a[k]); }); (p || s).appendChild(n); return n; }
+    sv('rect', { x: 70, y: 40, width: 100, height: 120, rx: 14, 'class': 'rb-corps' });
+    sv('circle', { cx: 120, cy: 46, r: 10, 'class': st.L ? 'rb-phare rb-on' : 'rb-phare' });
+    [['A', 40], ['B', 176]].forEach(function (r) {
+      sv('rect', { x: r[1], y: 60, width: 24, height: 80, rx: 5, 'class': 'rb-roue' });
+      var h = 0.8 * st[r[0]]; sv('rect', { x: r[1], y: 140 - h, width: 24, height: h, rx: 5, 'class': 'rb-jauge' });
+      var t = sv('text', { x: r[1] + 12, y: 158, 'class': 'rb-txt', 'text-anchor': 'middle' }); t.textContent = r[0];
+    });
+    var a = st.A, b = st.B, fl = '';
+    if (a || b) fl = a === b ? 'M120 125 L120 70 M108 82 L120 70 L132 82' : (a > b ? 'M110 125 Q115 80 150 72 M140 64 L150 72 L140 82' : 'M130 125 Q125 80 90 72 M100 64 L90 72 L100 82');
+    if (fl) sv('path', { d: fl, 'class': 'rb-fleche' });
+  };
+
+  var T_PIECE = { L: { vals: '01', txt: function (n) { return n ? 'lampe allumée' : 'lampe éteinte'; } },
+                  V: { vals: '100', txt: function (n) { return 'ventilateur à ' + n + ' %'; } },
+                  M: { vals: '01', txt: function (n) { return n ? 'volet ouvert' : 'volet fermé'; } } };
+  function IhmBox(root) {
+    var self = this;
+    this.root = root; this.st = { L: 0, V: 0, M: 0 };
+    this.lignes = root.querySelectorAll('[data-ihm-ligne]'); this.capt = root.querySelectorAll('[data-ihm-capt]');
+    this.panneau = root.querySelector('[data-ihm-panneau]'); this.avert = root.querySelector('[data-ihm-avert]');
+    this.objet = root.querySelector('[data-ihm-objet]'); this.journal = root.querySelector('[data-ihm-journal]');
+    root.querySelector('[data-ihm-creer]').addEventListener('click', function () { self.creer(); });
+    root.querySelector('[data-ihm-reset]').addEventListener('click', function () { self.st = { L: 0, V: 0, M: 0 }; self.journal.textContent = ''; self.show(); });
+    this.show();
+  }
+  IhmBox.prototype.temperature = function () { return 30 - this.st.V / 10; };
+  function fr(x) { return String(x).replace('.', ','); }
+  IhmBox.prototype.luminosite = function () { return 10 + 50 * this.st.L + 40 * this.st.M; };
+  IhmBox.prototype.creer = function () {
+    var self = this, p = this.panneau, av = this.avert, nb = 0;
+    p.textContent = ''; av.textContent = '';
+    var bts = el('div', 'ihm-btns');
+    this.lignes.forEach(function (l, i) {
+      var lib = l.querySelector('[data-ihm-lib]').value.trim().slice(0, 24), cmd = l.querySelector('[data-ihm-cmd]').value.trim();
+      if (!lib && !cmd) return;
+      if (!lib || !cmd) { av.appendChild(el('li', null, 'Bouton ' + (i + 1) + ' : il faut un texte et une commande.')); return; }
+      var d = decoder(cmd, T_PIECE), bad = d.filter(function (x) { return x.err; });
+      if (bad.length) { av.appendChild(el('li', null, 'Bouton ' + (i + 1) + ' (« ' + lib + ' ») : ' + bad.map(function (x) { return x.c + ' → ' + x.err; }).join(' ; ') + '.')); return; }
+      var b = el('button', 'btn btn--sm', lib); b.type = 'button';
+      b.addEventListener('click', function () { self.envoyer(cmd, lib); });
+      bts.appendChild(b); nb++;
+    });
+    var aff = el('ul', 'ihm-aff'); aff.setAttribute('aria-live', 'polite'); this.aff = aff; this.choix = [];
+    this.capt.forEach(function (c) { if (c.checked) self.choix.push(c.getAttribute('data-ihm-capt')); });
+    if (nb < 2) av.appendChild(el('li', null, 'Une IHM qui pilote deux ou trois actionneurs a besoin d’au moins 2 boutons valides.'));
+    if (!this.choix.length) av.appendChild(el('li', null, 'Coche au moins un capteur à afficher.'));
+    if (nb) { var h = el('p', 'ael-lbl', 'Mon IHM'); p.appendChild(h); p.appendChild(bts); }
+    if (this.choix.length) p.appendChild(aff);
+    if (!av.children.length) av.appendChild(el('li', 'cf-ok', 'IHM créée : ' + nb + ' bouton' + (nb > 1 ? 's' : '') + ', ' + this.choix.length + ' affichage' + (this.choix.length > 1 ? 's' : '') + ' de capteur. Essaie-la !'));
+    this.show();
+  };
+  IhmBox.prototype.envoyer = function (cmd, lib) {
+    var self = this, d = decoder(cmd, T_PIECE);
+    var li = el('li'); li.appendChild(el('b', null, '« ' + lib + ' » envoie ' + cmd.toUpperCase().replace(/\s+/g, ' ') + ' : '));
+    li.appendChild(doc.createTextNode(d.map(function (x) { self.st[x.k] = x.n; return T_PIECE[x.k].txt(x.n); }).join(' ; ') + '.'));
+    this.journal.insertBefore(li, this.journal.firstChild);
+    while (this.journal.children.length > 8) this.journal.removeChild(this.journal.lastChild);
+    this.show();
+  };
+  IhmBox.prototype.show = function () {
+    var st = this.st, o = this.objet, self = this; o.textContent = '';
+    [['Lampe', st.L ? 'allumée' : 'éteinte'], ['Ventilateur', st.V + ' %'], ['Volet', st.M ? 'ouvert' : 'fermé'],
+     ['Capteur de température', fr(this.temperature()) + ' °C'], ['Capteur de luminosité', this.luminosite() + ' %']].forEach(function (l) {
+      var li = el('li'); li.appendChild(el('b', null, l[0] + ' : ')); li.appendChild(doc.createTextNode(l[1])); o.appendChild(li);
+    });
+    if (this.aff) {
+      this.aff.textContent = '';
+      (this.choix || []).forEach(function (c) {
+        self.aff.appendChild(el('li', null, c === 'T' ? 'Température : ' + fr(self.temperature()) + ' °C' : 'Luminosité : ' + self.luminosite() + ' %'));
+      });
+    }
+  };
+
   function init() {
     doc.querySelectorAll('[data-html]').forEach(function (r) { r.__h = new HtmlBox(r); });
     doc.querySelectorAll('[data-url]').forEach(function (r) { r.__u = new UrlBox(r); });
@@ -859,6 +998,8 @@
     doc.querySelectorAll('[data-exif]').forEach(function (r) { r.__e = new ExifBox(r); });
     doc.querySelectorAll('[data-cf]').forEach(function (r) { r.__f = new ConfidBox(r); });
     doc.querySelectorAll('[data-rs]').forEach(function (r) { r.__s = new ReseauBox(r); });
+    doc.querySelectorAll('[data-rb]').forEach(function (r) { r.__b = new RobotBox(r); });
+    doc.querySelectorAll('[data-ihm]').forEach(function (r) { r.__m = new IhmBox(r); });
   }
   if (doc.readyState === 'loading') doc.addEventListener('DOMContentLoaded', init); else init();
 })();
