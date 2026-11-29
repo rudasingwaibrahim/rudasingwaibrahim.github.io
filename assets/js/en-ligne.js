@@ -40,9 +40,23 @@
     if (!this.state) return;
     this.state.textContent = t; this.state.className = 'py-state' + (cls ? ' py-state--' + cls : '');
   };
+  /* Affichage groupé (une mise à jour par image d'écran) et plafonné à 2 000 lignes par exécution :
+     des milliers de print ne figent pas la page ; les erreurs restent toujours affichées. */
   PyBox.prototype.print = function (t, cls) {
+    var self = this;
+    if (!this.tampon) this.tampon = [];
+    this.nbLignes = (this.nbLignes || 0) + 1;
+    if (this.nbLignes === 2001) { t = '… affichage limité à 2 000 lignes.\n'; cls = 'py-info'; }
+    else if (this.nbLignes > 2001 && cls !== 'py-err') return;
     var s = document.createElement('span'); if (cls) s.className = cls; s.textContent = t;
-    this.out.appendChild(s); this.out.scrollTop = this.out.scrollHeight;
+    this.tampon.push(s);
+    if (this.attenteAff) return;
+    this.attenteAff = true;
+    requestAnimationFrame(function () {
+      self.attenteAff = false;
+      var f = document.createDocumentFragment(); self.tampon.forEach(function (e) { f.appendChild(e); }); self.tampon = [];
+      self.out.appendChild(f); self.out.scrollTop = self.out.scrollHeight;
+    });
   };
   PyBox.prototype.boot = function () {
     var self = this;
@@ -64,12 +78,12 @@
     if (!this.w) this.boot();
     if (!this.w) return;
     if (this.busy) { this.setState('Patiente : le programme précédent tourne encore (ou clique sur « Arrêter »).', 'wait'); return; }
-    this.busy = true; this.root.classList.add('is-running');
+    this.busy = true; this.root.classList.add('is-running'); this.nbLignes = 0;
     this.setState(this.ready ? 'Exécution…' : 'Chargement de Python… le programme partira tout seul.', 'wait');
     this.w.postMessage({ type: type, code: code });
   };
   PyBox.prototype.run = function () {
-    this.out.textContent = '';
+    this.out.textContent = ''; this.tampon = []; this.nbLignes = 0;
     this.print('>>> exécution du programme\n', 'py-info');
     this.send('run', this.ed.value);
   };
@@ -87,7 +101,7 @@
     this.print('\nProgramme arrêté.\n', 'py-err');
     this.boot();
   };
-  PyBox.prototype.clear = function () { this.out.textContent = ''; };
+  PyBox.prototype.clear = function () { this.out.textContent = ''; this.tampon = []; this.nbLignes = 0; };
   PyBox.prototype.reset = function () {
     if (this.ed) this.ed.value = this.start;
     this.out.textContent = '';

@@ -9,7 +9,10 @@
     url        : url (adresse de départ), exemples [{nom, url}], aide (simulateur d'URL et de requête HTTP) ;
     graphe     : pages ("A,B,C,D", 6 au plus), liens ("A>B A>D …"), aide (popularité : liens entrants, partage, surfeur) ;
     carte      : masquees (couches masquées au départ), aide (carte imaginaire à couches, zoom par niveaux, mesure) ;
-    itineraire : sommets ("A:x:y …"), aretes ("A-B:5 …"), depart, arrivee, cadre (viewBox), modif {arete, poids, texte}, aide.
+    itineraire : sommets ("A:x:y …"), aretes ("A-B:5 …"), depart, arrivee, cadre (viewBox), modif {arete, poids, texte}, aide ;
+    rvb        : depart {r, v, b}, exemples [{nom, rvb: "r,v,b"}], aide ;
+    pyimage    : image (PNG du site), code, lignes, dimensions, aide (Python sur les pixels, fonctions fournies) ;
+    exif       : exemple (JPEG du site), aide (lecture locale des métadonnées).
   Python s'exécute sur l'appareil (Pyodide hébergé dans /assets/pyodide/) ; GeoGebra vient de www.geogebra.org.
 {%- endcomment -%}
 {%- include init.html -%}
@@ -206,6 +209,61 @@
     <p class="ael-note">En jaune : ton chemin. En vert : l'itinéraire trouvé par le logiciel. Durées en minutes.</p>
     <script type="application/json">{{ b | jsonify }}</script>
   </section>
+  {%- elsif b.type == "rvb" %}
+  <section class="ael-bloc ael-rvb" data-rvb aria-labelledby="{{ _id }}-t">
+    <h2 class="ael-h" id="{{ _id }}-t"><span class="ael-ico" aria-hidden="true">RVB</span>{{ b.titre | default: "Mélangeur de couleurs RVB" }}</h2>
+    {%- if b.aide %}<div class="ael-aide">{{ b.aide }}</div>{% endif %}
+    <div class="rvb-grille">
+      <div class="rvb-carre" data-rvb-carre role="img"></div>
+      <div class="rvb-curseurs">
+        <label class="rvb-l"><span>Rouge <b data-rvb-rv></b></span><input type="range" min="0" max="255" step="1" data-rvb-r></label>
+        <label class="rvb-l"><span>Vert <b data-rvb-vv></b></span><input type="range" min="0" max="255" step="1" data-rvb-v></label>
+        <label class="rvb-l"><span>Bleu <b data-rvb-bv></b></span><input type="range" min="0" max="255" step="1" data-rvb-b></label>
+      </div>
+    </div>
+    <pre class="su-req" data-rvb-out aria-live="polite" tabindex="0"></pre>
+    <div class="ael-btns">
+      {%- for x in b.exemples %}<button class="btn btn--ghost btn--sm" type="button" data-rvb-ex="{{ x.rvb }}">{{ x.nom }}</button>{% endfor %}
+      <button class="btn btn--sm" type="button" data-rvb-gris>Saturation à 0 (gris)</button>
+    </div>
+    <script type="application/json">{{ b | jsonify }}</script>
+  </section>
+  {%- elsif b.type == "pyimage" %}
+  <section class="ael-bloc ael-py ael-pi" data-pi aria-labelledby="{{ _id }}-t">
+    <h2 class="ael-h" id="{{ _id }}-t"><span class="ael-ico" aria-hidden="true">&gt;_</span>{{ b.titre | default: "Python sur une image" }}</h2>
+    {%- if b.aide %}<div class="ael-aide">{{ b.aide }}</div>{% endif %}
+    <p class="py-state" data-pi-state role="status" aria-live="polite"></p>
+    <div class="pi-images">
+      <figure><canvas class="pi-cv" data-pi-avant width="80" height="60" role="img" aria-label="Image de départ"></canvas><figcaption>Image de départ</figcaption></figure>
+      <figure><canvas class="pi-cv" data-pi-apres width="80" height="60" role="img" aria-label="Image obtenue par le programme"></canvas><figcaption>Image obtenue</figcaption></figure>
+    </div>
+    <label class="ael-lbl" for="{{ _id }}-code">Programme <small>(fonctions fournies : largeur(), hauteur(), rouge(x, y), vert(x, y), bleu(x, y), colorier(x, y, r, v, b))</small></label>
+    <textarea class="py-code" id="{{ _id }}-code" data-pi-code rows="{{ b.lignes | default: 12 }}" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" wrap="off">{{ b.code | escape }}</textarea>
+    <div class="ael-btns">
+      <button class="btn btn--gold btn--sm" type="button" data-pi-act="run">▶ Exécuter</button>
+      <button class="btn btn--ghost btn--sm py-stop" type="button" data-pi-act="stop">■ Arrêter</button>
+      <button class="btn btn--ghost btn--sm" type="button" data-pi-act="reset">↺ Code de départ</button>
+    </div>
+    <p class="ael-lbl">Console</p>
+    <pre class="py-out" data-pi-out aria-live="polite" tabindex="0"></pre>
+    <p class="ael-note">Image originale dessinée pour l'activité ({{ b.dimensions | default: "80 × 60 pixels" }}). Le programme s'exécute sur ton appareil.</p>
+    <script type="application/json">{{ b | jsonify }}</script>
+  </section>
+  {%- elsif b.type == "exif" %}
+  <section class="ael-bloc ael-exif" data-exif aria-labelledby="{{ _id }}-t">
+    <h2 class="ael-h" id="{{ _id }}-t"><span class="ael-ico" aria-hidden="true">EXIF</span>{{ b.titre | default: "Lire les métadonnées d'une photo" }}</h2>
+    {%- if b.aide %}<div class="ael-aide">{{ b.aide }}</div>{% endif %}
+    <div class="ael-btns">
+      <button class="btn btn--gold btn--sm" type="button" data-exif-ex>Ouvrir la photo d'exemple</button>
+      <label class="btn btn--ghost btn--sm exif-file">Choisir une photo JPEG sur cet appareil<input type="file" accept="image/jpeg" data-exif-file class="sr-only"></label>
+    </div>
+    <p class="ael-note" data-exif-msg role="status" aria-live="polite">Le fichier est lu sur ton appareil : il n'est pas envoyé au site.</p>
+    <div class="exif-grille">
+      <img class="exif-img" data-exif-img alt="Photo ouverte" hidden>
+      <table class="gr-tab exif-tab"><tbody data-exif-tab></tbody></table>
+    </div>
+    <script type="application/json">{{ b | jsonify }}</script>
+  </section>
   {%- elsif b.type == "numworks" %}
   <section class="ael-bloc ael-nw" aria-labelledby="{{ _id }}-t">
     <h2 class="ael-h" id="{{ _id }}-t"><span class="ael-ico" aria-hidden="true">▦</span>{{ b.titre | default: "Calculatrice NumWorks" }}</h2>
@@ -216,13 +274,13 @@
   {%- endif %}
   {%- endfor %}
 
-  <p class="ael-note ael-vie">Sans compte et sans inscription{% if _types contains "python" %} : Python fonctionne sur ton appareil, rien n'est envoyé au site{% elsif _types contains "html" or _types contains "url" or _types contains "graphe" %} : l'outil fonctionne sur ton appareil, rien n'est envoyé au site{% if _types contains "html" %} ; ta page est gardée sur cet appareil{% endif %}{% endif %}{% if _types contains "geogebra" %}{% if _types contains "python" %} ; {% else %} : {% endif %}GeoGebra est fourni par geogebra.org{% endif %}. Rédige tes réponses sur ta feuille, comme en classe.</p>
+  <p class="ael-note ael-vie">Sans compte et sans inscription{% if _types contains "python" or _types contains "pyimage" %} : Python fonctionne sur ton appareil, rien n'est envoyé au site{% elsif _types contains "html" or _types contains "url" or _types contains "graphe" or _types contains "carte" or _types contains "itineraire" or _types contains "rvb" or _types contains "pyimage" or _types contains "exif" %} : l'outil fonctionne sur ton appareil, rien n'est envoyé au site{% if _types contains "html" %} ; ta page est gardée sur cet appareil{% endif %}{% endif %}{% if _types contains "geogebra" %}{% if _types contains "python" %} ; {% else %} : {% endif %}GeoGebra est fourni par geogebra.org{% endif %}. Rédige tes réponses sur ta feuille, comme en classe.</p>
 </div>
 <link rel="stylesheet" href="/assets/css/en-ligne.css?v=1">
-<script src="/assets/js/en-ligne.js?v=1" defer></script>
-{%- if _types contains "html" or _types contains "url" or _types contains "graphe" or _types contains "carte" or _types contains "itineraire" %}
-<link rel="stylesheet" href="/assets/css/snt-outils.css?v=5">
-<script src="/assets/js/snt-outils.js?v=5" defer></script>
+<script src="/assets/js/en-ligne.js?v=2" defer></script>
+{%- if _types contains "html" or _types contains "url" or _types contains "graphe" or _types contains "carte" or _types contains "itineraire" or _types contains "rvb" or _types contains "pyimage" or _types contains "exif" %}
+<link rel="stylesheet" href="/assets/css/snt-outils.css?v=7">
+<script src="/assets/js/snt-outils.js?v=7" defer></script>
 {%- endif %}
 {%- if _tout contains "$" %}
 <link rel="stylesheet" href="/assets/lib/katex/katex.min.css">

@@ -7,7 +7,10 @@
    - graphe : mini-graphe de pages pour la popularité (liens entrants, méthode du partage, surfeur aléatoire).
    - carte  : carte imaginaire à couches, zoom par niveaux, mesure de distance (thème Localisation).
    - itineraire : itinéraire sur un graphe pondéré, calcul du meilleur chemin « comme un logiciel ».
-   Aucun cookie, aucun compte, aucune requête réseau. */
+   - rvb    : mélangeur de couleurs RVB (binaire, TSL).
+   - pyimage : programme Python appliqué aux pixels d'une image (fonctions fournies, sans listes visibles).
+   - exif   : lecture locale des métadonnées EXIF d'une photo JPEG.
+   Aucun cookie, aucun compte, aucune requête vers un autre site (seulement des fichiers du site lui-même). */
 (function () {
   'use strict';
   var doc = document;
@@ -496,12 +499,266 @@
     s.setAttribute('aria-label', 'Graphe routier. ' + txt);
   };
 
+  /* ───────────── Mélangeur RVB (thème Photographie) ─────────────
+     Trois curseurs de 0 à 255 (8 bits par composante) ; écriture décimale et binaire ;
+     valeurs TSL (teinte, saturation, lumière) ; bouton « saturation à 0 » qui donne le gris correspondant. */
+  function rvbVersTsl(r, v, b) {
+    r /= 255; v /= 255; b /= 255;
+    var max = Math.max(r, v, b), min = Math.min(r, v, b), l = (max + min) / 2, s = 0, t = 0, d = max - min;
+    if (d > 0) {
+      s = d / (1 - Math.abs(2 * l - 1));
+      if (max === r) t = 60 * (((v - b) / d) % 6); else if (max === v) t = 60 * ((b - r) / d + 2); else t = 60 * ((r - v) / d + 4);
+      if (t < 0) t += 360;
+    }
+    return [Math.round(t) % 360, Math.round(s * 100), Math.round(l * 100)];
+  }
+  function RvbBox(root) {
+    var self = this, c = cfgOf(root);
+    this.root = root; this.inp = {};
+    ['r', 'v', 'b'].forEach(function (k) {
+      var i = root.querySelector('[data-rvb-' + k + ']'); self.inp[k] = i;
+      i.value = (c.depart || {})[k] != null ? c.depart[k] : 128;
+      i.addEventListener('input', function () { self.show(); });
+    });
+    this.carre = root.querySelector('[data-rvb-carre]'); this.out = root.querySelector('[data-rvb-out]');
+    root.querySelectorAll('[data-rvb-ex]').forEach(function (bt) {
+      bt.addEventListener('click', function () { var t = bt.getAttribute('data-rvb-ex').split(','); self.inp.r.value = t[0]; self.inp.v.value = t[1]; self.inp.b.value = t[2]; self.show(); });
+    });
+    root.querySelector('[data-rvb-gris]').addEventListener('click', function () {
+      /* saturation à 0 : la lumière L est gardée, la couleur devient un gris de niveau L */
+      var r = +self.inp.r.value, v = +self.inp.v.value, b = +self.inp.b.value;
+      var g = Math.round((Math.max(r, v, b) + Math.min(r, v, b)) / 2);
+      self.inp.r.value = g; self.inp.v.value = g; self.inp.b.value = g; self.show();
+    });
+    this.show();
+  }
+  function bin8(n) { var s = Number(n).toString(2); while (s.length < 8) s = '0' + s; return s; }
+  function hex2(n) { var s = Number(n).toString(16).toUpperCase(); return s.length < 2 ? '0' + s : s; }
+  RvbBox.prototype.show = function () {
+    var r = +this.inp.r.value, v = +this.inp.v.value, b = +this.inp.b.value, tsl = rvbVersTsl(r, v, b);
+    this.carre.style.background = 'rgb(' + r + ',' + v + ',' + b + ')';
+    this.root.querySelector('[data-rvb-rv]').textContent = r;
+    this.root.querySelector('[data-rvb-vv]').textContent = v;
+    this.root.querySelector('[data-rvb-bv]').textContent = b;
+    this.out.textContent = 'RVB (' + r + ', ' + v + ', ' + b + ')\n' +
+      'En binaire : ' + bin8(r) + ' ' + bin8(v) + ' ' + bin8(b) + '  (3 × 8 = 24 bits)\n' +
+      'TSL : teinte ' + tsl[0] + '°, saturation ' + tsl[1] + ' %, lumière ' + tsl[2] + ' %';
+    this.carre.setAttribute('aria-label', 'Couleur RVB ' + r + ', ' + v + ', ' + b);
+  };
+
+  /* ───────────── Python sur une image (thème Photographie) ─────────────
+     Le programme de l'élève est exécuté par le Python du site (même travailleur que les activités Python),
+     précédé de fonctions fournies invisibles : largeur(), hauteur(), rouge(x, y), vert(x, y), bleu(x, y),
+     colorier(x, y, r, v, b). À la fin, l'image résultat est renvoyée sous forme de texte et dessinée ici. */
+  var MARQUE = '§IMAGE§';
+  function PyImgBox(root) {
+    var self = this, c = cfgOf(root);
+    this.root = root; this.c = c;
+    this.ed = root.querySelector('[data-pi-code]'); this.start = this.ed.value;
+    this.out = root.querySelector('[data-pi-out]'); this.state = root.querySelector('[data-pi-state]');
+    this.cvA = root.querySelector('[data-pi-avant]'); this.cvB = root.querySelector('[data-pi-apres]');
+    root.querySelectorAll('[data-pi-act]').forEach(function (b) { b.addEventListener('click', function () { self[b.getAttribute('data-pi-act')](); }); });
+    this.ed.addEventListener('keydown', function (e) {
+      if (e.key === 'Tab' && !e.shiftKey) { e.preventDefault(); var a = self.ed.selectionStart, z = self.ed.selectionEnd; self.ed.setRangeText('    ', a, z, 'end'); }
+    });
+    this.say('Chargement de l’image…');
+    var img = new Image();
+    img.onload = function () {
+      self.w = img.naturalWidth; self.h = img.naturalHeight;
+      var cv = doc.createElement('canvas'); cv.width = self.w; cv.height = self.h;
+      var cx = cv.getContext('2d'); cx.drawImage(img, 0, 0);
+      var px = cx.getImageData(0, 0, self.w, self.h).data, hex = '';
+      for (var i = 0; i < px.length; i += 4) hex += hex2(px[i]) + hex2(px[i + 1]) + hex2(px[i + 2]);
+      self.hex = hex; self.dessiner(self.cvA, hex);
+      self.say('Image chargée (' + self.w + ' × ' + self.h + ' pixels). Démarrage de Python…');
+      self.boot();
+    };
+    img.onerror = function () { self.say('L’image n’a pas pu être chargée.'); };
+    img.src = c.image;
+  }
+  PyImgBox.prototype.say = function (t) { if (this.state) this.state.textContent = t; };
+  PyImgBox.prototype.print = function (t, cls) {
+    /* affichage groupé (une mise à jour par image d'écran) et plafonné : des milliers de print ne figent pas la page */
+    var self = this;
+    if (!this.tampon) this.tampon = [];
+    this.nbLignes = (this.nbLignes || 0) + 1;
+    if (this.nbLignes === 2001) { t = '… affichage limité à 2 000 lignes.\n'; cls = 'py-info'; }
+    else if (this.nbLignes > 2001 && cls !== 'py-err') return;
+    this.tampon.push(el('span', cls || null, t));
+    if (this.attenteAff) return;
+    this.attenteAff = true;
+    requestAnimationFrame(function () {
+      self.attenteAff = false;
+      var f = doc.createDocumentFragment(); self.tampon.forEach(function (e) { f.appendChild(e); }); self.tampon = [];
+      self.out.appendChild(f); self.out.scrollTop = self.out.scrollHeight;
+    });
+  };
+  PyImgBox.prototype.dessiner = function (cv, hex) {
+    cv.width = this.w; cv.height = this.h;
+    var cx = cv.getContext('2d'), id = cx.createImageData(this.w, this.h), n = this.w * this.h;
+    for (var i = 0; i < n; i++) {
+      id.data[4 * i] = parseInt(hex.substr(6 * i, 2), 16); id.data[4 * i + 1] = parseInt(hex.substr(6 * i + 2, 2), 16);
+      id.data[4 * i + 2] = parseInt(hex.substr(6 * i + 4, 2), 16); id.data[4 * i + 3] = 255;
+    }
+    cx.putImageData(id, 0, 0);
+  };
+  PyImgBox.prototype.prelude = function () {
+    return [
+      '_L, _H = ' + this.w + ', ' + this.h,
+      '_SRC = bytes.fromhex("' + this.hex + '")',
+      '_DST = bytearray(_SRC)',
+      'def largeur():\n    return _L',
+      'def hauteur():\n    return _H',
+      'def _i(x, y):\n    if not (isinstance(x, int) and isinstance(y, int)):\n        raise TypeError("x et y doivent être des entiers")\n    if not (0 <= x < _L and 0 <= y < _H):\n        raise IndexError("le pixel (" + str(x) + ", " + str(y) + ") est hors de l\'image (largeur " + str(_L) + ", hauteur " + str(_H) + ")")\n    return 3 * (y * _L + x)',
+      'def rouge(x, y):\n    return _SRC[_i(x, y)]',
+      'def vert(x, y):\n    return _SRC[_i(x, y) + 1]',
+      'def bleu(x, y):\n    return _SRC[_i(x, y) + 2]',
+      'def colorier(x, y, r, v, b):\n    k = _i(x, y)\n    for j, c in enumerate((r, v, b)):\n        c = int(round(c))\n        _DST[k + j] = 0 if c < 0 else (255 if c > 255 else c)'
+    ].join('\n') + '\n';
+  };
+  PyImgBox.prototype.boot = function () {
+    var self = this;
+    try { this.wk = new Worker('/assets/js/en-ligne-py-worker.mjs', { type: 'module' }); }
+    catch (e) { this.say('Python ne peut pas démarrer sur ce navigateur.'); return; }
+    this.ready = false; this.busy = false;
+    this.wk.onmessage = function (e) {
+      var m = e.data || {};
+      if (m.type === 'ready') { self.ready = true; self.say('Python est prêt : clique sur « Exécuter ».'); if (self.attente) { self.attente = false; self.run(); } }
+      else if (m.type === 'out') {
+        var t = m.text, k = t.indexOf(MARQUE);
+        if (k > -1) { var h = t.slice(k + MARQUE.length).trim(); self.dessiner(self.cvB, h); t = t.slice(0, k); }
+        if (t) self.print(t);
+      }
+      else if (m.type === 'err') self.print(m.text.replace(/Ligne (\d+)/, function (_, n) { return 'Ligne ' + Math.max(1, n - self.decal); }).replace(/ \(<programme>, line \d+\)/, ''), 'py-err');
+      else if (m.type === 'fatal') self.say('Python n’a pas pu démarrer (' + m.text + ').');
+      else if (m.type === 'done') { self.busy = false; self.root.classList.remove('is-running'); self.say('Terminé.'); }
+    };
+  };
+  PyImgBox.prototype.run = function () {
+    if (!this.hex) return;
+    if (!this.wk) this.boot();
+    if (!this.ready) { this.attente = true; this.say('Chargement de Python… le programme partira tout seul.'); return; }
+    if (this.busy) return;
+    /* Les fonctions fournies sont compilées à part (fichier « <fourni> ») : une erreur dans le programme de l'élève
+       est signalée à sa propre ligne, et la préparation n'occupe qu'une ligne (décalage de 1). */
+    var u8 = new TextEncoder().encode(this.prelude()), hx = '';
+    for (var i = 0; i < u8.length; i++) hx += hex2(u8[i]);
+    this.decal = 1;
+    var code = 'exec(compile(bytes.fromhex("' + hx + '").decode("utf-8"), "<fourni>", "exec"))\n' + this.ed.value + '\nprint("' + MARQUE + '" + _DST.hex())\n';
+    this.out.textContent = ''; this.tampon = []; this.nbLignes = 0; this.print('>>> exécution du programme\n', 'py-info');
+    this.busy = true; this.root.classList.add('is-running'); this.say('Exécution…');
+    this.wk.postMessage({ type: 'run', code: code });
+  };
+  PyImgBox.prototype.stop = function () {
+    if (this.wk) this.wk.terminate(); this.wk = null; this.busy = false; this.root.classList.remove('is-running');
+    this.print('\nProgramme arrêté.\n', 'py-err'); this.boot();
+  };
+  PyImgBox.prototype.reset = function () { this.ed.value = this.start; this.out.textContent = ''; this.say('Code de départ rétabli.'); };
+
+  /* ───────────── Lecteur de métadonnées EXIF (thème Photographie) ─────────────
+     Lit sur l'appareil, sans rien envoyer, les métadonnées EXIF d'une photo JPEG choisie par l'élève
+     (ou de la photo d'exemple du site) : appareil, date, réglages de prise de vue, dimensions, auteur, localisation. */
+  function lireExif(buf) {
+    var dv = new DataView(buf), res = {};
+    if (dv.getUint16(0) !== 0xFFD8) return null;
+    var p = 2;
+    while (p + 4 < dv.byteLength) {
+      var m = dv.getUint16(p), len = dv.getUint16(p + 2);
+      if (m === 0xFFE1 && dv.getUint32(p + 4) === 0x45786966) { return lireTiff(dv, p + 10, res); }
+      if ((m & 0xFF00) !== 0xFF00 || m === 0xFFDA) break;
+      p += 2 + len;
+    }
+    return res;
+  }
+  function lireTiff(dv, t, res) {
+    var le = dv.getUint16(t) === 0x4949;
+    var u16 = function (o) { return dv.getUint16(o, le); }, u32 = function (o) { return dv.getUint32(o, le); };
+    var TAILLE = { 1: 1, 2: 1, 3: 2, 4: 4, 5: 8, 7: 1, 9: 4, 10: 8 };
+    function valeur(e) {
+      var type = u16(e + 2), n = u32(e + 4), taille = (TAILLE[type] || 1) * n, o = taille > 4 ? t + u32(e + 8) : e + 8, i, out = [];
+      if (!TAILLE[type] || n > 1024 || o + taille > dv.byteLength) return null; /* valeur absente, trop longue ou hors du fichier : ignorée */
+      if (type === 2) { var s = ''; for (i = 0; i < n; i++) { var ch = dv.getUint8(o + i); if (!ch) break; s += String.fromCharCode(ch); } try { return decodeURIComponent(escape(s)).trim(); } catch (x) { return s.trim(); } }
+      for (i = 0; i < n; i++) {
+        if (type === 3) out.push(u16(o + 2 * i)); else if (type === 4) out.push(u32(o + 4 * i));
+        else if (type === 5 || type === 10) { var a = u32(o + 8 * i), b = u32(o + 8 * i + 4); out.push(b ? a / b : 0); if (type === 5) out[out.length - 1] = { n: a, d: b, v: b ? a / b : 0 }; }
+        else out.push(dv.getUint8(o + i));
+      }
+      return n === 1 ? out[0] : out;
+    }
+    function ifd(o) { var r = {}, n = Math.min(u16(o), 512); for (var i = 0; i < n; i++) { var e = o + 2 + 12 * i; if (e + 12 > dv.byteLength) break; var val = valeur(e); if (val != null) r[u16(e)] = val; } return r; }
+    var i0 = ifd(t + u32(t + 4));
+    res.ifd0 = i0;
+    if (i0[0x8769] != null) res.exif = ifd(t + i0[0x8769]);
+    if (i0[0x8825] != null) res.gps = ifd(t + i0[0x8825]);
+    return res;
+  }
+  function ExifBox(root) {
+    var self = this, c = cfgOf(root);
+    this.root = root; this.tab = root.querySelector('[data-exif-tab]'); this.msg = root.querySelector('[data-exif-msg]');
+    this.apercu = root.querySelector('[data-exif-img]');
+    root.querySelector('[data-exif-file]').addEventListener('change', function (e) { var f = e.target.files && e.target.files[0]; if (f) self.fichier(f); });
+    root.querySelector('[data-exif-ex]').addEventListener('click', function () {
+      fetch(c.exemple).then(function (r) { return r.blob(); }).then(function (b) { self.fichier(new File([b], 'photo-exemple.jpg', { type: 'image/jpeg' })); })
+        .catch(function () { self.msg.textContent = 'La photo d’exemple n’a pas pu être chargée.'; });
+    });
+  }
+  ExifBox.prototype.fichier = function (f) {
+    var self = this;
+    if (this.url) URL.revokeObjectURL(this.url);
+    this.url = URL.createObjectURL(f); this.apercu.src = this.url; this.apercu.hidden = false;
+    var rd = new FileReader();
+    rd.onload = function () {
+      var r = null; try { r = lireExif(rd.result); } catch (e) { r = null; }
+      self.afficher(f, r);
+    };
+    rd.onerror = function () { self.afficher(f, null); };
+    rd.readAsArrayBuffer(f.slice(0, 1048576)); /* les métadonnées sont au début du fichier : 1 Mio suffit, même pour une très grosse photo */
+  };
+  function dms(v, ref) {
+    if (!v || v.length !== 3 || !/^[NSEW]$/.test(ref)) return null;
+    var d = v[0] && v[0].v, m = v[1] && v[1].v, s = v[2] && v[2].v, dec = d + m / 60 + s / 3600;
+    if (!isFinite(dec)) return null;
+    if (ref === 'S' || ref === 'W') dec = -dec;
+    return Math.round(d) + '° ' + Math.round(m) + '′ ' + (Math.round(s * 100) / 100) + '″ ' + ref + '  (soit ' + (Math.round(dec * 100000) / 100000).toString().replace('.', ',') + ' en degrés décimaux)';
+  }
+  ExifBox.prototype.afficher = function (f, r) {
+    var t = this.tab; t.textContent = '';
+    var lignes = [['Nom du fichier', f.name], ['Taille du fichier', (Math.round(f.size / 1024 * 10) / 10).toString().replace('.', ',') + ' Kio']];
+    var vide = function (o) { return !o || !Object.keys(o).length; };
+    if (!r || (vide(r.ifd0) && vide(r.exif) && vide(r.gps))) {
+      this.msg.textContent = r === null ? 'Ce fichier n’est pas une image JPEG lisible : ses métadonnées ne sont pas lues ici.' : 'Aucune métadonnée EXIF lisible dans ce fichier (elles ont pu être retirées, être abîmées, ou l’appareil ne les écrit pas).';
+    } else {
+      var a = r.ifd0 || {}, e = r.exif || {}, g = r.gps || {};
+      var q = function (x) { return x && typeof x.v === 'number' ? x : null; };
+      var tx = function (x) { return typeof x === 'string' && x ? x.slice(0, 200) : null; };
+      var nb = function (x) { return typeof x === 'number' ? x : (x && typeof x[0] === 'number' ? x[0] : null); };
+      if (tx(a[0x010F])) lignes.push(['Fabricant', tx(a[0x010F])]);
+      if (tx(a[0x0110])) lignes.push(['Modèle de l’appareil', tx(a[0x0110])]);
+      if (tx(e[0x9003]) || tx(a[0x0132])) lignes.push(['Date de la prise de vue', (tx(e[0x9003]) || tx(a[0x0132])).replace(/^(\d{4}):(\d\d):(\d\d)/, '$3/$2/$1')]);
+      if (q(e[0x829A]) && e[0x829A].v > 0) lignes.push(['Temps de pose (vitesse)', (e[0x829A].v >= 1 ? String(Math.round(e[0x829A].v * 10) / 10).replace('.', ',') : '1/' + Math.round(1 / e[0x829A].v)) + ' s']);
+      if (q(e[0x829D])) lignes.push(['Ouverture (diaphragme)', 'f/' + String(Math.round(e[0x829D].v * 10) / 10).replace('.', ',')]);
+      if (nb(e[0x8827]) != null) lignes.push(['Sensibilité ISO', String(nb(e[0x8827]))]);
+      if (q(e[0x920A])) lignes.push(['Focale de l’objectif', String(Math.round(e[0x920A].v * 10) / 10).replace('.', ',') + ' mm']);
+      if (nb(e[0xA002]) && nb(e[0xA003])) lignes.push(['Dimensions de l’image', nb(e[0xA002]) + ' × ' + nb(e[0xA003]) + ' pixels']);
+      if (tx(a[0x013B])) lignes.push(['Auteur', tx(a[0x013B])]);
+      if (tx(a[0x8298])) lignes.push(['Droits (copyright)', tx(a[0x8298])]);
+      var la = dms(g[2], g[1]), lo = dms(g[4], g[3]);
+      if (la) lignes.push(['Latitude', la]); if (lo) lignes.push(['Longitude', lo]);
+      if (q(g[6])) lignes.push(['Altitude', String(Math.round(g[6].v)) + ' m']);
+      this.msg.textContent = (la ? 'Attention : cette photo contient le lieu de la prise de vue. Toute personne qui reçoit le fichier peut le lire. ' : '') + 'Lecture faite sur ton appareil : rien n’est envoyé au site.';
+    }
+    lignes.forEach(function (l) { var tr = el('tr'), th = el('th', null, l[0]); th.scope = 'row'; tr.appendChild(th); tr.appendChild(el('td', null, String(l[1]))); t.appendChild(tr); });
+  };
+
   function init() {
     doc.querySelectorAll('[data-html]').forEach(function (r) { r.__h = new HtmlBox(r); });
     doc.querySelectorAll('[data-url]').forEach(function (r) { r.__u = new UrlBox(r); });
     doc.querySelectorAll('[data-gr]').forEach(function (r) { r.__g = new GrapheBox(r); });
     doc.querySelectorAll('[data-carte]').forEach(function (r) { r.__c = new CarteBox(r); });
     doc.querySelectorAll('[data-iti]').forEach(function (r) { r.__i = new ItiBox(r); });
+    doc.querySelectorAll('[data-rvb]').forEach(function (r) { r.__r = new RvbBox(r); });
+    doc.querySelectorAll('[data-pi]').forEach(function (r) { r.__p = new PyImgBox(r); });
+    doc.querySelectorAll('[data-exif]').forEach(function (r) { r.__e = new ExifBox(r); });
   }
   if (doc.readyState === 'loading') doc.addEventListener('DOMContentLoaded', init); else init();
 })();
