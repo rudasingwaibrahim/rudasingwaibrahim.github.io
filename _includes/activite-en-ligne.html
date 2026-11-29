@@ -16,6 +16,10 @@
     confid     : aide (profil fictif, réglages de confidentialité, application tierce) ;
     reseau     : sommets ("A:x:y …"), aretes ("A-B …"), cadre, aide (distances, rayon, diamètre, centre) ;
     robot      : aide (robot simulé piloté par des commandes texte « A70 », « L1 »…) ;
+    table      : tables [{nom, csv}], aide (tableur simplifié : tri, filtre, calcul, croisement, fichier CSV de l'appareil) ;
+    nuage      : aide (stockage dans le nuage simulé : deux appareils, synchronisation, partage, sauvegarde) ;
+    routage    : aide (réseau de routeurs simulé : paquets, cartes locales, pannes, nombre maximal de routeurs, TCP) ;
+    dns        : aide (résolution DNS simulée sur des noms et adresses réservés aux exemples ; cache ; recherche inverse) ;
     ihm        : aide (pièce connectée simulée : lampe, ventilateur, volet, capteurs ; construction d'une IHM).
   Python s'exécute sur l'appareil (Pyodide hébergé dans /assets/pyodide/) ; GeoGebra vient de www.geogebra.org.
 {%- endcomment -%}
@@ -308,6 +312,73 @@
     <p class="ael-note">Fais d'abord les calculs sur ta feuille, puis vérifie. La distance entre deux personnes est le nombre minimal de liens qui les séparent.</p>
     <script type="application/json">{{ b | jsonify }}</script>
   </section>
+  {%- elsif b.type == "table" %}
+  <section class="ael-bloc ael-tb" data-tb aria-labelledby="{{ _id }}-t">
+    <h2 class="ael-h" id="{{ _id }}-t"><span class="ael-ico" aria-hidden="true">▦</span>{{ b.titre | default: "Tables de données" }}</h2>
+    {%- if b.aide %}<div class="ael-aide">{{ b.aide }}</div>{% endif %}
+    <div class="tb-barre">
+      <label class="ael-lbl" for="{{ _id }}-choix">Table affichée</label>
+      <select id="{{ _id }}-choix" class="cf-vue" data-tb-choix></select>
+      <label class="btn btn--ghost btn--sm tb-fichier">Ouvrir un fichier CSV de l'appareil<input type="file" accept=".csv,text/csv,text/plain" data-tb-fichier class="sr-only"></label>
+    </div>
+    <p class="ael-note" data-tb-info aria-live="polite"></p>
+    <div class="gr-scroll tb-scroll" data-tb-wrap></div>
+    <p class="ael-note">Touche le nom d'une colonne pour trier (une seconde fois : ordre inverse).</p>
+    <fieldset class="cf-app"><legend class="ael-lbl">Filtrer</legend>
+      <div class="rb-ligne">
+        <label class="sr-only" for="{{ _id }}-fcol">Colonne du filtre</label><select id="{{ _id }}-fcol" class="cf-vue" data-tb-fcol></select>
+        <label class="sr-only" for="{{ _id }}-fop">Comparaison</label><select id="{{ _id }}-fop" class="cf-vue" data-tb-fop><option value="eq">=</option><option value="ne">≠</option><option value="lt">&lt;</option><option value="le">≤</option><option value="gt">&gt;</option><option value="ge">≥</option><option value="ct">contient</option></select>
+        <label class="sr-only" for="{{ _id }}-fval">Valeur</label><input id="{{ _id }}-fval" class="rb-in" data-tb-fval type="text" maxlength="60" placeholder="valeur">
+      </div>
+      <div class="ael-btns"><button class="btn btn--sm" type="button" data-tb-filtrer>Filtrer</button><button class="btn btn--ghost btn--sm" type="button" data-tb-effacer>Tout afficher</button></div>
+    </fieldset>
+    <fieldset class="cf-app"><legend class="ael-lbl">Calculer (sur les lignes affichées)</legend>
+      <div class="rb-ligne">
+        <label class="sr-only" for="{{ _id }}-cfn">Calcul</label><select id="{{ _id }}-cfn" class="cf-vue" data-tb-cfn><option value="nb">nombre de lignes</option><option value="somme">somme</option><option value="moy">moyenne</option><option value="min">minimum</option><option value="max">maximum</option></select>
+        <label class="sr-only" for="{{ _id }}-ccol">Colonne du calcul</label><select id="{{ _id }}-ccol" class="cf-vue" data-tb-ccol></select>
+        <button class="btn btn--sm" type="button" data-tb-calc>Calculer</button>
+      </div>
+      <p class="iti-out" data-tb-cout aria-live="polite"></p>
+    </fieldset>
+    <div class="ael-btns"><button class="btn btn--ghost btn--sm" type="button" data-tb-croiser>Croiser avec l'autre table (descripteur commun)</button><button class="btn btn--ghost btn--sm" type="button" data-tb-voir>Voir le fichier CSV (texte)</button></div>
+    <p class="iti-out" data-tb-xout aria-live="polite"></p>
+    <pre class="tb-brut" data-tb-brut hidden></pre>
+    <p class="ael-note">Un fichier choisi sur ton appareil est lu sur l'appareil : rien n'est envoyé au site.</p>
+    <script type="application/json">{{ b | jsonify }}</script>
+  </section>
+  {%- elsif b.type == "nuage" %}
+  <section class="ael-bloc ael-nu" data-nu aria-labelledby="{{ _id }}-t">
+    <h2 class="ael-h" id="{{ _id }}-t"><span class="ael-ico" aria-hidden="true">☁</span>{{ b.titre | default: "Stockage dans le nuage (simulé)" }}</h2>
+    {%- if b.aide %}<div class="ael-aide">{{ b.aide }}</div>{% endif %}
+    <div class="nu-grille">
+      {%- assign _apps = "ordi,tel" | split: "," %}
+      {%- for d in _apps %}{% if d == "ordi" %}{% assign _nm = "Ordinateur" %}{% else %}{% assign _nm = "Téléphone" %}{% endif %}
+      <div class="nu-app" style="order: {% if d == 'ordi' %}1{% else %}3{% endif %}">
+        <p class="ael-lbl">{{ _nm }}</p>
+        <label class="sr-only" for="{{ _id }}-m{{ d }}">Mode de synchronisation ({{ _nm }})</label>
+        <select id="{{ _id }}-m{{ d }}" class="cf-vue" data-nu-mode="{{ d }}"><option value="auto">synchronisation automatique</option><option value="manuel">synchronisation manuelle</option></select>
+        <ul class="cf-out" data-nu-col="{{ d }}" aria-live="polite"></ul>
+        <label class="sr-only" for="{{ _id }}-s{{ d }}">Fichier ({{ _nm }})</label><select id="{{ _id }}-s{{ d }}" class="cf-vue" data-nu-sel="{{ d }}"></select>
+        <div class="ael-btns"><button class="btn btn--ghost btn--sm" type="button" data-nu-act="modifier:{{ d }}">Modifier</button><button class="btn btn--ghost btn--sm" type="button" data-nu-act="supprimer:{{ d }}">Supprimer</button><button class="btn btn--ghost btn--sm" type="button" data-nu-act="creer:{{ d }}">Créer un fichier</button><button class="btn btn--sm" type="button" data-nu-act="sync:{{ d }}">Synchroniser</button></div>
+      </div>
+      {%- endfor %}
+      <div class="nu-app nu-centre" style="order: 2">
+        <p class="ael-lbl">Le nuage (serveur distant)</p>
+        <ul class="cf-out" data-nu-col="nuage" aria-live="polite"></ul>
+        <p class="ael-lbl">Partager un fichier du nuage</p>
+        <div class="rb-ligne"><label class="sr-only" for="{{ _id }}-sp">Fichier à partager</label><select id="{{ _id }}-sp" class="cf-vue" data-nu-sel="partage"></select>
+        <label class="sr-only" for="{{ _id }}-dr">Droit</label><select id="{{ _id }}-dr" class="cf-vue" data-nu-droit><option value="lecture">lecture seule</option><option value="modif">modification</option></select></div>
+        <div class="ael-btns"><button class="btn btn--ghost btn--sm" type="button" data-nu-act="partager:">Partager</button></div>
+        <p class="ael-note">Fichier partagé avec un camarade : <span data-nu-cam></span></p>
+        <div class="ael-btns"><button class="btn btn--ghost btn--sm" type="button" data-nu-act="camarade:lire">Le camarade ouvre le fichier</button><button class="btn btn--ghost btn--sm" type="button" data-nu-act="camarade:modif">Le camarade le modifie</button></div>
+        <div class="ael-btns"><button class="btn btn--ghost btn--sm" type="button" data-nu-act="sauver:">Sauvegarder le nuage sur une clé USB</button><button class="btn btn--ghost btn--sm" type="button" data-nu-act="restaurer:">Restaurer depuis la clé</button></div>
+      </div>
+    </div>
+    <p class="ael-lbl">Ce qui s'est passé (le plus récent en haut)</p>
+    <ul class="cf-out" data-nu-log aria-live="polite"></ul>
+    <div class="ael-btns"><button class="btn btn--ghost btn--sm" type="button" data-nu-act="depart:">↺ Situation de départ</button></div>
+    <p class="ael-note">Nuage simulé sur ton appareil : aucun compte, aucun vrai service de stockage, rien n'est envoyé.</p>
+  </section>
   {%- elsif b.type == "robot" %}
   <section class="ael-bloc ael-rb" data-rb aria-labelledby="{{ _id }}-t">
     <h2 class="ael-h" id="{{ _id }}-t"><span class="ael-ico" aria-hidden="true">⚙</span>{{ b.titre | default: "Robot piloté par des commandes" }}</h2>
@@ -371,6 +442,45 @@
     <div class="ael-btns"><button class="btn btn--ghost btn--sm" type="button" data-ihm-reset>↺ Pièce au départ</button></div>
     <p class="ael-note">Objet simulé sur ton appareil (modèle simplifié : température = 30 − V ÷ 10, en °C, où V est le réglage du ventilateur ; luminosité = 10 %, plus 50 si la lampe est allumée, plus 40 si le volet est ouvert). Aucun objet réel, rien n'est envoyé.</p>
   </section>
+  {%- elsif b.type == "routage" %}
+  <section class="ael-bloc ael-rt" data-rt aria-labelledby="{{ _id }}-t">
+    <h2 class="ael-h" id="{{ _id }}-t"><span class="ael-ico" aria-hidden="true">⇄</span>{{ b.titre | default: "Routage de paquets (réseau simulé)" }}</h2>
+    {%- if b.aide %}<div class="ael-aide">{{ b.aide }}</div>{% endif %}
+    <svg class="iti-svg" data-rt-svg viewBox="0 0 590 280" role="img" aria-label="Réseau simulé : émetteur, cinq routeurs R1 à R5, serveur ; durée de chaque liaison en millisecondes"></svg>
+    <div class="rt-reglages">
+      <label class="ael-lbl" for="{{ _id }}-msg">Message envoyé (coupé en paquets de 4 caractères)</label>
+      <input id="{{ _id }}-msg" class="rb-in" data-rt-msg type="text" maxlength="40" value="BONJOUR LE MONDE !">
+      <div class="rb-ligne">
+        <label for="{{ _id }}-coupe">Liaison coupée</label>
+        <select id="{{ _id }}-coupe" class="cf-vue" data-rt-coupe><option value="">aucune</option><option value="R1-R2">R1–R2</option><option value="R2-R5">R2–R5</option><option value="R2-R4">R2–R4</option><option value="R1-R3">R1–R3</option><option value="R3-R4">R3–R4</option><option value="R4-R5">R4–R5</option></select>
+        <label for="{{ _id }}-panne">Routeur en panne</label>
+        <select id="{{ _id }}-panne" class="cf-vue" data-rt-panne><option value="">aucun</option><option>R2</option><option>R3</option><option>R4</option><option>R5</option></select>
+      </div>
+      <label class="su-switch"><input type="checkbox" data-rt-ajour> Les routeurs ont échangé avec leurs voisins : leurs cartes tiennent compte des pannes</label>
+      <div class="rb-ligne"><label for="{{ _id }}-max">Nombre maximal de routeurs à traverser</label>
+      <select id="{{ _id }}-max" class="cf-vue" data-rt-max><option>2</option><option>3</option><option>4</option><option>5</option><option selected>6</option></select></div>
+      <label class="su-switch"><input type="checkbox" data-rt-charge> R1 répartit la charge : paquets impairs vers R2, pairs vers R3</label>
+      <label class="su-switch"><input type="checkbox" data-rt-cong> R5 est surchargé : il détruit un paquet sur trois (le 3ᵉ, le 6ᵉ… dans l'ordre d'envoi)</label>
+      <label class="su-switch"><input type="checkbox" data-rt-tcp checked> Utiliser TCP (accusés de réception, redemandes, remise en ordre)</label>
+    </div>
+    <div class="ael-btns"><button class="btn btn--sm" type="button" data-rt-envoyer>Envoyer le message</button></div>
+    <p class="ael-lbl">Cartes locales des routeurs (route vers le serveur)</p>
+    <ul class="cf-out" data-rt-cartes aria-live="polite"></ul>
+    <div class="gr-scroll" data-rt-out aria-live="polite"></div>
+    <ul class="cf-out" data-rt-bilan aria-live="polite"></ul>
+    <p class="ael-note">Réseau simulé sur ton appareil (chaque routeur envoie vers le voisin le plus proche du serveur, en nombre de routeurs) : aucune requête réseau n'est faite.</p>
+  </section>
+  {%- elsif b.type == "dns" %}
+  <section class="ael-bloc ael-dns" data-dns aria-labelledby="{{ _id }}-t">
+    <h2 class="ael-h" id="{{ _id }}-t"><span class="ael-ico" aria-hidden="true">⌕</span>{{ b.titre | default: "Résolution DNS (simulée)" }}</h2>
+    {%- if b.aide %}<div class="ael-aide">{{ b.aide }}</div>{% endif %}
+    <label class="ael-lbl" for="{{ _id }}-in">Nom de domaine ou adresse IP</label>
+    <div class="rb-ligne"><input id="{{ _id }}-in" class="rb-in" data-dns-in type="text" maxlength="80" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="www.mediatheque.example">
+    <button class="btn btn--sm" type="button" data-dns-go>Résoudre</button><button class="btn btn--ghost btn--sm" type="button" data-dns-vider>Vider le cache</button></div>
+    <ol class="cf-out" data-dns-out aria-live="polite"></ol>
+    <p class="iti-out" data-dns-res role="status" aria-live="polite"></p>
+    <p class="ael-note">Réseau simulé : les extensions .example et .test et les adresses 192.0.2.x, 198.51.100.x et 203.0.113.x sont réservées aux exemples. Aucune requête réelle n'est faite.</p>
+  </section>
   {%- elsif b.type == "numworks" %}
   <section class="ael-bloc ael-nw" aria-labelledby="{{ _id }}-t">
     <h2 class="ael-h" id="{{ _id }}-t"><span class="ael-ico" aria-hidden="true">▦</span>{{ b.titre | default: "Calculatrice NumWorks" }}</h2>
@@ -381,13 +491,18 @@
   {%- endif %}
   {%- endfor %}
 
-  <p class="ael-note ael-vie">Sans compte et sans inscription{% if _types contains "python" or _types contains "pyimage" %} : Python fonctionne sur ton appareil, rien n'est envoyé au site{% elsif _types contains "html" or _types contains "url" or _types contains "graphe" or _types contains "carte" or _types contains "itineraire" or _types contains "rvb" or _types contains "pyimage" or _types contains "exif" or _types contains "confid" or _types contains "reseau" or _types contains "robot" or _types contains "ihm" %} : l'outil fonctionne sur ton appareil, rien n'est envoyé au site{% if _types contains "html" %} ; ta page est gardée sur cet appareil{% endif %}{% endif %}{% if _types contains "geogebra" %}{% if _types contains "python" %} ; {% else %} : {% endif %}GeoGebra est fourni par geogebra.org{% endif %}. Rédige tes réponses sur ta feuille, comme en classe.</p>
+  <p class="ael-note ael-vie">Sans compte et sans inscription{% if _types contains "python" or _types contains "pyimage" %} : Python fonctionne sur ton appareil, rien n'est envoyé au site{% elsif _types contains "html" or _types contains "url" or _types contains "graphe" or _types contains "carte" or _types contains "itineraire" or _types contains "rvb" or _types contains "pyimage" or _types contains "exif" or _types contains "confid" or _types contains "reseau" or _types contains "robot" or _types contains "ihm" or _types contains "table" or _types contains "nuage" or _types contains "routage" or _types contains "dns" %} : l'outil fonctionne sur ton appareil, rien n'est envoyé au site{% if _types contains "html" %} ; ta page est gardée sur cet appareil{% endif %}{% endif %}{% if _types contains "geogebra" %}{% if _types contains "python" %} ; {% else %} : {% endif %}GeoGebra est fourni par geogebra.org{% endif %}. Rédige tes réponses sur ta feuille, comme en classe.</p>
 </div>
 <link rel="stylesheet" href="/assets/css/en-ligne.css?v=1">
 <script src="/assets/js/en-ligne.js?v=2" defer></script>
-{%- if _types contains "html" or _types contains "url" or _types contains "graphe" or _types contains "carte" or _types contains "itineraire" or _types contains "rvb" or _types contains "pyimage" or _types contains "exif" or _types contains "confid" or _types contains "reseau" or _types contains "robot" or _types contains "ihm" %}
-<link rel="stylesheet" href="/assets/css/snt-outils.css?v=10">
-<script src="/assets/js/snt-outils.js?v=11" defer></script>
+{%- if _types contains "html" or _types contains "url" or _types contains "graphe" or _types contains "carte" or _types contains "itineraire" or _types contains "rvb" or _types contains "pyimage" or _types contains "exif" or _types contains "confid" or _types contains "reseau" or _types contains "robot" or _types contains "ihm" or _types contains "table" or _types contains "nuage" %}
+<link rel="stylesheet" href="/assets/css/snt-outils.css?v=13">
+<script src="/assets/js/snt-outils.js?v=14" defer></script>
+{%- endif %}
+{%- if _types contains "routage" or _types contains "dns" %}
+<link rel="stylesheet" href="/assets/css/snt-outils.css?v=13">
+<link rel="stylesheet" href="/assets/css/snt-internet.css?v=2">
+<script src="/assets/js/snt-internet.js?v=2" defer></script>
 {%- endif %}
 {%- if _tout contains "$" %}
 <link rel="stylesheet" href="/assets/lib/katex/katex.min.css">

@@ -13,6 +13,8 @@
    - confid : réglages de confidentialité d'un profil fictif (aucun vrai réseau, aucun compte).
    - reseau : graphe de relations (distances, rayon, diamètre, centre).
    - robot  : robot simulé piloté par une table de correspondance de commandes (« A70 », « L1 »…).
+   - table  : tableur simplifié pour une ou deux tables CSV (tri, filtre, calcul, croisement, fichier CSV de l'appareil).
+   - nuage  : stockage dans le nuage simulé (deux appareils, synchronisation automatique ou manuelle, partage, sauvegarde).
    - ihm    : objet connecté simulé (pièce : lampe, ventilateur, volet ; capteurs de température et de luminosité)
               et construction d'une IHM simple (2 à 4 boutons, 1 ou 2 affichages de capteurs).
    Aucun cookie, aucun compte, aucune requête vers un autre site (seulement des fichiers du site lui-même). */
@@ -987,6 +989,248 @@
     }
   };
 
+  /* ───────────── Tables CSV : lecture, tri, filtre, calcul, croisement (thème Données) ─────────────
+     Les tables viennent du site (données fabriquées) ou d'un fichier CSV choisi sur l'appareil, lu localement
+     (FileReader) : rien n'est envoyé. Affichage par textContent uniquement. */
+  function lireCSV(txt) {
+    txt = String(txt || '').replace(/^﻿/, '').replace(/\r\n?/g, '\n');
+    var l1 = txt.split('\n', 1)[0], sep = ';';
+    [';', ',', '\t'].forEach(function (c) { if (l1.split(c).length > l1.split(sep).length) sep = c; });
+    var lignes = [], champ = '', ligne = [], q = false, i, c;
+    for (i = 0; i < txt.length; i++) {
+      c = txt[i];
+      if (q) { if (c === '"') { if (txt[i + 1] === '"') { champ += '"'; i++; } else q = false; } else champ += c; }
+      else if (c === '"' && champ === '') q = true;
+      else if (c === sep) { ligne.push(champ); champ = ''; }
+      else if (c === '\n') { ligne.push(champ); champ = ''; if (ligne.join('') !== '') lignes.push(ligne); ligne = []; if (lignes.length > 5001) break; }
+      else champ += c;
+    }
+    if (champ !== '' || ligne.length) { ligne.push(champ); if (ligne.join('') !== '') lignes.push(ligne); }
+    if (!lignes.length) return null;
+    var large = lignes[0].length > MAXCOL;
+    var tete = lignes[0].slice(0, MAXCOL).map(function (h, k) { h = court(h.trim()); return h || ('colonne ' + (k + 1)); });
+    var rows = lignes.slice(1, 5001).map(function (r) { var o = []; for (var k = 0; k < tete.length; k++) o.push(court((r[k] || '').trim())); return o; });
+    return { tete: tete, rows: rows, sep: sep, tronque: lignes.length > 5001, large: large };
+  }
+  var MAXCOL = 40, MAXCAR = 120, MAXCROIX = 5000;   /* plafonds : la page ne doit jamais se figer */
+  function court(v) { return v.length > MAXCAR ? v.slice(0, MAXCAR) + '…' : v; }
+  function nombre(v) { var t = String(v).replace(/\s/g, '').replace(',', '.'); return /^-?\d+(\.\d+)?$/.test(t) ? Number(t) : NaN; }
+  function fr2(x) { return (Math.round(x * 100) / 100).toString().replace('.', ','); }
+  function TableBox(root) {
+    var self = this, c = cfgOf(root);
+    this.root = root; this.tables = {}; this.ordre = [];
+    (c.tables || []).forEach(function (t) { var d = lireCSV(t.csv); if (d) { d.nom = t.nom; d.brut = t.csv; self.tables[t.nom] = d; self.ordre.push(t.nom); } });
+    this.choix = root.querySelector('[data-tb-choix]'); this.wrap = root.querySelector('[data-tb-wrap]'); this.info = root.querySelector('[data-tb-info]');
+    this.fCol = root.querySelector('[data-tb-fcol]'); this.fOp = root.querySelector('[data-tb-fop]'); this.fVal = root.querySelector('[data-tb-fval]');
+    this.cCol = root.querySelector('[data-tb-ccol]'); this.cFn = root.querySelector('[data-tb-cfn]'); this.cOut = root.querySelector('[data-tb-cout]');
+    this.brut = root.querySelector('[data-tb-brut]'); this.xOut = root.querySelector('[data-tb-xout]'); this.fichier = root.querySelector('[data-tb-fichier]');
+    this.choix.addEventListener('change', function () { self.ouvrir(self.choix.value); });
+    root.querySelector('[data-tb-filtrer]').addEventListener('click', function () { self.filtre = { col: Number(self.fCol.value), op: self.fOp.value, val: self.fVal.value.trim() }; self.show(); });
+    root.querySelector('[data-tb-effacer]').addEventListener('click', function () { self.filtre = null; self.fVal.value = ''; self.tri = null; self.show(); });
+    root.querySelector('[data-tb-calc]').addEventListener('click', function () { self.calculer(); });
+    root.querySelector('[data-tb-voir]').addEventListener('click', function () { self.brut.hidden = !self.brut.hidden; self.montrerBrut(); });
+    root.querySelector('[data-tb-croiser]').addEventListener('click', function () { self.croiser(); });
+    this.fichier.addEventListener('change', function () {
+      var f = self.fichier.files && self.fichier.files[0]; if (!f) return;
+      if (f.size > 2 * 1024 * 1024) { self.info.textContent = 'Fichier trop gros pour cet outil (2 Mo au plus).'; return; }
+      var r = new FileReader(), essai = 0;
+      r.onload = function () {
+        var txt = String(r.result);
+        if (essai === 0 && txt.indexOf('\uFFFD') >= 0) { essai = 1; r.readAsText(f, 'windows-1252'); return; }   /* fichier non UTF-8 : relu en Windows-1252 */
+        var debut = txt.replace(/^\uFEFF/, '').trim().charAt(0);
+        if (debut === '{' || debut === '[' || debut === '<') { self.info.textContent = 'Ce fichier n’est pas une table CSV (fichier ' + (debut === '<' ? 'HTML ou XML' : 'JSON ou GeoJSON') + ') : choisis, sur le site de données, le fichier au format CSV.'; return; }
+        var d = lireCSV(txt); if (!d) { self.info.textContent = 'Fichier vide ou illisible.'; return; }
+        if (!d.rows.length) { self.info.textContent = 'Ce fichier ne contient qu’une ligne : ce n’est pas une table CSV utilisable (il faut une ligne de descripteurs puis une ligne par objet).'; return; }
+        d.nom = 'Mon fichier : ' + f.name.slice(0, 40); d.brut = txt.slice(0, 20000); self.ajouter(d);
+      };
+      r.readAsText(f); self.fichier.value = '';
+    });
+    this.remplirChoix(); if (this.ordre.length) this.ouvrir(this.ordre[0]);
+  }
+  TableBox.prototype.ajouter = function (d) { if (!this.tables[d.nom]) this.ordre.push(d.nom); this.tables[d.nom] = d; this.remplirChoix(); this.ouvrir(d.nom); };
+  TableBox.prototype.remplirChoix = function () {
+    var self = this; this.choix.textContent = '';
+    this.ordre.forEach(function (n) { var o = el('option', null, n); o.value = n; self.choix.appendChild(o); });
+  };
+  TableBox.prototype.ouvrir = function (nom) {
+    var self = this, t = this.tables[nom]; if (!t) return;
+    this.t = t; this.choix.value = nom; this.filtre = null; this.tri = null; this.cOut.textContent = ''; this.xOut.textContent = '';
+    [this.fCol, this.cCol].forEach(function (s) { s.textContent = ''; t.tete.forEach(function (h, k) { var o = el('option', null, h); o.value = String(k); s.appendChild(o); }); });
+    this.show(); this.montrerBrut();
+  };
+  TableBox.prototype.lignes = function () {
+    var t = this.t, f = this.filtre, rows = t.rows.slice();
+    if (f) rows = rows.filter(function (r) {
+      var v = r[f.col], a = nombre(v), b = nombre(f.val), num = !isNaN(a) && !isNaN(b);
+      var cmp = num ? a - b : v.localeCompare(f.val, 'fr', { sensitivity: 'base' });
+      switch (f.op) {
+        case 'eq': return num ? a === b : cmp === 0;
+        case 'ne': return num ? a !== b : cmp !== 0;
+        case 'lt': return cmp < 0; case 'le': return cmp <= 0; case 'gt': return cmp > 0; case 'ge': return cmp >= 0;
+        case 'ct': return v.toLowerCase().indexOf(f.val.toLowerCase()) >= 0;
+      } return true;
+    });
+    if (this.tri) {
+      var k = this.tri.col, sg = this.tri.sens, tousNum = rows.every(function (r) { return !isNaN(nombre(r[k])); });
+      rows.sort(function (x, y) { var d = tousNum ? nombre(x[k]) - nombre(y[k]) : x[k].localeCompare(y[k], 'fr', { sensitivity: 'base', numeric: true }); return sg * d; });
+    }
+    return rows;
+  };
+  TableBox.prototype.show = function () {
+    var self = this, t = this.t, rows = this.lignes(), w = this.wrap; w.textContent = '';
+    var tab = el('table', 'gr-tab tb-tab'), th = el('thead'), tr = el('tr');
+    t.tete.forEach(function (h, k) {
+      var c = el('th'); c.scope = 'col';
+      var b = el('button', 'tb-tri', h + (self.tri && self.tri.col === k ? (self.tri.sens > 0 ? ' ▲' : ' ▼') : '')); b.type = 'button';
+      b.setAttribute('aria-label', 'Trier selon ' + h);
+      b.addEventListener('click', function () { self.tri = (self.tri && self.tri.col === k && self.tri.sens > 0) ? { col: k, sens: -1 } : { col: k, sens: 1 }; self.show(); });
+      c.appendChild(b); tr.appendChild(c);
+    });
+    th.appendChild(tr); tab.appendChild(th);
+    var tb = el('tbody');
+    rows.slice(0, 200).forEach(function (r) { var l = el('tr'); r.forEach(function (v) { l.appendChild(el('td', null, v)); }); tb.appendChild(l); });
+    tab.appendChild(tb); w.appendChild(tab);
+    var f = this.filtre, ops = { eq: '=', ne: '≠', lt: '<', le: '≤', gt: '>', ge: '≥', ct: 'contient' };
+    this.info.textContent = rows.length + ' ligne' + (rows.length > 1 ? 's' : '') + ' sur ' + t.rows.length + (f ? ' (filtre : ' + t.tete[f.col] + ' ' + ops[f.op] + ' « ' + f.val + ' »)' : '') +
+      (this.tri ? ' ; tri selon ' + t.tete[this.tri.col] + (this.tri.sens > 0 ? ' (croissant)' : ' (décroissant)') : '') + (rows.length > 200 ? ' ; seules les 200 premières lignes sont affichées' : '') + (t.tronque ? ' ; fichier limité à 5 000 lignes' : '') + (t.large ? ' ; seules les ' + MAXCOL + ' premières colonnes sont lues' : '') + '.';
+  };
+  TableBox.prototype.calculer = function () {
+    var k = Number(this.cCol.value), fn = this.cFn.value, rows = this.lignes(), h = this.t.tete[k];
+    if (fn === 'nb') { this.cOut.textContent = 'Nombre de lignes : ' + rows.length + '.'; return; }
+    var v = rows.map(function (r) { return nombre(r[k]); });
+    if (!v.length) { this.cOut.textContent = 'Aucune ligne : rien à calculer.'; return; }
+    if (v.some(isNaN)) { this.cOut.textContent = 'La colonne « ' + h + ' » ne contient pas que des nombres : seul le nombre de lignes peut être calculé.'; return; }
+    var s = v.reduce(function (a, b) { return a + b; }, 0), r;
+    if (fn === 'somme') r = 'Somme de « ' + h + ' » : ' + fr2(s);
+    else if (fn === 'moy') r = 'Moyenne de « ' + h + ' » : ' + fr2(s / v.length);
+    else if (fn === 'min') r = 'Minimum de « ' + h + ' » : ' + fr2(Math.min.apply(null, v));
+    else r = 'Maximum de « ' + h + ' » : ' + fr2(Math.max.apply(null, v));
+    this.cOut.textContent = r + ' (sur ' + v.length + ' ligne' + (v.length > 1 ? 's' : '') + ').';
+  };
+  TableBox.prototype.montrerBrut = function () {
+    if (this.brut.hidden || !this.t) return;
+    var b = String(this.t.brut || '').split(/\r?\n/).slice(0, 30).map(function (l) { return l.length > 300 ? l.slice(0, 300) + '…' : l; }).join('\n');
+    this.brut.textContent = b + (String(this.t.brut || '').split(/\r?\n/).length > 30 ? '\n…' : '');
+  };
+  TableBox.prototype.croiser = function () {
+    var a = this.t, self = this, out = this.xOut; out.textContent = '';
+    var autre = null, ka = -1, kb = -1;
+    this.ordre.forEach(function (n) {
+      var b = self.tables[n]; if (b === a || autre || n.indexOf('Croisement') === 0) return;
+      a.tete.forEach(function (h, i) { var j = b.tete.indexOf(h); if (j >= 0 && ka < 0) { ka = i; kb = j; autre = b; } });
+    });
+    if (!autre) { out.textContent = 'Aucune autre table n’a de descripteur commun avec celle-ci.'; return; }
+    var tete = a.tete.concat(autre.tete.filter(function (h, j) { return j !== kb; })), rows = [];
+    var plein = false;
+    a.rows.some(function (r) { return autre.rows.some(function (s) { if (r[ka] === s[kb]) { if (rows.length >= MAXCROIX) { plein = true; return true; } rows.push(r.concat(s.filter(function (v, j) { return j !== kb; }))); } return false; }); });
+    var nom = 'Croisement : ' + a.nom + ' et ' + autre.nom;
+    var brut = [tete.join(';')].concat(rows.map(function (r) { return r.join(';'); })).join('\n');
+    this.ajouter({ nom: nom, tete: tete, rows: rows, brut: brut });
+    this.xOut.textContent = 'Nouvelle table : chaque ligne de « ' + a.nom + ' » est complétée par la ligne de « ' + autre.nom + ' » qui a la même valeur du descripteur « ' + a.tete[ka] + ' » (' + rows.length + ' ligne' + (rows.length > 1 ? 's' : '') + (plein ? ' : croisement limité aux 5 000 premières' : '') + ').';
+  };
+
+  /* ───────────── Stockage dans le nuage simulé (thème Données) ───────────── */
+  var APP = { ordi: 'ordinateur', tel: 'téléphone' }, DU = { ordi: 'de l’ordinateur', tel: 'du téléphone' }, LE = { ordi: 'L’ordinateur', tel: 'Le téléphone' };
+  function NuageBox(root) {
+    var self = this;
+    this.root = root; this.n = 2; this.log = root.querySelector('[data-nu-log]');
+    this.cols = { ordi: root.querySelector('[data-nu-col="ordi"]'), nuage: root.querySelector('[data-nu-col="nuage"]'), tel: root.querySelector('[data-nu-col="tel"]') };
+    this.mode = { ordi: root.querySelector('[data-nu-mode="ordi"]'), tel: root.querySelector('[data-nu-mode="tel"]') };
+    this.sel = { ordi: root.querySelector('[data-nu-sel="ordi"]'), tel: root.querySelector('[data-nu-sel="tel"]'), partage: root.querySelector('[data-nu-sel="partage"]') };
+    this.droit = root.querySelector('[data-nu-droit]'); this.cam = root.querySelector('[data-nu-cam]');
+    root.querySelectorAll('[data-nu-act]').forEach(function (b) { b.addEventListener('click', function () { var a = b.getAttribute('data-nu-act').split(':'); self[a[0]](a[1]); }); });
+    ['ordi', 'tel'].forEach(function (d) { self.mode[d].addEventListener('change', function () { self.note(LE[d] + ' passe en synchronisation ' + (self.mode[d].value === 'auto' ? 'automatique.' : 'manuelle.')); if (self.mode[d].value === 'auto') self.synchro(d, true); self.show(); }); });
+    this.depart();
+  }
+  NuageBox.prototype.depart = function () {
+    this.nuage = { 'exposé.odt': { rev: 1, par: 'ordinateur' }, 'photo-sortie.jpg': { rev: 2, par: 'téléphone' } };
+    this.loc = { ordi: {}, tel: {} }; this.n = 2; this.partage = null; this.cle = null;
+    var self = this;
+    ['ordi', 'tel'].forEach(function (d) { Object.keys(self.nuage).forEach(function (f) { var c = self.nuage[f]; self.loc[d][f] = { rev: c.rev, par: c.par, base: c.rev, sale: false }; }); });
+    this.mode.ordi.value = 'auto'; this.mode.tel.value = 'manuel'; this.log.textContent = ''; this.droit.value = 'lecture';
+    this.note('Départ : deux fichiers, à jour sur les deux appareils. Ordinateur : synchronisation automatique ; téléphone : manuelle.');
+    this.show();
+  };
+  NuageBox.prototype.note = function (t) { var li = el('li', null, t); this.log.insertBefore(li, this.log.firstChild); while (this.log.children.length > 12) this.log.removeChild(this.log.lastChild); };
+  NuageBox.prototype.choisi = function (d) { return this.sel[d].value; };
+  NuageBox.prototype.apres = function (d) { if (this.mode[d].value === 'auto') this.synchro(d, true); this.show(); };
+  NuageBox.prototype.modifier = function (d) {
+    var f = this.choisi(d), c = this.loc[d][f]; if (!c || c.suppr) return;
+    c.rev = ++this.n; c.par = APP[d]; c.sale = true; this.note('Sur ' + (d === 'ordi' ? 'l’ordinateur' : 'le téléphone') + ' : « ' + f + ' » modifié (version ' + c.rev + ').'); this.apres(d);
+  };
+  NuageBox.prototype.creer = function (d) {
+    var k = 1; while (this.loc[d]['notes-' + k + '.txt'] || this.nuage['notes-' + k + '.txt']) k++;
+    var f = 'notes-' + k + '.txt'; this.loc[d][f] = { rev: ++this.n, par: APP[d], base: null, sale: true };
+    this.note('Sur ' + (d === 'ordi' ? 'l’ordinateur' : 'le téléphone') + ' : « ' + f + ' » créé (version ' + this.n + ').'); this.apres(d);
+  };
+  NuageBox.prototype.supprimer = function (d) {
+    var f = this.choisi(d), c = this.loc[d][f]; if (!c || c.suppr) return;
+    c.suppr = true; c.sale = true; this.note('Sur ' + (d === 'ordi' ? 'l’ordinateur' : 'le téléphone') + ' : « ' + f + ' » supprimé.'); this.apres(d);
+  };
+  NuageBox.prototype.sync = function (d) { this.synchro(d, false); this.show(); };
+  NuageBox.prototype.synchro = function (d, auto) {
+    var self = this, L = this.loc[d], N = this.nuage, msgs = [], pousse = false;
+    Object.keys(L).forEach(function (f) {
+      var c = L[f]; if (!c.sale) return;
+      var n = N[f], baseOk = (n ? n.rev : null) === c.base;
+      if (baseOk) {
+        if (c.suppr) { delete N[f]; delete L[f]; pousse = true; msgs.push('« ' + f + ' » supprimé du nuage'); }
+        else { N[f] = { rev: c.rev, par: c.par }; c.base = c.rev; c.sale = false; pousse = true; msgs.push('« ' + f + ' » envoyé (version ' + c.rev + ')'); }
+      } else if (c.suppr) { delete L[f]; msgs.push('« ' + f + ' » avait été modifié ailleurs : il n’est pas supprimé du nuage'); }
+      else {
+        var g, q = 1;
+        do { g = f.replace(/(\.[^.]+)$/, ' (conflit ' + APP[d] + (q > 1 ? ' ' + q : '') + ')$1'); q++; } while (N[g] || L[g]);
+        N[g] = { rev: c.rev, par: c.par }; pousse = true; L[g] = { rev: c.rev, par: c.par, base: c.rev, sale: false }; delete L[f];
+        msgs.push('conflit sur « ' + f + ' » : modifié aussi ailleurs, ta version est gardée sous le nom « ' + g + ' »');
+      }
+    });
+    Object.keys(N).forEach(function (f) { var c = L[f]; if (!c || (!c.sale && c.base !== N[f].rev)) { L[f] = { rev: N[f].rev, par: N[f].par, base: N[f].rev, sale: false }; msgs.push('« ' + f + ' » reçu du nuage (version ' + N[f].rev + ')'); } });
+    Object.keys(L).forEach(function (f) { if (!N[f] && !L[f].sale) { delete L[f]; msgs.push('« ' + f + ' » retiré (supprimé ailleurs)'); } });
+    this.note('Synchronisation ' + (auto ? 'automatique' : 'manuelle') + ' ' + DU[d] + (msgs.length ? ' : ' + msgs.join(' ; ') + '.' : ' : tout est déjà à jour.'));
+    var autre = d === 'ordi' ? 'tel' : 'ordi';
+    if (pousse && this.mode[autre].value === 'auto') this.synchro(autre, true);   /* un appareil en mode automatique reçoit aussitôt les changements du nuage */
+  };
+  NuageBox.prototype.partager = function () {
+    var f = this.sel.partage.value; if (!this.nuage[f]) return;
+    this.partage = { f: f, droit: this.droit.value };
+    this.note('« ' + f + ' » partagé avec un camarade, ' + (this.droit.value === 'lecture' ? 'en lecture seule.' : 'avec droit de modification.')); this.show();
+  };
+  NuageBox.prototype.camarade = function (act) {
+    var p = this.partage;
+    if (!p || !this.nuage[p.f]) { this.note('Le camarade ne voit aucun fichier partagé.'); this.show(); return; }
+    if (act === 'lire') this.note('Le camarade ouvre « ' + p.f + ' » : il voit la version ' + this.nuage[p.f].rev + '.');
+    else if (p.droit === 'lecture') this.note('Le camarade essaie de modifier « ' + p.f + ' » : refusé, le partage est en lecture seule.');
+    else { this.nuage[p.f] = { rev: ++this.n, par: 'camarade' }; this.note('Le camarade modifie « ' + p.f + ' » dans le nuage (version ' + this.n + ').'); var self = this; ['ordi', 'tel'].forEach(function (d) { if (self.mode[d].value === 'auto') self.synchro(d, true); }); }
+    this.show();
+  };
+  NuageBox.prototype.sauver = function () { this.cle = JSON.parse(JSON.stringify(this.nuage)); this.note('Sauvegarde : le contenu du nuage est copié sur une clé USB (' + Object.keys(this.cle).length + ' fichier' + (Object.keys(this.cle).length > 1 ? 's' : '') + ').'); this.show(); };
+  NuageBox.prototype.restaurer = function () {
+    if (!this.cle) { this.note('Aucune sauvegarde sur la clé USB.'); this.show(); return; }
+    var self = this, k = 0; Object.keys(this.cle).forEach(function (f) { if (!self.nuage[f]) { self.nuage[f] = self.cle[f]; k++; } });
+    this.note('Restauration depuis la clé USB : ' + k + ' fichier' + (k > 1 ? 's' : '') + ' remis dans le nuage.');
+    ['ordi', 'tel'].forEach(function (d) { if (self.mode[d].value === 'auto') self.synchro(d, true); }); this.show();
+  };
+  NuageBox.prototype.show = function () {
+    var self = this;
+    function liste(ul, obj, local) {
+      ul.textContent = '';
+      var noms = Object.keys(obj).sort();
+      if (!noms.length) ul.appendChild(el('li', 'cf-cache', 'aucun fichier'));
+      noms.forEach(function (f) {
+        var c = obj[f], li = el('li'); li.appendChild(el('b', null, f));
+        li.appendChild(doc.createTextNode(c.suppr ? ' — supprimé ici, à synchroniser' : ' — version ' + c.rev + ' (' + c.par + ')' + (local && c.sale ? ', à synchroniser' : '')));
+        if (local && c.sale) li.className = 'nu-sale'; ul.appendChild(li);
+      });
+    }
+    liste(this.cols.ordi, this.loc.ordi, true); liste(this.cols.nuage, this.nuage, false); liste(this.cols.tel, this.loc.tel, true);
+    function remplir(s, noms) { var v = s.value; s.textContent = ''; noms.forEach(function (f) { var o = el('option', null, f); o.value = f; s.appendChild(o); }); if (noms.indexOf(v) >= 0) s.value = v; }
+    remplir(this.sel.ordi, Object.keys(this.loc.ordi).filter(function (f) { return !self.loc.ordi[f].suppr; }).sort());
+    remplir(this.sel.tel, Object.keys(this.loc.tel).filter(function (f) { return !self.loc.tel[f].suppr; }).sort());
+    remplir(this.sel.partage, Object.keys(this.nuage).sort());
+    var p = this.partage;
+    this.cam.textContent = p && this.nuage[p.f] ? '« ' + p.f + ' » (' + (p.droit === 'lecture' ? 'lecture seule' : 'modification autorisée') + ')' : 'aucun fichier partagé';
+  };
+
   function init() {
     doc.querySelectorAll('[data-html]').forEach(function (r) { r.__h = new HtmlBox(r); });
     doc.querySelectorAll('[data-url]').forEach(function (r) { r.__u = new UrlBox(r); });
@@ -1000,6 +1244,8 @@
     doc.querySelectorAll('[data-rs]').forEach(function (r) { r.__s = new ReseauBox(r); });
     doc.querySelectorAll('[data-rb]').forEach(function (r) { r.__b = new RobotBox(r); });
     doc.querySelectorAll('[data-ihm]').forEach(function (r) { r.__m = new IhmBox(r); });
+    doc.querySelectorAll('[data-tb]').forEach(function (r) { r.__t = new TableBox(r); });
+    doc.querySelectorAll('[data-nu]').forEach(function (r) { r.__n = new NuageBox(r); });
   }
   if (doc.readyState === 'loading') doc.addEventListener('DOMContentLoaded', init); else init();
 })();
