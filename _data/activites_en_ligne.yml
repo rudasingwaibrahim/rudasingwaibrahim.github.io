@@ -1860,3 +1860,123 @@ chapitres:
               print("Temps passé sur la page 4 :", round(100 * visites / clics), "%")
             aide: |-
               <p>Le résultat change un peu à chaque exécution (hasard), mais reste proche d'une même valeur : c'est la popularité de la page au sens du surfeur aléatoire.</p>
+
+  # Thème 4 du cahier : Localisation, cartographie et mobilité (fiche snt-ch4-activites.pdf).
+  # Outils originaux : blocs carte et itineraire (assets/js/snt-outils.js) et Python. Versions papier dans la fiche.
+
+  snt-ch4:
+    activites:
+      - n: 1
+        titre: Du temps à la distance
+        outils: Python
+        consigne: |-
+          <p>Un message de satellite voyage à la vitesse de la lumière, environ 300 000 km/s, soit <b>300 km par milliseconde</b> (ms).</p>
+          <p><b>1.</b> Exécute le programme. Quelle distance correspond à 65 ms ?</p>
+          <p><b>2.</b> Dans la console, tape <code>distance(50)</code>, <code>distance(60)</code> et <code>distance(40)</code> : ce sont les distances aux émetteurs A, B et C de l'activité 3 de la fiche.</p>
+          <p><b>3.</b> La boucle <code>while</code> s'arrête à quelle durée ? Change 22000 en 25000 et prévois le résultat avant d'exécuter.</p>
+        source: "Activité originale (fiche du thème Localisation, activité 2). Programme : « Décrire le principe de fonctionnement de la géolocalisation » ; boucles bornées et non bornées, fonctions."
+        blocs:
+          - type: python
+            titre: "Distance au satellite"
+            lignes: 14
+            console: "distance(50)"
+            code: |-
+              def distance(ms):
+                  # c = 300 000 km/s, soit 300 km par milliseconde
+                  return 300 * ms
+
+              # 1. Distances pour des durées de 60 à 80 ms
+              for ms in range(60, 81, 5):
+                  print(ms, "ms ->", distance(ms), "km")
+
+              # 2. Durée minimale pour dépasser 22 000 km
+              ms = 60
+              while distance(ms) < 22000:
+                  ms = ms + 1
+              print("Il faut", ms, "ms :", distance(ms), "km")
+            aide: |-
+              <p>La boucle <code>for</code> fait un nombre de tours connu à l'avance ; la boucle <code>while</code> répète tant que sa condition est vraie.</p>
+      - n: 2
+        titre: Décoder une trame NMEA
+        outils: Python
+        consigne: |-
+          <p>La trame <code>$GPGGA,123519,4850.100,N,00220.200,E,1,08,0.9,67.0,M,46.9,M,,*7E</code> donne une position : latitude au champ 2 (avec N ou S au champ 3), longitude au champ 4 (avec E ou W au champ 5).</p>
+          <p><b>1.</b> Exécute le programme : quelle position obtiens-tu, en degrés décimaux ?</p>
+          <p><b>2.</b> Remplace la trame par <code>$GPGGA,081500,3312.000,S,01530.000,W,1,06,1.2,0.0,M,0.0,M,,*70</code>. Le programme gère le sud ; complète-le pour qu'il gère aussi l'ouest. Quelle position trouves-tu ?</p>
+          <p><b>3.</b> Dans la console, tape <code>champ(TRAME, 7)</code> : que donne ce champ ?</p>
+        source: "Activité originale (fiche du thème Localisation, activité 4). Programme : « Décoder une trame NMEA pour trouver des coordonnées géographiques »."
+        blocs:
+          - type: python
+            titre: "Décodeur de trame"
+            lignes: 30
+            console: "champ(TRAME, 7)"
+            code: |-
+              TRAME = "$GPGGA,123519,4850.100,N,00220.200,E,1,08,0.9,67.0,M,46.9,M,,*7E"
+
+              # --- Fonction fournie : ne pas modifier ---
+              def champ(trame, n):
+                  # renvoie le champ numéro n (le champ 0 est "$GPGGA"), sous forme de texte
+                  numero = 0
+                  texte = ""
+                  for car in trame:
+                      if car == "," or car == "*":
+                          if numero == n:
+                              return texte
+                          numero = numero + 1
+                          texte = ""
+                      else:
+                          texte = texte + car
+                  return texte
+
+              # --- Ton programme ---
+              def en_degres(valeur):
+                  degres = int(valeur // 100)
+                  minutes = valeur - 100 * degres
+                  return degres + minutes / 60
+
+              lat = en_degres(float(champ(TRAME, 2)))
+              if champ(TRAME, 3) == "S":
+                  lat = -lat
+              lon = en_degres(float(champ(TRAME, 4)))
+              # à compléter : longitude négative à l'ouest (champ 5)
+
+              print("Latitude :", round(lat, 5), "  Longitude :", round(lon, 5))
+            aide: |-
+              <p><code>float</code> transforme un texte en nombre ; <code>valeur // 100</code> est le quotient entier par 100. Un degré vaut 60 minutes.</p>
+      - n: 3
+        titre: Couches et changement d'échelle
+        outils: Carte à couches
+        consigne: |-
+          <p>Voici la carte numérique d'une ville imaginaire.</p>
+          <p><b>1.</b> Masque puis affiche chaque couche : quelles couches viennent de photographies, lesquelles sont des données dessinées (routes, noms…) ?</p>
+          <p><b>2.</b> Zoome deux fois. Qu'est-ce qui apparaît à chaque niveau ? La largeur des routes à l'écran change-t-elle ?</p>
+          <p><b>3.</b> Au niveau 2, mesure la distance à vol d'oiseau entre les points de la mairie et du stade (environ 900 m). Au niveau 1, quelle largeur de terrain la carte couvre-t-elle ?</p>
+          <p><b>4.</b> Pourquoi les noms des rues sont-ils retirés en vue large ?</p>
+        source: "Activité originale (fiche du thème Localisation, activité 5). Programme : « Identifier les différentes couches d'information… » ; exemples d'activités : sélection d'informations, changement d'échelle, aspect discret du zoom."
+        blocs:
+          - type: carte
+            aide: |-
+              <p>Coche ou décoche les couches à droite (sous la carte sur téléphone). Les boutons « Zoomer » et « Dézoomer » changent de niveau. Touche la carte en deux points pour mesurer une distance à vol d'oiseau.</p>
+      - n: 4
+        titre: Le meilleur itinéraire
+        outils: Graphe d'itinéraire
+        consigne: |-
+          <p>Les sommets A à G sont des carrefours ; chaque arête est une route, avec sa durée en minutes. On va de A à G.</p>
+          <p><b>1.</b> Construis l'itinéraire A → B → D → E → G : quelle est sa durée ? Puis A → C → E → G.</p>
+          <p><b>2.</b> Cherche un itinéraire de moins de 15 minutes, puis compare avec le « Calcul du logiciel ».</p>
+          <p><b>3.</b> Coche « Travaux sur la route D–E » : que propose le logiciel ? Vérifie la durée.</p>
+          <p><b>4.</b> Il y a 13 chemins de A à G qui ne passent pas deux fois par le même sommet. Pourquoi un logiciel de navigation ne peut-il pas tous les essayer sur une vraie carte ?</p>
+        source: "Activité originale (fiche du thème Localisation, activité 9). Programme : « Utiliser un logiciel pour calculer un itinéraire », « Représenter un calcul d'itinéraire comme un problème sur un graphe »."
+        blocs:
+          - type: itineraire
+            cadre: "0 0 560 300"
+            sommets: "A:40:150 B:160:50 C:160:250 D:320:50 E:380:150 F:380:260 G:520:150"
+            aretes: "A-B:5 A-C:3 B-C:1 B-D:4 C-E:8 D-E:2 E-F:5 E-G:4 F-G:3 C-F:10"
+            depart: A
+            arrivee: G
+            modif:
+              arete: "D-E"
+              poids: 9
+              texte: "Travaux sur la route D–E : 9 min au lieu de 2"
+            aide: |-
+              <p>Touche un sommet entouré (ou un bouton « Aller vers… ») pour avancer. Le chemin part toujours de A.</p>

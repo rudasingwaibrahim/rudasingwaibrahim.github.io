@@ -11,6 +11,7 @@ titre_activites: "Activités en séances"
 activites_note: "5 séances · papier et salle informatique"
 libelle_chapitres: "Tous les thèmes"
 libelle_quiz: "Thème"
+libelle_unite: "thème"
 titre_ds_blancs: "Mini-évaluation d'entraînement"
 titre_ds: "Mini-évaluation notée"
 activites:

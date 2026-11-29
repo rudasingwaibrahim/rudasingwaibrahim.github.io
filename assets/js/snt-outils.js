@@ -5,6 +5,8 @@
               Le travail est gardé sur l'appareil (localStorage) et peut être téléchargé en fichier .html.
    - url    : simulateur d'URL et de requête HTTP (décomposition, domaine réel, paramètres, requête GET ou POST).
    - graphe : mini-graphe de pages pour la popularité (liens entrants, méthode du partage, surfeur aléatoire).
+   - carte  : carte imaginaire à couches, zoom par niveaux, mesure de distance (thème Localisation).
+   - itineraire : itinéraire sur un graphe pondéré, calcul du meilleur chemin « comme un logiciel ».
    Aucun cookie, aucun compte, aucune requête réseau. */
 (function () {
   'use strict';
@@ -27,8 +29,8 @@
     d.querySelectorAll('*').forEach(function (e) {
       var n = e.localName.toLowerCase();
       if (n === 'a' || n === 'area') {
-        if (e.hasAttribute('href')) e.setAttribute('href', '#');
-        if (e.hasAttribute('xlink:href')) e.setAttribute('xlink:href', '#');
+        if (e.namespaceURI === 'http://www.w3.org/2000/svg') { e.removeAttribute('href'); e.removeAttribute('xlink:href'); }
+        else if (e.hasAttribute('href')) e.setAttribute('href', '#');
         e.removeAttribute('target'); e.removeAttribute('ping');
       }
     });
@@ -305,10 +307,201 @@
     t.appendChild(tb);
   };
 
+  /* ───────────── Carte à couches (thème Localisation) ─────────────
+     Carte d'une petite ville imaginaire, dessinée en SVG : couches à afficher ou masquer, zoom par niveaux
+     (chaque niveau a son propre dessin : rues, bâtiments et noms apparaissent en zoomant), routes de largeur
+     fixe à l'écran, mesure d'une distance entre deux points. Largeur de la carte entière : 4 km. */
+  var SVGNS = 'http://www.w3.org/2000/svg';
+  function sv(tag, att, parent) { var e = doc.createElementNS(SVGNS, tag); for (var k in att) e.setAttribute(k, att[k]); if (parent) parent.appendChild(e); return e; }
+  var COUCHES = [
+    { id: 'photo', nom: 'Photographie aérienne' }, { id: 'relief', nom: 'Relief (courbes de niveau)' },
+    { id: 'eau', nom: 'Cours d’eau' }, { id: 'routes', nom: 'Routes principales' }, { id: 'rues', nom: 'Rues' },
+    { id: 'bat', nom: 'Bâtiments' }, { id: 'train', nom: 'Voie ferrée et gare' }, { id: 'noms', nom: 'Noms des lieux' }
+  ];
+  var NIVEAUX = [ /* [x, y, largeur, hauteur] de la zone affichée ; largeur réelle = largeur × 10 m */
+    [0, 0, 400, 300], [100, 75, 200, 150], [150, 112.5, 100, 75]
+  ];
+  function CarteBox(root) {
+    var self = this, c = cfgOf(root);
+    this.root = root; this.niv = 0; this.mesure = []; this.c = c;
+    this.svg = root.querySelector('[data-carte-svg]');
+    this.info = root.querySelector('[data-carte-info]');
+    this.mes = root.querySelector('[data-carte-mes]');
+    var box = root.querySelector('[data-carte-couches]');
+    this.vis = {};
+    COUCHES.forEach(function (k) {
+      var on = !(c.masquees || []).includes(k.id); self.vis[k.id] = on;
+      var lab = el('label', 'carte-ck'), cb = el('input'); cb.type = 'checkbox'; cb.checked = on;
+      cb.addEventListener('change', function () { self.vis[k.id] = cb.checked; self.render(); });
+      lab.appendChild(cb); lab.appendChild(doc.createTextNode(' ' + k.nom)); box.appendChild(lab);
+    });
+    root.querySelectorAll('[data-carte-act]').forEach(function (b) { b.addEventListener('click', function () { self[b.getAttribute('data-carte-act')](); }); });
+    this.svg.addEventListener('click', function (e) { self.clic(e); });
+    this.dessiner(); this.render();
+    var t = null; window.addEventListener('resize', function () { clearTimeout(t); t = setTimeout(function () { self.render(); }, 150); });
+  }
+  CarteBox.prototype.dessiner = function () {
+    var s = this.svg, g = {};
+    COUCHES.forEach(function (k) { g[k.id] = sv('g', { 'data-couche': k.id }, s); });
+    this.g = g;
+    sv('rect', { x: 0, y: 0, width: 400, height: 300, fill: '#f3efe2' }, s).parentNode.insertBefore(s.lastChild, s.firstChild);
+    /* photographie aérienne : parcelles */
+    var champs = [[0, 0, 120, 80, '#9cb86e'], [120, 0, 110, 60, '#b8c47a'], [300, 0, 100, 90, '#8fae63'], [0, 200, 140, 100, '#a9bf72'], [280, 210, 120, 90, '#c2c98a'], [140, 90, 140, 120, '#b7b2a6'], [230, 0, 70, 70, '#7fa35a']];
+    champs.forEach(function (r) { sv('rect', { x: r[0], y: r[1], width: r[2], height: r[3], fill: r[4], opacity: 0.85 }, g.photo); });
+    /* relief : collines */
+    [[330, 60, 60, 38, '100 m'], [330, 60, 38, 22, '150 m'], [330, 60, 16, 9, '200 m'], [60, 250, 50, 30, '100 m']].forEach(function (r) {
+      sv('ellipse', { cx: r[0], cy: r[1], rx: r[2], ry: r[3], fill: 'none', stroke: '#a0703c', 'stroke-width': 1.2, 'vector-effect': 'non-scaling-stroke' }, g.relief);
+      var t = sv('text', { x: r[0], y: r[1] - r[3] + 8, fill: '#8a5a2b', 'data-taille': 9, 'data-niv': 0 }, g.relief); t.textContent = r[4];
+    });
+    /* cours d'eau */
+    sv('path', { d: 'M0,212 C60,192 90,240 150,232 S250,200 300,214 S370,250 400,244', fill: 'none', stroke: '#3d8fd6', 'stroke-width': 5, 'vector-effect': 'non-scaling-stroke' }, g.eau);
+    /* routes principales (largeur fixe à l'écran) */
+    ['M0,95 L400,110', 'M205,0 L195,300'].forEach(function (d) {
+      sv('path', { d: d, fill: 'none', stroke: '#7a4b12', 'stroke-width': 8, 'vector-effect': 'non-scaling-stroke', 'stroke-linecap': 'round' }, g.routes);
+      sv('path', { d: d, fill: 'none', stroke: '#f2a33a', 'stroke-width': 6, 'vector-effect': 'non-scaling-stroke', 'stroke-linecap': 'round' }, g.routes);
+    });
+    /* rues : visibles à partir du niveau 2 */
+    var rues = ['M150,120 L260,124', 'M150,140 L258,144', 'M170,95 L168,190', 'M230,98 L226,190', 'M150,175 L250,178', 'M120,100 L150,175', 'M260,104 L290,180'];
+    rues.forEach(function (d) { sv('path', { d: d, fill: 'none', stroke: '#ffffff', 'stroke-width': 3, 'vector-effect': 'non-scaling-stroke', 'data-niv': 1, 'stroke-linecap': 'round' }, g.rues); });
+    /* bâtiments : visibles au niveau 3 */
+    [157, 174, 186, 211].forEach(function (x) { [126, 147, 162].forEach(function (y) {
+      sv('rect', { x: x, y: y, width: 8, height: 9, fill: '#c7533f', 'data-niv': 2 }, g.bat);
+    }); });
+    [[234, 148, 12, 10], [236, 128, 12, 10]].forEach(function (r) { sv('rect', { x: r[0], y: r[1], width: r[2], height: r[3], fill: '#9c3b2c', 'data-niv': 2 }, g.bat); });
+    /* voie ferrée et gare */
+    sv('path', { d: 'M0,60 L400,72', fill: 'none', stroke: '#333', 'stroke-width': 3, 'stroke-dasharray': '8 5', 'vector-effect': 'non-scaling-stroke' }, g.train);
+    sv('rect', { x: 210, y: 62, width: 18, height: 10, fill: '#333' }, g.train);
+    /* noms : chaque nom a un niveau minimal */
+    [[205, 40, 'Ville', 0, 13], [40, 205, 'Rivière', 0, 11], [376, 14, 'Colline', 0, 11], [219, 58, 'Gare', 1, 10], [190, 160, 'Mairie', 1, 10], [240, 140, 'Lycée', 1, 10],
+     [155, 190, 'Parc', 1, 10], [270, 195, 'Stade', 1, 10], [178, 117, 'Rue des Écoles', 2, 9], [178, 137, 'Rue du Marché', 2, 9], [172, 172, 'Allée du Parc', 2, 9]].forEach(function (n) {
+      var t = sv('text', { x: n[0], y: n[1], fill: '#1d2a44', 'font-weight': n[3] ? 600 : 800, 'data-taille': n[4], 'data-niv': n[3] }, g.noms); t.textContent = n[2];
+    });
+    /* repères ponctuels de la mairie et du stade (mesure de l'activité) */
+    [[190, 164], [270, 199]].forEach(function (q) { sv('circle', { cx: q[0], cy: q[1], r: 2.5, fill: '#1d2a44', 'data-niv': 1, 'data-pt': 1 }, g.noms); });
+    this.mesG = sv('g', {}, s);
+  };
+  CarteBox.prototype.render = function () {
+    var n = NIVEAUX[this.niv], self = this, s = this.svg;
+    s.setAttribute('viewBox', n.join(' '));
+    var px = s.getBoundingClientRect().width || 400, u = n[2] / px; /* unités de carte par pixel d'écran */
+    COUCHES.forEach(function (k) { self.g[k.id].style.display = self.vis[k.id] ? '' : 'none'; });
+    s.querySelectorAll('[data-niv]').forEach(function (e) { e.style.display = Number(e.getAttribute('data-niv')) <= self.niv ? '' : 'none'; });
+    s.querySelectorAll('text[data-taille]').forEach(function (e) { e.setAttribute('font-size', (Number(e.getAttribute('data-taille')) * 1.25 * u).toFixed(3)); e.setAttribute('text-anchor', 'middle'); e.setAttribute('font-family', 'system-ui, sans-serif'); e.setAttribute('paint-order', 'stroke'); e.setAttribute('stroke', 'rgba(255,255,255,.85)'); e.setAttribute('stroke-width', (3 * u).toFixed(3)); });
+    this.mesG.querySelectorAll('circle').forEach(function (c) { c.setAttribute('r', (5 * u).toFixed(3)); });
+    s.querySelectorAll('circle[data-pt]').forEach(function (c) { c.setAttribute('r', (4 * u).toFixed(3)); });
+    var largeur = n[2] * 10; /* mètres */
+    this.info.textContent = 'Niveau de zoom ' + (this.niv + 1) + ' sur 3 — la carte affichée couvre ' + (largeur >= 1000 ? String(largeur / 1000).replace('.', ',') + ' km' : largeur + ' m') + ' de large.';
+    var vis = COUCHES.filter(function (k) { return self.vis[k.id]; }).map(function (k) { return k.nom.toLowerCase(); });
+    s.setAttribute('aria-label', 'Carte imaginaire, zoom ' + (this.niv + 1) + ' sur 3. Couches affichées : ' + (vis.join(', ') || 'aucune') + '.');
+  };
+  CarteBox.prototype.plus = function () { if (this.niv < 2) { this.niv++; this.render(); } };
+  CarteBox.prototype.moins = function () { if (this.niv > 0) { this.niv--; this.render(); } };
+  CarteBox.prototype.effacer = function () { this.mesure = []; while (this.mesG.firstChild) this.mesG.removeChild(this.mesG.firstChild); this.mes.textContent = 'Touche la carte en deux points pour mesurer la distance qui les sépare.'; };
+  CarteBox.prototype.clic = function (e) {
+    var pt = this.svg.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY;
+    var m = this.svg.getScreenCTM(); if (!m) return;
+    var p = pt.matrixTransform(m.inverse());
+    if (this.mesure.length === 2) this.effacer();
+    this.mesure.push([p.x, p.y]);
+    sv('circle', { cx: p.x, cy: p.y, r: 2, fill: '#d6336c' }, this.mesG);
+    if (this.mesure.length === 2) {
+      var a = this.mesure[0], b = this.mesure[1];
+      sv('line', { x1: a[0], y1: a[1], x2: b[0], y2: b[1], stroke: '#d6336c', 'stroke-width': 2, 'vector-effect': 'non-scaling-stroke' }, this.mesG);
+      var d = Math.round(Math.sqrt((a[0] - b[0]) * (a[0] - b[0]) + (a[1] - b[1]) * (a[1] - b[1])) * 10 / 10) * 10;
+      this.mes.textContent = 'Distance à vol d’oiseau : environ ' + d + ' m.';
+    } else this.mes.textContent = 'Premier point placé : touche un second point.';
+    this.render();
+  };
+
+  /* ───────────── Itinéraire sur un graphe (thème Localisation) ─────────────
+     L'élève construit un chemin en touchant des sommets voisins ; l'outil additionne les durées.
+     « Calcul du logiciel » affiche le meilleur itinéraire, comme le ferait un logiciel de navigation
+     (l'algorithme utilisé n'est pas au programme et n'est pas montré). */
+  function ItiBox(root) {
+    var self = this, c = cfgOf(root);
+    this.root = root; this.c = c;
+    this.S = {}; this.noms = [];
+    String(c.sommets || '').split(/\s+/).forEach(function (t) { var m = t.split(':'); if (m.length === 3) { self.S[m[0]] = [Number(m[1]), Number(m[2])]; self.noms.push(m[0]); } });
+    this.A0 = [];
+    String(c.aretes || '').split(/\s+/).forEach(function (t) { var m = t.match(/^(\w+)-(\w+):([\d.]+)$/); if (m) self.A0.push([m[1], m[2], Number(m[3])]); });
+    this.dep = c.depart || this.noms[0]; this.arr = c.arrivee || this.noms[this.noms.length - 1];
+    this.svg = root.querySelector('[data-iti-svg]'); this.out = root.querySelector('[data-iti-out]');
+    this.voisinsBox = root.querySelector('[data-iti-voisins]'); this.mod = root.querySelector('[data-iti-mod]');
+    if (this.mod) this.mod.addEventListener('change', function () { self.logiciel = null; self.show(); });
+    root.querySelectorAll('[data-iti-act]').forEach(function (b) { b.addEventListener('click', function () { self[b.getAttribute('data-iti-act')](); }); });
+    this.chemin = [this.dep]; this.logiciel = null; this.show();
+  }
+  ItiBox.prototype.aretes = function () {
+    var c = this.c, on = this.mod && this.mod.checked;
+    return this.A0.map(function (a) {
+      if (on && c.modif && (a[0] + '-' + a[1] === c.modif.arete || a[1] + '-' + a[0] === c.modif.arete)) return [a[0], a[1], Number(c.modif.poids)];
+      return a;
+    });
+  };
+  ItiBox.prototype.poids = function (u, v) {
+    var A = this.aretes(); for (var i = 0; i < A.length; i++) if ((A[i][0] === u && A[i][1] === v) || (A[i][0] === v && A[i][1] === u)) return A[i][2];
+    return null;
+  };
+  ItiBox.prototype.voisins = function (u) { var self = this; return this.noms.filter(function (v) { return v !== u && self.poids(u, v) !== null; }); };
+  ItiBox.prototype.ajouter = function (v) {
+    var u = this.chemin[this.chemin.length - 1];
+    if (u === this.arr) return;
+    if (this.poids(u, v) === null || this.chemin.indexOf(v) > -1) return;
+    this.chemin.push(v); this.show();
+  };
+  ItiBox.prototype.retour = function () { if (this.chemin.length > 1) { this.chemin.pop(); this.show(); } };
+  ItiBox.prototype.effacer = function () { this.chemin = [this.dep]; this.logiciel = null; this.show(); };
+  ItiBox.prototype.calculer = function () {
+    var self = this, dist = {}, prev = {}, faits = {};
+    this.noms.forEach(function (v) { dist[v] = Infinity; }); dist[this.dep] = 0;
+    for (;;) {
+      var u = null; this.noms.forEach(function (v) { if (!faits[v] && (u === null || dist[v] < dist[u])) u = v; });
+      if (u === null || dist[u] === Infinity) break; faits[u] = true;
+      this.voisins(u).forEach(function (v) { var d = dist[u] + self.poids(u, v); if (d < dist[v]) { dist[v] = d; prev[v] = u; } });
+    }
+    var ch = [this.arr]; while (prev[ch[0]]) ch.unshift(prev[ch[0]]);
+    this.logiciel = { chemin: ch, duree: dist[this.arr] }; this.show();
+  };
+  ItiBox.prototype.duree = function (ch) { var t = 0; for (var i = 1; i < ch.length; i++) t += this.poids(ch[i - 1], ch[i]); return t; };
+  ItiBox.prototype.show = function () {
+    var s = this.svg, self = this; while (s.firstChild) s.removeChild(s.firstChild);
+    var dans = function (ch, a, b) { for (var i = 1; i < ch.length; i++) if ((ch[i - 1] === a && ch[i] === b) || (ch[i - 1] === b && ch[i] === a)) return true; return false; };
+    this.aretes().forEach(function (a) {
+      var p = self.S[a[0]], q = self.S[a[1]];
+      var cls = 'iti-ar' + (dans(self.chemin, a[0], a[1]) ? ' iti-ar--moi' : '') + (self.logiciel && dans(self.logiciel.chemin, a[0], a[1]) ? ' iti-ar--log' : '');
+      sv('line', { x1: p[0], y1: p[1], x2: q[0], y2: q[1], 'class': cls }, s);
+      var mx = (p[0] + q[0]) / 2, my = (p[1] + q[1]) / 2;
+      sv('rect', { x: mx - 11, y: my - 9, width: 22, height: 18, rx: 4, 'class': 'iti-pb' }, s);
+      var t = sv('text', { x: mx, y: my + 5, 'class': 'iti-p' }, s); t.textContent = String(a[2]);
+    });
+    var fin = this.chemin[this.chemin.length - 1], vs = fin === this.arr ? [] : this.voisins(fin).filter(function (v) { return self.chemin.indexOf(v) < 0; });
+    this.noms.forEach(function (v) {
+      var p = self.S[v], g = sv('g', { 'class': 'iti-s' + (self.chemin.indexOf(v) > -1 ? ' iti-s--moi' : '') + (vs.indexOf(v) > -1 ? ' iti-s--ok' : '') }, s);
+      sv('circle', { cx: p[0], cy: p[1], r: 17 }, g);
+      var t = sv('text', { x: p[0], y: p[1] + 6 }, g); t.textContent = v;
+      if (vs.indexOf(v) > -1) g.addEventListener('click', function () { self.ajouter(v); });
+    });
+    /* boutons accessibles (clavier, lecteur d'écran) */
+    this.voisinsBox.textContent = '';
+    vs.forEach(function (v) {
+      var b = el('button', 'btn btn--sm', 'Aller vers ' + v + ' (' + self.poids(fin, v) + ' min)'); b.type = 'button';
+      b.addEventListener('click', function () { self.ajouter(v); }); self.voisinsBox.appendChild(b);
+    });
+    var txt = 'Ton chemin : ' + this.chemin.join(' → ') + ' — durée ' + this.duree(this.chemin) + ' min.';
+    if (fin === this.arr) txt += ' Arrivé en ' + this.arr + '.';
+    else if (!vs.length) txt += ' Impasse : reviens en arrière.';
+    else txt += ' Choisis le sommet suivant (les sommets possibles sont entourés).';
+    if (this.logiciel) txt += '\nCalcul du logiciel : ' + this.logiciel.chemin.join(' → ') + ' — ' + this.logiciel.duree + ' min.';
+    this.out.textContent = txt;
+    s.setAttribute('aria-label', 'Graphe routier. ' + txt);
+  };
+
   function init() {
     doc.querySelectorAll('[data-html]').forEach(function (r) { r.__h = new HtmlBox(r); });
     doc.querySelectorAll('[data-url]').forEach(function (r) { r.__u = new UrlBox(r); });
     doc.querySelectorAll('[data-gr]').forEach(function (r) { r.__g = new GrapheBox(r); });
+    doc.querySelectorAll('[data-carte]').forEach(function (r) { r.__c = new CarteBox(r); });
+    doc.querySelectorAll('[data-iti]').forEach(function (r) { r.__i = new ItiBox(r); });
   }
   if (doc.readyState === 'loading') doc.addEventListener('DOMContentLoaded', init); else init();
 })();
