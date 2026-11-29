@@ -30,7 +30,7 @@ body{margin:0;color:var(--ink);font:17px/1.55 var(--sg-font);overflow-x:clip}
 header{max-width:1320px;margin:auto;padding:18px max(3vw,16px) 4px}
 h1{font-size:clamp(30px,3.8vw,44px);font-weight:800;letter-spacing:-.01em;line-height:1.08;margin:2px 0 6px;text-wrap:balance}
 header p{margin:0;color:var(--mut);max-width:70ch}
-.back{display:inline-flex;align-items:center;min-height:32px;margin:0 0 6px;font-weight:600;text-decoration:none;border-bottom:2px solid var(--or)}
+.back{display:inline-flex;align-items:center;min-height:44px;margin:0 0 6px;font-weight:600;text-decoration:none;border-bottom:2px solid var(--or)}
 .app{max-width:1320px;margin:auto;padding:12px max(3vw,16px) 32px;display:grid;grid-template-columns:minmax(220px,38%) minmax(0,1fr);gap:clamp(18px,2.6vw,36px);align-items:start}
 .side{position:sticky;top:10px}
 #imm{display:block;width:100%;height:auto;max-height:max(calc(100vh - 40px),480px);user-select:none}
@@ -333,7 +333,7 @@ tbody tr{cursor:pointer}tbody tr:hover{background:var(--sg-hover)}
 </div>
 </div>
 <div>
-<div class="fb" id="fb"><p class="wait">Tapez la réponse puis validez.</p></div>
+<div class="fb" id="fb"><div id="fbp"><p class="wait">Tapez la réponse puis validez.</p></div></div>
 <div class="btns ctl">
 <button class="btn or" id="see" disabled>Voir avec l'ascenseur</button>
 <button class="btn" id="nxt" hidden>Question suivante →</button>
@@ -756,7 +756,7 @@ function renderRun(){
   $('run-t').textContent=LVid[ser.id].t;$('run-n').textContent=`Question ${ser.i+1} sur ${N}`;dots();
   $('consigne').textContent=q.consigne;$('stmt').innerHTML=q.stmt();
   const c=q.kind==='cmp';$('f-num').hidden=c;$('pad').hidden=c;$('cpad').hidden=!c;
-  $('inp').value='';$('fb').innerHTML=`<p class="wait">${c?'Choisissez le bon symbole.':'Tapez la réponse puis validez.'}</p>`;
+  $('inp').value='';$('fb').classList.remove('ok','rv');$('fbp').innerHTML=`<p class="wait">${c?'Choisissez le bon symbole.':'Tapez la réponse puis validez.'}</p>`;
   $('see').disabled=true;$('nxt').hidden=true;
 }
 function slotSet(t,c=''){const sl=$('stmt').querySelector('.slot');sl.innerHTML=t;sl.className='slot '+c}
@@ -777,11 +777,14 @@ function answer(c){
   if(locked||!ser)return;const q=ser.qs[ser.i];let given,ok;
   if(q.kind==='cmp'){if(!c)return;given=esc(c);ok=c===q.ans}
   else{const v=$('inp').value.replace(/−/g,'-');
-    if(!/^[+-]?\d+$/.test(v)){$('fb').innerHTML='<p class="wait">Écrivez un nombre entier, par exemple −3 ou +5.</p>';return}
+    if(!/^[+-]?\d+$/.test(v)){$('fbp').innerHTML='<p class="wait">Écrivez un nombre entier, par exemple −3 ou +5.</p>';return}
     const n=parseInt(v,10);ok=n===q.ans;given=q.kind==='miss'?par(n):sgn(n)}
   locked=true;ser.res.push({q,given,ok});
   slotSet(given,ok?'okv':'kov');dots();
-  $('fb').innerHTML=`<p class="verdict ${ok?'ok':'ko'}">${ok?pick(['Bravo !','Exact !','Parfait !','Très bien !']):'Pas tout à fait…'}</p>${ok?'':`<p>Vous avez répondu ${given}. La bonne réponse :</p>`}${q.corr()}`;
+  $('fb').classList.toggle('ok',ok);$('fb').classList.toggle('rv',!ok);
+  $('fbp').innerHTML=`<p class="verdict ${ok?'ok':'ko'}">${ok?pick(['Bravo !','Exact !','Parfait !','Très bien !']):'Pas tout à fait…'}</p>${ok?'':`<p>Vous avez répondu ${given}. La bonne réponse :</p>`}${q.corr()}`;
+  // phrase d'encouragement : réussite ici (#fb.ok, ignoré par le suivi du kit), erreur ajoutée par le kit après #fbp
+  if(ok&&window.SigmaKit&&SigmaKit.encourage)SigmaKit.encourage(true,{after:$('fbp')});
   $('see').disabled=false;$('nxt').hidden=false;
   $('nxt').textContent=ser.i===N-1?'Voir le bilan →':'Question suivante →';$('nxt').focus();
 }
@@ -1534,7 +1537,8 @@ window.__ascFinal=buildFinal;window.__ascFinals={bronze,argent:buildFinal,or};
 })();
 if(window.SigmaKit)SigmaKit.init({game:'ascenseur-relatifs',title:'L\'ascenseur des nombres relatifs',levels:7,
   levelNames:['Écriture simplifiée','Somme de relatifs','Différence de relatifs','Enchaînements','Nombre manquant','Comparer','Grand mélange'],
-  music:'aventure',finals:{bronze,argent:buildFinal,or}});
+  music:'aventure',finals:{bronze,argent:buildFinal,or},
+  encourageWatch:{skip:/^\s*(Tapez|Écrivez|Choisissez|Remplis|Complète|Choisis|Sélectionne|Écris|Place|Clique|Touche|Entre)\b/i}});
 // épreuve Platine, juste après Or : raisonnement et démonstration (12 questions, ouverte à tous)
 if(window.SigmaKit&&SigmaKit.addFinal&&window.__ascPlatineKit)SigmaKit.addFinal('platine',window.__ascPlatineKit,{n:12});
 })();
