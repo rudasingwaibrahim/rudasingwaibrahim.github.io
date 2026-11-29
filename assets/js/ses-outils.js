@@ -1,7 +1,8 @@
 /* ses-outils.js — outils en ligne des SES (Seconde) pour les pages /en-ligne/ses2-chN-aK/.
    Blocs (champ « type » dans _data/activites_en_ligne.yml) :
      ses-rentab  : rentabilité simplifiée d'un diplôme (coût total, gain annuel, année de rentabilité) + vérification des calculs de l'élève ;
-     ses-atelier : atelier des chiffres (taux de chômage à partir d'un tableau de répartition ; comparer deux valeurs).
+     ses-atelier : atelier des chiffres (taux de chômage à partir d'un tableau de répartition ; comparer deux valeurs) ;
+     ses-chaine  : chaîne de production (valeurs ajoutées, PIB, double comptage) ; ses-indices : indices base 100 et taux cumulés.
    Aucun compte, aucune requête externe, aucune donnée envoyée : tout est calculé sur l'appareil.
    Affichage uniquement par textContent / createElement (pas d'innerHTML avec des saisies). */
 (function () {
@@ -20,6 +21,7 @@
   function num(s) {
     if (s == null) return NaN;
     s = String(s).replace(/[\s  €%]/g, '').replace(',', '.');
+    s = s.replace(/^[−–]/, '-').replace(/^\+/, '');
     if (!/^-?\d+(\.\d+)?$/.test(s)) return NaN;
     return parseFloat(s);
   }
@@ -249,6 +251,190 @@
     compare();
   }
 
+  /* ───────────── Chaîne de production : valeurs ajoutées et PIB (chapitre 2) ───────────── */
+  var MAXV = 1000000000, MAXL = 8;
+  function chaine(host, cfg) {
+    var lignes = [];
+    var corps = el('tbody');
+    var tab = el('table', { cls: 'gr-tab ses-tab' }, [
+      el('caption', { text: 'Producteurs de l’économie (montants en euros, pour une année)' }),
+      el('thead', null, [el('tr', null, [el('th', { scope: 'col', text: 'Producteur' }), el('th', { scope: 'col', text: 'Chiffre d’affaires' }), el('th', { scope: 'col', text: 'Consommations intermédiaires' }), el('th', { scope: 'col', text: 'Valeur ajoutée' })])]),
+      corps]);
+    var res = el('ul', { cls: 'ses-verif', 'aria-live': 'polite' });
+    var mon = champ(nid('pib'), 'Mon PIB', '', '(en €, calculé sur ta feuille)');
+    var vOut = el('p', { cls: 'ses-res', role: 'status', 'aria-live': 'polite' });
+    var bAj = el('button', { type: 'button', cls: 'btn btn--ghost btn--sm', text: '+ Ajouter un producteur' });
+    var bRe = el('button', { type: 'button', cls: 'btn btn--ghost btn--sm', text: '− Retirer le dernier' });
+    var bVa = el('button', { type: 'button', cls: 'btn btn--ghost btn--sm', text: 'Afficher les valeurs ajoutées', 'aria-pressed': 'false' });
+    var bV = el('button', { type: 'button', cls: 'btn btn--sm', text: 'Vérifier mon PIB' });
+    var montrer = false;
+    function ajoute(nom, ca, ci) {
+      if (lignes.length >= MAXL) return;
+      var k = lignes.length + 1;
+      var n = el('input', { type: 'text', maxlength: '40', value: nom || ('Producteur ' + k), cls: 'ses-in', 'aria-label': 'Nom du producteur ' + k });
+      var a = el('input', { type: 'text', inputmode: 'decimal', value: ca == null ? '' : String(ca), cls: 'ses-in', 'aria-label': 'Chiffre d’affaires du producteur ' + k });
+      var c = el('input', { type: 'text', inputmode: 'decimal', value: ci == null ? '' : String(ci), cls: 'ses-in', 'aria-label': 'Consommations intermédiaires du producteur ' + k });
+      var v = el('td', { cls: 'ses-va' });
+      var tr = el('tr', null, [el('td', null, [n]), el('td', null, [a]), el('td', null, [c]), v]);
+      corps.appendChild(tr);
+      lignes.push({ tr: tr, n: n, a: a, c: c, v: v });
+      [a, c].forEach(function (x) { x.addEventListener('input', maj); });
+      maj();
+    }
+    function calc() {
+      var ok = true, sva = 0, sca = 0, neg = false, vide = false, faux = false;
+      lignes.forEach(function (l) {
+        var a = num(l.a.value), c = num(l.c.value);
+        l.vide = !String(l.a.value).trim() || !String(l.c.value).trim();
+        l.ok = isFinite(a) && isFinite(c) && a >= 0 && c >= 0 && a <= MAXV && c <= MAXV;
+        if (!l.ok) { ok = false; if (l.vide) vide = true; else faux = true; l.va = NaN; return; }
+        l.va = a - c; sva += l.va; sca += a; if (l.va < 0) neg = true;
+      });
+      return { ok: ok, sva: sva, sca: sca, neg: neg, vide: vide, faux: faux };
+    }
+    function maj() {
+      var r = calc();
+      lignes.forEach(function (l) { l.v.textContent = !l.ok ? (l.vide ? 'à compléter' : 'saisie à corriger') : (montrer ? fr(l.va, 2) : '?'); });
+      res.textContent = ''; vOut.textContent = '';
+      if (!lignes.length) { res.appendChild(el('li', { text: 'Ajoute au moins un producteur.' })); return; }
+      if (!r.ok && !r.faux) { res.appendChild(el('li', { text: 'Complète le chiffre d’affaires et les consommations intermédiaires de chaque producteur (écris 0 s’il n’achète rien).' })); return; }
+      if (!r.ok) { res.appendChild(el('li', { cls: 'ses-ko', text: 'Chaque montant doit être un nombre positif ou nul, d’au plus 1 milliard (la virgule est acceptée).' })); return; }
+      if (r.neg) res.appendChild(el('li', { cls: 'ses-ko', text: 'Un producteur a des consommations intermédiaires plus grandes que son chiffre d’affaires : sa valeur ajoutée est négative. Vérifie la saisie.' }));
+      if (montrer) {
+        res.appendChild(el('li', { text: 'PIB = somme des valeurs ajoutées = ' + fr(r.sva, 2) + ' €' }));
+        res.appendChild(el('li', { text: 'Somme des chiffres d’affaires = ' + fr(r.sca, 2) + ' €' + (r.sva > 0 && r.sca / r.sva >= 1.005 ? ' : environ ' + fr(r.sca / r.sva, 2) + ' fois le PIB (double comptage).' : '.') }));
+      }
+    }
+    bAj.addEventListener('click', function () { ajoute('', '', ''); });
+    bRe.addEventListener('click', function () { var l = lignes.pop(); if (l) corps.removeChild(l.tr); maj(); });
+    bVa.addEventListener('click', function () { montrer = !montrer; bVa.setAttribute('aria-pressed', montrer ? 'true' : 'false'); bVa.textContent = montrer ? 'Masquer les valeurs ajoutées' : 'Afficher les valeurs ajoutées'; maj(); });
+    bV.addEventListener('click', function () {
+      var r = calc(), u = num(mon.input.value);
+      if (!r.ok || !lignes.length) { vOut.textContent = 'Corrige d’abord les montants du tableau.'; return; }
+      if (!isFinite(u) || Math.abs(u) > MAXV) { vOut.textContent = 'Écris un nombre, par exemple 700.'; return; }
+      if (Math.abs(u - r.sva) < 0.005) vOut.textContent = bravo() + ' Le PIB est bien la somme des valeurs ajoutées.';
+      else if (Math.abs(u - r.sca) < 0.005) vOut.textContent = 'Presque : tu as additionné les chiffres d’affaires. Les biens intermédiaires sont alors comptés plusieurs fois. Additionne plutôt les valeurs ajoutées.';
+      else vOut.textContent = 'À revoir : calcule pour chaque producteur chiffre d’affaires − consommations intermédiaires, puis additionne.';
+    });
+    var ex = el('div', { cls: 'ael-btns', role: 'group', 'aria-label': 'Exemples' });
+    (cfg.exemples || []).forEach(function (e) {
+      var b = el('button', { type: 'button', cls: 'btn btn--ghost btn--sm', text: e.nom });
+      b.addEventListener('click', function () {
+        lignes.forEach(function (l) { corps.removeChild(l.tr); }); lignes = [];
+        (e.lignes || []).slice(0, MAXL).forEach(function (l) { ajoute(l.nom, l.ca, l.ci); });
+        mon.input.value = ''; vOut.textContent = '';
+      });
+      ex.appendChild(b);
+    });
+    if (cfg.exemples && cfg.exemples.length) host.appendChild(ex);
+    host.appendChild(el('div', { cls: 'ses-scroll' }, [tab]));
+    host.appendChild(el('div', { cls: 'ael-btns' }, [bAj, bRe, bVa]));
+    host.appendChild(res);
+    host.appendChild(el('div', { cls: 'ses-grille' }, [mon.wrap]));
+    host.appendChild(el('div', { cls: 'ael-btns' }, [bV]));
+    host.appendChild(vOut);
+    var e0 = (cfg.exemples && cfg.exemples[0]) ? cfg.exemples[0].lignes : [{}, {}];
+    e0.slice(0, MAXL).forEach(function (l) { ajoute(l.nom, l.ca, l.ci); });
+  }
+
+  /* ───────────── Indices et taux de variation cumulés (chapitre 2) ───────────── */
+  function indices(host, cfg) {
+    var lignes = [];
+    var corps = el('tbody');
+    var tab = el('table', { cls: 'gr-tab ses-tab' }, [
+      el('caption', { text: 'Série chronologique : année et valeur' }),
+      el('thead', null, [el('tr', null, [el('th', { scope: 'col', text: 'Année' }), el('th', { scope: 'col', text: 'Valeur' }), el('th', { scope: 'col', text: 'Indice (base 100 : 1re année)' }), el('th', { scope: 'col', text: 'Taux de variation sur un an' })])]),
+      corps]);
+    var res = el('ul', { cls: 'ses-verif', 'aria-live': 'polite' });
+    var mon = champ(nid('cum'), 'Mon taux de variation cumulé', '', '(en %, de la 1re à la dernière année, au dixième)');
+    var vOut = el('p', { cls: 'ses-res', role: 'status', 'aria-live': 'polite' });
+    var bVoir = el('button', { type: 'button', cls: 'btn btn--ghost btn--sm', text: 'Afficher indices et taux', 'aria-pressed': 'false' });
+    var bV = el('button', { type: 'button', cls: 'btn btn--sm', text: 'Vérifier mon taux cumulé' });
+    var bAj = el('button', { type: 'button', cls: 'btn btn--ghost btn--sm', text: '+ Ajouter une année' });
+    var bRe = el('button', { type: 'button', cls: 'btn btn--ghost btn--sm', text: '− Retirer la dernière' });
+    var montrer = false, MAXN = 12, etatVide = false, etatFaux = false;
+    function ajoute(an, v) {
+      if (lignes.length >= MAXN) return;
+      var k = lignes.length + 1;
+      var a = el('input', { type: 'text', inputmode: 'numeric', value: an == null ? '' : String(an), cls: 'ses-in', 'aria-label': 'Année ' + k });
+      var x = el('input', { type: 'text', inputmode: 'decimal', value: v == null ? '' : String(v), cls: 'ses-in', 'aria-label': 'Valeur ' + k });
+      var ti = el('td'), tt = el('td');
+      var tr = el('tr', null, [el('td', null, [a]), el('td', null, [x]), ti, tt]);
+      corps.appendChild(tr); lignes.push({ tr: tr, a: a, x: x, ti: ti, tt: tt });
+      [a, x].forEach(function (z) { z.addEventListener('input', maj); });
+      maj();
+    }
+    function calc() {
+      var ok = lignes.length >= 2, prev = null;
+      etatVide = false; etatFaux = false;
+      lignes.forEach(function (l) {
+        var an = num(l.a.value), v = num(l.x.value);
+        l.vide = !String(l.a.value).trim() || !String(l.x.value).trim();
+        l.ok = isFinite(an) && Math.round(an) === an && an >= 1 && an <= 2100 && isFinite(v) && v >= 0.01 && v <= MAXV;
+        if (!l.ok) { ok = false; if (l.vide) etatVide = true; else etatFaux = true; }
+        if (l.ok && prev && an <= prev) { ok = false; etatFaux = true; }
+        if (l.ok) prev = an;
+        l.v = v;
+      });
+      return ok;
+    }
+    function maj() {
+      var ok = calc(); res.textContent = ''; vOut.textContent = '';
+      var b = lignes.length ? lignes[0].v : NaN;
+      lignes.forEach(function (l, i) {
+        l.ti.textContent = !l.ok ? (l.vide ? 'à compléter' : 'à corriger') : (montrer && isFinite(b) && b > 0 ? fr(l.v / b * 100, 1) : '?');
+        l.tt.textContent = (i === 0 || !l.ok || !lignes[i - 1].ok) ? '—' : (montrer ? fr((l.v / lignes[i - 1].v - 1) * 100, 1) + ' %' : '?');
+      });
+      if (!ok) {
+        if (etatFaux || lignes.length < 2) res.appendChild(el('li', { cls: 'ses-ko', text: 'Il faut au moins deux années, entières et croissantes (jusqu’à 2100), et des valeurs comprises entre 0,01 et 1 milliard.' }));
+        else res.appendChild(el('li', { text: 'Complète les années et les valeurs de ta série (au moins deux années).' }));
+        return;
+      }
+      if (!montrer) return;
+      var der = lignes[lignes.length - 1].v, somme = 0;
+      for (var i = 1; i < lignes.length; i++) somme += arr1((lignes[i].v / lignes[i - 1].v - 1) * 100);
+      res.appendChild(el('li', { text: 'Taux de variation cumulé : (' + fr(der, 2) + ' ÷ ' + fr(b, 2) + ' − 1) × 100 ≈ ' + fr((der / b - 1) * 100, 1) + ' %.' }));
+      res.appendChild(el('li', { text: 'Coefficient multiplicateur global : ' + fr(der / b, 3) + '.' }));
+      if (lignes.length > 2) res.appendChild(el('li', { text: 'Somme des taux annuels (arrondis) : ' + fr(somme, 1) + ' % : ce n’est pas le taux cumulé, car les taux successifs se multiplient.' }));
+    }
+    bVoir.addEventListener('click', function () { montrer = !montrer; bVoir.setAttribute('aria-pressed', montrer ? 'true' : 'false'); bVoir.textContent = montrer ? 'Masquer indices et taux' : 'Afficher indices et taux'; maj(); });
+    bAj.addEventListener('click', function () { ajoute('', ''); });
+    bRe.addEventListener('click', function () { var l = lignes.pop(); if (l) corps.removeChild(l.tr); maj(); });
+    bV.addEventListener('click', function () {
+      if (!calc()) { vOut.textContent = 'Corrige d’abord la série.'; return; }
+      var u = num(mon.input.value), b = lignes[0].v, der = lignes[lignes.length - 1].v;
+      var juste = arr1((der / b - 1) * 100), somme = 0;
+      for (var i = 1; i < lignes.length; i++) somme += arr1((lignes[i].v / lignes[i - 1].v - 1) * 100);
+      if (!isFinite(u) || Math.abs(u) > 1e6) { vOut.textContent = 'Écris un nombre, par exemple 13,3.'; return; }
+      if (Math.abs(u - juste) < 0.051) vOut.textContent = bravo() + ' ' + fr(juste, 1) + ' % entre la première et la dernière année.';
+      else if (lignes.length > 2 && Math.abs(u - arr1(somme)) < 0.051) vOut.textContent = 'Presque : tu as additionné les taux annuels. Calcule plutôt (dernière valeur ÷ première valeur − 1) × 100.';
+      else if (Math.abs(u - arr1(der / b * 100)) < 0.051) vOut.textContent = 'Presque : c’est l’indice. Le taux de variation cumulé est l’indice moins 100.';
+      else vOut.textContent = 'À revoir : (dernière valeur ÷ première valeur − 1) × 100.';
+    });
+    var ex = el('div', { cls: 'ael-btns', role: 'group', 'aria-label': 'Séries' });
+    (cfg.series || []).forEach(function (s) {
+      var b = el('button', { type: 'button', cls: 'btn btn--ghost btn--sm', text: s.nom });
+      b.addEventListener('click', function () {
+        lignes.forEach(function (l) { corps.removeChild(l.tr); }); lignes = [];
+        (s.points || []).slice(0, MAXN).forEach(function (p) { ajoute(p[0], p[1]); });
+        src.textContent = s.source ? 'Source : ' + s.source : ''; mon.input.value = ''; vOut.textContent = '';
+      });
+      ex.appendChild(b);
+    });
+    var src = el('p', { cls: 'ael-src' });
+    if (cfg.series && cfg.series.length) host.appendChild(ex);
+    host.appendChild(src);
+    host.appendChild(el('div', { cls: 'ses-scroll' }, [tab]));
+    host.appendChild(el('div', { cls: 'ael-btns' }, [bAj, bRe, bVoir]));
+    host.appendChild(res);
+    host.appendChild(el('div', { cls: 'ses-grille' }, [mon.wrap]));
+    host.appendChild(el('div', { cls: 'ael-btns' }, [bV]));
+    host.appendChild(vOut);
+    var s0 = cfg.series && cfg.series[0];
+    if (s0) { (s0.points || []).slice(0, MAXN).forEach(function (p) { ajoute(p[0], p[1]); }); src.textContent = s0.source ? 'Source : ' + s0.source : ''; }
+    else { ajoute('', ''); ajoute('', ''); }
+  }
+
   function init() {
     document.querySelectorAll('[data-ses]').forEach(function (sec) {
       var j = sec.querySelector('script[type="application/json"]'), cfg = {};
@@ -257,6 +443,8 @@
       host.textContent = '';
       if (sec.getAttribute('data-ses') === 'ses-rentab') rentab(host, cfg);
       else if (sec.getAttribute('data-ses') === 'ses-atelier') atelier(host, cfg);
+      else if (sec.getAttribute('data-ses') === 'ses-chaine') chaine(host, cfg);
+      else if (sec.getAttribute('data-ses') === 'ses-indices') indices(host, cfg);
     });
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
