@@ -205,6 +205,16 @@ tbody tr{cursor:pointer}tbody tr:hover{background:var(--sg-hover)}
 @media(max-width:900px){.tgrid{grid-template-columns:minmax(0,1fr)}.cam{display:none}}
 .hintphone{display:none;text-align:center;font-size:14px;color:var(--mut);margin:0 0 6px}
 @media(max-width:560px){.app{grid-template-columns:minmax(0,1fr)}.side{position:static}#imm{max-height:78vh;margin:0 auto}.cam{display:none}.hintphone{display:block}}
+/* clavier : aide (ordinateur seulement), focus visible, réglage choisi */
+.kbh{margin:-4px 0 12px;color:var(--mut);font-size:14px;line-height:1.9}
+.kbh:empty{display:none}
+.kbh kbd{display:inline-block;min-width:1.8em;padding:0 .4em;border:1px solid var(--line);border-bottom-width:2px;border-radius:6px;background:var(--bg);color:var(--ink);font:600 13px/1.5 var(--sg-font);text-align:center}
+@media (hover:none),(pointer:coarse),(max-width:560px){.kbh{display:none}}
+main.app:focus,.side:focus,#v-run:focus{outline:none}
+.side:focus-visible{outline:3px solid var(--or);outline-offset:4px;border-radius:14px}
+#v-run:focus-visible{outline:2px dashed var(--or);outline-offset:6px;border-radius:12px}
+summary:focus-visible,a:focus-visible,select:focus-visible{outline:3px solid var(--or);outline-offset:2px}
+body.kbuse .field.kbsel .step{box-shadow:0 0 0 3px var(--or)}
 /* épreuve Platine (servie par le kit) : écritures insécables */
 .m{white-space:nowrap}
 /* le kit masque « Épreuves » sur téléphone par un style en ligne : on le rétablit ici */
@@ -238,6 +248,7 @@ tbody tr{cursor:pointer}tbody tr:hover{background:var(--sg-hover)}
 <button role="tab" data-tab="tableau" aria-selected="false">Au tableau</button>
 <button type="button" class="snd" id="snd" aria-pressed="true">♪ Bruitages : oui</button>
 </div>
+<p class="kbh" id="kbh"></p>
 
 <!-- SE REPÉRER -->
 <div class="tab" id="t-explorer">
@@ -1263,6 +1274,132 @@ return{gen,kit,toKit,PN,last:()=>last};
 })();
 window.__ascPlatine=PL.gen;window.__ascPlatineKit=PL.kit;window.__ascPlatineLast=PL.last;window.__ascPlatineToKit=PL.toKit;   // crochets de test
 
+/* ================= CLAVIER : en complément de la souris et du doigt (29/11) =================
+   Les touches n'agissent que si le jeu a le focus (clic dans le jeu ou Tab jusqu'à l'immeuble),
+   jamais quand un champ de saisie a le focus ni quand une fenêtre du kit (épreuve, bilan) est ouverte. */
+{
+const zone=document.querySelector('main.app'),side=document.querySelector('.side'),kbh=$('kbh');
+zone.tabIndex=-1;side.tabIndex=0;side.setAttribute('role','group');
+side.setAttribute('aria-label','Immeuble : avec le clavier, les flèches pilotent l\'ascenseur (aide sous les onglets)');
+$('v-run').tabIndex=-1;
+let engaged=false;
+const kbOn=()=>document.body.classList.contains('kbuse');
+const ovOpen=()=>!!document.querySelector('.sk-ov');
+document.addEventListener('pointerdown',e=>{document.body.classList.remove('kbuse');
+  const t=e.target;if(t.closest&&t.closest('.sk-ov'))return;engaged=!!(t.closest&&t.closest('main.app'))},true);
+document.addEventListener('focusin',e=>{const t=e.target;if(t.closest&&t.closest('.sk-ov'))return;engaged=zone.contains(t);help()});
+const typing=el=>!!el&&!!el.matches&&el.matches('input,textarea,select,[contenteditable]:not([contenteditable="false"])');
+const vis=el=>!!el&&el.offsetParent!==null&&!el.disabled;
+const tabNow=()=>{const b=document.querySelector('[data-tab][aria-selected="true"]');return b?b.dataset.tab:'explorer'};
+const exoView=()=>['lvl','run','end'].find(v=>!$('v-'+v).hidden);
+const fwd=k=>k==='ArrowRight'||k==='ArrowDown';
+function rove(box,d,sel='button'){const it=[...box.querySelectorAll(sel)].filter(vis);if(!it.length)return false;
+  const i=it.indexOf(document.activeElement),j=i<0?(d>0?0:it.length-1):(i+d+it.length)%it.length;it[j].focus();return true}
+// onglets à réglages : ← → choisissent le réglage, ↑ ↓ actionnent ses boutons + et −
+const FIELDS={ajouter:['dep','k'],ecart:['dep','arr'],comp:['xa','xb']},sel={ajouter:0,ecart:0,comp:0};
+const stepOf=t=>$('t-'+t).querySelector(`[data-step="${FIELDS[t][sel[t]]}"]`);
+function markSel(){for(const t in FIELDS)FIELDS[t].forEach((n,j)=>$('t-'+t).querySelector(`[data-step="${n}"]`).closest('.field').classList.toggle('kbsel',j===sel[t]))}
+// « Se repérer » : historique des trajets, pour annuler le dernier
+const hist=[];const keep=()=>{if(!busy){hist.push(cur);if(hist.length>60)hist.shift()}};
+$('up').addEventListener('click',()=>{if(cur<MAX)keep()},true);
+$('down').addEventListener('click',()=>{if(cur>MIN)keep()},true);
+$('rdc').addEventListener('click',()=>{if(cur!==0)keep()},true);
+svg.addEventListener('click',e=>{const r=e.target.closest('.row');if(r&&+r.dataset.f!==cur)keep()},true);
+grab.addEventListener('pointerdown',keep,true);
+function undo(){if(busy||!hist.length)return false;const f=hist.pop();run(async()=>{bub(null);await go(f)});return true}
+// cible du focus quand l'élément actif disparaît (question suivante, fenêtre refermée…)
+function target(){const t=tabNow();
+  if(t==='exo'){const v=exoView();if(v==='run')return $('v-run');if(v==='lvl')return $('lvls').querySelector('.lvl');if(v==='end')return $('again')}
+  return side}
+function refocus(){if(ovOpen())return;const a=document.activeElement;if(a&&a!==document.body&&zone.contains(a)&&vis(a))return;
+  const f=target();if(f)f.focus({preventScroll:!(f.id==='v-run')})}
+const later=()=>{if(kbOn())setTimeout(()=>{if(engaged)refocus();help()},30)};
+$('nxt').addEventListener('click',later);$('again').addEventListener('click',later);$('back').addEventListener('click',later);
+new MutationObserver(()=>{if(!ovOpen()&&kbOn()&&engaged)setTimeout(()=>{refocus();help()},150)}).observe(document.body,{childList:true});
+// petite aide, adaptée à l'écran en cours (masquée sur téléphone)
+const kb=s=>`<kbd>${s}</kbd>`;
+const UD=kb('↑')+' '+kb('↓'),LR=kb('←')+' '+kb('→'),AR=LR+' '+UD;
+function helpTxt(){const t=tabNow();
+  switch(t){
+  case'explorer':return`${kb('↑')} monter d'un étage · ${kb('↓')} descendre · ${kb('0')} retour au RDC · ${kb('⌫')} ou ${kb('Échap')} annuler le dernier trajet`;
+  case'ajouter':return`${LR} choisir le réglage (départ ou nombre ajouté) · ${UD} plus ou moins · ${kb('Entrée')} lancer l'ascenseur`;
+  case'ecart':return`${LR} choisir le réglage (départ ou arrivée) · ${UD} plus ou moins · ${kb('Entrée')} lancer l'ascenseur`;
+  case'comp':return`${LR} choisir le terme · ${UD} plus ou moins · ${kb('Entrée')} étape suivante · ${kb('Échap')} recommencer`;
+  case'calc':return`${kb('Tab')} jusqu'au champ, écrivez le calcul · ${kb('Entrée')} lancer l'ascenseur`;
+  case'tableau':return`${AR} choisir un calcul · ${kb('Entrée')} le jouer · ${kb('R')} réponses · ${kb('N')} nouvelle série`;
+  case'exo':{const v=exoView();
+    if(v==='lvl')return`${AR} choisir un niveau · ${kb('Entrée')} commencer · ${kb('1')} à ${kb('7')} niveau direct`;
+    if(v==='end')return`${kb('Entrée')} refaire une série · ${kb('Échap')} changer de niveau`;
+    if(locked)return`${kb('Entrée')} question suivante · ${kb('V')} voir avec l'ascenseur`;
+    if(ser&&ser.qs[ser.i].kind==='cmp')return`${kb('&lt;')} ${kb('=')} ${kb('&gt;')} répondre · ou ${LR} choisir le symbole et ${kb('Entrée')}`;
+    return`chiffres et ${kb('−')} écrire la réponse · ${UD} plus ou moins 1 · ${kb('⌫')} effacer · ${kb('Échap')} tout effacer · ${kb('Entrée')} valider`}}
+  return''}
+let hq=0;function help(){cancelAnimationFrame(hq);hq=requestAnimationFrame(()=>{const h=helpTxt();kbh.innerHTML=h?'Clavier : '+h:'';markSel()})}
+document.addEventListener('click',help);
+function act(e,a){
+  const k=e.key,t=tabNow();
+  // barre d'onglets : ← → passent d'un onglet à l'autre
+  if(a&&a.matches&&a.matches('[role="tab"]')&&(k==='ArrowLeft'||k==='ArrowRight')){
+    const tabs=[...document.querySelectorAll('[role="tab"]')],j=(tabs.indexOf(a)+(k==='ArrowRight'?1:-1)+tabs.length)%tabs.length;
+    tabs[j].focus();tabs[j].click();return true}
+  // Entrée et Espace sur un bouton : activation normale (sauf pavé du jeu et boutons − + des réglages : Entrée valide)
+  const onBtn=!!a&&!!a.matches&&a.matches('button,summary,a,[role="button"]');
+  if(k===' ')return false;
+  if(k==='Enter'&&onBtn&&!a.closest('#pad,.step'))return false;
+  if(e.shiftKey&&k.startsWith('Arrow'))return false;
+  if(t==='explorer'){
+    if(k==='ArrowUp'){$('up').click();return true}
+    if(k==='ArrowDown'){$('down').click();return true}
+    if(k==='0'||k==='Home'){$('rdc').click();return true}
+    if(k==='Backspace'||k==='Escape')return undo();
+    return false}
+  if(FIELDS[t]){
+    if(k==='ArrowLeft'||k==='ArrowRight'){sel[t]=k==='ArrowLeft'?0:1;markSel();return true}
+    if(k==='ArrowUp'||k==='ArrowDown'){if(!busy)stepOf(t).querySelector(`button[data-d="${k==='ArrowUp'?1:-1}"]`).click();return true}
+    if(k==='Enter'){const b=t==='ajouter'?$('go-a'):t==='ecart'?$('go-e'):$('xp-c').querySelector('.xp-next');if(b&&!b.disabled)b.click();return true}
+    if(t==='comp'&&(k==='Escape'||k==='Backspace')){const b=$('xp-c').querySelector('.xp-re');if(b&&!busy){b.click();return true}}
+    return false}
+  if(t==='calc'){if(k==='Enter'){calc();return true}return false}
+  if(t==='tableau'){
+    if(k.startsWith('Arrow'))return rove($('tb-g'),fwd(k)?1:-1,'.tcard');
+    if(k==='r'||k==='R'){$('tb-r').click();return true}
+    if(k==='n'||k==='N'){$('tb-n').click();return true}
+    return false}
+  if(t==='exo'){const v=exoView();
+    if(v==='lvl'){
+      if(/^[1-7]$/.test(k)&&LV[+k-1]){start(LV[+k-1].id);later();return true}
+      if(k.startsWith('Arrow'))return rove($('lvls'),fwd(k)?1:-1,'.lvl');
+      return false}
+    if(v==='end'){
+      if(k==='Enter'){$('again').click();return true}
+      if(k==='Escape'||k==='Backspace'){$('back').click();return true}
+      return false}
+    if(v==='run'&&ser){const q=ser.qs[ser.i],inp=$('inp');
+      if(k==='v'||k==='V'){if(!$('see').disabled)$('see').click();return true}
+      if(locked){if(k==='Enter'){$('nxt').click();return true}return false}
+      if(q.kind==='cmp'){if(k==='ArrowLeft'||k==='ArrowRight')return rove($('cpad'),k==='ArrowRight'?1:-1);return false}
+      if(/^[0-9]$/.test(k)||k==='-'||k==='−'||k==='+'){inp.value+=k;typed();return true}
+      if(k==='Backspace'){inp.value=inp.value.slice(0,-1);typed();return true}
+      if(k==='Escape'){inp.value='';typed();return true}
+      if(k==='ArrowUp'||k==='ArrowDown'){const s=inp.value.replace(/−/g,'-');let n=/^[+-]?\d+$/.test(s)?parseInt(s,10):0;
+        n+=k==='ArrowUp'?1:-1;inp.value=n<0?'−'+(-n):String(n);typed();return true}
+      if(k==='Enter'){answer();return true}
+      return false}
+  }
+  return false;
+}
+document.addEventListener('keydown',e=>{
+  if(e.defaultPrevented||e.ctrlKey||e.metaKey||e.altKey||e.isComposing)return;
+  document.body.classList.add('kbuse');
+  if(ovOpen())return;
+  const a=document.activeElement,inZone=!!a&&a!==document.body&&zone.contains(a);
+  if(!inZone&&!(engaged&&(!a||a===document.body)))return;
+  if(typing(a))return;
+  if(act(e,a)){e.preventDefault();if(!inZone)refocus();help()}
+});
+markSel();help();
+window.__ascKb={get engaged(){return engaged},state:()=>({tab:tabNow(),view:exoView(),cur,busy,locked,hist:hist.length})};
+}
 place(0);show();renderK();renderArr();renderLevels();newBoard();renderX();
 // accès direct pour le professeur : ?niveau=1 à 7 ; ?niveau=platine (ou 8) ouvre l'épreuve Platine du kit
 {const qv=(new URLSearchParams(location.search).get('niveau')||'').toLowerCase().trim();
