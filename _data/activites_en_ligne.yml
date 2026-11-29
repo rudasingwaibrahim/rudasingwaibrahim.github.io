@@ -2114,3 +2114,115 @@ chapitres:
               print("Temps de pose :", t, "ms - luminosité", luminosite(t))
             aide: |-
               <p>La netteté est la plus grande quand l'image est nette ; une luminosité moyenne d'environ 100 à 150 donne une image bien exposée.</p>
+
+  # Thème 6 du cahier : Les réseaux sociaux (fiche snt-ch6-activites.pdf).
+  # Outils originaux : blocs confid et reseau (assets/js/snt-outils.js) et Python. Aucun vrai réseau, aucun compte.
+
+  snt-ch6:
+    activites:
+      - n: 1
+        titre: Régler la confidentialité d'un profil
+        outils: Profil simulé
+        consigne: |-
+          <p>Voici les réglages d'un profil fictif sur un réseau social simulé.</p>
+          <p><b>1.</b> Regarde le profil « vu par une personne inconnue » avec les réglages de départ. Quelles informations sensibles voit-elle ?</p>
+          <p><b>2.</b> Modifie les réglages pour qu'une personne inconnue ne voie que la photo de profil et le nom affiché. Vérifie.</p>
+          <p><b>3.</b> Que change l'option « Compte privé » ?</p>
+          <p><b>4.</b> L'application « Quiz des animaux » a-t-elle besoin de tes abonnés et de ton adresse ? Retire les accès inutiles.</p>
+        source: "Activité originale (fiche du thème Réseaux sociaux, activité 3). Programme : « Paramétrer des abonnements pour assurer la confidentialité de données personnelles » ; exemple d'activités : « Analyser les autorisations données aux applications tierces »."
+        blocs:
+          - type: confid
+            aide: |-
+              <p>Pour chaque information, choisis qui peut la voir. Le panneau de droite montre le profil tel que le voit la personne choisie, et signale les points à surveiller.</p>
+      - n: 2
+        titre: Distances, rayon, diamètre et centre
+        outils: Graphe de relations
+        consigne: |-
+          <p>Chaque sommet est une personne ; chaque lien, une relation d'amitié. La <b>distance</b> entre deux personnes est le nombre minimal de liens qui les séparent.</p>
+          <p><b>1.</b> Calcule sur ta feuille la distance maximale depuis chaque sommet, puis vérifie avec l'outil en choisissant chaque sommet.</p>
+          <p><b>2.</b> Déduis-en le rayon (la plus petite de ces distances maximales), le diamètre (la plus grande) et le centre (les sommets de distance maximale égale au rayon). Vérifie.</p>
+          <p><b>3.</b> Repère deux groupes très liés (communautés). Quel lien les relie ?</p>
+        source: "Activité originale (fiche du thème Réseaux sociaux, activité 4). Programme : « Rayon, diamètre et centre d'un graphe : déterminer ces caractéristiques sur des graphes simples »."
+        blocs:
+          - type: reseau
+            cadre: "0 0 590 300"
+            sommets: "A:50:150 B:140:60 C:140:240 D:250:150 E:350:150 F:460:60 G:460:240 H:540:150"
+            aretes: "A-B A-C B-C B-D C-D D-E E-F E-G F-G G-H F-H"
+            aide: |-
+              <p>Touche un sommet (ou son bouton) : la distance de chaque personne à ce sommet s'affiche en jaune.</p>
+      - n: 3
+        titre: Programmer le rayon et le diamètre ; petit monde
+        outils: Python
+        consigne: |-
+          <p>Même graphe que l'activité 2 (personnes numérotées de 1 à 8 : A = 1, …, H = 8). La fonction fournie <code>distance(i, j)</code> donne le nombre minimal de liens entre les personnes i et j.</p>
+          <p><b>1.</b> Exécute le programme 1 : retrouves-tu tes résultats de l'activité 2 ?</p>
+          <p><b>2.</b> Ajoute le lien <code>"A-H"</code> dans la chaîne <code>LIENS</code> : que deviennent le rayon et le diamètre ?</p>
+          <p><b>3.</b> Programme 2 : en combien d'étapes une information atteint-elle 8 milliards de personnes si chacune la transmet à 20 nouvelles personnes ? Et à 5 ?</p>
+        source: "Activité originale (fiche du thème Réseaux sociaux, activité 5). Programme : rayon, diamètre, centre ; notion de « petit monde » ; boucles bornées et non bornées, fonctions."
+        blocs:
+          - type: python
+            titre: "Programme 1 : rayon, diamètre, centre"
+            lignes: 24
+            code: |-
+              # --- Fonctions fournies : ne pas modifier ---
+              NOMS = "ABCDEFGH"
+              LIENS = " A-B A-C B-C B-D C-D D-E E-F E-G F-G G-H F-H "
+              def nb_sommets():
+                  return len(NOMS)
+              def nom(i):
+                  return NOMS[i - 1]
+              def ami(i, j):
+                  # vrai si les personnes numéro i et j sont reliées
+                  liens = " " + LIENS.upper().replace(",", " ") + " "
+                  return " " + nom(i) + "-" + nom(j) + " " in liens or " " + nom(j) + "-" + nom(i) + " " in liens
+              def distance(i, j):
+                  # nombre minimal de liens entre les personnes numéro i et j
+                  atteints = nom(i)              # personnes atteintes en k liens au plus
+                  k = 0
+                  while nom(j) not in atteints:
+                      nouveaux = atteints
+                      for a in range(1, nb_sommets() + 1):
+                          for b in range(1, nb_sommets() + 1):
+                              if nom(a) in atteints and ami(a, b) and nom(b) not in nouveaux:
+                                  nouveaux = nouveaux + nom(b)
+                      if nouveaux == atteints:
+                          raise ValueError("aucun chemin entre " + nom(i) + " et " + nom(j) + " : vérifie la chaîne LIENS")
+                      atteints = nouveaux
+                      k = k + 1
+                  return k
+
+              # --- Ton programme ---
+              def distance_max(i):
+                  m = 0
+                  for j in range(1, nb_sommets() + 1):
+                      if distance(i, j) > m:
+                          m = distance(i, j)
+                  return m
+
+              rayon = distance_max(1)
+              diametre = distance_max(1)
+              for i in range(2, nb_sommets() + 1):
+                  d = distance_max(i)
+                  if d < rayon:
+                      rayon = d
+                  if d > diametre:
+                      diametre = d
+              print("Rayon :", rayon, "- diamètre :", diametre)
+              for i in range(1, nb_sommets() + 1):
+                  if distance_max(i) == rayon:
+                      print(nom(i), "est au centre")
+
+          - type: python
+            titre: "Programme 2 : un petit monde ?"
+            lignes: 9
+            code: |-
+              # Propagation d'une information (modèle simplifié : aucune personne n'est comptée deux fois)
+              contacts = 20          # chaque personne transmet à 20 nouvelles personnes
+              personnes = 1          # au départ, une seule personne connaît l'information
+              etapes = 0
+              while personnes < 8000000000:
+                  personnes = personnes * contacts
+                  etapes = etapes + 1
+              print("Étapes :", etapes, "- personnes atteintes :", personnes)
+            aide: |-
+              <p>La boucle <code>while</code> s'arrête dès que le nombre de personnes atteint 8 milliards (environ la population mondiale).</p>

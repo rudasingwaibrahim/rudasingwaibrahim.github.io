@@ -4,7 +4,7 @@ permalink: /classes/ses/
 classe: ses
 hero_title: SES — Seconde
 hero_subtitle: Sciences économiques et sociales · les six questions du programme
-description: "SES en Seconde — Cours et dossiers de sciences économiques et sociales de M. Rudasingwa, lycée Younoussa Bamana (Mayotte)."
+description: "SES en Seconde — Cours et dossiers de sciences économiques et sociales de M. Rudasingwa."
 programme: Programme de sciences économiques et sociales de Seconde (BO spécial n° 1 du 22 janvier 2019).
 chapitres:
 - num: 1

@@ -4,7 +4,7 @@ permalink: /classes/terminale-maths-complementaires/
 classe: terminale-maths-complementaires
 hero_title: Terminale — Maths complémentaires
 hero_subtitle: "Mathématiques · Cours, exercices, devoirs et corrigés"
-description: "Terminale — Maths complémentaires — Cours, exercices et corrigés de mathématiques de M. Rudasingwa, lycée Younoussa Bamana (Mayotte)."
+description: "Terminale — Maths complémentaires — Cours, exercices et corrigés de mathématiques de M. Rudasingwa."
 chapitres:
 - num: 1
   titre: Suites 1/2

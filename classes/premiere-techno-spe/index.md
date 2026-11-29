@@ -4,7 +4,7 @@ permalink: /classes/premiere-techno-spe/
 classe: premiere-techno-spe
 hero_title: Première techno — Spécialité maths
 hero_subtitle: "Mathématiques · Cours, exercices, devoirs et corrigés"
-description: "Première techno — Spécialité maths — Cours, exercices et corrigés de mathématiques de M. Rudasingwa, lycée Younoussa Bamana (Mayotte)."
+description: "Première techno — Spécialité maths — Cours, exercices et corrigés de mathématiques de M. Rudasingwa."
 chapitres:
 - num: 1
   titre: Trigonométrie

@@ -10,6 +10,8 @@
    - rvb    : mélangeur de couleurs RVB (binaire, TSL).
    - pyimage : programme Python appliqué aux pixels d'une image (fonctions fournies, sans listes visibles).
    - exif   : lecture locale des métadonnées EXIF d'une photo JPEG.
+   - confid : réglages de confidentialité d'un profil fictif (aucun vrai réseau, aucun compte).
+   - reseau : graphe de relations (distances, rayon, diamètre, centre).
    Aucun cookie, aucun compte, aucune requête vers un autre site (seulement des fichiers du site lui-même). */
 (function () {
   'use strict';
@@ -750,6 +752,102 @@
     lignes.forEach(function (l) { var tr = el('tr'), th = el('th', null, l[0]); th.scope = 'row'; tr.appendChild(th); tr.appendChild(el('td', null, String(l[1]))); t.appendChild(tr); });
   };
 
+  /* ───────────── Réglages de confidentialité d'un profil (thème Réseaux sociaux) ─────────────
+     Profil fictif d'un réseau social simulé (aucun vrai réseau, aucun compte) : l'élève règle qui voit chaque
+     information et les accès d'une application tierce, puis regarde le profil « vu par » un inconnu ou un ami. */
+  var INFOS = [
+    { id: 'photo', nom: 'Photo de profil', val: 'un dessin de paysage', def: 'public' },
+    { id: 'nomaff', nom: 'Nom affiché', val: 'Compte d’exemple', def: 'public' },
+    { id: 'naiss', nom: 'Date de naissance', val: '12 mars', def: 'public', sensible: 'elle aide à deviner un mot de passe ou à se faire passer pour toi' },
+    { id: 'tel', nom: 'Numéro de téléphone', val: '06 •• •• •• •• (fictif)', def: 'amis', sensible: 'n’importe qui pourrait t’appeler ou t’écrire' },
+    { id: 'lieu', nom: 'Lieu des publications', val: 'position enregistrée avec chaque photo', def: 'public', sensible: 'il révèle où tu vas et à quelle heure' },
+    { id: 'pub', nom: 'Publications', val: '24 photos et messages', def: 'public' },
+    { id: 'abo', nom: 'Liste des abonnés et abonnements', val: '180 comptes', def: 'public', sensible: 'elle montre ton entourage' },
+    { id: 'mail', nom: 'Adresse électronique', val: 'compte@exemple.example', def: 'moi', sensible: 'elle sert à t’envoyer des messages trompeurs' }
+  ];
+  var NIV = { public: 0, amis: 1, moi: 2 };
+  function ConfidBox(root) {
+    var self = this;
+    this.root = root; this.reg = {}; this.prive = root.querySelector('[data-cf-prive]');
+    this.vue = root.querySelector('[data-cf-vue]'); this.out = root.querySelector('[data-cf-out]'); this.conseils = root.querySelector('[data-cf-conseils]');
+    var tb = root.querySelector('[data-cf-reg]');
+    INFOS.forEach(function (it) {
+      var tr = el('tr'), th = el('th', null, it.nom); th.scope = 'row'; tr.appendChild(th);
+      var td = el('td'), s = el('select'); s.setAttribute('aria-label', 'Qui voit : ' + it.nom);
+      [['public', 'Tout le monde'], ['amis', 'Mes amis'], ['moi', 'Moi seul']].forEach(function (o) { var op = el('option', null, o[1]); op.value = o[0]; s.appendChild(op); });
+      s.value = it.def; self.reg[it.id] = s; s.addEventListener('change', function () { self.show(); });
+      td.appendChild(s); tr.appendChild(td); tb.appendChild(tr);
+    });
+    this.appli = root.querySelectorAll('[data-cf-app]');
+    this.appli.forEach(function (c) { c.addEventListener('change', function () { self.show(); }); });
+    root.querySelector('[data-cf-retirer]').addEventListener('click', function () { self.appli.forEach(function (c) { c.checked = false; }); self.show(); });
+    this.prive.addEventListener('change', function () { self.show(); });
+    this.vue.addEventListener('change', function () { self.show(); });
+    root.querySelector('[data-cf-reset]').addEventListener('click', function () {
+      INFOS.forEach(function (it) { self.reg[it.id].value = it.def; }); self.prive.checked = false; self.appli.forEach(function (c) { c.checked = true; }); self.show();
+    });
+    this.show();
+  }
+  ConfidBox.prototype.niveau = function (it) {
+    var n = NIV[this.reg[it.id].value];
+    if (this.prive.checked && n === 0 && (it.id === 'pub' || it.id === 'abo' || it.id === 'lieu')) n = 1; /* compte privé : publications réservées aux abonnés acceptés */
+    return n;
+  };
+  ConfidBox.prototype.show = function () {
+    var self = this, v = this.vue.value, vu = v === 'inconnu' ? 0 : (v === 'ami' ? 1 : 2), ul = this.out, cs = this.conseils;
+    ul.textContent = ''; cs.textContent = '';
+    INFOS.forEach(function (it) {
+      var ok = self.niveau(it) <= vu, li = el('li', ok ? 'cf-vu' : 'cf-cache');
+      li.appendChild(el('b', null, it.nom + ' : ')); li.appendChild(doc.createTextNode(ok ? it.val : 'masqué')); ul.appendChild(li);
+      if (it.sensible && self.niveau(it) === 0) cs.appendChild(el('li', null, it.nom + ' visible par tout le monde : ' + it.sensible + '.'));
+    });
+    var acces = []; this.appli.forEach(function (c) { if (c.checked) acces.push(c.getAttribute('data-cf-app')); });
+    if (acces.length) cs.appendChild(el('li', null, 'L’application tierce « Quiz des animaux » a accès à : ' + acces.join(', ') + '. Elle n’en a pas besoin pour fonctionner.'));
+    if (!cs.children.length) cs.appendChild(el('li', 'cf-ok', 'Aucune information sensible n’est visible par tout le monde, et aucune application tierce n’a d’accès inutile.'));
+  };
+
+  /* ───────────── Graphe de relations : distances, rayon, diamètre, centre (thème Réseaux sociaux) ───────────── */
+  function ReseauBox(root) {
+    var self = this, c = cfgOf(root);
+    this.root = root; this.S = {}; this.noms = [];
+    String(c.sommets || '').split(/\s+/).forEach(function (t) { var m = t.split(':'); if (m.length === 3) { self.S[m[0]] = [Number(m[1]), Number(m[2])]; self.noms.push(m[0]); } });
+    this.A = []; String(c.aretes || '').split(/\s+/).forEach(function (t) { var m = t.split('-'); if (m.length === 2 && self.S[m[0]] && self.S[m[1]]) self.A.push(m); });
+    this.svg = root.querySelector('[data-rs-svg]'); this.out = root.querySelector('[data-rs-out]'); this.bilan = root.querySelector('[data-rs-bilan]');
+    this.choix = root.querySelector('[data-rs-choix]');
+    this.noms.forEach(function (v) { var b = el('button', 'btn btn--ghost btn--sm', v); b.type = 'button'; b.setAttribute('aria-label', 'Distances depuis ' + v); b.addEventListener('click', function () { self.depuis(v); }); self.choix.appendChild(b); });
+    root.querySelector('[data-rs-bilan-btn]').addEventListener('click', function () { self.montrerBilan(); });
+    this.sel = null; this.dessiner();
+  }
+  ReseauBox.prototype.voisins = function (u) { var r = []; this.A.forEach(function (a) { if (a[0] === u) r.push(a[1]); else if (a[1] === u) r.push(a[0]); }); return r; };
+  ReseauBox.prototype.bfs = function (s) {
+    var d = {}, file = [s], self = this; d[s] = 0;
+    while (file.length) { var u = file.shift(); self.voisins(u).forEach(function (v) { if (d[v] == null) { d[v] = d[u] + 1; file.push(v); } }); }
+    return d;
+  };
+  ReseauBox.prototype.dmax = function (s) { var d = this.bfs(s), m = 0, self = this; this.noms.forEach(function (v) { m = Math.max(m, d[v] == null ? Infinity : d[v]); }); return m; };
+  ReseauBox.prototype.dessiner = function () {
+    var s = this.svg, self = this, d = this.sel ? this.bfs(this.sel) : null;
+    while (s.firstChild) s.removeChild(s.firstChild);
+    this.A.forEach(function (a) { var p = self.S[a[0]], q = self.S[a[1]]; sv('line', { x1: p[0], y1: p[1], x2: q[0], y2: q[1], 'class': 'iti-ar' }, s); });
+    this.noms.forEach(function (v) {
+      var p = self.S[v], g = sv('g', { 'class': 'iti-s' + (v === self.sel ? ' iti-s--moi' : '') }, s);
+      sv('circle', { cx: p[0], cy: p[1], r: 17 }, g); var t = sv('text', { x: p[0], y: p[1] + 6 }, g); t.textContent = v;
+      g.style.cursor = 'pointer'; g.addEventListener('click', function () { self.depuis(v); });
+      if (d && d[v] != null) { var b = sv('text', { x: p[0] + 20, y: p[1] - 14, 'class': 'rs-d' }, s); b.textContent = String(d[v]); }
+    });
+  };
+  ReseauBox.prototype.depuis = function (v) {
+    this.sel = v; this.dessiner();
+    var d = this.bfs(v), self = this;
+    this.out.textContent = 'Distances depuis ' + v + ' : ' + this.noms.map(function (w) { return w + ' ' + (d[w] == null ? '∞' : d[w]); }).join(' ; ') + '. Distance maximale depuis ' + v + ' : ' + this.dmax(v) + '.';
+  };
+  ReseauBox.prototype.montrerBilan = function () {
+    var self = this, r = Infinity, D = 0;
+    this.noms.forEach(function (v) { var m = self.dmax(v); r = Math.min(r, m); D = Math.max(D, m); });
+    var c = this.noms.filter(function (v) { return self.dmax(v) === r; });
+    this.bilan.textContent = 'Rayon : ' + r + ' ; diamètre : ' + D + ' ; centre : ' + c.join(', ') + '.';
+  };
+
   function init() {
     doc.querySelectorAll('[data-html]').forEach(function (r) { r.__h = new HtmlBox(r); });
     doc.querySelectorAll('[data-url]').forEach(function (r) { r.__u = new UrlBox(r); });
@@ -759,6 +857,8 @@
     doc.querySelectorAll('[data-rvb]').forEach(function (r) { r.__r = new RvbBox(r); });
     doc.querySelectorAll('[data-pi]').forEach(function (r) { r.__p = new PyImgBox(r); });
     doc.querySelectorAll('[data-exif]').forEach(function (r) { r.__e = new ExifBox(r); });
+    doc.querySelectorAll('[data-cf]').forEach(function (r) { r.__f = new ConfidBox(r); });
+    doc.querySelectorAll('[data-rs]').forEach(function (r) { r.__s = new ReseauBox(r); });
   }
   if (doc.readyState === 'loading') doc.addEventListener('DOMContentLoaded', init); else init();
 })();

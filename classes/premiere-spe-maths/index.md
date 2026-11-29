@@ -4,7 +4,7 @@ permalink: /classes/premiere-spe-maths/
 classe: premiere-spe-maths
 hero_title: Première — Spécialité maths
 hero_subtitle: "Mathématiques · Cours, exercices, devoirs et corrigés"
-description: "Première — Spécialité maths — Cours, exercices et corrigés de mathématiques de M. Rudasingwa, lycée Younoussa Bamana (Mayotte)."
+description: "Première — Spécialité maths — Cours, exercices et corrigés de mathématiques de M. Rudasingwa."
 chapitres:
 - num: 1
   titre: Second degré (Partie 1)

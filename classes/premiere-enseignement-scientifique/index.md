@@ -4,7 +4,7 @@ permalink: /classes/premiere-enseignement-scientifique/
 classe: premiere-enseignement-scientifique
 hero_title: Première — Enseignement scientifique
 hero_subtitle: "Mathématiques · Cours, exercices, devoirs et corrigés"
-description: "Première — Enseignement scientifique — Cours, exercices et corrigés de mathématiques de M. Rudasingwa, lycée Younoussa Bamana (Mayotte)."
+description: "Première — Enseignement scientifique — Cours, exercices et corrigés de mathématiques de M. Rudasingwa."
 chapitres:
 - num: 1
   titre: Automatismes

@@ -18,7 +18,10 @@ const PDFS = 'sigma-pdf-v2';
 const PAGES_MAX = 150;
 const PDF_MAX_FILES = 40;
 const PDF_MAX_BYTES = 8 * 1024 * 1024;   // un PDF plus lourd n'est pas gardé
-const PRECACHE = ['/', '/offline/', '/assets/css/style.css?v=6', '/assets/js/sigma.js?v=3',
+const PRECACHE = ['/', '/offline/', '/assets/css/style.css?v=6', '/assets/css/fonts.css?v=1', '/assets/js/sigma.js?v=3',
+  '/assets/fonts/outfit/outfit-latin-400-normal.woff2', '/assets/fonts/outfit/outfit-latin-500-normal.woff2',
+  '/assets/fonts/outfit/outfit-latin-600-normal.woff2', '/assets/fonts/outfit/outfit-latin-700-normal.woff2',
+  '/assets/fonts/outfit/outfit-latin-800-normal.woff2',
   '/assets/images/favicon.svg', '/assets/images/icon-192.png', '/manifest.webmanifest'];
 
 self.addEventListener('install', (e) => {
@@ -88,7 +91,7 @@ self.addEventListener('fetch', (e) => {
   const req = e.request;
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
-  if (url.origin !== location.origin) return;                 // GeoGebra, Basthon, Google, GoatCounter…
+  if (url.origin !== location.origin) return;                 // GeoGebra, Basthon, GoatCounter…
   if (req.headers.has('range')) return;
   if (url.pathname.startsWith('/assets/pyodide/')) return;    // Python : gros fichiers, cache du navigateur
   if (url.pathname === '/sw.js' || url.pathname.startsWith('/.well-known/')) return;

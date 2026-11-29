@@ -4,7 +4,7 @@ permalink: /classes/seconde219/
 classe: seconde219
 hero_title: Seconde 219
 hero_subtitle: "Mathématiques · Cours, exercices, devoirs et corrigés"
-description: "Seconde 219 — Cours, exercices et corrigés de mathématiques de M. Rudasingwa, lycée Younoussa Bamana (Mayotte)."
+description: "Seconde 219 — Cours, exercices et corrigés de mathématiques de M. Rudasingwa."
 chapitres:
 - num: 1
   titre: Calcul algébrique

@@ -4,7 +4,7 @@ permalink: /classes/terminale-techno-spe/
 classe: tale-techno-spe
 hero_title: Terminale techno — Spécialité maths
 hero_subtitle: "Mathématiques · Cours, exercices, devoirs et corrigés"
-description: "Terminale techno — Spécialité maths — Cours, exercices et corrigés de mathématiques de M. Rudasingwa, lycée Younoussa Bamana (Mayotte)."
+description: "Terminale techno — Spécialité maths — Cours, exercices et corrigés de mathématiques de M. Rudasingwa."
 chapitres:
 - num: 1
   titre: Intégration (Partie 1)

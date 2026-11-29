@@ -4,7 +4,7 @@ permalink: /classes/terminale-maths-expertes/
 classe: terminale-maths-expertes
 hero_title: Terminale — Maths expertes
 hero_subtitle: "Mathématiques · Cours, exercices, devoirs et corrigés"
-description: "Terminale — Maths expertes — Cours, exercices et corrigés de mathématiques de M. Rudasingwa, lycée Younoussa Bamana (Mayotte)."
+description: "Terminale — Maths expertes — Cours, exercices et corrigés de mathématiques de M. Rudasingwa."
 chapitres:
 - num: 1
   titre: Nombres complexes 1/4
