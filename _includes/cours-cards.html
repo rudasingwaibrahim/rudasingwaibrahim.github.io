@@ -7,7 +7,9 @@
     dossier, fichier, label) ; dossier_pdf ; dm_published, dsblancs_published, ds_published ;
     erreurs ; liens (nom, desc, url, ico, cat) ; jeux (liste de slugs Sigma Arcade, facultatif) ;
     python (carnets Jupyter ouverts dans Basthon : titre, fichier, module, duree, contenu ; facultatif) ;
-    sections (facultatif, ex. [cours, planches, ds]).
+    sections (facultatif, ex. [cours, planches, ds]) ;
+    sans_jeu (pas d'étape « Jouer »), titre_activites, activites_note, libelle_chapitres, titre_ds_blancs, titre_ds, cahier (renvoi au cahier, texte),
+    videos (bloc « Vidéos » : titre, url, qr = image du QR, source ; facultatifs, utilisés en SNT).
   Règles :
     - un PDF absent du dépôt n'est jamais un lien : carte « En cours de construction » ;
     - DS non publié ou absent : « Disponible sur demande auprès du professeur » ;
@@ -39,7 +41,7 @@
 {%- endfor -%}
 {%- assign _n_ex = page.planches | size -%}{%- if page.dm_published != false -%}{%- assign _n_dm = page.dm | size -%}{%- assign _n_ex = _n_ex | plus: _n_dm -%}{%- endif -%}
 {%- assign _n_games = _games | size -%}
-{%- assign _nojeu = false -%}{%- if _ses and _n_games == 0 -%}{%- assign _nojeu = true -%}{%- endif -%}
+{%- assign _nojeu = false -%}{%- if _ses and _n_games == 0 -%}{%- assign _nojeu = true -%}{%- endif -%}{%- if page.sans_jeu -%}{%- assign _nojeu = true -%}{%- endif -%}
 
 {%- comment -%} Entraînement interactif : dossier de données de la classe (table _data/quiz.yml) ;
   affiché seulement si /assets/quiz/<dossier>/chN.json existe. {%- endcomment -%}
@@ -52,7 +54,7 @@
   {%- endif -%}
 {%- endif -%}
 
-<div class="chap"{% if _quiz %} data-quiz="{{ _quiz }}" data-quiz-dir="{{ _qdir }}" data-quiz-ch="{{ _chnum }}"{% endif %} data-chap-url="{{ page.url }}" data-chap-title="{{ page.hero_title | escape }} — {{ page.hero_subtitle | escape }}" data-chap-classe="{% if _cls %}{{ _cls.nom | escape }}{% endif %}">
+<div class="chap"{% if _quiz %} data-quiz="{{ _quiz }}" data-quiz-dir="{{ _qdir }}" data-quiz-ch="{{ _chnum }}"{% if page.libelle_quiz %} data-quiz-label="{{ page.libelle_quiz | escape }}"{% endif %}{% endif %} data-chap-url="{{ page.url }}" data-chap-title="{{ page.hero_title | escape }} — {{ page.hero_subtitle | escape }}" data-chap-classe="{% if _cls %}{{ _cls.nom | escape }}{% endif %}">
 {%- if page.canonical_url and page.canonical_url != page.url %}
 <p class="callout note-legacy">Cette page reprend le chapitre publié dans <a href="{{ page.canonical_url }}">{% if _cls %}{{ _cls.nom }} — {% endif %}{{ page.title | replace: " - ", " — " }}</a>.</p>
 {%- endif %}
@@ -73,7 +75,7 @@
   <div class="step-head"><span class="n" aria-hidden="true">1</span><div><h2 id="t-comprendre">Comprendre</h2><p>{% if _ses %}Lis les dossiers documentaires et le cours.{% elsif page.activites %}Découvre la notion avec les activités, puis lis le cours et refais les exemples.{% else %}Lis le cours, refais les exemples, note ce qui te pose question.{% endif %}</p></div></div>
   {%- if page.activites %}
   <div class="block block--activites">
-    <h3 class="block-title">Activités d'introduction <span class="count">d'après Sésamath</span></h3>
+    <h3 class="block-title">{{ page.titre_activites | default: "Activités d'introduction" }} <span class="count">{{ page.activites_note | default: "d'après Sésamath" }}</span></h3>
     <ul class="doc-grid">
     {%- for item in page.activites %}
       {% include doc.html item=item kind="cours" %}
@@ -102,6 +104,19 @@
     {%- endfor %}
     </ul>
   </div>
+  {%- if page.videos and page.videos.size > 0 %}
+  <div class="block block--videos">
+    <h3 class="block-title">Vidéos <span class="count">QR code ou lien, nouvel onglet</span></h3>
+    <ul class="vid-grid">
+    {%- for _v in page.videos %}
+      <li class="vid"><a href="{{ _v.url }}" target="_blank" rel="noopener">{% if _v.qr and _sf contains _v.qr %}<img class="vid-qr" src="{{ _v.qr }}" alt="" width="96" height="96" loading="lazy">{% endif %}<span class="vid-t">{{ _v.titre }}<span class="sr-only"> (vidéo, nouvel onglet)</span></span></a>{% if _v.source %}<small class="vid-src">{{ _v.source }}</small>{% endif %}</li>
+    {%- endfor %}
+    </ul>
+  </div>
+  {%- endif %}
+  {%- if page.cahier %}
+  <p class="cahier-renvoi"><b>Dans ton cahier :</b> {{ page.cahier }}</p>
+  {%- endif %}
   <button class="prog-btn" type="button" data-prog="c" aria-pressed="false"><span class="box" aria-hidden="true"></span>J'ai compris le cours</button>
 </section>
 
@@ -211,11 +226,11 @@
       <li data-qz-item hidden><button class="qz-card qz-card--plus" type="button" data-qz-open="approfondissement"><span class="qz-ico" aria-hidden="true">+</span><span class="qz-card-t"><b>Approfondissement</b><small>Questions exigeantes, au programme du chapitre</small><span class="qz-best" data-qz-best="approfondissement"></span></span></button></li>
     </ul>
   </div>
-  <script src="/assets/js/quiz.js?v=6" defer></script>
+  <script src="/assets/js/quiz.js?v=7" defer></script>
   {%- endif %}
   {%- if _sections contains "ds_blancs" %}
   <div class="block">
-    <h3 class="block-title">Devoirs surveillés blancs</h3>
+    <h3 class="block-title">{{ page.titre_ds_blancs | default: "Devoirs surveillés blancs" }}</h3>
     <ul class="doc-grid">
     {%- if page.dsblancs_published == false %}
       <li class="doc doc--eval doc--off"><span class="doc-ico">{% include icon.html n="lock" %}</span><div><span class="doc-title">DS blancs</span><span class="doc-sub">Publiés ultérieurement.</span><span class="doc-state">À venir</span></div></li>
@@ -231,14 +246,14 @@
   {%- endif %}
   {%- if _sections contains "ds" %}
   <div class="block">
-    <h3 class="block-title">{% if _ses %}Évaluations{% else %}Devoirs surveillés{% endif %}</h3>
+    <h3 class="block-title">{% if page.titre_ds %}{{ page.titre_ds }}{% elsif _ses %}Évaluations{% else %}Devoirs surveillés{% endif %}</h3>
     <ul class="doc-grid">
     {%- if page.ds_published == true and page.ds %}
     {%- for item in page.ds %}
       {% include doc.html item=item kind="ds" %}
     {%- endfor %}
     {%- else %}
-      <li class="doc doc--eval doc--off"><span class="doc-ico">{% include icon.html n="lock" %}</span><div><span class="doc-title">{% if _ses %}Évaluations{% else %}Devoirs surveillés{% endif %}</span><span class="doc-sub">Les sujets ne sont pas publiés en ligne.</span><span class="doc-state doc-state--ask">Disponible sur demande auprès du professeur</span></div></li>
+      <li class="doc doc--eval doc--off"><span class="doc-ico">{% include icon.html n="lock" %}</span><div><span class="doc-title">{% if page.titre_ds %}{{ page.titre_ds }}{% elsif _ses %}Évaluations{% else %}Devoirs surveillés{% endif %}</span><span class="doc-sub">Les sujets ne sont pas publiés en ligne.</span><span class="doc-state doc-state--ask">Disponible sur demande auprès du professeur</span></div></li>
     {%- endif %}
     </ul>
   </div>
@@ -278,7 +293,7 @@
 <nav class="chap-nav" aria-label="Autres chapitres">
   {%- if _prev %}<a class="prev" href="{{ _prev.url }}"><small>← Chapitre précédent</small><b>{{ _prev.hero_subtitle | default: _prev.title }}</b></a>{% endif %}
   {%- if _next %}<a class="next" href="{{ _next.url }}"><small>Chapitre suivant →</small><b>{{ _next.hero_subtitle | default: _next.title }}</b></a>{% endif %}
-  <a class="up" href="{{ _cls.url }}"><small>Tous les chapitres</small><b>{{ _cls.nom }}</b></a>
+  <a class="up" href="{{ _cls.url }}"><small>{{ page.libelle_chapitres | default: "Tous les chapitres" }}</small><b>{{ _cls.nom }}</b></a>
 </nav>
 {%- endif %}
 </div>

@@ -31,6 +31,8 @@
   /* Mode « révisions » (page de classe) : data-quiz="liste" et data-quiz-list = fichiers des chapitres séparés par des virgules. */
   var LIST = (root.getAttribute('data-quiz-list') || '').split(',').filter(Boolean);
   var CH = root.getAttribute('data-quiz-ch') || '';
+  /* Libellé de l'unité (« Chapitre » par défaut ; « Thème » en SNT) : attribut facultatif data-quiz-label. */
+  var CHL = root.getAttribute('data-quiz-label') || 'Chapitre';
   var SKEY = 'sigma-quiz-v1';
   /* Dossier de données de la classe : attribut data-quiz-dir, sinon déduit du chemin du premier fichier. */
   var DIR = root.getAttribute('data-quiz-dir') || ((LIST[0] || SRC || '').match(/\/assets\/quiz\/([^\/]+)\//) || [])[1] || 'seconde';
@@ -262,7 +264,7 @@
   dlg.innerHTML =
     '<div class="qz-box">' +
       '<div class="qz-head">' +
-        '<div class="qz-head-t"><p class="qz-kicker">' + (LIST.length ? 'Révisions · chapitres déjà vus' : 'Chapitre ' + esc(CH) + ' · Entraînement') + '</p><h2 id="qz-title"></h2></div>' +
+        '<div class="qz-head-t"><p class="qz-kicker">' + (LIST.length ? 'Révisions · chapitres déjà vus' : esc(CHL) + ' ' + esc(CH) + ' · Entraînement') + '</p><h2 id="qz-title"></h2></div>' +
         '<span class="qz-timer" hidden></span>' +
         '<button class="qz-close" type="button" aria-label="Fermer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg><span>Fermer</span></button>' +
       '</div>' +
