@@ -1,29 +1,32 @@
 ---
-title: Terminale techno — Spécialité maths
+title: Terminale techno — Physique-chimie et mathématiques (STI2D/STL)
 permalink: /classes/tale-techno-spe/
 classe: tale-techno-spe
-hero_title: Terminale techno — Spécialité maths
-hero_subtitle: "Mathématiques · Cours, exercices, devoirs et corrigés"
-description: "Terminale techno — Spécialité maths — Cours, exercices et corrigés de mathématiques de M. Rudasingwa."
+hero_title: Terminale techno — Physique-chimie et mathématiques (STI2D/STL)
+hero_subtitle: "Partie mathématique de la spécialité · Cours, exercices, devoirs et corrigés"
+description: "Terminale techno — Physique-chimie et mathématiques (STI2D/STL) — partie mathématique de la spécialité : cours, exercices et corrigés de M. Rudasingwa."
 chapitres:
 - num: 1
-  titre: Intégration (Partie 1)
-  url: /classes/terminale-techno-spe/chapitre1/
+  titre: "Intégration (1) : intégrale et aire"
+  url: /classes/tale-techno-spe/chapitre1/
 - num: 2
-  titre: Intégration (Partie 2)
-  url: /classes/terminale-techno-spe/chapitre2/
+  titre: "Intégration (2) : intégrale et primitives"
+  url: /classes/tale-techno-spe/chapitre2/
 - num: 3
-  titre: Fonctions exponentielles
-  url: /classes/terminale-techno-spe/chapitre3/
+  titre: Fonction exponentielle
+  url: /classes/tale-techno-spe/chapitre3/
 - num: 4
   titre: Fonction logarithme népérien
-  url: /classes/terminale-techno-spe/chapitre4/
+  url: /classes/tale-techno-spe/chapitre4/
 - num: 5
-  titre: Fonctions composées
-  url: /classes/terminale-techno-spe/chapitre5/
+  titre: Composition de fonctions
+  url: /classes/tale-techno-spe/chapitre5/
 - num: 6
   titre: Équations différentielles
-  url: /classes/terminale-techno-spe/chapitre6/
+  url: /classes/tale-techno-spe/chapitre6/
+- num: 7
+  titre: Nombres complexes (STI2D)
+  url: /classes/tale-techno-spe/chapitre7/
 ---
 
 {% include chapter-list.html %}
