@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<script src="/sigma-arcade/sigma-progression.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Le Labo Pixel · Sigma Arcade</title>
+<meta name="description" content="SNT, la photographie numérique : synthèse additive, niveaux de gris, négatif, photosites et pixels, profondeur de couleur et poids d&#x27;une image, extraction de contours au seuil.">
+<link rel="icon" href="/assets/images/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/assets/images/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="stylesheet" href="/assets/css/fonts.css">
+<link rel="stylesheet" href="/sigma-arcade/sigma-theme.css">
+<style>
+/* ===== Moteur commun des jeux SNT de Sigma Arcade (inliné dans chaque jeu) ===== */
+:root{
+--ink:var(--sg-text);--mut:var(--sg-muted);--line:var(--sg-border-strong);--soft:var(--sg-border);
+--ac:var(--sg-accent);--acsoft:var(--sg-accent-soft);--on:var(--sg-on-accent);--ok:var(--sg-ok);--ko:var(--sg-coral);
+--gold:var(--sg-gold);--gold2:var(--sg-gold-bright);--solid:var(--sg-panel-solid);--raise:var(--sg-raise)}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{overflow-x:clip}
+body{margin:0;color:var(--ink);font:17px/1.55 var(--sg-font)}
+header{max-width:1240px;margin:auto;padding:18px max(3vw,16px) 4px}
+.kicker{margin:0;font-size:13px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--gold2)}
+h1{font-size:clamp(30px,4vw,46px);font-weight:800;letter-spacing:-.01em;line-height:1.08;margin:2px 0 6px;text-wrap:balance}
+header p.intro{margin:0;color:var(--mut);max-width:74ch}
+.back{display:inline-flex;align-items:center;min-height:44px;margin:0 0 2px;font-weight:600;text-decoration:none;border-bottom:2px solid var(--ac);color:var(--ink)}
+button{font-family:var(--sg-font)}
+button:focus-visible,input:focus-visible,[data-pick]:focus-visible,select:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
+main{max-width:1240px;margin:auto;padding:8px max(3vw,16px) 48px}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 12px}
+.tabs button{min-height:44px;padding:0 18px;border-radius:999px;border:1.5px solid var(--line);background:transparent;color:var(--ink);font:600 15px var(--sg-font);cursor:pointer;transition:background .15s,border-color .15s}
+.tabs button:hover{background:var(--sg-hover);border-color:var(--ac)}
+.tabs button[aria-selected=true]{background:var(--ac);color:var(--on);border-color:var(--ac);box-shadow:0 6px 20px -10px var(--sg-glow)}
+.tabs .snd{margin-left:auto;border-style:dashed}.tabs .snd[aria-pressed=true]{border-color:var(--ac);background:var(--acsoft);color:var(--ink);box-shadow:none}
+.tab{background:var(--sg-panel);border:1px solid var(--soft);box-shadow:var(--sg-shadow-card);border-radius:16px;padding:20px clamp(14px,2.4vw,28px)}
+.tab h2{font-size:24px;line-height:1.2;margin:0 0 4px}
+.hint{color:var(--mut);margin:0 0 14px}
+.btn{min-height:48px;padding:0 20px;border-radius:12px;border:1.5px solid var(--line);background:var(--raise);color:var(--ink);font:600 16px var(--sg-font);cursor:pointer;transition:background .15s,border-color .15s,transform .1s}
+.btn:hover:not(:disabled){border-color:var(--ac);background:#18305a}.btn:active:not(:disabled){transform:translateY(1px)}
+.btn.or{background:var(--ac);border-color:var(--ac);color:var(--on);box-shadow:0 6px 20px -10px var(--sg-glow)}
+.btn.or:hover:not(:disabled){background:#829eff}
+.btn.gh{background:transparent}
+.btn.sm{min-height:44px;padding:0 14px;font-size:15px}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px}
+/* ----- découverte ----- */
+.xgrid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(300px,1fr);gap:clamp(16px,2.4vw,30px);align-items:start}
+.xbox{border:1px solid var(--soft);border-radius:14px;background:rgba(255,255,255,.025);padding:14px 16px}
+.xbox h3{margin:0 0 6px;font-size:18px}
+.ideas{margin:10px 0 0;padding-left:1.2em}.ideas li{margin:6px 0}
+.field{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:10px 0}
+.field>span{min-width:7em;color:var(--mut);font-weight:600}
+.txt{min-height:48px;padding:0 12px;border-radius:12px;border:1.5px solid var(--line);border-bottom:3px solid var(--ac);background:var(--solid);color:var(--ink);font:600 18px var(--sg-font);width:min(100%,22em)}
+input[type=range]{width:min(100%,260px);accent-color:var(--ac);min-height:44px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.chip{min-height:44px;padding:0 14px;border-radius:999px;border:1.5px solid var(--line);background:transparent;color:var(--ink);font:600 15px var(--sg-font);cursor:pointer}
+.chip:hover{border-color:var(--ac)}.chip[aria-pressed=true]{background:var(--acsoft);border-color:var(--ac)}
+/* ----- niveaux ----- */
+.lvls{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:12px}
+.lvc{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;min-height:118px;padding:14px 16px;border-radius:16px;border:1.5px solid var(--line);background:rgba(255,255,255,.03);color:var(--ink);cursor:pointer;font:inherit;transition:border-color .15s,transform .15s,background .15s}
+.lvc:hover{border-color:var(--ac);background:var(--sg-hover);transform:translateY(-2px)}
+.lvc .n{font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#aebfff}
+.lvc b{font-size:19px;line-height:1.2}
+.lvc small{color:var(--mut);font-size:14.5px;line-height:1.4}
+.lvc .st{margin-top:auto;display:flex;align-items:center;gap:8px;font-size:14px;color:var(--mut);font-variant-numeric:tabular-nums}
+.lvc .st svg{width:18px;height:18px}
+.lvc.done{border-color:rgba(200,168,75,.5)}
+.runtop{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:0 0 10px}
+.runtop .ttl{font-weight:700;font-size:19px}
+.runtop .cnt{color:var(--mut);font-variant-numeric:tabular-nums;margin-left:auto}
+.dots{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 12px}
+.dot{width:14px;height:14px;border-radius:50%;background:var(--line)}
+.dot.c{background:var(--ac);box-shadow:0 0 0 3px rgba(108,142,255,.22)}.dot.g{background:var(--ok)}.dot.r{background:var(--ko)}
+.qgrid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(300px,1fr);gap:clamp(14px,2.2vw,28px);align-items:start}
+.qgrid.solo{grid-template-columns:minmax(0,1fr)}
+.qgrid.solo .scene{display:none}
+.scene{border-radius:16px;border:1px solid var(--soft);background:linear-gradient(160deg,#0b1a33,#060e1d 75%);padding:12px;box-shadow:var(--sg-shadow-card);overflow:hidden}
+.scene svg{display:block;width:100%;height:auto}
+.scene svg text{font-family:var(--sg-font)}
+.consigne{margin:0 0 6px;font-size:14px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#aebfff}
+.stmt{font-size:clamp(18px,2.2vw,21px);font-weight:600;line-height:1.45;margin:0 0 14px}
+.stmt .m,.fb .m,.ex .m{white-space:nowrap}
+.code{font-family:var(--sg-mono);font-size:15px;font-weight:500;line-height:1.55;background:#050b17;border:1px solid var(--soft);border-radius:10px;padding:10px 12px;margin:8px 0;white-space:pre-wrap;overflow-wrap:anywhere;color:#dfe7ff}
+code,.mono{font-family:var(--sg-mono);font-size:.92em;overflow-wrap:anywhere}
+.chs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:10px}
+.ch{min-height:54px;padding:10px 14px;border-radius:14px;border:1.5px solid var(--line);background:var(--solid);color:var(--ink);font:600 17px/1.35 var(--sg-font);text-align:left;cursor:pointer;overflow-wrap:anywhere}
+.ch:hover:not(:disabled){border-color:var(--ac);background:rgba(108,142,255,.1)}
+.ch.ok{border-color:var(--ok);background:rgba(95,210,124,.14)}.ch.ko{border-color:var(--ko);background:rgba(255,107,107,.12)}
+.ch:disabled{cursor:default}
+.ch .sw{display:inline-block;width:1.3em;height:1.3em;border-radius:6px;vertical-align:-4px;margin-right:8px;border:1px solid rgba(255,255,255,.35)}
+.inrow{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.inp{width:9em;min-height:52px;padding:0 10px;font:700 21px var(--sg-font);text-align:center;border:1.5px solid var(--line);border-bottom:3px solid var(--ac);border-radius:12px;background:var(--solid);color:var(--ink)}
+.inp.wide{width:min(100%,14em)}
+.inp.ok{border-color:var(--ok);color:var(--ok)}.inp.ko{border-color:var(--ko);color:var(--ko)}
+.unit{font-weight:600;color:var(--mut)}
+.pickhint{color:var(--mut);font-size:15px;margin:0 0 10px}
+[data-pick]{cursor:pointer}
+.scene [data-pick]:hover>.pk,.stmt [data-pick]:hover{filter:brightness(1.25)}
+.sel>.pk{stroke:var(--gold2)!important;stroke-width:4!important}
+.fb{margin-top:14px;padding:12px 14px;border-radius:12px;line-height:1.5}
+.fb.ok{background:rgba(95,210,124,.14)}.fb.ko{background:rgba(200,168,75,.13)}
+.fb>b:first-child{display:block;font-size:18px;margin-bottom:2px}
+.fb .ph{display:block;color:var(--mut);font-size:15px;margin-top:4px}
+/* tables de données */
+.tbl{border-collapse:collapse;width:100%;font-size:15px;font-variant-numeric:tabular-nums}
+.tbl th,.tbl td{border:1px solid var(--soft);padding:6px 8px;text-align:left}
+.tbl th{color:#aebfff;font-weight:700;background:rgba(108,142,255,.08)}
+.tblw{overflow-x:auto;max-width:100%}
+.tbl tr[data-pick]:hover td{background:rgba(108,142,255,.12)}
+.tbl tr.sel td{background:rgba(232,199,102,.16)}
+.tbl tr.okrow td{background:rgba(95,210,124,.16)}
+.tbl tr.korow td{background:rgba(255,107,107,.12)}
+.tbl td.hl,.tbl th.hl{outline:2px solid var(--gold2);outline-offset:-2px}
+@media(max-width:860px){.xgrid,.qgrid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:560px){
+  body{font-size:16px}
+  .tabs .snd{margin-left:0}
+  .stmt{font-size:18px}
+  .tab{padding:16px 12px}
+  .scene{padding:8px}
+  .tbl{font-size:13.5px}.tbl th,.tbl td{padding:5px 5px}
+  .code{font-size:13.5px}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+</style>
+</head>
+<body>
+<!-- Jeu SNT de Sigma Arcade, construit par /home/claude/conf/out/arcade-snt/src/build.py à partir de src/labo-pixel/game.js : ne pas éditer ce fichier, modifier la source puis reconstruire. -->
+<header>
+<a class="back" href="/sigma-arcade/#snt">← Sigma Arcade</a>
+<p class="kicker">SNT · Thème 5 · La photographie numérique</p>
+<h1>Le Labo Pixel</h1>
+<p class="intro">Une photo numérique est une mosaïque de pixels, et chaque pixel tient en trois nombres&nbsp;: rouge, vert, bleu. Dans ce laboratoire, on mélange les lumières, on transforme les pixels un par un et on mesure ce que pèse une image.</p>
+</header>
+<main>
+<div class="tabs" role="tablist">
+<button type="button" role="tab" data-tab="decouvrir" aria-selected="true">Découvrir</button>
+<button type="button" role="tab" data-tab="niveaux" aria-selected="false">Niveaux</button>
+<button type="button" class="snd" id="snd" aria-pressed="true">♪ Bruitages : oui</button>
+</div>
+<section class="tab" id="t-decouvrir">
+<h2>Le laboratoire</h2>
+<p class="hint">Mélange les lumières, transforme une petite image, calcule le poids d’une photo. Puis passe aux niveaux.</p>
+<div id="explore"></div>
+</section>
+<section class="tab" id="t-niveaux" hidden>
+<div id="v-lvl">
+<h2>Les niveaux</h2>
+<p class="hint">Chaque niveau est une série de 8 questions corrigées. Quand tous les niveaux sont réussis à 70&nbsp;% au moins, l’épreuve Bronze s’ouvre (bouton «&nbsp;Épreuves&nbsp;»).</p>
+<div class="lvls" id="lvls"></div>
+</div>
+<div id="v-run" hidden>
+<div class="runtop"><button type="button" class="btn gh sm" id="quit">← Niveaux</button><span class="ttl" id="run-t"></span><span class="cnt" id="run-n"></span></div>
+<div class="dots" id="dots"></div>
+<div class="qgrid" id="qgrid">
+<div class="scene" id="scene" aria-live="polite"></div>
+<div class="qpanel">
+<p class="consigne" id="consigne"></p>
+<div class="stmt" id="stmt"></div>
+<div id="ans"></div>
+<div class="fb" id="fb" role="status" hidden></div>
+<div class="row"><button type="button" class="btn or" id="next" hidden>Question suivante →</button></div>
+</div>
+</div>
+</div>
+</section>
+</main>
+<script>
+/* ===== Moteur commun des jeux SNT de Sigma Arcade (inliné dans chaque jeu) =====
+   window.SNT : outils (hasard, mise en forme française, fabriques de questions d'épreuve).
+   Le jeu définit window.SNT_GAME = { slug, title, levels:[{name, sub, gen}], nq, explore(el), finals, platine }.
+   Une question de niveau :
+     { type:'choix', consigne, stmt, scene, choices:[html], answer:index, explain, v }
+     { type:'saisie', consigne, stmt, scene, answers:[texte accepté…], num:true|false, unit, size, explain, v }
+     { type:'pick', consigne, stmt, scene (éléments [data-pick=clé]), answer:clé, explain, v }
+     { type:'multi', … answer:[clés], explain, v }   (sélection multiple puis « Valider »)
+   Les sons ne sont joués que pour une bonne réponse (aucun son négatif). */
+(function(){'use strict';
+const NB=' ',NN=' ';
+const ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const range=(a,b)=>{const o=[];for(let i=a;i<=b;i++)o.push(i);return o};
+const uniq=a=>[...new Set(a)];
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+/* nombre à la française : espace fine insécable entre les milliers, virgule décimale */
+function fr(x,dec){if(typeof x!=='number')return String(x);let s=dec===undefined?String(Math.round(x*1e9)/1e9):x.toFixed(dec);
+  let neg=s[0]==='-';if(neg)s=s.slice(1);let [i,d]=s.split('.');i=i.replace(/\B(?=(\d{3})+(?!\d))/g,NN);return(neg?'−':'')+i+(d?','+d:'')}
+/* écritures acceptées pour un nombre : 1234,5 / 1234.5 / 1 234,5 */
+function nforms(x){const s=String(Math.round(x*1e9)/1e9);return uniq([s,s.replace('.',','),fr(x),fr(x).replace(/ /g,' ')])}
+/* QCM d'épreuve : bonne réponse + leurres distincts (3 ou 4 choix) */
+function QC(level,prompt,right,wrongs,explain,v){const seen=new Set([String(right)]),w=[];
+  for(const x of wrongs){if(x==null)continue;const k=String(x);if(!seen.has(k)){seen.add(k);w.push(k)}}
+  if(w.length<2)return null;const ch=shuf([String(right)].concat(w.slice(0,3)));
+  return{type:'qcm',level,prompt,choices:ch,answer:ch.indexOf(String(right)),explain,v}}
+const TR=(level,prompt,answers,explain,v,size)=>({type:'trous',level,prompt,blanks:[{answers:uniq(answers.map(String).flatMap(a=>[a,a.normalize('NFD').replace(/[\u0300-\u036f]/g,'')])),size:size||6}],explain,v});
+/* épreuve : 6 QCM + 4 textes à trous, niveaux donnés (10 valeurs), sans doublon d'énoncé */
+function assemble(GEN,lv,diff){const ty=shuf(['qcm','qcm','qcm','qcm','qcm','qcm','trous','trous','trous','trous']),out=[],seen=new Set(),pool=uniq(lv);lv=shuf(lv);
+  const fresh=q=>q&&!seen.has(q.prompt);
+  for(let i=0;i<10;i++){let q,g=0;do{q=GEN[lv[i]](ty[i],diff)}while(!fresh(q)&&g++<60);
+    if(!fresh(q))for(const l of shuf(pool)){let t=0;do{q=GEN[l](ty[i],diff)}while(!fresh(q)&&t++<40);if(fresh(q))break}   // même type, autre niveau du tirage
+    seen.add(q.prompt);out.push(q)}return out}
+/* question « choix » de niveau à partir d'une bonne réponse et de leurres */
+function CH(right,wrongs,o){const seen=new Set([String(right)]),w=[];for(const x of wrongs){if(x==null)continue;const k=String(x);if(!seen.has(k)){seen.add(k);w.push(k)}}
+  const ch=o&&o.fixed?[String(right)].concat(w.slice(0,(o.n||4)-1)):shuf([String(right)].concat(w.slice(0,(o&&o.n||4)-1)));
+  if(o&&o.order)ch.sort((a,b)=>o.order.indexOf(a)-o.order.indexOf(b));
+  return Object.assign({type:'choix',choices:ch,answer:ch.indexOf(String(right))},o||{})}
+/* phrases d'encouragement (neutres, sans adjectif genré, propres à la SNT) */
+const OKP=['Bien vu'+NB+'!','Exact'+NB+': tu as lu attentivement.','C’est juste'+NB+': ta méthode est la bonne.','Bravo, tu avances bien.','Oui'+NB+'! Tu maîtrises ce point.',
+  'Très bien'+NB+': tu as trouvé l’information utile.','Juste'+NB+'! Garde cette méthode.','Belle réponse, continue comme ça.','Excellent réflexe.','Bonne réponse'+NB+': tu comprends ce que tu fais.'];
+const KOP=['Pas grave'+NB+': lis la correction, elle te servira à la prochaine question.','On apprend aussi en se trompant'+NB+': regarde l’explication.','Presque'+NB+': la correction montre où regarder.','Prends le temps de relire la correction, puis continue.'];
+const de=x=>/^[aeiouyhéèêëàâîïôöûüœ]/i.test(x)?'d’'+x:'de '+x;
+window.SNT={de,NB,NN,ri,pick,shuf,range,uniq,esc,fr,nforms,QC,TR,CH,assemble,OKP,KOP};
+})();
+
+</script>
+<script>
+/* ===== LE LABO PIXEL — Sigma Arcade · SNT, thème 5 « La photographie numérique » =====
+   Programme (BO spécial n° 1 du 22/01/2019) : photosites, pixels, résolution (du capteur, de l'image), profondeur de couleur ;
+   traitement d'image (agir sur les trois composantes des pixels) ; rôle des algorithmes (étapes de construction de l'image).
+   Conventions du cours de la classe : gris par moyenne g = (r + v + b) / 3 ; négatif 255 − c ; 8 bits par composante,
+   3 octets par pixel, 256³ couleurs ; matrice de photosites par carrés de quatre (2 verts, 1 rouge, 1 bleu) ;
+   contours : un pixel est noir si son gris diffère de plus du seuil de celui de son voisin de droite (le dernier reste blanc) ;
+   1 Mo = 1 000 000 octets. */
+(function(){'use strict';
+const {NB,NN,ri,pick,shuf,range,uniq,fr,nforms,QC,TR,CH,assemble}=window.SNT;
+const T=(r,v,b)=>`(${r}, ${v}, ${b})`;
+const rgb=(r,v,b)=>`rgb(${r},${v},${b})`;
+const BASIC=[['rouge',255,0,0],['vert',0,255,0],['bleu',0,0,255],['jaune',255,255,0],['cyan',0,255,255],['magenta',255,0,255],['blanc',255,255,255],['noir',0,0,0]];
+const NAMES=['rouge','vert','bleu','jaune','cyan','magenta','blanc','noir','gris'];
+const LAMPS={rouge:'rouge',vert:'vert',bleu:'bleu',jaune:'rouge et vert',cyan:'vert et bleu',magenta:'rouge et bleu',blanc:'les trois',noir:'aucune'};
+function nameOf(r,v,b){if(r===v&&v===b)return r===0?'noir':r===255?'blanc':'gris';const f=BASIC.find(x=>x[1]===r&&x[2]===v&&x[3]===b);return f?f[0]:null}
+/* --------- scènes --------- */
+function swatch(r,v,b,lab){return `<svg viewBox="0 0 360 200" role="img" aria-label="Pixel ${T(r,v,b)}"><rect x="110" y="20" width="140" height="140" rx="14" fill="${rgb(r,v,b)}" stroke="rgba(255,255,255,.35)" stroke-width="2"/>`+
+  `<text x="180" y="190" text-anchor="middle" fill="#dfe7ff" font-size="20" font-weight="700">${lab||T(r,v,b)}</text></svg>`}
+function lamps(r,v,b,res){const L=[['R',r,'255,80,80'],['V',v,'80,230,110'],['B',b,'90,140,255']];
+  return `<svg viewBox="0 0 360 230" role="img" aria-label="Trois lampes : rouge ${r}, vert ${v}, bleu ${b}"><rect width="360" height="230" rx="12" fill="#040914"/>`+
+  L.map((l,i)=>{const x=60+i*120,a=(l[1]/255).toFixed(3);return `<circle cx="${x}" cy="70" r="40" fill="rgba(${l[2]},${a})" stroke="rgba(${l[2]},.8)" stroke-width="2"/>`+
+    `<text x="${x}" y="78" text-anchor="middle" fill="#fff" font-size="22" font-weight="800">${l[0]}</text><text x="${x}" y="138" text-anchor="middle" fill="#dfe7ff" font-size="20" font-weight="700">${l[1]}</text>`}).join('')+
+  (res?`<rect x="130" y="156" width="100" height="56" rx="10" fill="${rgb(r,v,b)}" stroke="rgba(255,255,255,.4)"/>`:`<text x="180" y="192" text-anchor="middle" fill="rgba(200,215,255,.7)" font-size="16">Mélange des trois lumières : ?</text>`)+'</svg>'}
+function swatches(list,opt){const n=list.length,w=360,cw=(w-20)/n;
+  return `<svg viewBox="0 0 ${w} 190" role="img" aria-label="${n} pixels numérotés">`+list.map((c,i)=>{const x=10+i*cw;
+    return `<g data-pick="${i}" data-label="Pixel ${i+1}"><rect class="pk" x="${x+6}" y="14" width="${cw-12}" height="${cw-12}" rx="10" fill="${rgb(c[0],c[1],c[2])}" stroke="rgba(255,255,255,.35)" stroke-width="2"/>`+
+      `<text x="${x+cw/2}" y="${cw+16}" text-anchor="middle" fill="#dfe7ff" font-size="18" font-weight="700">${i+1}</text>${opt&&opt.lab?`<text x="${x+cw/2}" y="${cw+38}" text-anchor="middle" fill="rgba(200,215,255,.8)" font-size="12.5">${T(c[0],c[1],c[2])}</text>`:''}</g>`}).join('')+'</svg>'}
+function pair(a,b,la,lb){return `<svg viewBox="0 0 360 200" role="img" aria-label="${la} puis ${lb}"><rect x="20" y="20" width="130" height="130" rx="12" fill="${rgb(...a)}" stroke="rgba(255,255,255,.35)" stroke-width="2"/>`+
+  `<path d="M165 85h30m-10-10l10 10-10 10" stroke="#e8c766" stroke-width="4" fill="none" stroke-linecap="round"/>`+
+  (b?`<rect x="210" y="20" width="130" height="130" rx="12" fill="${rgb(...b)}" stroke="rgba(255,255,255,.35)" stroke-width="2"/>`:`<rect x="210" y="20" width="130" height="130" rx="12" fill="none" stroke="rgba(200,215,255,.45)" stroke-width="2" stroke-dasharray="8 6"/><text x="275" y="95" text-anchor="middle" fill="rgba(200,215,255,.8)" font-size="40" font-weight="800">?</text>`)+
+  `<text x="85" y="180" text-anchor="middle" fill="#dfe7ff" font-size="16" font-weight="700">${la}</text><text x="275" y="180" text-anchor="middle" fill="#dfe7ff" font-size="16" font-weight="700">${lb}</text></svg>`}
+function bayer(W,H,hl){let s=`<svg viewBox="0 0 ${W*50+20} ${H*50+20}" role="img" aria-label="Morceau de capteur de ${W} sur ${H} photosites">`;
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++){const c=bcol(x,y),f=c==='V'?'#2fae55':c==='R'?'#d9474b':'#3f6fe0';
+    s+=`<rect x="${10+x*50}" y="${10+y*50}" width="46" height="46" rx="6" fill="${f}" opacity="${hl&&hl!==c?.35:1}"/><text x="${33+x*50}" y="${41+y*50}" text-anchor="middle" fill="#fff" font-size="20" font-weight="800">${c}</text>`}
+  return s+'</svg>'}
+function bcol(x,y){return y%2===0?(x%2===0?'B':'V'):(x%2===0?'V':'R')}   // carré de quatre : B V / V R (comme dans le cours)
+function greyRow(g,s,res){const n=g.length,cw=Math.min(58,340/n);let o=`<svg viewBox="0 0 360 ${res?190:140}" role="img" aria-label="Ligne de ${n} pixels gris, seuil ${s}">`;
+  const x0=(360-n*cw)/2;
+  g.forEach((v,i)=>{const x=x0+i*cw;o+=`<g data-pick="${i}" data-label="Pixel ${i+1}, gris ${v}"><rect class="pk" x="${x+3}" y="12" width="${cw-6}" height="${cw-6}" rx="8" fill="rgb(${v},${v},${v})" stroke="rgba(255,255,255,.4)" stroke-width="2"/>`+
+    `<text x="${x+cw/2}" y="${cw+30}" text-anchor="middle" fill="#dfe7ff" font-size="16" font-weight="700">${v}</text></g>`;
+    if(res){const k=i<n-1&&Math.abs(g[i]-g[i+1])>s;o+=`<rect x="${x+3}" y="${cw+46}" width="${cw-6}" height="${cw-26}" rx="6" fill="${k?'#000':'#fff'}" stroke="rgba(200,215,255,.5)"/>`}});
+  o+=`<text x="180" y="${res?186:132}" text-anchor="middle" fill="rgba(200,215,255,.8)" font-size="14">Seuil ${s} · on compare chaque pixel à son voisin de droite</text>`;return o+'</svg>'}
+const contours=(g,s)=>g.map((v,i)=>i<g.length-1&&Math.abs(v-g[i+1])>s);
+/* --------- tirages --------- */
+function triple3(){let r,v,b;do{r=ri(0,255);v=ri(0,255);b=ri(0,255)}while((r+v+b)%3!==0||(r===v&&v===b));return[r,v,b]}
+function triple(){return[ri(0,255),ri(0,255),ri(0,255)]}
+const SENS=[[6000,4000],[4000,3000],[5000,4000],[4800,3200],[8000,6000],[3000,2000],[7200,4800],[4500,3000]];
+const IMG=[[3000,2000],[4000,3000],[2000,1500],[1920,1080],[1600,1200],[2400,1600],[1000,800],[1280,720]];
+/* ===================== NIVEAUX ===================== */
+function L1(i){const k=i%3;
+  if(k===0){const c=Math.random()<.85?pick(BASIC):(n=>['gris',n,n,n])(pick([64,128,192]));const [nm,r,v,b]=c;
+    return Object.assign(CH(nm,shuf(NAMES.filter(x=>x!==nm)).slice(0,3)),{consigne:'Synthèse additive',stmt:`Les trois lampes éclairent le même point avec les intensités du pixel ${T(r,v,b)}. Quelle couleur voit-on${NB}?`,
+      scene:lamps(r,v,b,false),reveal:el=>{el.innerHTML=lamps(r,v,b,true)},explain:explL(nm,r,v,b),v:{k:'nom',rvb:[r,v,b],ans:nm}})}
+  if(k===1){const L=shuf(BASIC).slice(0,4),t=ri(0,3),[nm,r,v,b]=L[t];
+    return{type:'pick',consigne:'Synthèse additive',stmt:`Touche le pixel codé ${T(r,v,b)}.`,scene:swatches(L.map(x=>x.slice(1))),answer:t,rightText:'le pixel '+(t+1)+' ('+nm+')',
+      explain:explL(nm,r,v,b),v:{k:'pickrvb',list:L.map(x=>x.slice(1)),rvb:[r,v,b],ans:t}}}
+  const nm=pick(['jaune','cyan','magenta','blanc','noir','rouge','vert','bleu']);
+  return Object.assign(CH(LAMPS[nm],uniq(Object.values(LAMPS)).filter(x=>x!==LAMPS[nm]).sort(()=>Math.random()-.5)),{consigne:'Synthèse additive',
+    stmt:`Pour obtenir un pixel ${nm} sur un écran, quelles lumières allume-t-on à fond (255), les autres restant éteintes (0)${NB}?`,scene:'',explain:`Le ${nm} se code ${T(...BASIC.find(x=>x[0]===nm).slice(1))}${NB}: on allume ${LAMPS[nm]==='aucune'?'aucune lumière':LAMPS[nm]==='les trois'?'les trois lumières':'le '+LAMPS[nm].replace(' et ',' et le ')}.`,v:{k:'lampes',nom:nm,ans:LAMPS[nm]}})}
+function explL(nm,r,v,b){if(nm==='gris')return `Trois composantes égales donnent un gris${NB}: ${T(r,v,b)} est un gris ${r<128?'foncé':r>128?'clair':'moyen'}.`;
+  const on=[['rouge',r],['vert',v],['bleu',b]].filter(x=>x[1]===255).map(x=>x[0]);
+  const fem={rouge:'rouge',vert:'verte',bleu:'bleue'};
+  return on.length===0?'Aucune lumière : le pixel est noir.':on.length===3?'Les trois lumières à fond donnent du blanc.':on.length===1?`Seule la lumière ${fem[on[0]]} est allumée${NB}: le pixel est ${nm}.`:`Lumières ${on.map(x=>fem[x]).join(' et ')} mélangées${NB}: ${nm} (synthèse additive).`}
+function L2(i){const k=i%3;
+  if(k===0){const [r,v,b]=triple3(),g=(r+v+b)/3;return{type:'saisie',consigne:'Niveaux de gris',num:true,stmt:`Le pixel ${T(r,v,b)} passe en niveaux de gris par la moyenne. Quel est son niveau de gris g${NB}?`,
+    answers:[String(g)],scene:pair([r,v,b],null,T(r,v,b),'(g, g, g)'),reveal:el=>{el.innerHTML=pair([r,v,b],[g,g,g],T(r,v,b),T(g,g,g))},
+    explain:`g = (${r} + ${v} + ${b}) / 3 = ${r+v+b} / 3 = ${g}.`,v:{k:'gris',rvb:[r,v,b],ans:g}}}
+  if(k===1){const [r,v,b]=triple3(),g=(r+v+b)/3,s=r+v+b;
+    return Object.assign(CH(T(g,g,g),[T(s,s,s),T(r,r,r),T(255-g,255-g,255-g),T(g,v,b)]),{consigne:'Niveaux de gris',stmt:`Quel triplet remplace le pixel ${T(r,v,b)} dans l’image en niveaux de gris${NB}?`,
+      scene:pair([r,v,b],null,T(r,v,b),'?'),reveal:el=>{el.innerHTML=pair([r,v,b],[g,g,g],T(r,v,b),T(g,g,g))},explain:`g = ${s} / 3 = ${g}${NB}: le pixel devient ${T(g,g,g)}, trois composantes égales.`,v:{k:'grist',rvb:[r,v,b],ans:T(g,g,g)}})}
+  let L,G;do{L=[triple3(),triple3(),triple3(),triple3()];G=L.map(c=>(c[0]+c[1]+c[2])/3)}while(uniq(G).length<4);const best=G.indexOf(Math.max(...G));
+  return{type:'pick',consigne:'Niveaux de gris',stmt:'Après passage en niveaux de gris, quel pixel sera le plus clair (le plus grand g)'+NB+'?',scene:swatches(L,{lab:true}),answer:best,rightText:'le pixel '+(best+1),
+    explain:'Niveaux de gris : '+L.map((c,j)=>`pixel ${j+1}${NB}: ${c[0]+c[1]+c[2]} / 3 = ${G[j]}`).join(' ; ')+'.',v:{k:'gmax',list:L,ans:best}}}
+function L3(i){const k=i%3;
+  if(k===0){const [r,v,b]=triple(),c=pick([['rouge',0],['verte',1],['bleue',2]]),x=[r,v,b][c[1]],n=[255-r,255-v,255-b];
+    return{type:'saisie',consigne:'Le négatif',num:true,stmt:`Dans le négatif de l’image, que devient la composante ${c[0]} du pixel ${T(r,v,b)}${NB}?`,answers:[String(255-x)],
+      scene:pair([r,v,b],null,T(r,v,b),'négatif'),reveal:el=>{el.innerHTML=pair([r,v,b],n,T(r,v,b),T(...n))},explain:`Chaque composante c devient 255 − c${NB}: 255 − ${x} = ${255-x}.`,v:{k:'neg1',rvb:[r,v,b],c:c[1],ans:255-x}}}
+  if(k===1){let r,v,b;do{[r,v,b]=triple()}while(r===b||r===255||v===255||b===255);const n=[255-r,255-v,255-b];
+    return Object.assign(CH(T(...n),[T(256-r,256-v,256-b),T(b,v,r),T(255-r,v,b),T(r-255,v-255,b-255).replace(/-/g,'−')]),{consigne:'Le négatif',stmt:`Quel est le négatif du pixel ${T(r,v,b)}${NB}?`,
+      scene:pair([r,v,b],null,T(r,v,b),'négatif'),reveal:el=>{el.innerHTML=pair([r,v,b],n,T(r,v,b),T(...n))},explain:`255 − ${r} = ${n[0]} ; 255 − ${v} = ${n[1]} ; 255 − ${b} = ${n[2]}.`,v:{k:'negt',rvb:[r,v,b],ans:T(...n)}})}
+  const c=pick(BASIC),n=[255-c[1],255-c[2],255-c[3]],nm=nameOf(...n);
+  return Object.assign(CH(nm,shuf(NAMES.filter(x=>x!==nm&&x!=='gris')).slice(0,3)),{consigne:'Le négatif',stmt:`Le négatif d’un pixel ${c[0]} ${T(c[1],c[2],c[3])} est un pixel…`,
+    scene:pair(c.slice(1),null,c[0],'négatif'),reveal:el=>{el.innerHTML=pair(c.slice(1),n,c[0],nm)},explain:`255 − c sur chaque composante${NB}: ${T(...n)}, c’est-à-dire ${nm}.`,v:{k:'negnom',rvb:c.slice(1),ans:nm}})}
+function L4(i){const k=i%4;
+  if(k===0){const [W,H]=pick(SENS),m=W*H/1e6;return{type:'saisie',consigne:'Photosites',num:true,unit:'millions',stmt:`Un capteur compte ${fr(W)} × ${fr(H)} photosites. Combien de millions de photosites${NB}?`,
+    answers:nforms(m),shown:fr(m),scene:'',explain:`${fr(W)} × ${fr(H)} = ${fr(W*H)} photosites, soit ${fr(m)} millions.`,v:{k:'mphot',W,H,ans:m}}}
+  if(k===1){const [W,H]=pick(SENS),c=pick([['verts',2],['rouges',4],['bleus',4]]),m=W*H/c[1]/1e6;
+    return{type:'saisie',consigne:'Photosites',num:true,unit:'millions',stmt:`Un capteur compte ${fr(W)} × ${fr(H)} photosites, par carrés de quatre (2 verts, 1 rouge, 1 bleu). Combien de millions de photosites ${c[0]}${NB}?`,
+      answers:nforms(m),shown:fr(m),scene:bayer(4,2),explain:`${fr(W*H/1e6)} millions de photosites ; ${c[1]===2?'la moitié sont verts':'un quart sont '+c[0]}${NB}: ${fr(W*H/1e6)} ÷ ${c[1]} = ${fr(m)} millions.`,v:{k:'mcoul',W,H,d:c[1],ans:m}}}
+  if(k===2){const [W,H]=pick(SENS),[w,h]=pick(IMG.filter(x=>x[0]*x[1]<W*H)),m=w*h/1e6;
+    return Object.assign(CH(fr(m),[fr(W*H/1e6),fr((w+h)/1000),fr(3*m)]),{consigne:'Pixels de l’image',stmt:`Le capteur compte ${fr(W*H/1e6)} millions de photosites. L’appareil est réglé sur des images de ${fr(w)} × ${fr(h)} pixels. Combien de mégapixels a l’image${NB}?`,
+      scene:'',explain:`La définition de l’image dépend du réglage${NB}: ${fr(w)} × ${fr(h)} = ${fr(w*h)} pixels, soit ${fr(m)} mégapixels (pas ${fr(W*H/1e6)}${NB}: ce sont les photosites du capteur).`,v:{k:'mpx',w,h,ans:m}})}
+  const W=pick([4,6]),H=pick([2,4]),c=pick([['verts','V'],['rouges','R'],['bleus','B']]),n=range(0,W*H-1).filter(j=>bcol(j%W,Math.floor(j/W))===c[1]).length;
+  return{type:'saisie',consigne:'Photosites',num:true,stmt:`Combien de photosites ${c[0]} compte ce morceau de capteur${NB}?`,answers:[String(n)],scene:bayer(W,H),reveal:el=>{el.innerHTML=bayer(W,H,c[1])},
+    explain:`${W*H} photosites, par carrés de quatre${NB}: ${c[1]==='V'?'la moitié sont verts, soit '+n:'un quart sont '+c[0]+', soit '+n}.`,v:{k:'bayer',W,H,c:c[1],ans:n}}}
+function L5(i){const k=i%3;
+  if(k===0){const t=pick(['val','oct','coul','bits']);
+    if(t==='val')return Object.assign(CH('256',['255','8','512']),{consigne:'Profondeur de couleur',stmt:'Une composante codée sur 8 bits peut prendre combien de valeurs différentes'+NB+'?',scene:'',explain:'2⁸ = 256 valeurs, de 0 à 255.',v:{k:'fixe',id:'val8',ans:'256'}});
+    if(t==='oct')return Object.assign(CH('3 octets',['24 octets','8 octets','1 octet']),{consigne:'Profondeur de couleur',stmt:'Un pixel en couleurs, 8 bits par composante, occupe…',scene:'',explain:'3 composantes × 8 bits = 24 bits, soit 3 octets (1 octet = 8 bits).',v:{k:'fixe',id:'oct',ans:'3 octets'}});
+    if(t==='bits')return Object.assign(CH('24 bits',['8 bits','3 bits','256 bits']),{consigne:'Profondeur de couleur',stmt:'Avec 8 bits par composante, combien de bits faut-il pour un pixel (rouge, vert, bleu)'+NB+'?',scene:'',explain:'3 × 8 = 24 bits.',v:{k:'fixe',id:'bits',ans:'24 bits'}});
+    return Object.assign(CH(fr(16777216),[fr(768),fr(255*255*255),fr(256)]),{consigne:'Profondeur de couleur',stmt:'Avec 8 bits par composante, combien de couleurs différentes un pixel peut-il coder'+NB+'?',scene:'',explain:`256 × 256 × 256 = 256³ = ${fr(16777216)} couleurs.`,v:{k:'fixe',id:'coul',ans:fr(16777216)}})}
+  if(k===1){const [w,h]=pick(IMG),o=w*h*3;const mo=Math.random()<.5&&(o%10000===0);
+    return{type:'saisie',consigne:'Poids d’une image',num:true,wide:true,unit:mo?'Mo':'octets',stmt:`Quelle place occupe, sans compression, une image de ${fr(w)} × ${fr(h)} pixels (3 octets par pixel)${mo?', en mégaoctets (1 Mo = 1 000 000 octets)':', en octets'}${NB}?`,
+      answers:nforms(mo?o/1e6:o),shown:fr(mo?o/1e6:o),scene:'',explain:`${fr(w)} × ${fr(h)} = ${fr(w*h)} pixels ; × 3 = ${fr(o)} octets${mo?', soit '+fr(o/1e6)+' Mo':''}.`,v:{k:'poids',w,h,mo,ans:mo?o/1e6:o}}}
+  const F=[['JPEG','compresse l’image avec perte'],['BMP','enregistre l’image sans compression'],['RAW','contient les données brutes du capteur, avant développement'],['TIFF','permet une compression sans perte']],f=pick(F);
+  return Object.assign(CH(f[0],F.map(x=>x[0]).filter(x=>x!==f[0])),{consigne:'Formats d’image',stmt:`Quel format ${f[1]}${NB}?`,scene:'',explain:'RAW : données brutes ; BMP : sans compression ; TIFF : compression sans perte possible ; JPEG : compression avec perte.',v:{k:'format',ans:f[0],q:f[1]}})}
+function row(n){let g,s,c;do{g=range(1,n).map(()=>ri(2,24)*10);s=pick([30,40,50,60]);c=contours(g,s)}while(c.filter(Boolean).length<1||c.filter(Boolean).length>n-2||g.some((v,i)=>i<n-1&&Math.abs(v-g[i+1])===s));return{g,s,c}}
+function L6(i){const k=i%3;
+  if(k===0){const {g,s,c}=row(6),A=c.map((x,j)=>x?String(j):null).filter(x=>x!==null);
+    return{type:'multi',consigne:'Contours au seuil',stmt:`Seuil ${s}${NB}: un pixel devient noir si son gris diffère de plus de ${s} de celui de son voisin de droite (le dernier pixel reste blanc). Touche les pixels qui deviennent noirs.`,
+      scene:greyRow(g,s,false),answer:A,rightText:'les pixels '+A.map(x=>+x+1).join(', '),reveal:el=>{el.innerHTML=greyRow(g,s,true)},
+      explain:'Écarts avec le voisin de droite'+NB+': '+g.slice(0,-1).map((v,j)=>`|${v} − ${g[j+1]}| = ${Math.abs(v-g[j+1])}`).join(' ; ')+`. Noirs${NB}: ceux qui dépassent ${s}.`,v:{k:'contours',g,s,ans:A.map(Number)}}}
+  if(k===1){const {g,s,c}=row(5),n=c.filter(Boolean).length;
+    return{type:'saisie',consigne:'Contours au seuil',num:true,stmt:`Seuil ${s}. Combien de pixels de cette ligne deviennent noirs (comparaison avec le voisin de droite, le dernier reste blanc)${NB}?`,answers:[String(n)],
+      scene:greyRow(g,s,false),reveal:el=>{el.innerHTML=greyRow(g,s,true)},explain:'Écarts'+NB+': '+g.slice(0,-1).map((v,j)=>Math.abs(v-g[j+1])).join(' ; ')+`${NB}: ${n} dépasse${n>1?'nt':''} ${s}.`,v:{k:'ncont',g,s,ans:n}}}
+  let a,b,s;do{a=ri(2,24)*10;b=ri(2,24)*10;s=pick([30,40,50,60])}while(Math.abs(a-b)===s);const nb=Math.abs(a-b)>s;
+  return Object.assign(CH(nb?'noir':'blanc',[nb?'blanc':'noir'],{fixed:true,n:2,order:['noir','blanc']}),{consigne:'Contours au seuil',stmt:`Un pixel de gris ${a} a pour voisin de droite un pixel de gris ${b}. Avec le seuil ${s}, ce pixel devient…`,
+    scene:greyRow([a,b],s,false),reveal:el=>{el.innerHTML=greyRow([a,b],s,true)},explain:`|${a} − ${b}| = ${Math.abs(a-b)}, ${nb?'plus grand':'pas plus grand'} que ${s}${NB}: ${nb?'noir':'blanc'}.`,v:{k:'pix',a,b,s,ans:nb?'noir':'blanc'}})}
+/* ===================== ÉPREUVES (sans aide visuelle) ===================== */
+const G={
+1:(ty,d)=>{if(ty==='qcm'){const c=d===1?pick(BASIC.slice(0,3).concat(BASIC.slice(6))):pick(BASIC);return QC(1,`Sur un écran, le pixel ${T(c[1],c[2],c[3])} est de couleur…`,c[0],shuf(NAMES.filter(x=>x!==c[0])),explL(c[0],c[1],c[2],c[3]),{k:'nom',rvb:c.slice(1),ans:c[0]})}
+  const c=pick(d===1?BASIC.slice(0,3):BASIC.slice(3,6)),j=pick(c[1]===255?[0]:c[2]===255?[1]:[2]),pos=[0,1,2].map(x=>x===j?`{0}`:c[x+1]);
+  return TR(1,`Le ${c[0]} est codé (${pos.join(', ')}).`,[String(c[j+1])],`${c[0]} = ${T(c[1],c[2],c[3])}.`,{k:'code',nom:c[0],j,ans:c[j+1]},4)},
+2:(ty,d)=>{const [r,v,b]=triple3(),g=(r+v+b)/3;
+  if(d===3&&ty==='trous')return TR(2,`Le pixel ${T(r,v,b)} passe en niveaux de gris, puis l’image passe en négatif. Sa composante rouge vaut alors {0}.`,[String(255-g)],`g = ${r+v+b} / 3 = ${g}, puis 255 − ${g} = ${255-g}.`,{k:'grisneg',rvb:[r,v,b],ans:255-g},4);
+  if(ty==='qcm')return QC(2,`En niveaux de gris (moyenne des trois composantes), le pixel ${T(r,v,b)} devient…`,T(g,g,g),[T(r+v+b,r+v+b,r+v+b),T(Math.round((r+v)/2),Math.round((r+v)/2),Math.round((r+v)/2)),T(255-g,255-g,255-g)],`g = (${r} + ${v} + ${b}) / 3 = ${g}.`,{k:'grist',rvb:[r,v,b],ans:T(g,g,g)});
+  return TR(2,`Le niveau de gris du pixel ${T(r,v,b)}, par la moyenne, est g = {0}.`,[String(g)],`(${r} + ${v} + ${b}) / 3 = ${r+v+b} / 3 = ${g}.`,{k:'gris',rvb:[r,v,b],ans:g},4)},
+3:(ty,d)=>{let r,v,b;do{[r,v,b]=triple()}while(r===b);
+  if(d===3&&ty==='qcm'){const g=[r,v,b].map(x=>255-x);return QC(3,`On applique deux fois de suite le négatif au pixel ${T(r,v,b)}. On obtient…`,T(r,v,b),[T(...g),T(0,0,0),T(255,255,255)],'255 − (255 − c) = c : deux négatifs redonnent l’image de départ.',{k:'negneg',rvb:[r,v,b],ans:T(r,v,b)})}
+  if(ty==='qcm'){const n=[255-r,255-v,255-b];return QC(3,`Le négatif du pixel ${T(r,v,b)} est…`,T(...n),[T(256-r,256-v,256-b),T(b,v,r),T(255-r,v,b)],`255 − ${r} = ${n[0]} ; 255 − ${v} = ${n[1]} ; 255 − ${b} = ${n[2]}.`,{k:'negt',rvb:[r,v,b],ans:T(...n)})}
+  const c=pick([['rouge',0],['verte',1],['bleue',2]]),x=[r,v,b][c[1]];return TR(3,`Dans le négatif, la composante ${c[0]} du pixel ${T(r,v,b)} devient {0}.`,[String(255-x)],`255 − ${x} = ${255-x}.`,{k:'neg1',rvb:[r,v,b],c:c[1],ans:255-x},4)},
+4:(ty,d)=>{const [W,H]=pick(SENS);
+  if(ty==='qcm'){const [w,h]=pick(IMG.filter(x=>x[0]*x[1]<W*H)),m=w*h/1e6;return QC(4,`Un capteur de ${fr(W*H/1e6)} millions de photosites est réglé sur des images de ${fr(w)} × ${fr(h)} pixels. L’image compte…`,fr(m)+' mégapixels',[fr(W*H/1e6)+' mégapixels',fr((w+h)/1000)+' mégapixels',fr(3*m)+' mégapixels'],`${fr(w)} × ${fr(h)} = ${fr(w*h)} pixels${NB}: la définition de l’image dépend du réglage, pas du nombre de photosites.`,{k:'mpx',w,h,ans:fr(m)+' mégapixels'})}
+  if(d>=2){const c=pick([['verts',2],['rouges',4],['bleus',4]]),m=W*H/c[1]/1e6;return TR(4,`Un capteur de ${fr(W)} × ${fr(H)} photosites (carrés de 2 verts, 1 rouge, 1 bleu) compte {0} millions de photosites ${c[0]}.`,nforms(m),`${fr(W*H/1e6)} millions ÷ ${c[1]} = ${fr(m)} millions.`,{k:'mcoul',W,H,d:c[1],ans:m},7)}
+  return TR(4,`Un capteur de ${fr(W)} × ${fr(H)} photosites compte {0} millions de photosites.`,nforms(W*H/1e6),`${fr(W)} × ${fr(H)} = ${fr(W*H)}.`,{k:'mphot',W,H,ans:W*H/1e6},7)},
+5:(ty,d)=>{if(ty==='qcm'){const t=pick(d===1?['val','oct']:['val','oct','coul','fmt']);
+    if(t==='val')return QC(5,'Avec 8 bits, une composante de couleur peut prendre…','256 valeurs, de 0 à 255',['255 valeurs, de 0 à 255','8 valeurs, de 0 à 7','256 valeurs, de 1 à 256'],'2⁸ = 256 valeurs, numérotées de 0 à 255.',{k:'fixe',id:'val8',ans:'256 valeurs, de 0 à 255'});
+    if(t==='oct')return QC(5,'Avec 8 bits par composante, un pixel en couleurs (rouge, vert, bleu) occupe…','3 octets',['24 octets','8 octets','1 octet'],'3 × 8 bits = 24 bits = 3 octets.',{k:'fixe',id:'oct',ans:'3 octets'});
+    if(t==='coul')return QC(5,'Avec 8 bits par composante, le nombre de couleurs possibles pour un pixel est…','256³',['3 × 256','255³','256'],`256 valeurs pour chacune des trois composantes${NB}: 256 × 256 × 256 = 256³ = ${fr(16777216)}.`,{k:'fixe',id:'coul3',ans:'256³'});
+    return QC(5,'Parmi ces formats, lequel compresse l’image avec perte'+NB+'?','JPEG',['BMP','TIFF','RAW'],'JPEG compresse avec perte ; BMP ne compresse pas ; TIFF permet une compression sans perte ; RAW contient les données brutes.',{k:'format',ans:'JPEG',q:'compresse l’image avec perte'})}
+  const [w,h]=pick(IMG),o=w*h*3;if(d===3&&o%10000===0)return TR(5,`Sans compression (3 octets par pixel), une image de ${fr(w)} × ${fr(h)} pixels occupe {0} Mo (1 Mo = 1 000 000 octets).`,nforms(o/1e6),`${fr(w*h)} pixels × 3 = ${fr(o)} octets = ${fr(o/1e6)} Mo.`,{k:'poids',w,h,mo:true,ans:o/1e6},7);
+  if(d===1)return TR(5,'Un pixel codé sur 24 bits occupe {0} octets.',['3'],'24 bits ÷ 8 = 3 octets.',{k:'fixe',id:'oct24',ans:'3'},3);
+  return TR(5,`Sans compression (3 octets par pixel), une image de ${fr(w)} × ${fr(h)} pixels occupe {0} octets.`,nforms(o),`${fr(w*h)} × 3 = ${fr(o)} octets.`,{k:'poids',w,h,mo:false,ans:o},9)},
+6:(ty,d)=>{if(ty==='qcm'){let a,b,s;do{a=ri(2,24)*10;b=ri(2,24)*10;s=pick([30,40,50,60])}while(Math.abs(a-b)===s);const nb=Math.abs(a-b)>s;
+    return QC(6,`Extraction de contours avec le seuil ${s}${NB}: un pixel de gris ${a} a pour voisin de droite un pixel de gris ${b}. Ce pixel devient…`,nb?'noir, car l’écart dépasse le seuil':'blanc, car l’écart ne dépasse pas le seuil',[nb?'blanc, car l’écart ne dépasse pas le seuil':'noir, car l’écart dépasse le seuil','gris, de niveau '+Math.round((a+b)/2),nb?'blanc, car '+a+' et '+b+' sont des gris':'noir, car '+b+' est différent de '+a],`|${a} − ${b}| = ${Math.abs(a-b)}${NB}: ${nb?'plus':'pas plus'} que ${s}.`,{k:'pix',a,b,s,ans:nb?'noir':'blanc'})}
+  const {g,s,c}=row(d===3?6:5),n=c.filter(Boolean).length;
+  return TR(6,`Une ligne de pixels a pour niveaux de gris ${g.join(' ; ')}. Seuil ${s}${NB}: un pixel devient noir si son gris diffère de plus de ${s} de celui de son voisin de droite (le dernier reste blanc). Nombre de pixels noirs${NB}: {0}.`,[String(n)],
+    'Écarts : '+g.slice(0,-1).map((v,j)=>Math.abs(v-g[j+1])).join(' ; ')+'.',{k:'ncont',g,s,ans:n},3)}};
+const bronze=()=>assemble(G,[1,1,2,2,3,3,4,5,5,6],1);
+const argent=()=>assemble(G,[1,2,3,4,5,6,2,3,4,6],2);
+const or=()=>assemble(G,[2,3,4,5,6,2,3,4,5,6],3);
+/* ===================== PLATINE (raisonnement) ===================== */
+const TPJ=['Toujours','Parfois','Jamais'];
+const tpj=(prompt,ans,explain,v)=>({type:'qcm',fixed:true,tag:'Toujours, parfois ou jamais',title:'Toujours, parfois ou jamais'+NB+'?',prompt,choices:TPJ,answer:TPJ.indexOf(ans),explain,v});
+const PB={
+ordre1:()=>({type:'ordre',tag:'Étapes à remettre dans l’ordre',title:'De la lumière au fichier',prompt:'Remets dans l’ordre les étapes de la construction d’une photo par l’appareil.',
+  steps:['La lumière traverse l’objectif et chaque photosite mesure une quantité de lumière d’une couleur.','Le dématriçage calcule les trois composantes de chaque pixel à partir des photosites voisins.','Les réglages de développement sont appliqués (balance des blancs, contraste, netteté).','L’image est compressée et enregistrée avec ses métadonnées EXIF.'],
+  explain:'Capteur, puis développement de l’image brute (dématriçage, lumière, couleurs), puis compression et enregistrement avec les métadonnées.',v:{k:'fixe',id:'ordre1'}}),
+ordre2:()=>{const t=pick([['niveaux de gris','Calculer g = (r + v + b) / 3.','Colorier le pixel avec (g, g, g).'],['négatif','Calculer 255 − r, 255 − v et 255 − b.','Colorier le pixel avec ces trois nouvelles valeurs.']]);
+  return{type:'ordre',tag:'Étapes à remettre dans l’ordre',title:'Un programme de traitement',prompt:`Remets dans l’ordre les étapes d’un programme qui passe une image en ${t[0]}.`,
+  steps:['Prendre le pixel suivant de l’image (boucles sur les colonnes et les lignes).','Lire ses trois composantes r, v et b.',t[1],t[2]],explain:'Pour chaque pixel : lire, calculer, colorier ; les boucles recommencent jusqu’au dernier pixel.',v:{k:'fixe',id:'ordre2'}}},
+faute1:()=>{const [w,h]=pick([[2000,1500],[3000,2000],[1600,1200],[4000,3000]]),p=w*h,o=3*p,bad=pick(['bits','plus']);
+  const L=[`Image de ${fr(w)} × ${fr(h)} pixels, sans compression.`,`Nombre de pixels${NB}: ${fr(w)} × ${fr(h)} = ${fr(p)}.`,
+    bad==='bits'?`Chaque pixel occupe 24 octets (8 bits par composante).`:`Chaque pixel occupe 3 octets (8 bits par composante).`,
+    bad==='bits'?`Taille${NB}: ${fr(p)} × 24 = ${fr(24*p)} octets.`:`Taille${NB}: ${fr(p)} + 3 = ${fr(p+3)} octets.`];
+  return{type:'faute',tag:'Trouver l’étape fausse',title:'Le poids d’une image',prompt:'Une seule ligne de ce calcul est fausse'+(bad==='bits'?' (la suivante en découle)':'')+'. Laquelle, et pourquoi'+NB+'?',lines:L,wrong:bad==='bits'?2:3,
+  reasons:bad==='bits'?['24 bits font 3 octets, pas 24 octets.','Le nombre de pixels est faux.','Il faut additionner largeur et hauteur.']:['Il faut multiplier le nombre de pixels par 3, pas ajouter 3.','Un pixel occupe 24 octets.','Le nombre de pixels est faux.'],
+  explain:`${fr(p)} pixels × 3 octets = ${fr(o)} octets, soit ${fr(o/1e6)} Mo.`,v:{k:'faute_poids',w,h,bad}}},
+faute2:()=>{const [r,v,b]=triple3(),s=r+v+b,g=s/3,e=pick([10,20,30])*(Math.random()<.5?1:-1),bad=pick(['somme','div']);
+  const L=[`Pixel ${T(r,v,b)}, passage en niveaux de gris par la moyenne.`,bad==='somme'?`${r} + ${v} + ${b} = ${s+e}`:`${r} + ${v} + ${b} = ${s}`,
+    bad==='somme'?`g = ${s+e} / 3 = ${fr((s+e)/3,(s+e)%3?2:0)}`:`g = ${s} / 2 = ${fr(s/2)}`,bad==='somme'?`Le pixel devient (${fr((s+e)/3,(s+e)%3?2:0)}, ${fr((s+e)/3,(s+e)%3?2:0)}, ${fr((s+e)/3,(s+e)%3?2:0)}).`:`Le pixel devient (${fr(s/2)}, ${fr(s/2)}, ${fr(s/2)}).`];
+  return{type:'faute',tag:'Trouver l’étape fausse',title:'Un passage en gris',prompt:'Une seule ligne est fausse (les suivantes en découlent). Laquelle, et pourquoi'+NB+'?',lines:L,wrong:bad==='somme'?1:2,
+  reasons:bad==='somme'?[`La somme est fausse${NB}: ${r} + ${v} + ${b} = ${s}.`,'Il fallait diviser par 2.','Le gris doit être 255 − g.']:['La moyenne de trois composantes se calcule en divisant par 3.','La somme est fausse.','Le gris doit être 255 − g.'],
+  explain:`g = ${s} / 3 = ${g}${NB}: le pixel devient ${T(g,g,g)}.`,v:{k:'faute_gris',rvb:[r,v,b],e,bad}}},
+faute3:()=>{let r,v,b;do{[r,v,b]=triple()}while(r<10||b<10);const L=[`Négatif du pixel ${T(r,v,b)}.`,`Rouge${NB}: 255 − ${r} = ${255-r}`,`Vert${NB}: 255 − ${v} = ${255-v}`,`Bleu${NB}: 256 − ${b} = ${256-b}`];
+  return{type:'faute',tag:'Trouver l’étape fausse',title:'Un négatif',prompt:'Une seule ligne est fausse. Laquelle, et pourquoi'+NB+'?',lines:L,wrong:3,
+  reasons:['La valeur maximale est 255 : on calcule 255 − c.','Le bleu ne change pas dans un négatif.','Il faut calculer c − 255.'],explain:`255 − ${b} = ${255-b}${NB}: le négatif est ${T(255-r,255-v,255-b)}.`,v:{k:'faute_neg',rvb:[r,v,b]}}},
+demo1:()=>({type:'demo',tag:'Démonstration à compléter',title:'Deux négatifs de suite',prompt:'Pour une composante c (entre 0 et 255), le négatif donne {0}. Le négatif de ce nombre donne 255 − (255 − c), c’est-à-dire {1}. Deux négatifs de suite redonnent donc {2}.',
+  blanks:[{ok:'255 − c',bad:['c − 255','256 − c']},{ok:'c',bad:['255','0']},{ok:'l’image de départ',bad:['une image noire','une image en niveaux de gris']}],explain:'255 − (255 − c) = 255 − 255 + c = c.',v:{k:'fixe',id:'demo1'}}),
+demo2:()=>({type:'demo',tag:'Démonstration à compléter',title:'Le gris d’un gris',prompt:'Un pixel gris s’écrit (n, n, n). Sa moyenne vaut (n + n + n) / 3 = {0}. Le passage en niveaux de gris le transforme donc en {1}.',
+  blanks:[{ok:'n',bad:['3n','n / 3']},{ok:'lui-même',bad:['un pixel noir','son négatif']}],explain:'(3n) / 3 = n : un pixel déjà gris ne change pas.',v:{k:'fixe',id:'demo2'}}),
+demo3:()=>{const k=3;return{type:'demo',tag:'Démonstration à compléter',title:'Agrandir la définition',prompt:`Une image a l pixels de large et h de haut, soit l × h pixels. On multiplie la largeur et la hauteur par ${k}${NB}: elle compte (${k}l) × (${k}h) = {0} pixels. Le nombre de pixels est donc multiplié par {1}.`,
+  blanks:[{ok:`${k*k} × l × h`,bad:[`${k} × l × h`,`${2*k} × l × h`]},{ok:String(k*k),bad:[String(k),String(2*k)]}],explain:`(${k}l) × (${k}h) = ${k*k} × l × h${NB}: multiplier les deux dimensions par ${k} multiplie le nombre de pixels par ${k*k}.`,v:{k:'demo3',kk:k}}},
+tpj1:()=>tpj('Le niveau de gris g = (r + v + b) / 3 d’un pixel est compris entre 0 et 255.','Toujours','Chaque composante est entre 0 et 255, donc la somme est entre 0 et 765 et g entre 0 et 255.',{k:'fixe',id:'tpj1'}),
+tpj2:()=>tpj('Un pixel à composantes entières et son négatif ont le même niveau de gris.','Jamais','Le gris du négatif vaut 255 − g. Il faudrait g = 127,5, donc r + v + b = 382,5 : impossible avec des entiers.',{k:'fixe',id:'tpj2'}),
+tpj3:()=>tpj('Le négatif d’un pixel gris (n, n, n) est un pixel gris.','Toujours','(255 − n, 255 − n, 255 − n) a trois composantes égales.',{k:'fixe',id:'tpj3'}),
+tpj4:()=>tpj('Le niveau de gris d’un pixel est égal à l’une de ses trois composantes.','Parfois','Oui pour (90, 120, 150) : g = 120 ; non pour (90, 150, 60) : g = 100.',{k:'fixe',id:'tpj4'}),
+tpj5:()=>tpj('Dans l’extraction de contours, augmenter le seuil augmente le nombre de pixels noirs.','Jamais','Un pixel noir avec un grand seuil (écart > seuil) l’était déjà avec un seuil plus petit : on garde autant ou moins de pixels noirs.',{k:'fixe',id:'tpj5'}),
+vf1:()=>{const [w,h]=pick([[4000,3000],[3000,2000],[2000,1500]]),m=w*h/1e6;return{type:'qcm',tag:'Vrai ou faux',title:'Vrai ou faux'+NB+'?',prompt:`«${NB}Une image de ${fr(w)} × ${fr(h)} pixels compte ${fr(m)} millions de pixels, donc elle occupe ${fr(m)} Mo sans compression.${NB}»`,
+  choices:[`Faux${NB}: chaque pixel occupe 3 octets, soit ${fr(3*m)} Mo.`,'Vrai : un pixel occupe un octet.','Vrai : un mégapixel pèse toujours un mégaoctet.'],answer:0,explain:`${fr(m)} millions de pixels × 3 octets = ${fr(3*m)} millions d’octets = ${fr(3*m)} Mo.`,v:{k:'vf1',w,h}}},
+vf2:()=>({type:'qcm',tag:'Vrai ou faux',title:'Vrai ou faux'+NB+'?',prompt:'«'+NB+'Un capteur de 24 millions de photosites donne toujours des images de 24 mégapixels.'+NB+'»',
+  choices:['Faux : la définition de l’image dépend des réglages (taille d’image, format, regroupement de photosites).','Vrai : un photosite donne exactement un pixel.','Vrai : un pixel est un photosite.'],answer:0,explain:'Photosites (capteur) et pixels (image) sont distincts : l’appareil peut être réglé sur une image plus petite.',v:{k:'fixe',id:'vf2'}})};
+const PAT=[['ordre1','ordre2'],['faute1'],['faute2','faute3'],['demo1','demo2','demo3'],['demo1','demo2','demo3'],['tpj1','tpj2'],['tpj3','tpj4','tpj5'],['vf1','vf2'],['faute1','faute2','faute3'],['ordre1','ordre2']];
+function platine(){const used=new Set(),out=[];for(const g of PAT){const c=g.filter(x=>!used.has(x));const id=pick(c.length?c:g);used.add(id);out.push(Object.assign(PB[id](),{pid:id}))}return shuf(out)}
+/* ===================== DÉCOUVRIR ===================== */
+const ICON=['SSSSYY','SSWSYY','SMMMSS','MMMMMS','GGGGGG','DGDGDG'];
+const PAL={S:[90,160,230],Y:[255,210,60],W:[240,240,245],M:[120,110,130],G:[60,170,80],D:[40,120,60]};
+function explore(el){el.innerHTML=`<div class="xgrid"><div class="xbox"><h3>Le mélangeur de lumières</h3><p class="hint">Règle les trois lumières de 0 à 255 : l’écran les additionne.</p>
+<div id="mx-sw"></div>${['r','v','b'].map((c,i)=>`<label class="field"><span>${['Rouge','Vert','Bleu'][i]}</span><input type="range" min="0" max="255" value="${[255,160,0][i]}" id="mx-${c}"><output id="mx-${c}o"></output></label>`).join('')}
+<div class="chips" id="mx-pre">${BASIC.map(c=>`<button type="button" class="chip" data-c="${c.slice(1).join(',')}">${c[0]}</button>`).join('')}</div><p id="mx-txt" style="margin:6px 0 0"></p></div>
+<div class="xbox"><h3>Une image de 6 × 6 pixels</h3><p class="hint">Touche un pixel pour lire ses trois nombres, puis transforme toute l’image.</p><div id="im"></div>
+<div class="chips" id="im-f"><button type="button" class="chip" data-f="o" aria-pressed="true">Originale</button><button type="button" class="chip" data-f="g" aria-pressed="false">Niveaux de gris</button><button type="button" class="chip" data-f="n" aria-pressed="false">Négatif</button><button type="button" class="chip" data-f="c" aria-pressed="false">Contours</button></div>
+<label class="field" id="im-sl" hidden><span>Seuil</span><input type="range" min="10" max="120" step="10" value="40" id="im-s"><output id="im-so">40</output></label><p id="im-txt" style="margin:4px 0 0;min-height:3em"></p></div></div>
+<div class="xbox" style="margin-top:16px"><h3>Pixels et poids d’une image</h3><div class="field"><span>Largeur</span><input class="txt" style="width:8em" id="ca-w" value="4000" inputmode="numeric" aria-label="Largeur en pixels"><span>Hauteur</span><input class="txt" style="width:8em" id="ca-h" value="3000" inputmode="numeric" aria-label="Hauteur en pixels"></div><p id="ca-o"></p>
+<ul class="ideas"><li>Le <b>capteur</b> est fait de photosites (par carrés de quatre : 2 verts, 1 rouge, 1 bleu) ; l’<b>image</b> est faite de pixels, chacun codé par trois nombres (r, v, b).</li><li>8 bits par composante : 256 valeurs, de 0 à 255 ; un pixel occupe 3 octets ; 256³ = ${fr(16777216)} couleurs.</li><li>Formats : RAW (brut), BMP (sans compression), TIFF (sans perte possible), JPEG (avec perte).</li></ul></div>`;
+  const $=id=>document.getElementById(id);
+  function mx(){const [r,v,b]=['r','v','b'].map(c=>+$('mx-'+c).value);['r','v','b'].forEach(c=>$('mx-'+c+'o').textContent=$('mx-'+c).value);
+    $('mx-sw').innerHTML=lamps(r,v,b,true);const g=(r+v+b)/3;
+    $('mx-txt').innerHTML=`Pixel <b>${T(r,v,b)}</b>${nameOf(r,v,b)?' : '+nameOf(r,v,b):''}. Gris : (${r} + ${v} + ${b}) / 3 = <b>${fr(Math.round(g*100)/100)}</b>. Négatif : <b>${T(255-r,255-v,255-b)}</b>.`}
+  ['r','v','b'].forEach(c=>$('mx-'+c).addEventListener('input',mx));
+  $('mx-pre').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(!b)return;b.dataset.c.split(',').forEach((x,i)=>$('mx-'+'rvb'[i]).value=x);mx()});mx();
+  let f='o';const P=ICON.map(r=>r.split('').map(c=>PAL[c]));
+  function val(x,y){const [r,v,b]=P[y][x];if(f==='o')return[r,v,b];const g=Math.round((r+v+b)/3);if(f==='g')return[g,g,g];if(f==='n')return[255-r,255-v,255-b];
+    const s=+$('im-s').value;if(x===5)return[255,255,255];const [r2,v2,b2]=P[y][x+1],g2=Math.round((r2+v2+b2)/3);return Math.abs(g-g2)>s?[0,0,0]:[255,255,255]}
+  function im(){let s='<svg viewBox="0 0 300 300" role="img" aria-label="Image de 6 sur 6 pixels">';for(let y=0;y<6;y++)for(let x=0;x<6;x++){const c=val(x,y);
+    s+=`<rect data-x="${x}" data-y="${y}" x="${x*50+1}" y="${y*50+1}" width="48" height="48" fill="${rgb(...c)}" stroke="rgba(0,0,0,.25)" style="cursor:pointer"/>`}$('im').innerHTML=s+'</svg>';$('im-sl').hidden=f!=='c';$('im-so').textContent=$('im-s').value}
+  $('im').addEventListener('click',e=>{const r=e.target.closest('rect');if(!r)return;const x=+r.dataset.x,y=+r.dataset.y,o=P[y][x],c=val(x,y),g=(o[0]+o[1]+o[2])/3;
+    $('im-txt').innerHTML=`Pixel (colonne ${x+1}, ligne ${y+1}) : original <b>${T(...o)}</b>${f==='o'?'':', après traitement <b>'+T(...c)+'</b>'}${f==='g'||f==='c'?' (gris : '+fr(Math.round(g*100)/100)+(Number.isInteger(g)?'':', arrondi à '+Math.round(g))+')':''}.`});
+  $('im-f').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(!b)return;f=b.dataset.f;$('im-f').querySelectorAll('[data-f]').forEach(x=>x.setAttribute('aria-pressed',x===b?'true':'false'));im()});
+  $('im-s').addEventListener('input',im);im();
+  function ca(){const w=parseInt($('ca-w').value,10),h=parseInt($('ca-h').value,10);if(!(w>0&&h>0&&w<=100000&&h<=100000)){$('ca-o').textContent='Entre deux nombres entiers positifs.';return}
+    $('ca-o').innerHTML=`Définition : ${fr(w)} × ${fr(h)} = <b>${fr(w*h)}</b> pixels, soit ${fr(w*h/1e6)} mégapixels. Sans compression : ${fr(w*h)} × 3 = <b>${fr(3*w*h)}</b> octets, soit ${fr(3*w*h/1e6)} Mo.`}
+  $('ca-w').addEventListener('input',ca);$('ca-h').addEventListener('input',ca);ca()}
+window.SNT_GAME={slug:'labo-pixel',title:'Le Labo Pixel',nq:8,music:'aventure',explore,
+  levels:[{name:'Le mélange des lumières',sub:'Rouge, vert, bleu : la synthèse additive.',gen:L1},{name:'Niveaux de gris',sub:'La moyenne des trois composantes.',gen:L2},
+    {name:'Le négatif',sub:'Chaque composante c devient 255 − c.',gen:L3},{name:'Photosites et pixels',sub:'Le capteur, l’image et les mégapixels.',gen:L4},
+    {name:'Bits et octets',sub:'Profondeur de couleur, poids, formats.',gen:L5},{name:'Contours au seuil',sub:'Comparer un pixel à son voisin.',gen:L6}],
+  finals:{bronze,argent,or},platine,_gen:G,_pb:PB};
+})();
+
+</script>
+<script>window.SIGMA_MUSIC_STYLE='aventure'</script>
+<script src="/sigma-arcade/sigma-music.js"></script>
+<script src="/sigma-arcade/sigma-kit.js"></script>
+<script>
+/* ===== Moteur commun SNT : onglets, niveaux, déroulé d'une série, épreuves (après sigma-kit.js) ===== */
+(function(){'use strict';
+const G=window.SNT_GAME,S=window.SNT;if(!G||!S)return;
+const $=id=>document.getElementById(id);
+const NQ=G.nq||8;
+/* ---------- son : interrupteur « Bruitages » (clé partagée sigma-fanfare) ---------- */
+function soundOn(){try{return localStorage.getItem('sigma-fanfare')!=='0'}catch(e){return true}}
+function paintSnd(){const b=$('snd');if(!b)return;const on=soundOn();b.setAttribute('aria-pressed',on?'true':'false');b.textContent='♪ Bruitages'+S.NB+': '+(on?'oui':'non')}
+$('snd').addEventListener('click',()=>{try{localStorage.setItem('sigma-fanfare',soundOn()?'0':'1')}catch(e){}paintSnd()});
+paintSnd();
+function okSound(){if(window.SigmaKit&&soundOn())SigmaKit.fanfare('ok')}
+/* ---------- onglets ---------- */
+const tabs=[...document.querySelectorAll('.tabs [data-tab]')];
+function showTab(id){tabs.forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===id?'true':'false'));
+  document.querySelectorAll('.tab').forEach(t=>t.hidden=t.id!=='t-'+id);if(id==='niveaux'&&!run)renderLevels()}
+tabs.forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.tab)));
+/* ---------- découverte ---------- */
+try{G.explore($('explore'))}catch(e){console.error(e)}
+/* ---------- choix du niveau ---------- */
+const STAR='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3 6.1 20.6l1.3-6.6L2.5 9.4l6.6-.8z" fill="#e8c766" stroke="#a8862c" stroke-width="1.5"/></svg>';
+const STAR0='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3 6.1 20.6l1.3-6.6L2.5 9.4l6.6-.8z" fill="none" stroke="rgba(200,215,255,.4)" stroke-width="1.5"/></svg>';
+function rec(){try{const p=window.SigmaKit?SigmaKit.passport():null;return p&&p.games&&p.games[G.slug]||{levels:{}}}catch(e){return{levels:{}}}}
+function renderLevels(){const r=rec();
+  $('lvls').innerHTML=G.levels.map((L,i)=>{const n=i+1,st=(r.levels||{})[n]||0,pc=r.pct&&typeof r.pct[n]==='number'?Math.round(r.pct[n]*100):null;
+    return `<button type="button" class="lvc${st?' done':''}" data-l="${n}"><span class="n">Niveau ${n}</span><b>${L.name}</b><small>${L.sub}</small>`+
+      `<span class="st">${[1,2,3].map(k=>k<=st?STAR:STAR0).join('')}${pc!==null?' meilleur score '+pc+S.NB+'%':' pas encore joué'}</span></button>`}).join('')}
+$('lvls').addEventListener('click',e=>{const b=e.target.closest('[data-l]');if(b)start(+b.dataset.l)});
+/* ---------- une série de questions ---------- */
+let run=null;
+function start(n){const L=G.levels[n-1],Q=[],seen=new Set();
+  for(let i=0;i<NQ;i++){let q,g=0;do{q=L.gen(i)}while((!q||seen.has(q.stmt+'|'+(q.scene||'')))&&g++<60);seen.add(q.stmt+'|'+(q.scene||''));Q.push(q)}
+  run={n,Q,i:0,score:0,res:[]};$('v-lvl').hidden=true;$('v-run').hidden=false;$('run-t').textContent='Niveau '+n+' · '+L.name;show();
+  window.scrollTo({top:$('t-niveaux').getBoundingClientRect().top+scrollY-12,behavior:'auto'})}
+function stopRun(){run=null;$('v-run').hidden=true;$('v-lvl').hidden=false;renderLevels()}
+$('quit').addEventListener('click',stopRun);
+function dots(){$('dots').innerHTML=run.Q.map((_,k)=>`<span class="dot ${k<run.res.length?(run.res[k]?'g':'r'):k===run.i?'c':''}"></span>`).join('');
+  $('run-n').textContent='Question '+(run.i+1)+' sur '+run.Q.length}
+let busy=false;
+function show(){const q=run.Q[run.i];busy=false;dots();
+  $('consigne').textContent=q.consigne||'';$('stmt').innerHTML=q.stmt||'';
+  const sc=$('scene');sc.innerHTML=q.scene||'';$('qgrid').classList.toggle('solo',!q.scene);
+  $('fb').hidden=true;$('fb').className='fb';$('next').hidden=true;
+  const A=$('ans');A.innerHTML='';
+  if(q.type==='choix'){A.innerHTML='<div class="chs">'+q.choices.map((c,k)=>`<button type="button" class="ch" data-i="${k}">${c}</button>`).join('')+'</div>';
+    A.querySelectorAll('.ch').forEach(b=>b.addEventListener('click',()=>answer(+b.dataset.i===q.answer,b)))}
+  else if(q.type==='saisie'){A.innerHTML=`<form class="inrow" id="fsai"><input class="inp${q.wide?' wide':''}" id="inp" autocomplete="off" spellcheck="false" aria-label="Ta réponse"${q.num?' inputmode="decimal"':''}>${q.unit?'<span class="unit">'+q.unit+'</span>':''}<button class="btn or" type="submit">Valider</button></form>`;
+    $('fsai').addEventListener('submit',e=>{e.preventDefault();const v=$('inp').value;if(!v.trim())return;answer(check(q,v),$('inp'))});setTimeout(()=>{try{$('inp').focus({preventScroll:true})}catch(e){}},30)}
+  else if(q.type==='pick'||q.type==='multi'){
+    A.innerHTML='<p class="pickhint">'+(q.type==='pick'?(q.pickHint||'Touche la bonne réponse sur le schéma.'):(q.pickHint||'Touche toutes les bonnes réponses, puis valide.'))+'</p>'+(q.type==='multi'?'<div class="row"><button class="btn or" id="mval" type="button">Valider</button></div>':'');
+    const sel=new Set();
+    document.querySelectorAll('#scene [data-pick],#stmt [data-pick]').forEach(el=>{el.setAttribute('tabindex','0');el.setAttribute('role','button');
+      if(el.dataset.label)el.setAttribute('aria-label',el.dataset.label);
+      const act=()=>{if(busy)return;const k=el.dataset.pick;if(q.type==='pick'){answer(String(k)===String(q.answer),el)}else{if(sel.has(k)){sel.delete(k);el.classList.remove('sel')}else{sel.add(k);el.classList.add('sel')}el.setAttribute('aria-pressed',sel.has(k)?'true':'false')}};
+      el.addEventListener('click',act);el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();act()}})});
+    if(q.type==='multi')$('mval').addEventListener('click',()=>{const want=new Set(q.answer.map(String));answer(sel.size===want.size&&[...sel].every(k=>want.has(k)),null,sel)})}
+}
+function normT(s){return String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[\s  ]+/g,'').replace(/[−–—]/g,'-').replace(/[«»"']/g,'')}
+function numOf(s){s=String(s).trim().replace(/[\s  ]/g,'').replace(/[−–]/g,'-').replace(',','.');return /^-?\d+(\.\d+)?$/.test(s)?parseFloat(s):NaN}
+function check(q,v){if(q.num){const x=numOf(v);return q.answers.some(a=>Math.abs(numOf(a)-x)<1e-9)}return q.answers.some(a=>normT(a)===normT(v))}
+function rightText(q){return q.type==='choix'?q.choices[q.answer]:q.type==='saisie'?(q.shown||q.answers[0])+(q.unit?' '+q.unit:''):q.rightText||''}
+function answer(ok,el,sel){if(busy)return;busy=true;const q=run.Q[run.i];
+  run.res.push(ok);if(ok)run.score++;
+  if(q.type==='choix'){$('ans').querySelectorAll('.ch').forEach(b=>{b.disabled=true;if(+b.dataset.i===q.answer)b.classList.add('ok');else if(b===el)b.classList.add('ko')})}
+  if(q.type==='saisie'){$('inp').classList.add(ok?'ok':'ko');$('inp').readOnly=true;$('ans').querySelector('button').disabled=true}
+  if(q.type==='pick'||q.type==='multi'){document.querySelectorAll('#scene [data-pick],#stmt [data-pick]').forEach(e=>{e.removeAttribute('tabindex');e.style.cursor='default'});const mv=$('mval');if(mv)mv.disabled=true}
+  if(q.reveal)try{q.reveal($('scene'),ok)}catch(e){console.error(e)}
+  if(ok)okSound();
+  const fb=$('fb');fb.hidden=false;fb.className='fb '+(ok?'ok':'ko');
+  fb.innerHTML=(ok?'<b>Bonne réponse'+S.NB+'!</b>':'<b>Pas tout à fait.</b>'+(q.type==='choix'?'':'<span>La bonne réponse'+S.NB+': <strong>'+rightText(q)+'</strong></span><br>'))+
+    '<span class="ex">'+(q.explain||'')+'</span><span class="ph">'+S.pick(ok?S.OKP:S.KOP)+'</span>';
+  dots();const nx=$('next');nx.hidden=false;nx.textContent=run.i+1<run.Q.length?'Question suivante →':'Voir mon résultat';
+  setTimeout(()=>{try{nx.focus({preventScroll:true})}catch(e){}},40)}
+$('next').addEventListener('click',()=>{if(!run)return;if(run.i+1<run.Q.length){run.i++;show();return}
+  const n=run.n,sc=run.score,tot=run.Q.length;
+  if(window.SigmaKit)SigmaKit.levelComplete({level:n,score:sc,total:tot}).then(v=>{if(v==='next'&&n<G.levels.length)start(n+1);else if(v==='replay')start(n);else stopRun()});else stopRun()});
+/* ---------- crochet de test : lecture seule de la question en cours ---------- */
+window.__snt={get q(){return run?run.Q[run.i]:null},get run(){return run},start,G};
+/* ---------- kit : niveaux, épreuves Bronze, Argent, Or, Platine ---------- */
+if(window.SigmaKit){SigmaKit.init({game:G.slug,title:G.title,levels:G.levels.length,levelNames:G.levels.map(l=>l.name),music:G.music||'aventure',encourage:false,finals:G.finals});
+  if(G.platine)SigmaKit.addFinal('platine',G.platine,{n:10})}
+/* ---------- typographie française (hors code) ---------- */
+(function(){const RX=/(^|[^\s  (])[ \t]([!?:;»])/g,LQ=/«[ \t]/g,SKIP={SCRIPT:1,STYLE:1,TEXTAREA:1,CODE:1,PRE:1};
+  function skip(n){for(let p=n.parentNode;p&&p.nodeType===1;p=p.parentNode){if(SKIP[p.nodeName]||(p.classList&&(p.classList.contains('code')||p.classList.contains('mono'))))return true}return false}
+  function fix(root){if(!root||root.nodeType!==1)return;const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let n;
+    while((n=w.nextNode())){if(skip(n))continue;const v=n.nodeValue,t=v.replace(RX,'$1 $2').replace(LQ,'« ');if(t!==v)n.nodeValue=t}}
+  fix(document.body);new MutationObserver(ms=>{for(const m of ms){if(m.type==='characterData')fix(m.target.parentNode);else m.addedNodes.forEach(a=>fix(a.nodeType===3?a.parentNode:a))}})
+    .observe(document.body,{childList:true,subtree:true,characterData:true})})();
+renderLevels();
+if(/[?&]niveaux\b/.test(location.search))showTab('niveaux');
+})();
+
+</script>
+</body>
+</html>

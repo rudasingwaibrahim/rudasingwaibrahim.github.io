@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<script src="/sigma-arcade/sigma-progression.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Paquets Express · Sigma Arcade</title>
+<meta name="description" content="SNT, Internet : adresses IP, découpage en paquets, routage de routeur en routeur, pannes et nombre maximal de routeurs, rôles d&#x27;IP et de TCP, fiabilité sans garantie de délai, annuaire DNS.">
+<link rel="icon" href="/assets/images/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/assets/images/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="stylesheet" href="/assets/css/fonts.css">
+<link rel="stylesheet" href="/sigma-arcade/sigma-theme.css">
+<style>
+/* ===== Moteur commun des jeux SNT de Sigma Arcade (inliné dans chaque jeu) ===== */
+:root{
+--ink:var(--sg-text);--mut:var(--sg-muted);--line:var(--sg-border-strong);--soft:var(--sg-border);
+--ac:var(--sg-accent);--acsoft:var(--sg-accent-soft);--on:var(--sg-on-accent);--ok:var(--sg-ok);--ko:var(--sg-coral);
+--gold:var(--sg-gold);--gold2:var(--sg-gold-bright);--solid:var(--sg-panel-solid);--raise:var(--sg-raise)}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{overflow-x:clip}
+body{margin:0;color:var(--ink);font:17px/1.55 var(--sg-font)}
+header{max-width:1240px;margin:auto;padding:18px max(3vw,16px) 4px}
+.kicker{margin:0;font-size:13px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--gold2)}
+h1{font-size:clamp(30px,4vw,46px);font-weight:800;letter-spacing:-.01em;line-height:1.08;margin:2px 0 6px;text-wrap:balance}
+header p.intro{margin:0;color:var(--mut);max-width:74ch}
+.back{display:inline-flex;align-items:center;min-height:44px;margin:0 0 2px;font-weight:600;text-decoration:none;border-bottom:2px solid var(--ac);color:var(--ink)}
+button{font-family:var(--sg-font)}
+button:focus-visible,input:focus-visible,[data-pick]:focus-visible,select:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
+main{max-width:1240px;margin:auto;padding:8px max(3vw,16px) 48px}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 12px}
+.tabs button{min-height:44px;padding:0 18px;border-radius:999px;border:1.5px solid var(--line);background:transparent;color:var(--ink);font:600 15px var(--sg-font);cursor:pointer;transition:background .15s,border-color .15s}
+.tabs button:hover{background:var(--sg-hover);border-color:var(--ac)}
+.tabs button[aria-selected=true]{background:var(--ac);color:var(--on);border-color:var(--ac);box-shadow:0 6px 20px -10px var(--sg-glow)}
+.tabs .snd{margin-left:auto;border-style:dashed}.tabs .snd[aria-pressed=true]{border-color:var(--ac);background:var(--acsoft);color:var(--ink);box-shadow:none}
+.tab{background:var(--sg-panel);border:1px solid var(--soft);box-shadow:var(--sg-shadow-card);border-radius:16px;padding:20px clamp(14px,2.4vw,28px)}
+.tab h2{font-size:24px;line-height:1.2;margin:0 0 4px}
+.hint{color:var(--mut);margin:0 0 14px}
+.btn{min-height:48px;padding:0 20px;border-radius:12px;border:1.5px solid var(--line);background:var(--raise);color:var(--ink);font:600 16px var(--sg-font);cursor:pointer;transition:background .15s,border-color .15s,transform .1s}
+.btn:hover:not(:disabled){border-color:var(--ac);background:#18305a}.btn:active:not(:disabled){transform:translateY(1px)}
+.btn.or{background:var(--ac);border-color:var(--ac);color:var(--on);box-shadow:0 6px 20px -10px var(--sg-glow)}
+.btn.or:hover:not(:disabled){background:#829eff}
+.btn.gh{background:transparent}
+.btn.sm{min-height:44px;padding:0 14px;font-size:15px}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px}
+/* ----- découverte ----- */
+.xgrid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(300px,1fr);gap:clamp(16px,2.4vw,30px);align-items:start}
+.xbox{border:1px solid var(--soft);border-radius:14px;background:rgba(255,255,255,.025);padding:14px 16px}
+.xbox h3{margin:0 0 6px;font-size:18px}
+.ideas{margin:10px 0 0;padding-left:1.2em}.ideas li{margin:6px 0}
+.field{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:10px 0}
+.field>span{min-width:7em;color:var(--mut);font-weight:600}
+.txt{min-height:48px;padding:0 12px;border-radius:12px;border:1.5px solid var(--line);border-bottom:3px solid var(--ac);background:var(--solid);color:var(--ink);font:600 18px var(--sg-font);width:min(100%,22em)}
+input[type=range]{width:min(100%,260px);accent-color:var(--ac);min-height:44px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.chip{min-height:44px;padding:0 14px;border-radius:999px;border:1.5px solid var(--line);background:transparent;color:var(--ink);font:600 15px var(--sg-font);cursor:pointer}
+.chip:hover{border-color:var(--ac)}.chip[aria-pressed=true]{background:var(--acsoft);border-color:var(--ac)}
+/* ----- niveaux ----- */
+.lvls{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:12px}
+.lvc{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;min-height:118px;padding:14px 16px;border-radius:16px;border:1.5px solid var(--line);background:rgba(255,255,255,.03);color:var(--ink);cursor:pointer;font:inherit;transition:border-color .15s,transform .15s,background .15s}
+.lvc:hover{border-color:var(--ac);background:var(--sg-hover);transform:translateY(-2px)}
+.lvc .n{font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#aebfff}
+.lvc b{font-size:19px;line-height:1.2}
+.lvc small{color:var(--mut);font-size:14.5px;line-height:1.4}
+.lvc .st{margin-top:auto;display:flex;align-items:center;gap:8px;font-size:14px;color:var(--mut);font-variant-numeric:tabular-nums}
+.lvc .st svg{width:18px;height:18px}
+.lvc.done{border-color:rgba(200,168,75,.5)}
+.runtop{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:0 0 10px}
+.runtop .ttl{font-weight:700;font-size:19px}
+.runtop .cnt{color:var(--mut);font-variant-numeric:tabular-nums;margin-left:auto}
+.dots{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 12px}
+.dot{width:14px;height:14px;border-radius:50%;background:var(--line)}
+.dot.c{background:var(--ac);box-shadow:0 0 0 3px rgba(108,142,255,.22)}.dot.g{background:var(--ok)}.dot.r{background:var(--ko)}
+.qgrid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(300px,1fr);gap:clamp(14px,2.2vw,28px);align-items:start}
+.qgrid.solo{grid-template-columns:minmax(0,1fr)}
+.qgrid.solo .scene{display:none}
+.scene{border-radius:16px;border:1px solid var(--soft);background:linear-gradient(160deg,#0b1a33,#060e1d 75%);padding:12px;box-shadow:var(--sg-shadow-card);overflow:hidden}
+.scene svg{display:block;width:100%;height:auto}
+.scene svg text{font-family:var(--sg-font)}
+.consigne{margin:0 0 6px;font-size:14px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#aebfff}
+.stmt{font-size:clamp(18px,2.2vw,21px);font-weight:600;line-height:1.45;margin:0 0 14px}
+.stmt .m,.fb .m,.ex .m{white-space:nowrap}
+.code{font-family:var(--sg-mono);font-size:15px;font-weight:500;line-height:1.55;background:#050b17;border:1px solid var(--soft);border-radius:10px;padding:10px 12px;margin:8px 0;white-space:pre-wrap;overflow-wrap:anywhere;color:#dfe7ff}
+code,.mono{font-family:var(--sg-mono);font-size:.92em;overflow-wrap:anywhere}
+.chs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:10px}
+.ch{min-height:54px;padding:10px 14px;border-radius:14px;border:1.5px solid var(--line);background:var(--solid);color:var(--ink);font:600 17px/1.35 var(--sg-font);text-align:left;cursor:pointer;overflow-wrap:anywhere}
+.ch:hover:not(:disabled){border-color:var(--ac);background:rgba(108,142,255,.1)}
+.ch.ok{border-color:var(--ok);background:rgba(95,210,124,.14)}.ch.ko{border-color:var(--ko);background:rgba(255,107,107,.12)}
+.ch:disabled{cursor:default}
+.ch .sw{display:inline-block;width:1.3em;height:1.3em;border-radius:6px;vertical-align:-4px;margin-right:8px;border:1px solid rgba(255,255,255,.35)}
+.inrow{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.inp{width:9em;min-height:52px;padding:0 10px;font:700 21px var(--sg-font);text-align:center;border:1.5px solid var(--line);border-bottom:3px solid var(--ac);border-radius:12px;background:var(--solid);color:var(--ink)}
+.inp.wide{width:min(100%,14em)}
+.inp.ok{border-color:var(--ok);color:var(--ok)}.inp.ko{border-color:var(--ko);color:var(--ko)}
+.unit{font-weight:600;color:var(--mut)}
+.pickhint{color:var(--mut);font-size:15px;margin:0 0 10px}
+[data-pick]{cursor:pointer}
+.scene [data-pick]:hover>.pk,.stmt [data-pick]:hover{filter:brightness(1.25)}
+.sel>.pk{stroke:var(--gold2)!important;stroke-width:4!important}
+.fb{margin-top:14px;padding:12px 14px;border-radius:12px;line-height:1.5}
+.fb.ok{background:rgba(95,210,124,.14)}.fb.ko{background:rgba(200,168,75,.13)}
+.fb>b:first-child{display:block;font-size:18px;margin-bottom:2px}
+.fb .ph{display:block;color:var(--mut);font-size:15px;margin-top:4px}
+/* tables de données */
+.tbl{border-collapse:collapse;width:100%;font-size:15px;font-variant-numeric:tabular-nums}
+.tbl th,.tbl td{border:1px solid var(--soft);padding:6px 8px;text-align:left}
+.tbl th{color:#aebfff;font-weight:700;background:rgba(108,142,255,.08)}
+.tblw{overflow-x:auto;max-width:100%}
+.tbl tr[data-pick]:hover td{background:rgba(108,142,255,.12)}
+.tbl tr.sel td{background:rgba(232,199,102,.16)}
+.tbl tr.okrow td{background:rgba(95,210,124,.16)}
+.tbl tr.korow td{background:rgba(255,107,107,.12)}
+.tbl td.hl,.tbl th.hl{outline:2px solid var(--gold2);outline-offset:-2px}
+@media(max-width:860px){.xgrid,.qgrid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:560px){
+  body{font-size:16px}
+  .tabs .snd{margin-left:0}
+  .stmt{font-size:18px}
+  .tab{padding:16px 12px}
+  .scene{padding:8px}
+  .tbl{font-size:13.5px}.tbl th,.tbl td{padding:5px 5px}
+  .code{font-size:13.5px}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+</style>
+</head>
+<body>
+<!-- Jeu SNT de Sigma Arcade, construit par /home/claude/conf/out/arcade-snt/src/build.py à partir de src/paquets-express/game.js : ne pas éditer ce fichier, modifier la source puis reconstruire. -->
+<header>
+<a class="back" href="/sigma-arcade/#snt">← Sigma Arcade</a>
+<p class="kicker">SNT · Thème 2 · Internet</p>
+<h1>Paquets Express</h1>
+<p class="intro">Un message ne voyage jamais d’un seul bloc&nbsp;: il est découpé en paquets numérotés qui sautent de routeur en routeur jusqu’au serveur. Suis les paquets, survis aux pannes, et retrouve l’adresse IP cachée derrière chaque nom de domaine.</p>
+</header>
+<main>
+<div class="tabs" role="tablist">
+<button type="button" role="tab" data-tab="decouvrir" aria-selected="true">Découvrir</button>
+<button type="button" role="tab" data-tab="niveaux" aria-selected="false">Niveaux</button>
+<button type="button" class="snd" id="snd" aria-pressed="true">♪ Bruitages : oui</button>
+</div>
+<section class="tab" id="t-decouvrir">
+<h2>Le centre de tri</h2>
+<p class="hint">Envoie un message, provoque une panne et regarde TCP réparer les dégâts. Puis passe aux niveaux.</p>
+<div id="explore"></div>
+</section>
+<section class="tab" id="t-niveaux" hidden>
+<div id="v-lvl">
+<h2>Les niveaux</h2>
+<p class="hint">Chaque niveau est une série de 8 questions corrigées. Quand tous les niveaux sont réussis à 70&nbsp;% au moins, l’épreuve Bronze s’ouvre (bouton «&nbsp;Épreuves&nbsp;»).</p>
+<div class="lvls" id="lvls"></div>
+</div>
+<div id="v-run" hidden>
+<div class="runtop"><button type="button" class="btn gh sm" id="quit">← Niveaux</button><span class="ttl" id="run-t"></span><span class="cnt" id="run-n"></span></div>
+<div class="dots" id="dots"></div>
+<div class="qgrid" id="qgrid">
+<div class="scene" id="scene" aria-live="polite"></div>
+<div class="qpanel">
+<p class="consigne" id="consigne"></p>
+<div class="stmt" id="stmt"></div>
+<div id="ans"></div>
+<div class="fb" id="fb" role="status" hidden></div>
+<div class="row"><button type="button" class="btn or" id="next" hidden>Question suivante →</button></div>
+</div>
+</div>
+</div>
+</section>
+</main>
+<script>
+/* ===== Moteur commun des jeux SNT de Sigma Arcade (inliné dans chaque jeu) =====
+   window.SNT : outils (hasard, mise en forme française, fabriques de questions d'épreuve).
+   Le jeu définit window.SNT_GAME = { slug, title, levels:[{name, sub, gen}], nq, explore(el), finals, platine }.
+   Une question de niveau :
+     { type:'choix', consigne, stmt, scene, choices:[html], answer:index, explain, v }
+     { type:'saisie', consigne, stmt, scene, answers:[texte accepté…], num:true|false, unit, size, explain, v }
+     { type:'pick', consigne, stmt, scene (éléments [data-pick=clé]), answer:clé, explain, v }
+     { type:'multi', … answer:[clés], explain, v }   (sélection multiple puis « Valider »)
+   Les sons ne sont joués que pour une bonne réponse (aucun son négatif). */
+(function(){'use strict';
+const NB=' ',NN=' ';
+const ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const range=(a,b)=>{const o=[];for(let i=a;i<=b;i++)o.push(i);return o};
+const uniq=a=>[...new Set(a)];
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+/* nombre à la française : espace fine insécable entre les milliers, virgule décimale */
+function fr(x,dec){if(typeof x!=='number')return String(x);let s=dec===undefined?String(Math.round(x*1e9)/1e9):x.toFixed(dec);
+  let neg=s[0]==='-';if(neg)s=s.slice(1);let [i,d]=s.split('.');i=i.replace(/\B(?=(\d{3})+(?!\d))/g,NN);return(neg?'−':'')+i+(d?','+d:'')}
+/* écritures acceptées pour un nombre : 1234,5 / 1234.5 / 1 234,5 */
+function nforms(x){const s=String(Math.round(x*1e9)/1e9);return uniq([s,s.replace('.',','),fr(x),fr(x).replace(/ /g,' ')])}
+/* QCM d'épreuve : bonne réponse + leurres distincts (3 ou 4 choix) */
+function QC(level,prompt,right,wrongs,explain,v){const seen=new Set([String(right)]),w=[];
+  for(const x of wrongs){if(x==null)continue;const k=String(x);if(!seen.has(k)){seen.add(k);w.push(k)}}
+  if(w.length<2)return null;const ch=shuf([String(right)].concat(w.slice(0,3)));
+  return{type:'qcm',level,prompt,choices:ch,answer:ch.indexOf(String(right)),explain,v}}
+const TR=(level,prompt,answers,explain,v,size)=>({type:'trous',level,prompt,blanks:[{answers:uniq(answers.map(String).flatMap(a=>[a,a.normalize('NFD').replace(/[\u0300-\u036f]/g,'')])),size:size||6}],explain,v});
+/* épreuve : 6 QCM + 4 textes à trous, niveaux donnés (10 valeurs), sans doublon d'énoncé */
+function assemble(GEN,lv,diff){const ty=shuf(['qcm','qcm','qcm','qcm','qcm','qcm','trous','trous','trous','trous']),out=[],seen=new Set(),pool=uniq(lv);lv=shuf(lv);
+  const fresh=q=>q&&!seen.has(q.prompt);
+  for(let i=0;i<10;i++){let q,g=0;do{q=GEN[lv[i]](ty[i],diff)}while(!fresh(q)&&g++<60);
+    if(!fresh(q))for(const l of shuf(pool)){let t=0;do{q=GEN[l](ty[i],diff)}while(!fresh(q)&&t++<40);if(fresh(q))break}   // même type, autre niveau du tirage
+    seen.add(q.prompt);out.push(q)}return out}
+/* question « choix » de niveau à partir d'une bonne réponse et de leurres */
+function CH(right,wrongs,o){const seen=new Set([String(right)]),w=[];for(const x of wrongs){if(x==null)continue;const k=String(x);if(!seen.has(k)){seen.add(k);w.push(k)}}
+  const ch=o&&o.fixed?[String(right)].concat(w.slice(0,(o.n||4)-1)):shuf([String(right)].concat(w.slice(0,(o&&o.n||4)-1)));
+  if(o&&o.order)ch.sort((a,b)=>o.order.indexOf(a)-o.order.indexOf(b));
+  return Object.assign({type:'choix',choices:ch,answer:ch.indexOf(String(right))},o||{})}
+/* phrases d'encouragement (neutres, sans adjectif genré, propres à la SNT) */
+const OKP=['Bien vu'+NB+'!','Exact'+NB+': tu as lu attentivement.','C’est juste'+NB+': ta méthode est la bonne.','Bravo, tu avances bien.','Oui'+NB+'! Tu maîtrises ce point.',
+  'Très bien'+NB+': tu as trouvé l’information utile.','Juste'+NB+'! Garde cette méthode.','Belle réponse, continue comme ça.','Excellent réflexe.','Bonne réponse'+NB+': tu comprends ce que tu fais.'];
+const KOP=['Pas grave'+NB+': lis la correction, elle te servira à la prochaine question.','On apprend aussi en se trompant'+NB+': regarde l’explication.','Presque'+NB+': la correction montre où regarder.','Prends le temps de relire la correction, puis continue.'];
+const de=x=>/^[aeiouyhéèêëàâîïôöûüœ]/i.test(x)?'d’'+x:'de '+x;
+window.SNT={de,NB,NN,ri,pick,shuf,range,uniq,esc,fr,nforms,QC,TR,CH,assemble,OKP,KOP};
+})();
+
+</script>
+<script>
+/* ===== PAQUETS EXPRESS — Sigma Arcade · SNT, thème 2 « Internet » =====
+   Programme (BO spécial n° 1 du 22/01/2019) : protocole TCP/IP (paquets, routage des paquets) : distinguer le rôle des protocoles
+   IP et TCP ; caractériser les principes du routage et ses limites ; distinguer la fiabilité de transmission et l'absence de
+   garantie temporelle ; adresses symboliques et serveurs DNS : retrouver une adresse IP à partir d'une adresse symbolique et inversement.
+   Conventions du cours de la classe : adresse IPv4 = quatre nombres de 0 à 255 ; chaque routeur a une carte locale et envoie le paquet
+   vers le voisin le mieux placé ; chaque paquet indique un nombre maximal de routeurs à traverser. Noms de domaine en .example
+   (réservés aux exemples) et adresses IP des plages réservées à la documentation (192.0.2.x, 198.51.100.x, 203.0.113.x). */
+(function(){'use strict';
+const {de,NB,ri,pick,shuf,range,uniq,fr,QC,TR,CH,assemble}=window.SNT;
+/* ---------- adresses ---------- */
+const ipOK=()=>[ri(1,223),ri(0,255),ri(0,255),ri(1,254)].join('.');
+function ipBad(){const t=pick(['grand','trois','cinq','lettre']),a=[ri(1,223),ri(0,255),ri(0,255),ri(1,254)];
+  if(t==='grand'){a[ri(0,3)]=ri(256,999);return{ip:a.join('.'),why:'un nombre dépasse 255'}}
+  if(t==='trois')return{ip:a.slice(0,3).join('.'),why:'il n’y a que trois nombres'};
+  if(t==='cinq')return{ip:a.concat([ri(0,255)]).join('.'),why:'il y a cinq nombres'};
+  a[ri(0,3)]=pick(['A','x','b4','1e']);return{ip:a.join('.'),why:'un champ n’est pas un nombre'}}
+const DOC=()=>pick(['192.0.2.','198.51.100.','203.0.113.'])+ri(1,254);
+const SITES=['www.cinema.example','jeux.arcade.example','meteo.ciel.example','musique.son.example','livres.biblio.example','sport.stade.example','video.ecran.example','cours.lycee.example','photos.album.example','cartes.route.example'];
+function dnsTable(n){const N=shuf(SITES).slice(0,n),I=[];while(I.length<n){const x=DOC();if(!I.includes(x))I.push(x)}return N.map((s,i)=>[s,I[i]])}
+const dnsHTML=(T,hl)=>`<div class="tblw"><table class="tbl"><thead><tr><th>Nom de domaine</th><th>Adresse IP</th></tr></thead><tbody>${T.map((r,i)=>`<tr${hl===i?' class="okrow"':''}><td class="mono">${r[0]}</td><td class="mono">${r[1]}</td></tr>`).join('')}</tbody></table></div>`;
+/* ---------- réseau ---------- */
+const NAMES=['E','K','L','M','N','P','Q','S'];      // E émetteur, S serveur, K à Q routeurs
+const POS=[[24,125],[100,55],[180,55],[260,55],[100,195],[180,195],[260,195],[336,125]];
+const BASE=[[0,1],[0,4],[1,2],[2,3],[4,5],[5,6],[3,7],[6,7]],EXTRA=[[1,4],[2,5],[3,6],[1,5],[4,2],[2,6],[5,3]];
+function bfs(n,E,s,down){const adj=range(0,n-1).map(()=>[]);E.forEach(([a,b])=>{if(down.includes(a)||down.includes(b))return;adj[a].push(b);adj[b].push(a)});
+  const d=Array(n).fill(Infinity);d[s]=0;const q=[s];while(q.length){const u=q.shift();if(u===0&&s!==0)continue;for(const v of adj[u])if(d[v]===Infinity){d[v]=d[u]+1;q.push(v)}}return{adj,d}}   // l’émetteur E (0) ne relaie pas
+function net(down){down=down||[];let E,R,g=0;
+  do{E=BASE.filter(()=>Math.random()<.85).concat(EXTRA.filter(()=>Math.random()<.35));R=bfs(8,E,7,down)}while((R.d[0]===Infinity||range(1,6).some(i=>!down.includes(i)&&R.d[i]===Infinity))&&g++<500);
+  return mk(E,down)}
+function mk(E,down){down=down||[];const R=bfs(8,E,7,down);
+  const next=range(0,7).map(u=>{if(u===7||down.includes(u)||R.d[u]===Infinity)return null;const c=R.adj[u].filter(v=>R.d[v]===R.d[u]-1).sort((a,b)=>NAMES[a]<NAMES[b]?-1:1);return c.length?c[0]:null});
+  const uniqNext=range(0,7).map(u=>{if(u===7||down.includes(u)||R.d[u]===Infinity)return false;return R.adj[u].filter(v=>R.d[v]===R.d[u]-1).length===1});
+  const path=[0];while(path[path.length-1]!==7&&next[path[path.length-1]]!==null&&path.length<9)path.push(next[path[path.length-1]]);
+  return{E,down,d:R.d,adj:R.adj,next,uniqNext,path}}
+function svgN(N,o){o=o||{};const P=POS,hp=o.path,onP=(a,b)=>hp&&hp.some((x,k)=>k<hp.length-1&&((hp[k]===a&&hp[k+1]===b)||(hp[k]===b&&hp[k+1]===a)));
+  let s=`<svg viewBox="0 0 360 250" role="img" aria-label="Réseau : émetteur E, routeurs ${NAMES.slice(1,7).filter((x,i)=>!N.down.includes(i+1)).join(', ')}, serveur S">`;
+  N.E.forEach(([a,b])=>{const dn=N.down.includes(a)||N.down.includes(b),h=onP(a,b);s+=`<line x1="${P[a][0]}" y1="${P[a][1]}" x2="${P[b][0]}" y2="${P[b][1]}" stroke="${h?'#e8c766':dn?'rgba(255,107,107,.35)':'rgba(160,185,255,.5)'}" stroke-width="${h?6:3}" stroke-linecap="round"${dn?' stroke-dasharray="6 6"':''}/>`});
+  range(0,7).forEach(i=>{const [x,y]=P[i],dn=N.down.includes(i),hl=o.hl&&o.hl.includes(i);
+    if(i===0||i===7){s+=`<g><rect x="${x-20}" y="${y-22}" width="40" height="44" rx="8" fill="${i===0?'#2a4a80':'#3a2f5c'}" stroke="rgba(200,215,255,.6)" stroke-width="2"/>`+
+      (i===0?`<rect x="${x-12}" y="${y-14}" width="24" height="16" rx="2" fill="#9fc0ff"/><rect x="${x-15}" y="${y+5}" width="30" height="4" rx="2" fill="#9fc0ff"/>`:`<rect x="${x-12}" y="${y-14}" width="24" height="7" rx="2" fill="#c9b3ff"/><rect x="${x-12}" y="${y-4}" width="24" height="7" rx="2" fill="#c9b3ff"/><rect x="${x-12}" y="${y+6}" width="24" height="7" rx="2" fill="#c9b3ff"/>`)+
+      `<text x="${i===0?4:356}" y="${y+40}" text-anchor="${i===0?'start':'end'}" font-size="13" font-weight="700" fill="#dfe7ff">${i===0?'émetteur':'serveur'}</text></g>`;return}
+    const fill=dn?'#3a1d26':hl?'#e8c766':'#16305a',tc=hl&&!dn?'#071022':'#f0f4ff';
+    s+=`<g${o.pick&&!dn?` data-pick="${i}" data-label="Routeur ${NAMES[i]}"`:''}><rect x="${x-30}" y="${y-30}" width="60" height="60" fill="transparent"/><rect class="pk" x="${x-24}" y="${y-24}" width="48" height="48" rx="10" fill="${fill}" stroke="${dn?'#ff6b6b':'rgba(200,215,255,.6)'}" stroke-width="2.5"/>`+
+      `<text x="${x}" y="${y+8}" text-anchor="middle" font-size="22" font-weight="800" fill="${tc}" style="pointer-events:none">${NAMES[i]}</text>`+
+      (dn?`<path d="M${x-16} ${y-16}L${x+16} ${y+16}M${x+16} ${y-16}L${x-16} ${y+16}" stroke="#ff6b6b" stroke-width="4" stroke-linecap="round"/>`:'')+
+      (o.tables&&!dn&&N.next[i]!==null?`<text x="${x}" y="${y<125?y-32:y+44}" text-anchor="middle" font-size="13.5" font-weight="700" fill="#e8c766">→ ${NAMES[N.next[i]]}</text>`:'')+'</g>'});
+  if(o.tables&&N.next[0]!==null)s+=`<text x="${P[0][0]}" y="${P[0][1]-30}" text-anchor="middle" font-size="13.5" font-weight="700" fill="#e8c766">→ ${NAMES[N.next[0]]}</text>`;
+  return s+'</svg>'}
+const routers=p=>p.filter(i=>i>0&&i<7);
+/* ---------- paquets ---------- */
+function pkts(n,hl,miss){let s=`<svg viewBox="0 0 360 ${n>6?150:96}" role="img" aria-label="${n} paquets numérotés">`;for(let i=0;i<n;i++){const x=12+(i%6)*57,y=12+Math.floor(i/6)*58;
+  s+=`<g${miss===i+1?' opacity=".35"':''}><rect x="${x}" y="${y}" width="50" height="46" rx="8" fill="${hl===i+1?'#e8c766':'#24406f'}" stroke="rgba(200,215,255,.6)" stroke-width="2"${miss===i+1?' stroke-dasharray="5 4"':''}/><text x="${x+25}" y="${y+30}" text-anchor="middle" font-size="19" font-weight="800" fill="${hl===i+1?'#071022':'#f0f4ff'}">${i+1}</text></g>`}return s+'</svg>'}
+function arrivals(order,miss){let s=`<svg viewBox="0 0 360 110" role="img" aria-label="Paquets reçus dans l’ordre ${order.join(', ')}"><text x="10" y="18" font-size="13" fill="rgba(200,215,255,.8)">Paquets reçus, dans l’ordre d’arrivée :</text>`;
+  order.forEach((p,i)=>{const x=10+i*56;s+=`<rect x="${x}" y="30" width="48" height="46" rx="8" fill="#24406f" stroke="rgba(200,215,255,.6)" stroke-width="2"/><text x="${x+24}" y="60" text-anchor="middle" font-size="19" font-weight="800" fill="#f0f4ff">${p}</text>`});
+  return s+(miss?'':'')+'</svg>'}
+const PKH=(src,dst,data)=>`<div class="code">En-tête IP · émetteur ${src} · destinataire ${dst}\nDonnées : ${data}</div>`;
+/* ===================== NIVEAUX ===================== */
+function L1(i){const k=i%3;
+  if(k===0){const bad=Math.random()<.6,b=ipBad(),ip=bad?b.ip:ipOK();
+    return Object.assign(CH(bad?'Non':'Oui',[bad?'Oui':'Non'],{fixed:true,n:2,order:['Oui','Non']}),{consigne:'Adresses IP',stmt:`<span class="mono">${ip}</span> peut-elle être une adresse IPv4${NB}?`,scene:'',
+      explain:bad?`Non${NB}: ${b.why}. Une adresse IPv4 s’écrit avec quatre nombres de 0 à 255 séparés par des points.`:'Oui : quatre nombres, chacun entre 0 et 255, séparés par des points.',v:{k:'ipv',ip,ans:!bad}})}
+  if(k===1){const good=ipOK(),bads=[];while(bads.length<3){const b=ipBad();if(!bads.some(x=>x.ip===b.ip))bads.push(b)}
+    return Object.assign(CH(`<span class="mono">${good}</span>`,bads.map(b=>`<span class="mono">${b.ip}</span>`)),{consigne:'Adresses IP',stmt:'Laquelle de ces écritures est une adresse IPv4 correcte'+NB+'?',scene:'',
+      explain:`Seule <span class="mono">${good}</span> a quatre nombres compris entre 0 et 255.`,v:{k:'ipq',ans:good,bad:bads.map(b=>b.ip)}})}
+  let src=DOC(),dst=DOC();while(dst===src)dst=DOC();const w=pick(['émetteur','destinataire']);
+  return Object.assign(CH(`<span class="mono">${w==='émetteur'?src:dst}</span>`,[`<span class="mono">${w==='émetteur'?dst:src}</span>`]),{consigne:'Adresses IP',n:2,stmt:`Voici l’en-tête d’un paquet. Quelle est l’adresse IP de l’${w}${NB}?`+PKH(src,dst,'« …une partie du message… »'),scene:'',
+    explain:'Chaque paquet contient une partie des données et les adresses IP de l’émetteur et du destinataire.',v:{k:'entete',src,dst,w,ans:w==='émetteur'?src:dst}})}
+function L2(i){const k=i%3,sz=pick([500,1000,1500]),n=ri(3,11),L=k===2?n*sz:(n-1)*sz+ri(1,sz-1),N=Math.ceil(L/sz);
+  if(k===0||k===2)return{type:'saisie',consigne:'En paquets',num:true,stmt:`Un fichier de ${fr(L)} octets est envoyé en paquets de ${fr(sz)} octets de données au plus. Combien de paquets faut-il${NB}?`,answers:[String(N)],
+    scene:'',reveal:el=>{el.innerHTML=pkts(N);el.parentNode.classList.remove('solo')},explain:`${fr(L)} ÷ ${fr(sz)} = ${fr(Math.round(L/sz*100)/100)}${L%sz?NB+': il faut un paquet de plus pour la fin, soit '+N+' paquets':', soit '+N+' paquets'}.`,v:{k:'npk',L,sz,ans:N}};
+  const pos=ri(1,L),p=Math.ceil(pos/sz);
+  return{type:'saisie',consigne:'En paquets',num:true,stmt:`Un fichier de ${fr(L)} octets est découpé en paquets numérotés de ${fr(sz)} octets (le paquet 1 contient les octets 1 à ${fr(sz)}). Dans quel paquet se trouve l’octet n°${NB}${fr(pos)}${NB}?`,answers:[String(p)],
+    scene:pkts(N),reveal:el=>{el.innerHTML=pkts(N,p)},explain:`Le paquet ${p} contient les octets ${fr((p-1)*sz+1)} à ${fr(Math.min(p*sz,L))}.`,v:{k:'quel',L,sz,pos,ans:p}}}
+function L3(i){const k=i%2;
+  if(k===0){let N,g=0;do{N=net()}while(routers(N.path).length<2&&g++<200);const R=routers(N.path).map(String);
+    return{type:'multi',consigne:'De routeur en routeur',stmt:'Chaque routeur indique sur sa carte locale le voisin vers lequel il envoie les paquets destinés au serveur (→). Touche tous les routeurs traversés par un paquet parti de l’émetteur.',
+      scene:svgN(N,{tables:true,pick:true}),answer:R,rightText:R.map(x=>NAMES[x]).join(', '),reveal:el=>{el.innerHTML=svgN(N,{tables:true,path:N.path,hl:N.path})},
+      explain:`On suit les cartes${NB}: ${N.path.map(x=>NAMES[x]).join(' → ')}.`,v:{k:'chemin',E:N.E,down:[],ans:routers(N.path)}}}
+  let N,u,g=0;do{N=net();u=ri(1,6)}while((!N.uniqNext[u]||N.d[u]<2)&&g++<300);const nx=N.next[u];
+  return{type:'pick',consigne:'De routeur en routeur',stmt:`Le routeur ${NAMES[u]} doit faire suivre un paquet vers le serveur. Il l’envoie au voisin le mieux placé, celui qui est le plus près du serveur (le moins de liaisons). Touche ce voisin.`,
+    scene:svgN(N,{pick:true,hl:[u]}),answer:String(nx),rightText:'le routeur '+NAMES[nx],reveal:el=>{const p=[u];while(p[p.length-1]!==7)p.push(N.next[p[p.length-1]]);el.innerHTML=svgN(N,{path:p,hl:[u,nx]})},
+    explain:`Depuis ${NAMES[nx]}, il reste ${N.d[nx]} liaison${N.d[nx]>1?'s':''} jusqu’au serveur${NB}: c’est le voisin de ${NAMES[u]} le plus proche du serveur.`,v:{k:'voisin',E:N.E,down:[],u,ans:nx}}}
+function L4(i){const k=i%3;
+  if(k===2){const lim=ri(3,6),m=ri(2,8),ok=m<=lim;
+    return Object.assign(CH(ok?'Il arrive au serveur':'Il est détruit en route',[ok?'Il est détruit en route':'Il arrive au serveur'],{fixed:true,n:2,order:['Il arrive au serveur','Il est détruit en route']}),{consigne:'Pannes et limites',
+      stmt:`Un paquet indique qu’il peut traverser au plus ${lim} routeurs. Son chemin jusqu’au serveur passe par ${m} routeurs. Que devient-il${NB}?`,scene:'',
+      explain:ok?`${m} routeurs, pas plus que ${lim}${NB}: il arrive.`:`Après ${lim} routeurs, le routeur suivant détruit le paquet, pour ne pas encombrer le réseau.`,v:{k:'limite',lim,m,ans:ok}})}
+  let N0,N1,u,x,g=0;
+  do{N0=net();u=ri(1,6);x=N0.next[u];if(x===null||x===7){g++;continue}N1=mk(N0.E,[x])}while((x===null||x===7||!N1||N1.d[u]===Infinity||N1.d[0]===Infinity||!N1.uniqNext[u]||N0.d[u]<2)&&g++<500);
+  if(k===0)return{type:'pick',consigne:'Pannes et limites',stmt:`Le routeur ${NAMES[x]} tombe en panne. Les cartes se mettent à jour de proche en proche. Vers quel voisin le routeur ${NAMES[u]} envoie-t-il maintenant les paquets destinés au serveur${NB}?`,
+    scene:svgN(N1,{pick:true,hl:[u]}),answer:String(N1.next[u]),rightText:'le routeur '+NAMES[N1.next[u]],reveal:el=>{const p=[u];while(p[p.length-1]!==7)p.push(N1.next[p[p.length-1]]);el.innerHTML=svgN(N1,{path:p,hl:[u]})},
+    explain:`Sans ${NAMES[x]}, le voisin de ${NAMES[u]} le plus proche du serveur est ${NAMES[N1.next[u]]} (${N1.d[N1.next[u]]} liaison${N1.d[N1.next[u]]>1?'s':''} jusqu’au serveur).`,v:{k:'panne',E:N0.E,down:[x],u,ans:N1.next[u]}};
+  const r=routers(N1.path).length;
+  return{type:'saisie',consigne:'Pannes et limites',num:true,stmt:`Le routeur ${NAMES[x]} est en panne. Combien de routeurs traverse au minimum un paquet qui va de l’émetteur au serveur${NB}?`,answers:[String(r)],
+    scene:svgN(N1,{}),reveal:el=>{el.innerHTML=svgN(N1,{path:N1.path,hl:N1.path})},explain:`Un plus court chemin${NB}: ${N1.path.map(z=>NAMES[z]).join(' → ')}, soit ${r} routeur${r>1?'s':''}.`,v:{k:'nrout',E:N0.E,down:[x],ans:r}}}
+const ROLES=[['donner une adresse à chaque machine connectée','IP'],['acheminer chaque paquet d’une adresse à une autre','IP'],['inscrire dans chaque paquet les adresses de l’émetteur et du destinataire','IP'],
+  ['numéroter les paquets','TCP'],['remettre dans l’ordre les paquets arrivés en désordre','TCP'],['redemander les paquets perdus','TCP'],['faire accuser réception par le destinataire','TCP'],['ralentir l’envoi si le réseau est encombré','TCP']];
+const WORDS=['ROUTAGE','PAQUETS','SERVEUR','ADRESSE','INTERNET','PROTOCOLE','CONNEXION','MESSAGERIE'];
+function L5(i){const k=i%4;
+  if(k===0){const r=pick(ROLES);return Object.assign(CH(r[1],[r[1]==='IP'?'TCP':'IP'],{fixed:true,n:2,order:['IP','TCP']}),{consigne:'TCP veille',stmt:`Quel protocole a pour rôle ${de(r[0])}${NB}?`,scene:'',
+    explain:'IP adresse et achemine les paquets ; TCP numérote, accuse réception, redemande les perdus et remet dans l’ordre.',v:{k:'role',q:r[0],ans:r[1]}})}
+  if(k===1){const n=ri(4,7),miss=ri(1,n),ord=shuf(range(1,n).filter(x=>x!==miss));
+    return{type:'saisie',consigne:'TCP veille',num:true,stmt:`Un message a été découpé en ${n} paquets numérotés de 1 à ${n}. Voici les paquets reçus. Quel paquet TCP doit-il redemander${NB}?`,answers:[String(miss)],
+      scene:arrivals(ord),reveal:el=>{el.innerHTML=pkts(n,null,miss)},explain:`Le paquet ${miss} manque${NB}: sans accusé de réception, TCP le redemande, puis remet tous les paquets dans l’ordre.`,v:{k:'manque',n,ord,ans:miss}}}
+  if(k===2){const w=pick(WORDS),sz=pick([2,3]),P=[];for(let j=0;j<w.length;j+=sz)P.push(w.slice(j,j+sz));let ord;do{ord=shuf(range(1,P.length))}while(ord.every((x,j)=>x===j+1));
+    const got=ord.map(x=>P[x-1]).join('');return{type:'saisie',consigne:'TCP veille',wide:true,stmt:`Les paquets d’un mot arrivent en désordre${NB}: ${ord.map(x=>`<span class="mono">[${x}] ${P[x-1]}</span>`).join(' ; ')}. Quel mot TCP reconstitue-t-il${NB}?`,answers:[w],
+      scene:'',explain:`On remet les paquets dans l’ordre des numéros${NB}: ${P.map((p,j)=>`[${j+1}] ${p}`).join(' ')} → ${w} (et non ${got}).`,v:{k:'mot',P,ord,ans:w}}}
+  const t=pick([['Un fichier envoyé par internet avec TCP arrive…','complet et dans l’ordre, mais sans délai garanti',['toujours en moins d’une seconde','parfois incomplet, sans que personne ne le sache','dans l’ordre où les paquets sont arrivés']],
+    ['Pendant une visioconférence, le réseau est encombré. Que peut-on observer${NB}?','un retard ou une image perdue : ni IP ni TCP ne garantissent le délai',['rien : TCP garantit que tout arrive à temps','la conversation s’arrête définitivement','le son arrive avant d’avoir été envoyé']],
+    ['Les paquets d’un même message…','peuvent prendre des chemins différents et arriver en désordre',['prennent toujours le même chemin','arrivent toujours dans l’ordre','passent tous par un même routeur central']]]);
+  return Object.assign(CH(t[1],t[2]),{consigne:'TCP veille',stmt:t[0].replace('${NB}',NB),scene:'',explain:'TCP rend la transmission fiable (complète, dans l’ordre) ; il ne garantit aucun délai d’arrivée.',v:{k:'fixe',id:'fiab_'+t[1].slice(0,12),ans:t[1]}})}
+function L6(i){const k=i%3,T=dnsTable(5),j=ri(0,4);
+  if(k===0)return{type:'pick',consigne:'L’annuaire DNS',stmt:`Le serveur DNS reçoit la question${NB}: «${NB}Quelle est l’adresse IP de <span class="mono">${T[j][0]}</span>${NB}?${NB}» Touche la ligne de l’annuaire qui donne la réponse.`,
+    scene:`<div class="tblw"><table class="tbl"><thead><tr><th>Nom de domaine</th><th>Adresse IP</th></tr></thead><tbody>${T.map((r,x)=>`<tr data-pick="${x}" data-label="${r[0]}"><td class="mono">${r[0]}</td><td class="mono">${r[1]}</td></tr>`).join('')}</tbody></table></div>`,
+    answer:String(j),rightText:T[j][1],reveal:el=>{el.innerHTML=dnsTable2(T,j)},explain:`${T[j][0]} → ${T[j][1]}.`,v:{k:'dns',T,q:T[j][0],ans:T[j][1]}};
+  if(k===1)return Object.assign(CH(`<span class="mono">${T[j][0]}</span>`,T.filter((r,x)=>x!==j).map(r=>`<span class="mono">${r[0]}</span>`)),{consigne:'L’annuaire DNS',stmt:`Recherche inverse${NB}: à quel nom de domaine correspond l’adresse <span class="mono">${T[j][1]}</span>${NB}?`,
+    scene:dnsHTML(T),reveal:el=>{el.innerHTML=dnsHTML(T,j)},explain:'Le DNS fait aussi le chemin inverse : d’une adresse IP vers un nom.',v:{k:'rdns',T,q:T[j][1],ans:T[j][0]}});
+  const t=pick([['Le système qui transforme un nom de domaine en adresse IP s’appelle…','le DNS',['le protocole TCP','le routeur','le navigateur']],['Le DNS repose sur…','un grand nombre de serveurs répartis et hiérarchisés',['un seul serveur mondial','le routeur de la maison uniquement','l’ordinateur de l’utilisateur seul']],
+    ['Sur un ordinateur, quelle commande interroge le DNS${NB}?','nslookup',['ping','traceroute','copier']]]);
+  return Object.assign(CH(t[1],t[2]),{consigne:'L’annuaire DNS',stmt:t[0].replace('${NB}',NB),scene:'',explain:'Le DNS (Domain Name System) traduit les noms en adresses IP, et inversement ; nslookup l’interroge.',v:{k:'fixe',id:'dns_'+t[1],ans:t[1]}})}
+const dnsTable2=(T,j)=>dnsHTML(T,j);
+/* ===================== ÉPREUVES ===================== */
+const GEN={
+1:(ty,d)=>{if(ty==='qcm'){const good=ipOK(),bads=[];while(bads.length<3){const b=ipBad();if(!bads.some(x=>x.ip===b.ip))bads.push(b)}return QC(1,'Laquelle de ces écritures est une adresse IPv4 correcte'+NB+'?',good,bads.map(b=>b.ip),'Une adresse IPv4 : quatre nombres de 0 à 255 séparés par des points.',{k:'ipq',ans:good,bad:bads.map(b=>b.ip)})}
+  if(d===1)return TR(1,'Une adresse IPv4 est formée de {0} nombres, chacun compris entre 0 et 255.',['4','quatre'],'Par exemple 1.1.1.1 : quatre nombres.',{k:'fixe',id:'ip4',ans:'4'},3);
+  return TR(1,'Dans une adresse IPv4, chacun des quatre nombres est compris entre 0 et {0}.',['255'],'Quatre nombres de 0 à 255.',{k:'fixe',id:'ip255',ans:'255'},4)},
+2:(ty,d)=>{const sz=pick([500,1000,1500]),n=ri(3,11),L=(n-1)*sz+ri(1,sz-1),N=Math.ceil(L/sz);
+  if(ty==='qcm')return QC(2,`Un fichier de ${fr(L)} octets est envoyé en paquets de ${fr(sz)} octets de données au plus. Le nombre de paquets est…`,String(N),[String(N-1),String(N+1),fr(L*sz)],`${fr(L)} ÷ ${fr(sz)} ≈ ${fr(Math.round(L/sz*100)/100)}${NB}: il faut ${N} paquets (le dernier n’est pas plein).`,{k:'npk',L,sz,ans:N});
+  const pos=ri(1,L),p=Math.ceil(pos/sz);if(d>=2)return TR(2,`Un fichier de ${fr(L)} octets est découpé en paquets numérotés de ${fr(sz)} octets (le paquet 1 contient les octets 1 à ${fr(sz)}). L’octet n°${NB}${fr(pos)} est dans le paquet {0}.`,[String(p)],`Le paquet ${p} contient les octets ${fr((p-1)*sz+1)} à ${fr(Math.min(p*sz,L))}.`,{k:'quel',L,sz,pos,ans:p},3);
+  return TR(2,`Un fichier de ${fr(L)} octets, en paquets de ${fr(sz)} octets au plus, demande {0} paquets.`,[String(N)],`${N} paquets.`,{k:'npk',L,sz,ans:N},3)},
+3:(ty,d)=>{let N,u,g=0;do{N=net();u=ri(1,6)}while((!N.uniqNext[u]||N.d[u]<2)&&g++<300);const nx=N.next[u],nb=N.adj[u];
+  const desc=`Les liaisons du réseau sont${NB}: ${N.E.map(([a,b])=>NAMES[a]+'–'+NAMES[b]).join(', ')} (E émetteur, S serveur, les autres lettres sont des routeurs).`;
+  if(ty==='qcm')return QC(3,`${desc} Le routeur ${NAMES[u]} envoie un paquet destiné au serveur vers son voisin le mieux placé, c’est-à-dire…`,NAMES[nx],nb.filter(v=>v!==nx).map(v=>NAMES[v]).concat(['S','E'].filter(z=>!nb.map(v=>NAMES[v]).includes(z))),`Depuis ${NAMES[nx]}, il reste ${N.d[nx]} liaison${N.d[nx]>1?'s':''} jusqu’à S ; c’est le minimum parmi les voisins de ${NAMES[u]}.`,{k:'voisin',E:N.E,down:[],u,ans:NAMES[nx]});
+  return TR(3,`${desc} Un plus court chemin de E à S traverse {0} routeur(s).`,[String(routers(N.path).length)],`Par exemple ${N.path.map(z=>NAMES[z]).join(' → ')}.`,{k:'nrout',E:N.E,down:[],ans:routers(N.path).length},3)},
+4:(ty,d)=>{if(ty==='qcm'||d===1){const lim=ri(3,6),m=ri(2,8),ok=m<=lim;
+    if(ty==='qcm')return QC(4,`Un paquet peut traverser au plus ${lim} routeurs ; son chemin jusqu’au serveur en compte ${m}.`,ok?'Il arrive au serveur.':'Il est détruit par un routeur en chemin.',[ok?'Il est détruit par un routeur en chemin.':'Il arrive au serveur.','Il revient à l’émetteur.','Il attend indéfiniment dans un routeur.'],ok?'Le nombre de routeurs ne dépasse pas la limite.':'Une fois la limite atteinte, un routeur détruit le paquet pour ne pas encombrer le réseau.',{k:'limite',lim,m,ans:ok?'Il arrive au serveur.':'Il est détruit par un routeur en chemin.'});
+    return TR(4,'Pour ne pas encombrer le réseau, chaque paquet indique un nombre {0} de routeurs à traverser.',['maximal','maximum'],'Au-delà, un routeur détruit le paquet.',{k:'fixe',id:'max',ans:'maximal'},9)}
+  let N0,N1,x,g=0;do{N0=net();x=pick(routers(N0.path));N1=mk(N0.E,[x])}while((N1.d[0]===Infinity)&&g++<300);
+  if(N1.d[0]===Infinity)return null;const r=routers(N1.path).length;
+  return TR(4,`Les liaisons du réseau sont${NB}: ${N0.E.map(([a,b])=>NAMES[a]+'–'+NAMES[b]).join(', ')} (E émetteur, S serveur). Le routeur ${NAMES[x]} tombe en panne. Un plus court chemin de E à S traverse alors {0} routeur(s).`,[String(r)],`Sans ${NAMES[x]}${NB}: ${N1.path.map(z=>NAMES[z]).join(' → ')}.`,{k:'nrout',E:N0.E,down:[x],ans:r},3)},
+5:(ty,d)=>{if(ty==='qcm'){if(Math.random()<.5){const r=pick(ROLES);return QC(5,`Le protocole qui a pour rôle ${de(r[0])} est…`,r[1],[r[1]==='IP'?'TCP':'IP','DNS','HTTP'],'IP : adresses et acheminement ; TCP : numérotation, accusés de réception, paquets perdus redemandés, remise dans l’ordre.',{k:'role',q:r[0],ans:r[1]})}
+    return QC(5,'Avec TCP, la transmission d’un fichier est…','fiable, mais sans garantie de délai',['rapide et garantie en moins d’une seconde','sans perte possible car aucun paquet ne se perd jamais','sans ordre : le fichier est reçu mélangé'],'TCP redemande les paquets perdus et remet dans l’ordre ; aucun délai n’est garanti.',{k:'fixe',id:'fiab',ans:'fiable, mais sans garantie de délai'})}
+  if(d===3){const w=pick(WORDS),sz=3,P=[];for(let j=0;j<w.length;j+=sz)P.push(w.slice(j,j+sz));let o;do{o=shuf(range(1,P.length))}while(o.every((x,j)=>x===j+1));return TR(5,`Les paquets d’un mot arrivent dans cet ordre${NB}: ${o.map(x=>'['+x+'] '+P[x-1]).join(' ; ')}. TCP reconstitue le mot {0}.`,[w],`Dans l’ordre des numéros${NB}: ${P.join(' ')}.`,{k:'mot',P,ord:o,ans:w},12)}
+  const n=ri(4,7),miss=ri(1,n),o=shuf(range(1,n).filter(x=>x!==miss));return TR(5,`Un message est découpé en ${n} paquets numérotés de 1 à ${n}. Paquets reçus${NB}: ${o.join(', ')}. TCP redemande le paquet {0}.`,[String(miss)],`Il manque le paquet ${miss}.`,{k:'manque',n,ord:o,ans:miss},3)},
+6:(ty,d)=>{const T=dnsTable(d===1?3:5),j=ri(0,T.length-1),tb=T.map(r=>`${r[0]} → ${r[1]}`).join(' ; ');
+  if(ty==='qcm'){if(d===1&&Math.random()<.5)return QC(6,'Le système qui traduit un nom de domaine en adresse IP s’appelle…','le DNS',['TCP','le routeur','HTML'],'DNS : Domain Name System.',{k:'fixe',id:'dns_le DNS',ans:'le DNS'});
+    return QC(6,`Extrait d’un annuaire DNS${NB}: ${tb}. Le nom qui correspond à l’adresse ${T[j][1]} est…`,T[j][0],T.filter((r,x)=>x!==j).map(r=>r[0]),'Recherche inverse : d’une adresse vers un nom.',{k:'rdns',T,q:T[j][1],ans:T[j][0]})}
+  return TR(6,`Extrait d’un annuaire DNS${NB}: ${tb}. L’adresse IP de ${T[j][0]} est {0}.`,[T[j][1]],`${T[j][0]} → ${T[j][1]}.`,{k:'dns',T,q:T[j][0],ans:T[j][1]},12)}};
+const bronze=()=>assemble(GEN,[1,1,2,2,4,5,5,6,6,3],1);
+const argent=()=>assemble(GEN,[1,2,3,4,5,6,3,4,5,6],2);
+const or=()=>assemble(GEN,[2,3,3,4,4,5,5,6,6,2],3);
+/* ===================== PLATINE ===================== */
+const TPJ=['Toujours','Parfois','Jamais'];
+const tpj=(prompt,ans,explain,id)=>({type:'qcm',fixed:true,tag:'Toujours, parfois ou jamais',title:'Toujours, parfois ou jamais'+NB+'?',prompt,choices:TPJ,answer:TPJ.indexOf(ans),explain,v:{k:'fixe',id}});
+const PB={
+ordre1:()=>({type:'ordre',tag:'Étapes à remettre dans l’ordre',title:'Le voyage d’un message',prompt:'Remets dans l’ordre le voyage d’un message envoyé avec TCP/IP.',
+  steps:['TCP découpe le message en paquets numérotés.','IP inscrit dans chaque paquet les adresses de l’émetteur et du destinataire.','Les routeurs font suivre chaque paquet, de voisin en voisin, jusqu’au destinataire.','TCP chez le destinataire accuse réception et remet les paquets dans l’ordre.'],explain:'Découpage, adressage, routage, puis réception contrôlée par TCP.',v:{k:'fixe',id:'ordre1'}}),
+ordre2:()=>({type:'ordre',tag:'Étapes à remettre dans l’ordre',title:'Du nom à la page',prompt:'Remets dans l’ordre ce qui se passe quand on tape un nom de domaine dans le navigateur.',
+  steps:['Le navigateur demande au DNS l’adresse IP qui correspond au nom.','Le DNS répond par l’adresse IP du serveur.','Les paquets de la demande sont envoyés à cette adresse IP, de routeur en routeur.','Le serveur répond ; les paquets reçus sont remis dans l’ordre.'],explain:'Résolution DNS, puis échange de paquets avec le serveur.',v:{k:'fixe',id:'ordre2'}}),
+faute1:()=>{const sz=pick([500,1000]),n=ri(4,9),L=(n-1)*sz+ri(1,sz-1),N=Math.ceil(L/sz),q=Math.floor(L/sz);
+  return{type:'faute',tag:'Trouver l’étape fausse',title:'Compter les paquets',prompt:'Une seule ligne est fausse (la suivante en découle). Laquelle, et pourquoi'+NB+'?',lines:[`Fichier de ${fr(L)} octets, paquets de ${fr(sz)} octets de données au plus.`,`${fr(L)} ÷ ${fr(sz)} = ${fr(Math.round(L/sz*1000)/1000)}.`,`Il suffit de garder la partie entière${NB}: ${q}.`,`Il faut donc ${q} paquets.`],wrong:2,
+  reasons:[`Il reste ${fr(L-q*sz)} octets après ${q} paquets pleins : il faut un paquet de plus, soit ${N}.`,'Il fallait multiplier par la taille des paquets.','La division est fausse.'],explain:`${q} paquets pleins contiennent ${fr(q*sz)} octets ; les ${fr(L-q*sz)} derniers demandent un paquet de plus${NB}: ${N} paquets.`,v:{k:'faute_pk',L,sz}}},
+faute2:()=>{const T=dnsTable(1)[0],bad=pick(['inverse','ip']);const ip=bad==='ip'?T[1].split('.').map((x,i)=>i===3?String(+x+300):x).join('.'):T[1];
+  return{type:'faute',tag:'Trouver l’étape fausse',title:'Une adresse bien formée',prompt:'Une seule ligne est fausse. Laquelle, et pourquoi'+NB+'?',
+  lines:[`On tape <span class="mono">${T[0]}</span> dans la barre d’adresse.`,'Le navigateur demande au DNS l’adresse IP de ce nom.',`Le DNS répond <span class="mono">${ip}</span>.`,bad==='inverse'?'Le DNS ne sait pas faire le chemin inverse, d’une adresse IP vers un nom.':'Les paquets partent vers cette adresse IP.'],
+  wrong:bad==='inverse'?3:2,reasons:bad==='inverse'?['Le DNS permet aussi de retrouver un nom à partir d’une adresse IP.','Le navigateur ne demande rien au DNS.','Un nom de domaine ne contient pas de point.']:['Un nombre dépasse 255 : ce n’est pas une adresse IPv4.','Le DNS répond par un nom, pas par une adresse.','Le navigateur interroge le routeur, pas le DNS.'],
+  explain:bad==='inverse'?'Le DNS fonctionne dans les deux sens : nom → adresse IP et adresse IP → nom.':'Dans une adresse IPv4, chaque nombre est compris entre 0 et 255.',v:{k:'faute_dns',ip,bad}}},
+faute3:()=>({type:'faute',tag:'Trouver l’étape fausse',title:'Fiable ou rapide'+NB+'?',prompt:'Une seule ligne est fausse. Laquelle, et pourquoi'+NB+'?',lines:['On envoie une vidéo en paquets avec TCP/IP.','Un paquet se perd en chemin.','TCP s’en rend compte et redemande ce paquet.','Grâce à TCP, la vidéo arrive donc toujours à l’heure prévue.'],wrong:3,
+  reasons:['TCP garantit que les données arrivent complètes et dans l’ordre, mais pas quand.','TCP ne redemande jamais les paquets perdus.','Un paquet ne peut pas se perdre.'],explain:'Fiabilité de transmission, mais absence de garantie temporelle.',v:{k:'fixe',id:'faute3'}}),
+demo1:()=>({type:'demo',tag:'Démonstration à compléter',title:'Pourquoi le routage passe à grande échelle',prompt:'Chaque routeur n’a qu’une carte {0} du réseau, construite en échangeant avec ses {1}. Il n’existe pas de carte {2} : quand un routeur apparaît ou disparaît, les cartes s’ajustent de proche en proche. C’est ce qui permet le routage à très grande échelle.',
+  blanks:[{ok:'locale',bad:['globale','imprimée']},{ok:'voisins',bad:['clients','utilisateurs']},{ok:'globale',bad:['locale','numérique']}],explain:'Pas de carte globale : chaque routeur ne connaît que ses voisins et le meilleur voisin pour chaque destination.',v:{k:'fixe',id:'demo1'}}),
+demo2:()=>{const n=ri(5,9),miss=ri(2,n-1);return{type:'demo',tag:'Démonstration à compléter',title:'Un paquet manquant',prompt:`Un message est découpé en ${n} paquets numérotés. Le destinataire a reçu tous les numéros sauf le ${miss}. Comme les paquets sont {0}, le destinataire sait exactement lequel manque ; il n’en {1} pas la réception, donc TCP le {2}. Le message est ensuite remis {3}.`,
+  blanks:[{ok:'numérotés',bad:['chiffrés','identiques']},{ok:'accuse',bad:['refuse','répète']},{ok:'redemande',bad:['supprime','ignore']},{ok:'dans l’ordre',bad:['au hasard','sans le paquet '+miss]}],explain:'Numérotation, accusé de réception, paquet redemandé, remise dans l’ordre : c’est la fiabilité de TCP.',v:{k:'fixe',id:'demo2'}}},
+tpj1:()=>tpj('Deux paquets d’un même message suivent le même chemin.','Parfois','Les routeurs choisissent au moment du passage ; si une carte change (panne, encombrement), le paquet suivant peut prendre un autre chemin.','tpj1'),
+tpj2:()=>tpj('Avec TCP, tant qu’un chemin existe jusqu’au destinataire, un paquet perdu manque définitivement au fichier reçu.','Jamais','TCP redemande les paquets perdus jusqu’à ce que tout le fichier soit arrivé.','tpj2'),
+tpj3:()=>tpj('Une adresse IPv4 contient un nombre plus grand que 255.','Jamais','Chacun des quatre nombres est compris entre 0 et 255.','tpj3'),
+tpj4:()=>tpj('Un paquet arrive au destinataire dans un délai garanti à l’avance.','Jamais','Ni IP ni TCP ne garantissent un délai d’arrivée.','tpj4'),
+tpj5:()=>tpj('Quand un routeur tombe en panne, les paquets peuvent encore atteindre le serveur.','Parfois','Oui s’il existe un autre chemin (les cartes se mettent à jour) ; non si le routeur était le seul passage.','tpj5'),
+vf1:()=>({type:'qcm',tag:'Vrai ou faux',title:'Vrai ou faux'+NB+'?',prompt:'«'+NB+'Internet, c’est le Web.'+NB+'»',choices:['Faux : internet est le réseau (machines, câbles, protocoles IP et TCP) ; le Web est une application qui l’utilise.','Vrai : ce sont deux mots pour la même chose.','Vrai : le Web a été inventé avant internet.'],answer:0,explain:'Le courrier électronique, la visioconférence ou le Web utilisent tous internet.',v:{k:'fixe',id:'vf1'}}),
+vf2:()=>({type:'qcm',tag:'Vrai ou faux',title:'Vrai ou faux'+NB+'?',prompt:'«'+NB+'Pour aller vers un serveur, un routeur connaît tout le chemin jusqu’au bout.'+NB+'»',choices:['Faux : il ne connaît que le voisin le mieux placé pour cette destination.','Vrai : chaque routeur a la carte complète d’internet.','Vrai : le chemin est fixé une fois pour toutes par l’émetteur.'],answer:0,explain:'Routage de proche en proche, avec des cartes locales.',v:{k:'fixe',id:'vf2'}})};
+const PAT=[['ordre1','ordre2'],['faute1'],['faute2','faute3'],['demo1'],['demo2'],['tpj1','tpj2'],['tpj3','tpj4','tpj5'],['vf1','vf2'],['faute2','faute3'],['ordre1','ordre2']];
+function platine(){const used=new Set(),out=[];for(const g of PAT){const c=g.filter(x=>!used.has(x));const id=pick(c.length?c:g);used.add(id);out.push(Object.assign(PB[id](),{pid:id}))}return shuf(out)}
+/* ===================== DÉCOUVRIR ===================== */
+function explore(el){el.innerHTML=`<div class="xgrid"><div class="xbox"><h3>Envoyer un message</h3><p class="hint">Choisis un mot, la taille des paquets, puis envoie. Touche un routeur pour le mettre en panne (ou le réparer).</p>
+<div id="px-net"></div><div class="chips" id="px-w">${['PAQUETS','ROUTAGE','CONNEXION','MESSAGERIE'].map((w,i)=>`<button type="button" class="chip" data-w="${w}" aria-pressed="${i===0}">${w}</button>`).join('')}</div>
+<label class="field"><span>Caractères par paquet</span><input type="range" min="2" max="4" value="3" id="px-s"><output id="px-so">3</output></label>
+<div class="row"><button type="button" class="btn or" id="px-go">Envoyer le message</button><button type="button" class="btn sm" id="px-new">Autre réseau</button></div></div>
+<div class="xbox"><h3>Ce qui se passe</h3><div id="px-log" aria-live="polite"><p class="hint">Le journal de l’envoi s’affiche ici.</p></div>
+<ul class="ideas"><li><b>IP</b> donne une adresse à chaque machine (quatre nombres de 0 à 255) et achemine les paquets.</li><li><b>TCP</b> numérote les paquets, fait accuser réception, redemande les paquets perdus et remet dans l’ordre.</li>
+<li>Chaque routeur n’a qu’une <b>carte locale</b> : il envoie le paquet au voisin le mieux placé.</li><li>La transmission est <b>fiable</b>, mais <b>aucun délai</b> n’est garanti.</li></ul></div></div>`;
+  const $=id=>document.getElementById(id);let N=net(),down=[],w='PAQUETS';
+  function draw(path){const M=mk(N.E,down);$('px-net').innerHTML=svgN(M,{path,hl:path});
+    $('px-net').querySelectorAll('svg > g').forEach((g,ix)=>{});
+    range(1,6).forEach(i=>{const g=[...$('px-net').querySelectorAll('svg > g')][i];if(!g)return;g.style.cursor='pointer';g.setAttribute('tabindex','0');g.setAttribute('role','button');g.setAttribute('aria-label','Routeur '+NAMES[i]+(down.includes(i)?' en panne : réparer':' : mettre en panne'));
+      const f=()=>{down=down.includes(i)?down.filter(x=>x!==i):down.concat([i]);draw()};g.addEventListener('click',f);g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();f()}})});return M}
+  $('px-w').addEventListener('click',e=>{const b=e.target.closest('[data-w]');if(!b)return;w=b.dataset.w;$('px-w').querySelectorAll('[data-w]').forEach(x=>x.setAttribute('aria-pressed',x===b?'true':'false'))});
+  $('px-s').addEventListener('input',()=>{$('px-so').textContent=$('px-s').value});
+  $('px-new').addEventListener('click',()=>{N=net();down=[];draw();$('px-log').innerHTML='<p class="hint">Nouveau réseau.</p>'});
+  $('px-go').addEventListener('click',()=>{const M=draw();if(M.d[0]===Infinity){$('px-log').innerHTML='<p><b>Aucun chemin</b> entre l’émetteur et le serveur : les paquets ne peuvent pas arriver. Répare un routeur.</p>';return}
+    const sz=+$('px-s').value,P=[];for(let j=0;j<w.length;j+=sz)P.push(w.slice(j,j+sz));const lost=P.length>1?ri(1,P.length):0;let ord=shuf(range(1,P.length).filter(x=>x!==lost));
+    draw(M.path);$('px-log').innerHTML=`<p>TCP découpe <b>${w}</b> en ${P.length} paquets numérotés${NB}: ${P.map((p,j)=>`<span class="mono">[${j+1}] ${p}</span>`).join(' ')}.</p>`+
+      `<p>IP les achemine de routeur en routeur${NB}: ${M.path.map(z=>NAMES[z]).join(' → ')}.</p><p>Arrivés dans le désordre${NB}: ${ord.map(x=>'['+x+']').join(' ')}${lost?` ; le paquet [${lost}] s’est perdu.`:'.'}</p>`+
+      (lost?`<p>Pas d’accusé de réception pour [${lost}]${NB}: TCP le <b>redemande</b>, il arrive.</p>`:'')+`<p>TCP remet dans l’ordre${NB}: <b>${P.join('')}</b>. Message complet.</p>`});
+  draw()}
+window.SNT_GAME={slug:'paquets-express',title:'Paquets Express',nq:8,music:'aventure',explore,
+  levels:[{name:'Adresses IP',sub:'Quatre nombres de 0 à 255.',gen:L1},{name:'En paquets',sub:'Découper un fichier en paquets.',gen:L2},
+    {name:'De routeur en routeur',sub:'Cartes locales et voisin le mieux placé.',gen:L3},{name:'Pannes et limites',sub:'Routeur en panne, nombre maximal de routeurs.',gen:L4},
+    {name:'TCP veille',sub:'Rôles d’IP et de TCP, fiabilité et délai.',gen:L5},{name:'L’annuaire DNS',sub:'Du nom de domaine à l’adresse IP, et inversement.',gen:L6}],
+  finals:{bronze,argent,or},platine,_gen:GEN,_pb:PB,_net:{net,mk,NAMES}};
+})();
+
+</script>
+<script>window.SIGMA_MUSIC_STYLE='epique'</script>
+<script src="/sigma-arcade/sigma-music.js"></script>
+<script src="/sigma-arcade/sigma-kit.js"></script>
+<script>
+/* ===== Moteur commun SNT : onglets, niveaux, déroulé d'une série, épreuves (après sigma-kit.js) ===== */
+(function(){'use strict';
+const G=window.SNT_GAME,S=window.SNT;if(!G||!S)return;
+const $=id=>document.getElementById(id);
+const NQ=G.nq||8;
+/* ---------- son : interrupteur « Bruitages » (clé partagée sigma-fanfare) ---------- */
+function soundOn(){try{return localStorage.getItem('sigma-fanfare')!=='0'}catch(e){return true}}
+function paintSnd(){const b=$('snd');if(!b)return;const on=soundOn();b.setAttribute('aria-pressed',on?'true':'false');b.textContent='♪ Bruitages'+S.NB+': '+(on?'oui':'non')}
+$('snd').addEventListener('click',()=>{try{localStorage.setItem('sigma-fanfare',soundOn()?'0':'1')}catch(e){}paintSnd()});
+paintSnd();
+function okSound(){if(window.SigmaKit&&soundOn())SigmaKit.fanfare('ok')}
+/* ---------- onglets ---------- */
+const tabs=[...document.querySelectorAll('.tabs [data-tab]')];
+function showTab(id){tabs.forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===id?'true':'false'));
+  document.querySelectorAll('.tab').forEach(t=>t.hidden=t.id!=='t-'+id);if(id==='niveaux'&&!run)renderLevels()}
+tabs.forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.tab)));
+/* ---------- découverte ---------- */
+try{G.explore($('explore'))}catch(e){console.error(e)}
+/* ---------- choix du niveau ---------- */
+const STAR='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3 6.1 20.6l1.3-6.6L2.5 9.4l6.6-.8z" fill="#e8c766" stroke="#a8862c" stroke-width="1.5"/></svg>';
+const STAR0='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3 6.1 20.6l1.3-6.6L2.5 9.4l6.6-.8z" fill="none" stroke="rgba(200,215,255,.4)" stroke-width="1.5"/></svg>';
+function rec(){try{const p=window.SigmaKit?SigmaKit.passport():null;return p&&p.games&&p.games[G.slug]||{levels:{}}}catch(e){return{levels:{}}}}
+function renderLevels(){const r=rec();
+  $('lvls').innerHTML=G.levels.map((L,i)=>{const n=i+1,st=(r.levels||{})[n]||0,pc=r.pct&&typeof r.pct[n]==='number'?Math.round(r.pct[n]*100):null;
+    return `<button type="button" class="lvc${st?' done':''}" data-l="${n}"><span class="n">Niveau ${n}</span><b>${L.name}</b><small>${L.sub}</small>`+
+      `<span class="st">${[1,2,3].map(k=>k<=st?STAR:STAR0).join('')}${pc!==null?' meilleur score '+pc+S.NB+'%':' pas encore joué'}</span></button>`}).join('')}
+$('lvls').addEventListener('click',e=>{const b=e.target.closest('[data-l]');if(b)start(+b.dataset.l)});
+/* ---------- une série de questions ---------- */
+let run=null;
+function start(n){const L=G.levels[n-1],Q=[],seen=new Set();
+  for(let i=0;i<NQ;i++){let q,g=0;do{q=L.gen(i)}while((!q||seen.has(q.stmt+'|'+(q.scene||'')))&&g++<60);seen.add(q.stmt+'|'+(q.scene||''));Q.push(q)}
+  run={n,Q,i:0,score:0,res:[]};$('v-lvl').hidden=true;$('v-run').hidden=false;$('run-t').textContent='Niveau '+n+' · '+L.name;show();
+  window.scrollTo({top:$('t-niveaux').getBoundingClientRect().top+scrollY-12,behavior:'auto'})}
+function stopRun(){run=null;$('v-run').hidden=true;$('v-lvl').hidden=false;renderLevels()}
+$('quit').addEventListener('click',stopRun);
+function dots(){$('dots').innerHTML=run.Q.map((_,k)=>`<span class="dot ${k<run.res.length?(run.res[k]?'g':'r'):k===run.i?'c':''}"></span>`).join('');
+  $('run-n').textContent='Question '+(run.i+1)+' sur '+run.Q.length}
+let busy=false;
+function show(){const q=run.Q[run.i];busy=false;dots();
+  $('consigne').textContent=q.consigne||'';$('stmt').innerHTML=q.stmt||'';
+  const sc=$('scene');sc.innerHTML=q.scene||'';$('qgrid').classList.toggle('solo',!q.scene);
+  $('fb').hidden=true;$('fb').className='fb';$('next').hidden=true;
+  const A=$('ans');A.innerHTML='';
+  if(q.type==='choix'){A.innerHTML='<div class="chs">'+q.choices.map((c,k)=>`<button type="button" class="ch" data-i="${k}">${c}</button>`).join('')+'</div>';
+    A.querySelectorAll('.ch').forEach(b=>b.addEventListener('click',()=>answer(+b.dataset.i===q.answer,b)))}
+  else if(q.type==='saisie'){A.innerHTML=`<form class="inrow" id="fsai"><input class="inp${q.wide?' wide':''}" id="inp" autocomplete="off" spellcheck="false" aria-label="Ta réponse"${q.num?' inputmode="decimal"':''}>${q.unit?'<span class="unit">'+q.unit+'</span>':''}<button class="btn or" type="submit">Valider</button></form>`;
+    $('fsai').addEventListener('submit',e=>{e.preventDefault();const v=$('inp').value;if(!v.trim())return;answer(check(q,v),$('inp'))});setTimeout(()=>{try{$('inp').focus({preventScroll:true})}catch(e){}},30)}
+  else if(q.type==='pick'||q.type==='multi'){
+    A.innerHTML='<p class="pickhint">'+(q.type==='pick'?(q.pickHint||'Touche la bonne réponse sur le schéma.'):(q.pickHint||'Touche toutes les bonnes réponses, puis valide.'))+'</p>'+(q.type==='multi'?'<div class="row"><button class="btn or" id="mval" type="button">Valider</button></div>':'');
+    const sel=new Set();
+    document.querySelectorAll('#scene [data-pick],#stmt [data-pick]').forEach(el=>{el.setAttribute('tabindex','0');el.setAttribute('role','button');
+      if(el.dataset.label)el.setAttribute('aria-label',el.dataset.label);
+      const act=()=>{if(busy)return;const k=el.dataset.pick;if(q.type==='pick'){answer(String(k)===String(q.answer),el)}else{if(sel.has(k)){sel.delete(k);el.classList.remove('sel')}else{sel.add(k);el.classList.add('sel')}el.setAttribute('aria-pressed',sel.has(k)?'true':'false')}};
+      el.addEventListener('click',act);el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();act()}})});
+    if(q.type==='multi')$('mval').addEventListener('click',()=>{const want=new Set(q.answer.map(String));answer(sel.size===want.size&&[...sel].every(k=>want.has(k)),null,sel)})}
+}
+function normT(s){return String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[\s  ]+/g,'').replace(/[−–—]/g,'-').replace(/[«»"']/g,'')}
+function numOf(s){s=String(s).trim().replace(/[\s  ]/g,'').replace(/[−–]/g,'-').replace(',','.');return /^-?\d+(\.\d+)?$/.test(s)?parseFloat(s):NaN}
+function check(q,v){if(q.num){const x=numOf(v);return q.answers.some(a=>Math.abs(numOf(a)-x)<1e-9)}return q.answers.some(a=>normT(a)===normT(v))}
+function rightText(q){return q.type==='choix'?q.choices[q.answer]:q.type==='saisie'?(q.shown||q.answers[0])+(q.unit?' '+q.unit:''):q.rightText||''}
+function answer(ok,el,sel){if(busy)return;busy=true;const q=run.Q[run.i];
+  run.res.push(ok);if(ok)run.score++;
+  if(q.type==='choix'){$('ans').querySelectorAll('.ch').forEach(b=>{b.disabled=true;if(+b.dataset.i===q.answer)b.classList.add('ok');else if(b===el)b.classList.add('ko')})}
+  if(q.type==='saisie'){$('inp').classList.add(ok?'ok':'ko');$('inp').readOnly=true;$('ans').querySelector('button').disabled=true}
+  if(q.type==='pick'||q.type==='multi'){document.querySelectorAll('#scene [data-pick],#stmt [data-pick]').forEach(e=>{e.removeAttribute('tabindex');e.style.cursor='default'});const mv=$('mval');if(mv)mv.disabled=true}
+  if(q.reveal)try{q.reveal($('scene'),ok)}catch(e){console.error(e)}
+  if(ok)okSound();
+  const fb=$('fb');fb.hidden=false;fb.className='fb '+(ok?'ok':'ko');
+  fb.innerHTML=(ok?'<b>Bonne réponse'+S.NB+'!</b>':'<b>Pas tout à fait.</b>'+(q.type==='choix'?'':'<span>La bonne réponse'+S.NB+': <strong>'+rightText(q)+'</strong></span><br>'))+
+    '<span class="ex">'+(q.explain||'')+'</span><span class="ph">'+S.pick(ok?S.OKP:S.KOP)+'</span>';
+  dots();const nx=$('next');nx.hidden=false;nx.textContent=run.i+1<run.Q.length?'Question suivante →':'Voir mon résultat';
+  setTimeout(()=>{try{nx.focus({preventScroll:true})}catch(e){}},40)}
+$('next').addEventListener('click',()=>{if(!run)return;if(run.i+1<run.Q.length){run.i++;show();return}
+  const n=run.n,sc=run.score,tot=run.Q.length;
+  if(window.SigmaKit)SigmaKit.levelComplete({level:n,score:sc,total:tot}).then(v=>{if(v==='next'&&n<G.levels.length)start(n+1);else if(v==='replay')start(n);else stopRun()});else stopRun()});
+/* ---------- crochet de test : lecture seule de la question en cours ---------- */
+window.__snt={get q(){return run?run.Q[run.i]:null},get run(){return run},start,G};
+/* ---------- kit : niveaux, épreuves Bronze, Argent, Or, Platine ---------- */
+if(window.SigmaKit){SigmaKit.init({game:G.slug,title:G.title,levels:G.levels.length,levelNames:G.levels.map(l=>l.name),music:G.music||'aventure',encourage:false,finals:G.finals});
+  if(G.platine)SigmaKit.addFinal('platine',G.platine,{n:10})}
+/* ---------- typographie française (hors code) ---------- */
+(function(){const RX=/(^|[^\s  (])[ \t]([!?:;»])/g,LQ=/«[ \t]/g,SKIP={SCRIPT:1,STYLE:1,TEXTAREA:1,CODE:1,PRE:1};
+  function skip(n){for(let p=n.parentNode;p&&p.nodeType===1;p=p.parentNode){if(SKIP[p.nodeName]||(p.classList&&(p.classList.contains('code')||p.classList.contains('mono'))))return true}return false}
+  function fix(root){if(!root||root.nodeType!==1)return;const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let n;
+    while((n=w.nextNode())){if(skip(n))continue;const v=n.nodeValue,t=v.replace(RX,'$1 $2').replace(LQ,'« ');if(t!==v)n.nodeValue=t}}
+  fix(document.body);new MutationObserver(ms=>{for(const m of ms){if(m.type==='characterData')fix(m.target.parentNode);else m.addedNodes.forEach(a=>fix(a.nodeType===3?a.parentNode:a))}})
+    .observe(document.body,{childList:true,subtree:true,characterData:true})})();
+renderLevels();
+if(/[?&]niveaux\b/.test(location.search))showTab('niveaux');
+})();
+
+</script>
+</body>
+</html>

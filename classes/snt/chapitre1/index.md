@@ -5,7 +5,6 @@ hero_title: Thème 1
 hero_subtitle: "Les données structurées et leur traitement"
 description: "SNT, thème 1 — Les données structurées et leur traitement : cours, activités en 4 séances (papier et salle), tables CSV à trier, filtrer, calculer et croiser, Python sur un fichier CSV, nuage simulé, quiz et mini-évaluation d'entraînement."
 dossier_pdf: snt
-sans_jeu: true
 sections: [cours, ds_blancs, ds, erreurs]
 titre_activites: "Activités en séances"
 activites_note: "4 séances · papier et salle informatique"

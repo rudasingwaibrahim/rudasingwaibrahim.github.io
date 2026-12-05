@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<script src="/sigma-arcade/sigma-progression.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Le Petit Monde · Sigma Arcade</title>
+<meta name="description" content="SNT, les réseaux sociaux : graphe de relations, distance, distance maximale, rayon, diamètre et centre, petit monde, fil d&#x27;actualité, identité numérique, authentification, modèle économique et cyberviolence.">
+<link rel="icon" href="/assets/images/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/assets/images/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="stylesheet" href="/assets/css/fonts.css">
+<link rel="stylesheet" href="/sigma-arcade/sigma-theme.css">
+<style>
+/* ===== Moteur commun des jeux SNT de Sigma Arcade (inliné dans chaque jeu) ===== */
+:root{
+--ink:var(--sg-text);--mut:var(--sg-muted);--line:var(--sg-border-strong);--soft:var(--sg-border);
+--ac:var(--sg-accent);--acsoft:var(--sg-accent-soft);--on:var(--sg-on-accent);--ok:var(--sg-ok);--ko:var(--sg-coral);
+--gold:var(--sg-gold);--gold2:var(--sg-gold-bright);--solid:var(--sg-panel-solid);--raise:var(--sg-raise)}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{overflow-x:clip}
+body{margin:0;color:var(--ink);font:17px/1.55 var(--sg-font)}
+header{max-width:1240px;margin:auto;padding:18px max(3vw,16px) 4px}
+.kicker{margin:0;font-size:13px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--gold2)}
+h1{font-size:clamp(30px,4vw,46px);font-weight:800;letter-spacing:-.01em;line-height:1.08;margin:2px 0 6px;text-wrap:balance}
+header p.intro{margin:0;color:var(--mut);max-width:74ch}
+.back{display:inline-flex;align-items:center;min-height:44px;margin:0 0 2px;font-weight:600;text-decoration:none;border-bottom:2px solid var(--ac);color:var(--ink)}
+button{font-family:var(--sg-font)}
+button:focus-visible,input:focus-visible,[data-pick]:focus-visible,select:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
+main{max-width:1240px;margin:auto;padding:8px max(3vw,16px) 48px}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 12px}
+.tabs button{min-height:44px;padding:0 18px;border-radius:999px;border:1.5px solid var(--line);background:transparent;color:var(--ink);font:600 15px var(--sg-font);cursor:pointer;transition:background .15s,border-color .15s}
+.tabs button:hover{background:var(--sg-hover);border-color:var(--ac)}
+.tabs button[aria-selected=true]{background:var(--ac);color:var(--on);border-color:var(--ac);box-shadow:0 6px 20px -10px var(--sg-glow)}
+.tabs .snd{margin-left:auto;border-style:dashed}.tabs .snd[aria-pressed=true]{border-color:var(--ac);background:var(--acsoft);color:var(--ink);box-shadow:none}
+.tab{background:var(--sg-panel);border:1px solid var(--soft);box-shadow:var(--sg-shadow-card);border-radius:16px;padding:20px clamp(14px,2.4vw,28px)}
+.tab h2{font-size:24px;line-height:1.2;margin:0 0 4px}
+.hint{color:var(--mut);margin:0 0 14px}
+.btn{min-height:48px;padding:0 20px;border-radius:12px;border:1.5px solid var(--line);background:var(--raise);color:var(--ink);font:600 16px var(--sg-font);cursor:pointer;transition:background .15s,border-color .15s,transform .1s}
+.btn:hover:not(:disabled){border-color:var(--ac);background:#18305a}.btn:active:not(:disabled){transform:translateY(1px)}
+.btn.or{background:var(--ac);border-color:var(--ac);color:var(--on);box-shadow:0 6px 20px -10px var(--sg-glow)}
+.btn.or:hover:not(:disabled){background:#829eff}
+.btn.gh{background:transparent}
+.btn.sm{min-height:44px;padding:0 14px;font-size:15px}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px}
+/* ----- découverte ----- */
+.xgrid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(300px,1fr);gap:clamp(16px,2.4vw,30px);align-items:start}
+.xbox{border:1px solid var(--soft);border-radius:14px;background:rgba(255,255,255,.025);padding:14px 16px}
+.xbox h3{margin:0 0 6px;font-size:18px}
+.ideas{margin:10px 0 0;padding-left:1.2em}.ideas li{margin:6px 0}
+.field{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:10px 0}
+.field>span{min-width:7em;color:var(--mut);font-weight:600}
+.txt{min-height:48px;padding:0 12px;border-radius:12px;border:1.5px solid var(--line);border-bottom:3px solid var(--ac);background:var(--solid);color:var(--ink);font:600 18px var(--sg-font);width:min(100%,22em)}
+input[type=range]{width:min(100%,260px);accent-color:var(--ac);min-height:44px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.chip{min-height:44px;padding:0 14px;border-radius:999px;border:1.5px solid var(--line);background:transparent;color:var(--ink);font:600 15px var(--sg-font);cursor:pointer}
+.chip:hover{border-color:var(--ac)}.chip[aria-pressed=true]{background:var(--acsoft);border-color:var(--ac)}
+/* ----- niveaux ----- */
+.lvls{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:12px}
+.lvc{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;min-height:118px;padding:14px 16px;border-radius:16px;border:1.5px solid var(--line);background:rgba(255,255,255,.03);color:var(--ink);cursor:pointer;font:inherit;transition:border-color .15s,transform .15s,background .15s}
+.lvc:hover{border-color:var(--ac);background:var(--sg-hover);transform:translateY(-2px)}
+.lvc .n{font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#aebfff}
+.lvc b{font-size:19px;line-height:1.2}
+.lvc small{color:var(--mut);font-size:14.5px;line-height:1.4}
+.lvc .st{margin-top:auto;display:flex;align-items:center;gap:8px;font-size:14px;color:var(--mut);font-variant-numeric:tabular-nums}
+.lvc .st svg{width:18px;height:18px}
+.lvc.done{border-color:rgba(200,168,75,.5)}
+.runtop{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:0 0 10px}
+.runtop .ttl{font-weight:700;font-size:19px}
+.runtop .cnt{color:var(--mut);font-variant-numeric:tabular-nums;margin-left:auto}
+.dots{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 12px}
+.dot{width:14px;height:14px;border-radius:50%;background:var(--line)}
+.dot.c{background:var(--ac);box-shadow:0 0 0 3px rgba(108,142,255,.22)}.dot.g{background:var(--ok)}.dot.r{background:var(--ko)}
+.qgrid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(300px,1fr);gap:clamp(14px,2.2vw,28px);align-items:start}
+.qgrid.solo{grid-template-columns:minmax(0,1fr)}
+.qgrid.solo .scene{display:none}
+.scene{border-radius:16px;border:1px solid var(--soft);background:linear-gradient(160deg,#0b1a33,#060e1d 75%);padding:12px;box-shadow:var(--sg-shadow-card);overflow:hidden}
+.scene svg{display:block;width:100%;height:auto}
+.scene svg text{font-family:var(--sg-font)}
+.consigne{margin:0 0 6px;font-size:14px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#aebfff}
+.stmt{font-size:clamp(18px,2.2vw,21px);font-weight:600;line-height:1.45;margin:0 0 14px}
+.stmt .m,.fb .m,.ex .m{white-space:nowrap}
+.code{font-family:var(--sg-mono);font-size:15px;font-weight:500;line-height:1.55;background:#050b17;border:1px solid var(--soft);border-radius:10px;padding:10px 12px;margin:8px 0;white-space:pre-wrap;overflow-wrap:anywhere;color:#dfe7ff}
+code,.mono{font-family:var(--sg-mono);font-size:.92em;overflow-wrap:anywhere}
+.chs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:10px}
+.ch{min-height:54px;padding:10px 14px;border-radius:14px;border:1.5px solid var(--line);background:var(--solid);color:var(--ink);font:600 17px/1.35 var(--sg-font);text-align:left;cursor:pointer;overflow-wrap:anywhere}
+.ch:hover:not(:disabled){border-color:var(--ac);background:rgba(108,142,255,.1)}
+.ch.ok{border-color:var(--ok);background:rgba(95,210,124,.14)}.ch.ko{border-color:var(--ko);background:rgba(255,107,107,.12)}
+.ch:disabled{cursor:default}
+.ch .sw{display:inline-block;width:1.3em;height:1.3em;border-radius:6px;vertical-align:-4px;margin-right:8px;border:1px solid rgba(255,255,255,.35)}
+.inrow{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.inp{width:9em;min-height:52px;padding:0 10px;font:700 21px var(--sg-font);text-align:center;border:1.5px solid var(--line);border-bottom:3px solid var(--ac);border-radius:12px;background:var(--solid);color:var(--ink)}
+.inp.wide{width:min(100%,14em)}
+.inp.ok{border-color:var(--ok);color:var(--ok)}.inp.ko{border-color:var(--ko);color:var(--ko)}
+.unit{font-weight:600;color:var(--mut)}
+.pickhint{color:var(--mut);font-size:15px;margin:0 0 10px}
+[data-pick]{cursor:pointer}
+.scene [data-pick]:hover>.pk,.stmt [data-pick]:hover{filter:brightness(1.25)}
+.sel>.pk{stroke:var(--gold2)!important;stroke-width:4!important}
+.fb{margin-top:14px;padding:12px 14px;border-radius:12px;line-height:1.5}
+.fb.ok{background:rgba(95,210,124,.14)}.fb.ko{background:rgba(200,168,75,.13)}
+.fb>b:first-child{display:block;font-size:18px;margin-bottom:2px}
+.fb .ph{display:block;color:var(--mut);font-size:15px;margin-top:4px}
+/* tables de données */
+.tbl{border-collapse:collapse;width:100%;font-size:15px;font-variant-numeric:tabular-nums}
+.tbl th,.tbl td{border:1px solid var(--soft);padding:6px 8px;text-align:left}
+.tbl th{color:#aebfff;font-weight:700;background:rgba(108,142,255,.08)}
+.tblw{overflow-x:auto;max-width:100%}
+.tbl tr[data-pick]:hover td{background:rgba(108,142,255,.12)}
+.tbl tr.sel td{background:rgba(232,199,102,.16)}
+.tbl tr.okrow td{background:rgba(95,210,124,.16)}
+.tbl tr.korow td{background:rgba(255,107,107,.12)}
+.tbl td.hl,.tbl th.hl{outline:2px solid var(--gold2);outline-offset:-2px}
+@media(max-width:860px){.xgrid,.qgrid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:560px){
+  body{font-size:16px}
+  .tabs .snd{margin-left:0}
+  .stmt{font-size:18px}
+  .tab{padding:16px 12px}
+  .scene{padding:8px}
+  .tbl{font-size:13.5px}.tbl th,.tbl td{padding:5px 5px}
+  .code{font-size:13.5px}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+</style>
+</head>
+<body>
+<!-- Jeu SNT de Sigma Arcade, construit par /home/claude/conf/out/arcade-snt/src/build.py à partir de src/le-petit-monde/game.js : ne pas éditer ce fichier, modifier la source puis reconstruire. -->
+<header>
+<a class="back" href="/sigma-arcade/#snt">← Sigma Arcade</a>
+<p class="kicker">SNT · Thème 6 · Les réseaux sociaux</p>
+<h1>Le Petit Monde</h1>
+<p class="intro">Un réseau social se dessine comme un graphe&nbsp;: chaque personne est un sommet, chaque relation une arête. Combien de poignées de main séparent deux personnes&nbsp;? Qui est le mieux placé du réseau&nbsp;? Et que montre vraiment ton fil d’actualité&nbsp;?</p>
+</header>
+<main>
+<div class="tabs" role="tablist">
+<button type="button" role="tab" data-tab="decouvrir" aria-selected="true">Découvrir</button>
+<button type="button" role="tab" data-tab="niveaux" aria-selected="false">Niveaux</button>
+<button type="button" class="snd" id="snd" aria-pressed="true">♪ Bruitages : oui</button>
+</div>
+<section class="tab" id="t-decouvrir">
+<h2>Le réseau</h2>
+<p class="hint">Explore un réseau d’amis, mesure des distances et trouve le centre. Puis passe aux niveaux.</p>
+<div id="explore"></div>
+</section>
+<section class="tab" id="t-niveaux" hidden>
+<div id="v-lvl">
+<h2>Les niveaux</h2>
+<p class="hint">Chaque niveau est une série de 8 questions corrigées. Quand tous les niveaux sont réussis à 70&nbsp;% au moins, l’épreuve Bronze s’ouvre (bouton «&nbsp;Épreuves&nbsp;»).</p>
+<div class="lvls" id="lvls"></div>
+</div>
+<div id="v-run" hidden>
+<div class="runtop"><button type="button" class="btn gh sm" id="quit">← Niveaux</button><span class="ttl" id="run-t"></span><span class="cnt" id="run-n"></span></div>
+<div class="dots" id="dots"></div>
+<div class="qgrid" id="qgrid">
+<div class="scene" id="scene" aria-live="polite"></div>
+<div class="qpanel">
+<p class="consigne" id="consigne"></p>
+<div class="stmt" id="stmt"></div>
+<div id="ans"></div>
+<div class="fb" id="fb" role="status" hidden></div>
+<div class="row"><button type="button" class="btn or" id="next" hidden>Question suivante →</button></div>
+</div>
+</div>
+</div>
+</section>
+</main>
+<script>
+/* ===== Moteur commun des jeux SNT de Sigma Arcade (inliné dans chaque jeu) =====
+   window.SNT : outils (hasard, mise en forme française, fabriques de questions d'épreuve).
+   Le jeu définit window.SNT_GAME = { slug, title, levels:[{name, sub, gen}], nq, explore(el), finals, platine }.
+   Une question de niveau :
+     { type:'choix', consigne, stmt, scene, choices:[html], answer:index, explain, v }
+     { type:'saisie', consigne, stmt, scene, answers:[texte accepté…], num:true|false, unit, size, explain, v }
+     { type:'pick', consigne, stmt, scene (éléments [data-pick=clé]), answer:clé, explain, v }
+     { type:'multi', … answer:[clés], explain, v }   (sélection multiple puis « Valider »)
+   Les sons ne sont joués que pour une bonne réponse (aucun son négatif). */
+(function(){'use strict';
+const NB=' ',NN=' ';
+const ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const range=(a,b)=>{const o=[];for(let i=a;i<=b;i++)o.push(i);return o};
+const uniq=a=>[...new Set(a)];
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+/* nombre à la française : espace fine insécable entre les milliers, virgule décimale */
+function fr(x,dec){if(typeof x!=='number')return String(x);let s=dec===undefined?String(Math.round(x*1e9)/1e9):x.toFixed(dec);
+  let neg=s[0]==='-';if(neg)s=s.slice(1);let [i,d]=s.split('.');i=i.replace(/\B(?=(\d{3})+(?!\d))/g,NN);return(neg?'−':'')+i+(d?','+d:'')}
+/* écritures acceptées pour un nombre : 1234,5 / 1234.5 / 1 234,5 */
+function nforms(x){const s=String(Math.round(x*1e9)/1e9);return uniq([s,s.replace('.',','),fr(x),fr(x).replace(/ /g,' ')])}
+/* QCM d'épreuve : bonne réponse + leurres distincts (3 ou 4 choix) */
+function QC(level,prompt,right,wrongs,explain,v){const seen=new Set([String(right)]),w=[];
+  for(const x of wrongs){if(x==null)continue;const k=String(x);if(!seen.has(k)){seen.add(k);w.push(k)}}
+  if(w.length<2)return null;const ch=shuf([String(right)].concat(w.slice(0,3)));
+  return{type:'qcm',level,prompt,choices:ch,answer:ch.indexOf(String(right)),explain,v}}
+const TR=(level,prompt,answers,explain,v,size)=>({type:'trous',level,prompt,blanks:[{answers:uniq(answers.map(String).flatMap(a=>[a,a.normalize('NFD').replace(/[\u0300-\u036f]/g,'')])),size:size||6}],explain,v});
+/* épreuve : 6 QCM + 4 textes à trous, niveaux donnés (10 valeurs), sans doublon d'énoncé */
+function assemble(GEN,lv,diff){const ty=shuf(['qcm','qcm','qcm','qcm','qcm','qcm','trous','trous','trous','trous']),out=[],seen=new Set(),pool=uniq(lv);lv=shuf(lv);
+  const fresh=q=>q&&!seen.has(q.prompt);
+  for(let i=0;i<10;i++){let q,g=0;do{q=GEN[lv[i]](ty[i],diff)}while(!fresh(q)&&g++<60);
+    if(!fresh(q))for(const l of shuf(pool)){let t=0;do{q=GEN[l](ty[i],diff)}while(!fresh(q)&&t++<40);if(fresh(q))break}   // même type, autre niveau du tirage
+    seen.add(q.prompt);out.push(q)}return out}
+/* question « choix » de niveau à partir d'une bonne réponse et de leurres */
+function CH(right,wrongs,o){const seen=new Set([String(right)]),w=[];for(const x of wrongs){if(x==null)continue;const k=String(x);if(!seen.has(k)){seen.add(k);w.push(k)}}
+  const ch=o&&o.fixed?[String(right)].concat(w.slice(0,(o.n||4)-1)):shuf([String(right)].concat(w.slice(0,(o&&o.n||4)-1)));
+  if(o&&o.order)ch.sort((a,b)=>o.order.indexOf(a)-o.order.indexOf(b));
+  return Object.assign({type:'choix',choices:ch,answer:ch.indexOf(String(right))},o||{})}
+/* phrases d'encouragement (neutres, sans adjectif genré, propres à la SNT) */
+const OKP=['Bien vu'+NB+'!','Exact'+NB+': tu as lu attentivement.','C’est juste'+NB+': ta méthode est la bonne.','Bravo, tu avances bien.','Oui'+NB+'! Tu maîtrises ce point.',
+  'Très bien'+NB+': tu as trouvé l’information utile.','Juste'+NB+'! Garde cette méthode.','Belle réponse, continue comme ça.','Excellent réflexe.','Bonne réponse'+NB+': tu comprends ce que tu fais.'];
+const KOP=['Pas grave'+NB+': lis la correction, elle te servira à la prochaine question.','On apprend aussi en se trompant'+NB+': regarde l’explication.','Presque'+NB+': la correction montre où regarder.','Prends le temps de relire la correction, puis continue.'];
+const de=x=>/^[aeiouyhéèêëàâîïôöûüœ]/i.test(x)?'d’'+x:'de '+x;
+window.SNT={de,NB,NN,ri,pick,shuf,range,uniq,esc,fr,nforms,QC,TR,CH,assemble,OKP,KOP};
+})();
+
+</script>
+<script>
+/* ===== LE PETIT MONDE — Sigma Arcade · SNT, thème 6 « Les réseaux sociaux » =====
+   Programme (BO spécial n° 1 du 22/01/2019) : rayon, diamètre et centre d'un graphe ; notion de « petit monde » ; expérience de Milgram ;
+   information conditionnée par le choix préalable de ses amis ; identité numérique, e-réputation, identification, authentification ;
+   paramétrage des abonnements ; modèle économique ; cyberviolence (article 222-33-2-2 du code pénal, ressources).
+   Vocabulaire du cours de la classe : distance (nombre minimal d'arêtes), « distance maximale » d'un sommet (le mot « excentricité »
+   n'est pas employé), rayon = plus petite des distances maximales, diamètre = plus grande, centre = sommets dont la distance maximale
+   vaut le rayon. Sommets désignés par des lettres (aucun prénom). */
+(function(){'use strict';
+const {NB,ri,pick,shuf,range,uniq,fr,QC,TR,CH,assemble}=window.SNT;
+const LET='ABCDEFGH';
+/* ---------- graphes ---------- */
+function mkGraph(n,cmin,cmax){const cut=ri(0,n-1),E=[];for(let k=1;k<n;k++){const a=(cut+k)%n,b=(cut+k+1)%n;E.push([Math.min(a,b),Math.max(a,b)])}
+  const has=(a,b)=>E.some(e=>e[0]===Math.min(a,b)&&e[1]===Math.max(a,b));let k=ri(cmin,cmax),g=0;
+  while(k>0&&g++<200){const a=ri(0,n-1),b=ri(0,n-1),cd=Math.min(Math.abs(a-b),n-Math.abs(a-b));if(a!==b&&cd>=2&&cd<=Math.floor(n/2)&&!has(a,b)){E.push([Math.min(a,b),Math.max(a,b)]);k--}}
+  return info({n,E})}
+function info(G){const n=G.n,adj=range(0,n-1).map(()=>[]);G.E.forEach(([a,b])=>{adj[a].push(b);adj[b].push(a)});adj.forEach(l=>l.sort((x,y)=>x-y));
+  const D=range(0,n-1).map(s=>{const d=Array(n).fill(-1);d[s]=0;const q=[s];while(q.length){const u=q.shift();for(const v of adj[u])if(d[v]<0){d[v]=d[u]+1;q.push(v)}}return d});
+  const mx=D.map(r=>Math.max(...r)),rad=Math.min(...mx),dia=Math.max(...mx),cen=range(0,n-1).filter(i=>mx[i]===rad);
+  return Object.assign(G,{adj,D,mx,rad,dia,cen})}
+function pathOf(G,s,t){const prev=Array(G.n).fill(-1),seen=Array(G.n).fill(false),q=[s];seen[s]=true;while(q.length){const u=q.shift();for(const v of G.adj[u])if(!seen[v]){seen[v]=true;prev[v]=u;q.push(v)}}
+  const p=[t];while(p[0]!==s)p.unshift(prev[p[0]]);return p}
+const L=i=>LET[i];
+const edgesTxt=G=>G.E.map(([a,b])=>L(a)+'–'+L(b)).join(', ');
+function pos(n,i){const a=-Math.PI/2+2*Math.PI*i/n;return[180+125*Math.cos(a),150+118*Math.sin(a)]}
+function svgG(G,o){o=o||{};const P=range(0,G.n-1).map(i=>pos(G.n,i)),hp=o.path?o.path:null,onP=(a,b)=>hp&&hp.some((x,k)=>k<hp.length-1&&((hp[k]===a&&hp[k+1]===b)||(hp[k]===b&&hp[k+1]===a)));
+  let s=`<svg viewBox="0 0 360 ${o.small?300:300}" role="img" aria-label="Graphe de ${G.n} sommets : ${edgesTxt(G)}"${o.small?' style="max-width:330px;margin:6px auto;display:block"':''}>`;
+  G.E.forEach(([a,b])=>{const h=onP(a,b);s+=`<line x1="${P[a][0]}" y1="${P[a][1]}" x2="${P[b][0]}" y2="${P[b][1]}" stroke="${h?'#e8c766':'rgba(160,185,255,.55)'}" stroke-width="${h?6:3}" stroke-linecap="round"/>`});
+  range(0,G.n-1).forEach(i=>{const [x,y]=P[i],me=o.me===i,hl=o.hl&&o.hl.includes(i),col=me?'#6c8eff':hl?'#e8c766':'#1b3157',tc=me||hl?'#071022':'#f0f4ff';
+    s+=`<g${o.pick?` data-pick="${i}" data-label="Sommet ${L(i)}"`:''}><circle cx="${x}" cy="${y}" r="30" fill="transparent"/><circle class="pk" cx="${x}" cy="${y}" r="24" fill="${col}" stroke="${me?'#c9d6ff':'rgba(200,215,255,.6)'}" stroke-width="2.5"/>`+
+      `<text x="${x}" y="${y+7.5}" text-anchor="middle" font-size="21" font-weight="800" fill="${tc}" style="pointer-events:none">${L(i)}</text>`;
+    if(o.lab)s+=`<text x="${x+(x<180?-34:34)}" y="${y-18}" text-anchor="middle" font-size="15" font-weight="700" fill="#e8c766">${o.lab[i]}</text>`;s+='</g>'});
+  return s+'</svg>'}
+/* graphe « intéressant » pour une question */
+function gq(n,test){let G,g=0;do{G=mkGraph(n,1,3)}while(!test(G)&&g++<400);return G}
+const N=()=>pick([6,7,8]);
+/* ===================== NIVEAUX ===================== */
+function L1(i){const k=i%3;
+  if(k===0){const G=gq(N(),G=>true),x=ri(0,G.n-1),A=G.adj[x].map(String);
+    return{type:'multi',consigne:'Mes amis',stmt:`Dans ce réseau, une arête relie deux amis. Touche tous les amis de ${L(x)}.`,scene:svgG(G,{pick:true,me:x}),answer:A,rightText:G.adj[x].map(L).join(', '),
+      reveal:el=>{el.innerHTML=svgG(G,{me:x,hl:G.adj[x]})},explain:`Les amis de ${L(x)} sont les sommets reliés à ${L(x)} par une arête${NB}: ${G.adj[x].map(L).join(', ')}.`,v:{k:'voisins',n:G.n,E:G.E,x,ans:G.adj[x]}}}
+  if(k===1){const G=gq(N(),G=>true),x=ri(0,G.n-1);return{type:'saisie',consigne:'Mes amis',num:true,stmt:`Combien d’amis a ${L(x)} dans ce réseau${NB}?`,answers:[String(G.adj[x].length)],scene:svgG(G,{me:x}),
+    reveal:el=>{el.innerHTML=svgG(G,{me:x,hl:G.adj[x]})},explain:`${L(x)} est relié à ${G.adj[x].map(L).join(', ')}${NB}: ${G.adj[x].length} ami${G.adj[x].length>1?'s':''}.`,v:{k:'degre',n:G.n,E:G.E,x,ans:G.adj[x].length}}}
+  const G=gq(N(),G=>true);let a,b;do{a=ri(0,G.n-1);b=ri(0,G.n-1)}while(a===b);const y=G.adj[a].includes(b);
+  return Object.assign(CH(y?'Oui, ils sont amis':'Non, ils ne sont pas amis',[y?'Non, ils ne sont pas amis':'Oui, ils sont amis'],{fixed:true,n:2,order:['Oui, ils sont amis','Non, ils ne sont pas amis']}),{consigne:'Mes amis',stmt:`${L(a)} et ${L(b)} sont-ils amis (reliés par une arête)${NB}?`,
+    scene:svgG(G,{hl:[a,b]}),explain:y?`Une arête relie ${L(a)} et ${L(b)}.`:`Aucune arête ne relie ${L(a)} et ${L(b)}${NB}: ils sont à distance ${G.D[a][b]}.`,v:{k:'ami',n:G.n,E:G.E,a,b,ans:y}})}
+function L2(i){const G=gq(N(),G=>G.dia>=3);let a,b;do{a=ri(0,G.n-1);b=ri(0,G.n-1)}while(a===b||G.D[a][b]<(i%2?2:3)&&Math.random()<.8);const d=G.D[a][b],p=pathOf(G,a,b);
+  return{type:'saisie',consigne:'La distance',num:true,stmt:`Quelle est la distance entre ${L(a)} et ${L(b)}, c’est-à-dire le nombre minimal d’arêtes d’un chemin qui les relie${NB}?`,answers:[String(d)],
+    scene:svgG(G,{hl:[a,b]}),reveal:el=>{el.innerHTML=svgG(G,{hl:p,path:p})},explain:`Un plus court chemin${NB}: ${p.map(L).join(' – ')}, soit ${d} arête${d>1?'s':''}.`,v:{k:'dist',n:G.n,E:G.E,a,b,ans:d}}}
+function L3(i){const G=gq(N(),G=>G.dia>=3),x=ri(0,G.n-1),m=G.mx[x],far=range(0,G.n-1).filter(j=>G.D[x][j]===m);
+  if(i%3===2)return{type:'multi',consigne:'Distance maximale',stmt:`Touche le ou les sommets les plus éloignés de ${L(x)}.`,scene:svgG(G,{pick:true,me:x}),answer:far.map(String),rightText:far.map(L).join(', '),
+    reveal:el=>{el.innerHTML=svgG(G,{me:x,lab:G.D[x].map(String)})},explain:`Distances depuis ${L(x)}${NB}: ${range(0,G.n-1).filter(j=>j!==x).map(j=>L(j)+' '+G.D[x][j]).join(', ')}. La plus grande vaut ${m}.`,v:{k:'loin',n:G.n,E:G.E,x,ans:far}};
+  return{type:'saisie',consigne:'Distance maximale',num:true,stmt:`Quelle est la distance maximale de ${L(x)} aux autres sommets${NB}?`,answers:[String(m)],scene:svgG(G,{me:x}),
+    reveal:el=>{el.innerHTML=svgG(G,{me:x,lab:G.D[x].map(String)})},explain:`Distances depuis ${L(x)}${NB}: ${range(0,G.n-1).filter(j=>j!==x).map(j=>L(j)+' '+G.D[x][j]).join(', ')}${NB}: la plus grande vaut ${m}.`,v:{k:'maxd',n:G.n,E:G.E,x,ans:m}}}
+function L4(i){const k=i%3,G=gq(N(),G=>G.dia>G.rad),w=k===1?'diamètre':'rayon',a=w==='rayon'?G.rad:G.dia;
+  const lab=G.mx.map(String),list=range(0,G.n-1).map(j=>L(j)+NB+': '+G.mx[j]).join(' ; ');
+  if(k===2)return{type:'saisie',consigne:'Rayon et diamètre',num:true,stmt:`Les distances maximales des sommets sont${NB}: ${list}. Quel est le diamètre du graphe${NB}?`,answers:[String(G.dia)],scene:svgG(G,{lab}),
+    explain:`Le diamètre est la plus grande des distances maximales${NB}: ${G.dia}.`,v:{k:'dia',n:G.n,E:G.E,ans:G.dia}};
+  return{type:'saisie',consigne:'Rayon et diamètre',num:true,stmt:`Quel est le ${w} de ce graphe${NB}?`,answers:[String(a)],scene:svgG(G,{}),reveal:el=>{el.innerHTML=svgG(G,{lab,hl:w==='rayon'?G.cen:range(0,G.n-1).filter(j=>G.mx[j]===G.dia)})},
+    explain:`Distances maximales${NB}: ${list}. Le ${w} est la plus ${w==='rayon'?'petite':'grande'}${NB}: ${a}.`,v:{k:w==='rayon'?'rad':'dia',n:G.n,E:G.E,ans:a}}}
+function L5(i){const G=gq(N(),G=>G.cen.length<G.n&&G.dia>G.rad),lab=G.mx.map(String);
+  if(i%3===2)return{type:'saisie',consigne:'Le centre',num:true,stmt:`Combien de sommets forment le centre de ce graphe${NB}?`,answers:[String(G.cen.length)],scene:svgG(G,{}),reveal:el=>{el.innerHTML=svgG(G,{lab,hl:G.cen})},
+    explain:`Rayon ${G.rad}${NB}: le centre est formé de ${G.cen.map(L).join(', ')}.`,v:{k:'ncen',n:G.n,E:G.E,ans:G.cen.length}};
+  return{type:'multi',consigne:'Le centre',stmt:'Touche tous les sommets du centre (ceux dont la distance maximale est égale au rayon).',scene:svgG(G,{pick:true}),answer:G.cen.map(String),rightText:G.cen.map(L).join(', '),
+    reveal:el=>{el.innerHTML=svgG(G,{lab,hl:G.cen})},explain:`Distances maximales${NB}: ${range(0,G.n-1).map(j=>L(j)+' '+G.mx[j]).join(', ')}. Rayon ${G.rad}${NB}: centre ${G.cen.map(L).join(', ')}.`,v:{k:'cen',n:G.n,E:G.E,ans:G.cen}}}
+function L6(i){const k=i%3;
+  if(k===2)return Object.assign(pick(FEEDQ)(),{consigne:'Mon fil d’actualité',scene:''});
+  const G=gq(N(),G=>true),x=ri(0,G.n-1),others=range(0,G.n-1).filter(j=>j!==x),P=shuf(others).slice(0,ri(3,Math.min(5,others.length))).sort((a,b)=>a-b),seen=P.filter(j=>G.adj[x].includes(j));
+  if(k===0)return{type:'saisie',consigne:'Mon fil d’actualité',num:true,stmt:`Aujourd’hui, ${P.map(L).join(', ')} publient chacun une photo. Le fil de ${L(x)} ne montre que les publications de ses amis. Combien de ces photos voit ${L(x)}${NB}?`,answers:[String(seen.length)],
+    scene:svgG(G,{me:x,hl:P}),reveal:el=>{el.innerHTML=svgG(G,{me:x,hl:seen})},explain:`Amis de ${L(x)}${NB}: ${G.adj[x].map(L).join(', ')}. Parmi les auteurs, ${seen.length?seen.map(L).join(', '):'aucun'} ${seen.length>1?'sont ses amis':'est son ami'}${NB}: ${seen.length} photo${seen.length>1?'s':''}.`,v:{k:'fil',n:G.n,E:G.E,x,P,ans:seen.length}};
+  return{type:'multi',consigne:'Mon fil d’actualité',stmt:`${P.map(L).join(', ')} publient chacun un message. Le fil de ${L(x)} ne montre que les publications de ses amis. Touche les auteurs dont ${L(x)} voit le message${seen.length?'':' (s’il n’y en a aucun, valide sans rien toucher)'}.`,
+    scene:svgG(G,{me:x,pick:true}),answer:seen.map(String),rightText:seen.length?seen.map(L).join(', '):'aucun',reveal:el=>{el.innerHTML=svgG(G,{me:x,hl:seen})},
+    explain:`Seuls les amis de ${L(x)} (${G.adj[x].map(L).join(', ')}) apparaissent dans son fil${NB}: ce qu’on voit dépend du choix préalable de ses amis.`,v:{k:'filq',n:G.n,E:G.E,x,P,ans:seen}}}
+const FEEDQ=[()=>CH('les publications des comptes auxquels on est relié, triées par des algorithmes de recommandation',['toutes les publications du réseau, dans l’ordre où elles sont écrites','uniquement des informations vérifiées par des journalistes','les publications choisies au hasard parmi tous les comptes'],{stmt:'Un réseau social montre surtout…',explain:'Le fil dépend des amis et abonnements, puis des algorithmes qui renforcent ce qui plaît déjà.',v:{k:'fixe',id:'fil'}}),
+  ()=>CH('on risque de rester dans une bulle d’opinions proches',['on voit forcément tous les points de vue','le réseau devient plus petit','on ne reçoit plus aucune publicité'],{stmt:'Quand tous mes amis ont les mêmes goûts et les mêmes opinions…',explain:'L’information présentée est conditionnée par le choix préalable de ses amis : risque de bulle et d’appauvrissement de l’esprit critique.',v:{k:'fixe',id:'bulle'}}),
+  ()=>CH('environ six liens',['environ cent liens','un seul lien','environ mille liens'],{stmt:'Dans l’expérience de Milgram (1967), les lettres arrivées à destination avaient parcouru en moyenne…',explain:'Environ six liens (cinq intermédiaires environ) : c’est l’idée du « petit monde ».',v:{k:'fixe',id:'milgram'}}),
+  ()=>CH('le diamètre du graphe des relations est petit, malgré des milliards de personnes',['chacun a peu d’amis','le réseau compte peu de comptes','les réseaux sociaux sont réservés à un pays'],{stmt:'On parle de « petit monde » car…',explain:'Une courte chaîne de connaissances relie en général deux personnes quelconques.',v:{k:'fixe',id:'petitmonde'}})];
+const IDQ=[()=>CH('l’identification',['l’authentification','l’e-réputation','l’identité numérique'],{stmt:'Sur un site, je tape mon identifiant (mon pseudonyme). Cette étape, qui consiste à dire qui je suis, s’appelle…',explain:'Identification : dire qui on est. Authentification : le prouver (mot de passe).',v:{k:'fixe',id:'ident'}}),
+  ()=>CH('l’authentification',['l’identification','l’e-réputation','l’abonnement'],{stmt:'Je tape ensuite mon mot de passe, que je suis seul à connaître. Cette étape, qui prouve qui je suis, s’appelle…',explain:'Authentification : prouver son identité ; c’est pourquoi un mot de passe ne se confie jamais.',v:{k:'fixe',id:'auth'}}),
+  ()=>CH('son identité numérique',['son e-réputation','son authentification','son mot de passe'],{stmt:'L’ensemble des traces qu’une personne laisse en ligne (publications, ce que d’autres publient sur elle, connexions) forme…',explain:'Identité numérique : les traces. E-réputation : l’image que ces traces donnent.',v:{k:'fixe',id:'idnum'}}),
+  ()=>CH('son e-réputation',['son identité numérique','son identification','son profil privé'],{stmt:'L’image que les traces en ligne donnent d’une personne s’appelle…',explain:'E-réputation : l’image donnée par les traces (l’identité numérique).',v:{k:'fixe',id:'erep'}}),
+  ()=>CH('la publicité ciblée, grâce aux données des utilisateurs',['l’inscription, payante pour tous','la vente de téléphones','les dons des utilisateurs'],{stmt:'La principale source de revenus d’un réseau social à inscription gratuite est…',explain:'Les données (centres d’intérêt, âge, relations) servent à vendre des publicités ciblées ; s’y ajoutent abonnements, achats intégrés et commissions.',v:{k:'fixe',id:'eco'}}),
+  ()=>CH('n’accorder que les autorisations nécessaires',['tout accepter pour jouer plus vite','donner son mot de passe à l’application','publier ses contacts'],{stmt:'Un jeu installé sur un réseau social (application tierce) demande l’accès à tous mes contacts et à ma position. Le bon réflexe${NB}:'.replace('${NB}',NB),explain:'On n’accorde à une application tierce que ce qui est nécessaire, et on retire les accès inutiles dans les paramètres.',v:{k:'fixe',id:'tierce'}}),
+  ()=>CH('à ses abonnés acceptés',['à tout le monde','aux seuls annonceurs','à personne, même pas à soi'],{stmt:'Un compte privé réserve ses publications…',explain:'Compte privé : seuls les abonnés acceptés voient les publications.',v:{k:'fixe',id:'prive'}}),
+  ()=>CH('du harcèlement, puni par la loi même si chacun n’a écrit qu’une fois',['une simple plaisanterie, sans conséquence','une infraction seulement si un seul auteur écrit plusieurs fois','un usage normal du réseau'],{stmt:'Plusieurs élèves envoient chacun un message moqueur à la même personne, en sachant que les messages s’ajoutent. C’est…',explain:'Article 222-33-2-2 du code pénal : le harcèlement est constitué aussi quand plusieurs personnes agissent chacune sans répétition, de manière concertée ou en sachant que leurs propos s’ajoutent.',v:{k:'fixe',id:'harc'}}),
+  ()=>CH('en parler à un adulte de confiance et contacter le 3018',['répondre par des insultes','supprimer son compte sans rien dire','partager les messages à tous ses contacts'],{stmt:'Face à un cyberharcèlement, que faire${NB}?'.replace('${NB}',NB),explain:'On garde les preuves, on en parle, et le 3018 (numéro national gratuit) aide les victimes ; voir aussi nonauharcelement.education.gouv.fr.',v:{k:'fixe',id:'3018'}}),
+  ()=>CH('un an d’emprisonnement et 15 000 € d’amende',['un simple avertissement','une amende de 15 €','dix ans d’emprisonnement'],{stmt:'D’après l’article 222-33-2-2 du code pénal, le harcèlement moral, sans circonstance aggravante, est puni de…',explain:'Un an et 15 000 € ; deux ans et 30 000 € notamment si la victime est mineure ou si les faits sont commis en ligne ; trois ans et 45 000 € si plusieurs de ces circonstances sont réunies.',v:{k:'fixe',id:'peine'}})];
+function L7(i){return Object.assign(pick(IDQ)(),{consigne:'Identité et sécurité',scene:''})}
+/* ===================== ÉPREUVES ===================== */
+const fig=G=>`<br>${svgG(G,{small:true})}`;
+const mc=q=>{const c=q.choices,r=c[q.answer];return[r,c.filter((x,k)=>k!==q.answer)]};
+const GEN={
+1:(ty,d)=>{const G=gq(d===1?6:N(),G=>true),x=ri(0,G.n-1),dg=G.adj[x].length;
+  if(ty==='qcm')return QC(1,`Dans ce graphe de relations, les amis de ${L(x)} sont…${fig(G)}`,G.adj[x].map(L).join(', '),[range(0,G.n-1).filter(j=>j!==x&&!G.adj[x].includes(j)).map(L).join(', ')||null,G.adj[x].concat(shuf(range(0,G.n-1).filter(j=>j!==x&&!G.adj[x].includes(j))).slice(0,1)).sort().map(L).join(', '),G.adj[x].length>1?G.adj[x].slice(1).map(L).join(', '):null,range(0,G.n-1).filter(j=>G.D[x][j]===2).map(L).join(', ')||null],`Ce sont les sommets reliés à ${L(x)} par une arête.`,{k:'voisins',n:G.n,E:G.E,x,ans:G.adj[x].map(L).join(', ')});
+  return TR(1,`Dans ce graphe de relations, ${L(x)} a {0} ami${dg>1?'s':''}.${fig(G)}`,[String(dg)],`${L(x)} est relié à ${G.adj[x].map(L).join(', ')}.`,{k:'degre',n:G.n,E:G.E,x,ans:dg},3)},
+2:(ty,d)=>{const G=gq(N(),G=>G.dia>=3);let a,b;do{a=ri(0,G.n-1);b=ri(0,G.n-1)}while(a===b||G.D[a][b]<(d===1?1:2));const dd=G.D[a][b],p=pathOf(G,a,b);
+  if(ty==='qcm')return QC(2,`Dans ce graphe, la distance entre ${L(a)} et ${L(b)} est…${fig(G)}`,String(dd),[String(dd+1),String(dd-1>0?dd-1:dd+2),String(p.length)],`Plus court chemin${NB}: ${p.map(L).join(' – ')}, soit ${dd} arêtes (on compte les arêtes, pas les sommets).`,{k:'dist',n:G.n,E:G.E,a,b,ans:dd});
+  return TR(2,`Dans ce graphe, la distance entre ${L(a)} et ${L(b)} est {0}.${fig(G)}`,[String(dd)],`Plus court chemin${NB}: ${p.map(L).join(' – ')}.`,{k:'dist',n:G.n,E:G.E,a,b,ans:dd},3)},
+3:(ty,d)=>{const G=gq(N(),G=>G.dia>=3),x=ri(0,G.n-1),m=G.mx[x];
+  if(ty==='qcm')return QC(3,`Dans ce graphe, la distance maximale de ${L(x)} aux autres sommets est…${fig(G)}`,String(m),[String(m+1),String(m-1),String(G.adj[x].length===m?m+2:G.adj[x].length)],`Distances depuis ${L(x)}${NB}: ${range(0,G.n-1).filter(j=>j!==x).map(j=>L(j)+' '+G.D[x][j]).join(', ')}.`,{k:'maxd',n:G.n,E:G.E,x,ans:m});
+  return TR(3,`Dans ce graphe, la distance maximale de ${L(x)} aux autres sommets est {0}.${fig(G)}`,[String(m)],`Distances depuis ${L(x)}${NB}: ${range(0,G.n-1).filter(j=>j!==x).map(j=>L(j)+' '+G.D[x][j]).join(', ')}.`,{k:'maxd',n:G.n,E:G.E,x,ans:m},3)},
+4:(ty,d)=>{const G=gq(N(),G=>G.dia>G.rad);
+  if(d===1){const mx=G.mx,list=range(0,G.n-1).map(j=>L(j)+NB+': '+mx[j]).join(' ; ');
+    if(ty==='qcm')return QC(4,`Les distances maximales des sommets d’un graphe sont${NB}: ${list}. Le rayon du graphe est…`,String(G.rad),[String(G.dia),String(G.n),String(G.rad+1===G.dia?G.dia+1:G.rad+1)],'Le rayon est la plus petite des distances maximales.',{k:'radl',mx,ans:G.rad});
+    return TR(4,`Les distances maximales des sommets d’un graphe sont${NB}: ${list}. Son diamètre est {0}.`,[String(G.dia)],'Le diamètre est la plus grande des distances maximales.',{k:'dial',mx,ans:G.dia},3)}
+  const w=pick(['rayon','diamètre']),a=w==='rayon'?G.rad:G.dia;
+  if(ty==='qcm')return QC(4,`Le ${w} de ce graphe est…${fig(G)}`,String(a),[String(w==='rayon'?G.dia:G.rad),String(a+1),String(a-1>0?a-1:a+2)],`Distances maximales${NB}: ${range(0,G.n-1).map(j=>L(j)+' '+G.mx[j]).join(', ')}.`,{k:w==='rayon'?'rad':'dia',n:G.n,E:G.E,ans:a});
+  return TR(4,`Le ${w} de ce graphe est {0}.${fig(G)}`,[String(a)],`Distances maximales${NB}: ${range(0,G.n-1).map(j=>L(j)+' '+G.mx[j]).join(', ')}.`,{k:w==='rayon'?'rad':'dia',n:G.n,E:G.E,ans:a},3)},
+5:(ty,d)=>{const G=gq(N(),G=>G.cen.length<G.n&&G.dia>G.rad),far=range(0,G.n-1).filter(j=>G.mx[j]===G.dia);
+  if(ty==='qcm')return QC(5,`Le centre de ce graphe est formé de…${fig(G)}`,G.cen.map(L).join(', '),[far.map(L).join(', '),range(0,G.n-1).filter(j=>!G.cen.includes(j)).map(L).join(', '),range(0,G.n-1).filter(j=>G.adj[j].length===Math.max(...G.adj.map(a=>a.length))).map(L).join(', ')],`Rayon ${G.rad}${NB}: le centre regroupe les sommets de distance maximale ${G.rad}.`,{k:'cen',n:G.n,E:G.E,ans:G.cen.map(L).join(', ')});
+  return TR(5,`Le centre de ce graphe compte {0} sommet${G.cen.length>1?'s':''}.${fig(G)}`,[String(G.cen.length)],`Centre${NB}: ${G.cen.map(L).join(', ')} (distance maximale ${G.rad}).`,{k:'ncen',n:G.n,E:G.E,ans:G.cen.length},3)},
+6:(ty,d)=>{if(ty==='qcm'){const q=pick(FEEDQ)(),[r,w]=mc(q);return QC(6,q.stmt,r,w,q.explain,q.v)}
+  const G=gq(N(),G=>true),x=ri(0,G.n-1),others=range(0,G.n-1).filter(j=>j!==x),P=shuf(others).slice(0,4).sort((a,b)=>a-b),seen=P.filter(j=>G.adj[x].includes(j));
+  return TR(6,`${P.map(L).join(', ')} publient chacun une photo. Le fil de ${L(x)} ne montre que les publications de ses amis${NB}: ${L(x)} voit {0} photo(s).${fig(G)}`,[String(seen.length)],`Amis de ${L(x)}${NB}: ${G.adj[x].map(L).join(', ')}.`,{k:'fil',n:G.n,E:G.E,x,P,ans:seen.length},3)},
+7:(ty,d)=>{if(ty==='qcm'){const q=pick(IDQ)(),[r,w]=mc(q);return QC(7,q.stmt,r,w,q.explain,q.v)}
+  const t=pick([['Taper son mot de passe sert à prouver qui on est : c’est l’{0}.',['authentification'],'auth'],['Taper son identifiant sert à dire qui on est : c’est l’{0}.',['identification'],'ident'],
+    ['L’image que donnent les traces laissées en ligne s’appelle l’{0}.',['e-réputation','ereputation','e réputation'],'erep'],['Le numéro national gratuit contre le harcèlement en ligne est le {0}.',['3018'],'3018']]);
+  return TR(7,t[0],t[1],'Voir le cours : identification, authentification, e-réputation, ressources contre la cyberviolence.',{k:'fixe',id:'t_'+t[2],ans:t[1][0]},10)}};
+const bronze=()=>assemble(GEN,[1,1,2,2,3,4,4,6,7,7],1);
+const argent=()=>assemble(GEN,[1,2,3,4,5,6,7,2,5,7],2);
+const or=()=>assemble(GEN,[2,3,3,4,4,5,5,6,7,2],3);
+/* ===================== PLATINE ===================== */
+const TPJ=['Toujours','Parfois','Jamais'];
+const tpj=(prompt,ans,explain,id)=>({type:'qcm',fixed:true,tag:'Toujours, parfois ou jamais',title:'Toujours, parfois ou jamais'+NB+'?',prompt,choices:TPJ,answer:TPJ.indexOf(ans),explain,v:{k:'fixe',id}});
+const PB={
+ordre1:()=>({type:'ordre',tag:'Étapes à remettre dans l’ordre',title:'Trouver le centre',prompt:'Remets dans l’ordre la méthode pour trouver le centre d’un graphe.',
+  steps:['Calculer la distance entre chaque sommet et chacun des autres.','Pour chaque sommet, garder sa distance maximale.','Prendre la plus petite de ces distances maximales : c’est le rayon.','Le centre est formé des sommets dont la distance maximale est égale au rayon.'],explain:'Distances, puis distances maximales, puis rayon, puis centre.',v:{k:'fixe',id:'ordre1'}}),
+ordre2:()=>({type:'ordre',tag:'Étapes à remettre dans l’ordre',title:'Se connecter à son compte',prompt:'Remets dans l’ordre les étapes d’une connexion à un réseau social.',
+  steps:['Je saisis mon identifiant : c’est l’identification.','Je saisis mon mot de passe : c’est l’authentification.','Le service vérifie que le mot de passe correspond à l’identifiant.','J’accède à mon compte.'],explain:'Dire qui on est, le prouver, vérification, accès.',v:{k:'fixe',id:'ordre2'}}),
+faute1:()=>{const G=gq(N(),G=>G.cen.length<G.n&&G.dia>G.rad&&G.mx.filter(m=>m===G.dia).length<G.n),far=range(0,G.n-1).filter(j=>G.mx[j]===G.dia),list=range(0,G.n-1).map(j=>L(j)+' '+G.mx[j]).join(', ');
+  const bad=pick(['rayon','centre']);
+  const lines=[`Distances maximales des sommets${NB}: ${list}.`,bad==='rayon'?`Rayon = la plus grande des distances maximales = ${G.dia}.`:`Rayon = la plus petite des distances maximales = ${G.rad}.`,`Diamètre = la plus grande des distances maximales = ${G.dia}.`,
+    bad==='centre'?`Centre = les sommets de distance maximale ${G.dia}${NB}: ${far.map(L).join(', ')}.`:`Centre = les sommets de distance maximale ${G.rad}${NB}: ${G.cen.map(L).join(', ')}.`];
+  return{type:'faute',tag:'Trouver l’étape fausse',title:'Rayon, diamètre, centre',prompt:'Une seule ligne est fausse. Laquelle, et pourquoi'+NB+'?',lines,wrong:bad==='rayon'?1:3,
+    reasons:bad==='rayon'?['Le rayon est la plus petite des distances maximales, pas la plus grande.','Le diamètre est mal calculé.','Le centre doit contenir un seul sommet.']:['Le centre est formé des sommets dont la distance maximale vaut le rayon, pas le diamètre.','Le rayon est la plus grande des distances maximales.','Le diamètre est la plus petite des distances maximales.'],
+    explain:`Rayon ${G.rad}, diamètre ${G.dia}, centre ${G.cen.map(L).join(', ')}.`,v:{k:'faute_g',mx:G.mx,bad}}},
+faute2:()=>{const G=gq(N(),G=>G.dia>=3);let a,b;do{a=ri(0,G.n-1);b=ri(0,G.n-1)}while(a===b||G.D[a][b]<3);const p=pathOf(G,a,b),d=G.D[a][b];
+  return{type:'faute',tag:'Trouver l’étape fausse',title:'Compter une distance',prompt:`Une seule ligne est fausse. Laquelle, et pourquoi${NB}?${fig(G)}`,
+    lines:[`On cherche la distance entre ${L(a)} et ${L(b)}.`,`Un plus court chemin est ${p.map(L).join(' – ')}.`,`Ce chemin passe par ${p.length} sommets.`,`Donc la distance entre ${L(a)} et ${L(b)} est ${p.length}.`],wrong:3,
+    reasons:[`La distance compte les arêtes (${d}), pas les sommets.`,'Ce chemin n’est pas le plus court.','La distance se compte depuis le centre.'],explain:`${p.length} sommets, mais ${d} arêtes${NB}: la distance est ${d}.`,v:{k:'faute_d',n:G.n,E:G.E,a,b}}},
+demo1:()=>({type:'demo',tag:'Démonstration à compléter',title:'Rayon et diamètre',prompt:'Le rayon est la {0} des distances maximales des sommets ; le diamètre en est la {1}. Donc, dans tout graphe, le rayon est {2} au diamètre.',
+  blanks:[{ok:'plus petite',bad:['plus grande','moyenne']},{ok:'plus grande',bad:['plus petite','somme']},{ok:'inférieur ou égal',bad:['strictement supérieur','toujours égal']}],explain:'La plus petite valeur d’une liste est inférieure ou égale à la plus grande.',v:{k:'fixe',id:'demo1'}}),
+demo2:()=>({type:'demo',tag:'Démonstration à compléter',title:'Le diamètre ne dépasse pas deux rayons',prompt:'Soit c un sommet du centre : sa distance maximale vaut le rayon r. Pour deux sommets u et v, on passe par c : la distance de u à v est au plus d(u, c) + d(c, v). Or d(u, c) ≤ {0} et d(c, v) ≤ {1}. Donc toute distance est au plus {2}, et le diamètre est au plus le double du rayon.',
+  blanks:[{ok:'r',bad:['r − 1','1']},{ok:'r',bad:['r − 1','0']},{ok:'2r',bad:['r','r²']}],explain:'Passer par le centre donne un chemin de longueur au plus r + r = 2r.',v:{k:'fixe',id:'demo2'}}),
+demo3:()=>{const c=pick([100,200]);let p=1,e=0;while(p<8e9){p*=c;e++}
+  return{type:'demo',tag:'Démonstration à compléter',title:'Un petit monde',prompt:`Modèle simplifié${NB}: chaque personne connaît ${c} personnes nouvelles. Après 1 étape, on atteint ${c} personnes ; après 2 étapes, ${c} × ${c} = {0}. Le nombre est multiplié par ${c} à chaque étape. Pour dépasser 8 milliards de personnes, il faut {1} étapes.`,
+  blanks:[{ok:fr(c*c),bad:[fr(2*c),fr(c+c+1)]},{ok:String(e),bad:[String(e+3),String(e*2+1)]}],explain:`${c}^${e} = ${fr(Math.pow(c,e))} dépasse 8 milliards, ${c}^${e-1} = ${fr(Math.pow(c,e-1))} non${NB}: ${e} étapes. Quelques étapes suffisent : c’est le « petit monde ».`,v:{k:'pm',c,ans:e}}},
+tpj1:()=>tpj('Le centre d’un graphe est formé d’un seul sommet.','Parfois','Dans un chemin A – B – C, le centre est B seul ; dans un chemin A – B – C – D, il est formé de B et C.','tpj1'),
+tpj2:()=>tpj('Dans un graphe de relations, la distance de X à Y est égale à la distance de Y à X.','Toujours','Une arête relie deux amis dans les deux sens : un plus court chemin de X à Y, parcouru à l’envers, va de Y à X.','tpj2'),
+tpj3:()=>tpj('Le rayon d’un graphe (d’au moins deux sommets reliés) est strictement plus grand que son diamètre.','Jamais','Le rayon est la plus petite des distances maximales, le diamètre la plus grande.','tpj3'),
+tpj4:()=>tpj('Deux personnes à distance 3 ont exactement deux intermédiaires sur un plus court chemin.','Toujours','Un chemin de 3 arêtes passe par 4 sommets : les deux extrémités et 2 intermédiaires.','tpj4'),
+tpj5:()=>tpj('Ajouter une relation (une arête) dans un graphe augmente son diamètre.','Jamais','Une arête de plus ne peut que raccourcir des chemins : aucune distance n’augmente, donc le diamètre reste égal ou diminue.','tpj5'),
+vf1:()=>({type:'qcm',tag:'Vrai ou faux',title:'Vrai ou faux'+NB+'?',prompt:'«'+NB+'Si je n’ai que des amis qui pensent comme moi, mon fil d’actualité me montre quand même tous les points de vue.'+NB+'»',
+  choices:['Faux : le fil montre surtout ce que publient ou relaient mes amis, trié selon ce qui me plaît déjà.','Vrai : le réseau affiche toutes les publications.','Vrai : les algorithmes cherchent toujours l’avis contraire.'],answer:0,explain:'L’information présentée est conditionnée par le choix préalable de ses amis.',v:{k:'fixe',id:'vf1'}}),
+vf2:()=>({type:'qcm',tag:'Vrai ou faux',title:'Vrai ou faux'+NB+'?',prompt:'«'+NB+'Mon compte est privé, donc ce que je publie ne pourra jamais être vu par d’autres que mes abonnés.'+NB+'»',
+  choices:['Faux : un abonné peut faire une capture d’écran ou relayer la publication ; elle peut ensuite ne jamais disparaître.','Vrai : un compte privé empêche toute copie.','Vrai : les publications privées s’effacent toujours au bout d’un jour.'],answer:0,explain:'Le réglage limite qui voit, pas ce que les autres en font : l’identité numérique se construit aussi avec ce que d’autres publient.',v:{k:'fixe',id:'vf2'}})};
+const PAT=[['ordre1','ordre2'],['faute1'],['faute2'],['demo1','demo2'],['demo3'],['tpj1','tpj2'],['tpj3','tpj4','tpj5'],['vf1','vf2'],['tpj1','tpj2','tpj3','tpj4','tpj5'],['ordre1','ordre2']];
+function platine(){const used=new Set(),out=[];for(const g of PAT){const c=g.filter(x=>!used.has(x));const id=pick(c.length?c:g);used.add(id);out.push(Object.assign(PB[id](),{pid:id}))}return shuf(out)}
+/* ===================== DÉCOUVRIR ===================== */
+function explore(el){el.innerHTML=`<div class="xgrid"><div class="xbox"><h3>Un réseau d’amis</h3><p class="hint">Touche un sommet : ses distances aux autres s’affichent.</p><div id="pm-g"></div>
+<div class="row"><button type="button" class="btn sm" id="pm-new">Nouveau réseau</button><button type="button" class="btn sm" id="pm-c">Montrer le centre</button></div></div>
+<div class="xbox"><h3>Ce que l’on calcule</h3><p id="pm-t" aria-live="polite" style="margin:0 0 10px"></p><ul class="ideas">
+<li>La <b>distance</b> entre deux sommets est le nombre minimal d’arêtes d’un chemin qui les relie.</li><li>Pour chaque sommet, on calcule sa <b>distance maximale</b> aux autres sommets.</li>
+<li>Le <b>rayon</b> est la plus petite de ces distances maximales ; le <b>diamètre</b>, la plus grande.</li><li>Le <b>centre</b> est formé des sommets dont la distance maximale est égale au rayon.</li>
+<li><b>Petit monde</b> : malgré des milliards de personnes, une courte chaîne de connaissances relie en général deux personnes (expérience de Milgram, 1967 : environ six liens).</li></ul></div></div>`;
+  const $=id=>document.getElementById(id);let G,me=null,showC=false;
+  function draw(){const o={pick:false};if(me!==null){o.me=me;o.lab=G.D[me].map(String)}else if(showC){o.hl=G.cen;o.lab=G.mx.map(String)}
+    $('pm-g').innerHTML=svgG(G,o);$('pm-g').querySelectorAll('svg > g').forEach((g,i)=>{g.style.cursor='pointer';g.setAttribute('tabindex','0');g.setAttribute('role','button');g.setAttribute('aria-label','Sommet '+L(i));
+      const f=()=>{me=i;showC=false;draw()};g.addEventListener('click',f);g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();f()}})});
+    $('pm-t').innerHTML=me!==null?`Depuis <b>${L(me)}</b>${NB}: ${range(0,G.n-1).filter(j=>j!==me).map(j=>L(j)+' à '+G.D[me][j]).join(', ')}. Distance maximale${NB}: <b>${G.mx[me]}</b>. Amis${NB}: ${G.adj[me].map(L).join(', ')}.`:
+      showC?`Distances maximales${NB}: ${range(0,G.n-1).map(j=>L(j)+' '+G.mx[j]).join(', ')}. Rayon <b>${G.rad}</b>, diamètre <b>${G.dia}</b>, centre <b>${G.cen.map(L).join(', ')}</b>.`:'Touche un sommet, ou montre le centre.'}
+  $('pm-new').addEventListener('click',()=>{G=gq(pick([6,7,8]),G=>G.dia>=3);me=null;showC=false;draw()});
+  $('pm-c').addEventListener('click',()=>{me=null;showC=true;draw()});G=gq(7,G=>G.dia>=3);draw()}
+window.SNT_GAME={slug:'le-petit-monde',title:'Le Petit Monde',nq:8,music:'aventure',explore,
+  levels:[{name:'Mes amis',sub:'Lire un graphe de relations.',gen:L1},{name:'La distance',sub:'Le plus court chemin entre deux personnes.',gen:L2},
+    {name:'Distance maximale',sub:'Jusqu’où faut-il aller depuis un sommet ?',gen:L3},{name:'Rayon et diamètre',sub:'La plus petite et la plus grande des distances maximales.',gen:L4},
+    {name:'Le centre',sub:'Les sommets les mieux placés.',gen:L5},{name:'Mon fil d’actualité',sub:'Ce que je vois dépend de mes amis ; le petit monde.',gen:L6},
+    {name:'Identité et sécurité',sub:'Identité numérique, modèle économique, cyberviolence.',gen:L7}],
+  finals:{bronze,argent,or},platine,_gen:GEN,_pb:PB,_graph:{mkGraph,info}};
+})();
+
+</script>
+<script>window.SIGMA_MUSIC_STYLE='aventure'</script>
+<script src="/sigma-arcade/sigma-music.js"></script>
+<script src="/sigma-arcade/sigma-kit.js"></script>
+<script>
+/* ===== Moteur commun SNT : onglets, niveaux, déroulé d'une série, épreuves (après sigma-kit.js) ===== */
+(function(){'use strict';
+const G=window.SNT_GAME,S=window.SNT;if(!G||!S)return;
+const $=id=>document.getElementById(id);
+const NQ=G.nq||8;
+/* ---------- son : interrupteur « Bruitages » (clé partagée sigma-fanfare) ---------- */
+function soundOn(){try{return localStorage.getItem('sigma-fanfare')!=='0'}catch(e){return true}}
+function paintSnd(){const b=$('snd');if(!b)return;const on=soundOn();b.setAttribute('aria-pressed',on?'true':'false');b.textContent='♪ Bruitages'+S.NB+': '+(on?'oui':'non')}
+$('snd').addEventListener('click',()=>{try{localStorage.setItem('sigma-fanfare',soundOn()?'0':'1')}catch(e){}paintSnd()});
+paintSnd();
+function okSound(){if(window.SigmaKit&&soundOn())SigmaKit.fanfare('ok')}
+/* ---------- onglets ---------- */
+const tabs=[...document.querySelectorAll('.tabs [data-tab]')];
+function showTab(id){tabs.forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===id?'true':'false'));
+  document.querySelectorAll('.tab').forEach(t=>t.hidden=t.id!=='t-'+id);if(id==='niveaux'&&!run)renderLevels()}
+tabs.forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.tab)));
+/* ---------- découverte ---------- */
+try{G.explore($('explore'))}catch(e){console.error(e)}
+/* ---------- choix du niveau ---------- */
+const STAR='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3 6.1 20.6l1.3-6.6L2.5 9.4l6.6-.8z" fill="#e8c766" stroke="#a8862c" stroke-width="1.5"/></svg>';
+const STAR0='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3 6.1 20.6l1.3-6.6L2.5 9.4l6.6-.8z" fill="none" stroke="rgba(200,215,255,.4)" stroke-width="1.5"/></svg>';
+function rec(){try{const p=window.SigmaKit?SigmaKit.passport():null;return p&&p.games&&p.games[G.slug]||{levels:{}}}catch(e){return{levels:{}}}}
+function renderLevels(){const r=rec();
+  $('lvls').innerHTML=G.levels.map((L,i)=>{const n=i+1,st=(r.levels||{})[n]||0,pc=r.pct&&typeof r.pct[n]==='number'?Math.round(r.pct[n]*100):null;
+    return `<button type="button" class="lvc${st?' done':''}" data-l="${n}"><span class="n">Niveau ${n}</span><b>${L.name}</b><small>${L.sub}</small>`+
+      `<span class="st">${[1,2,3].map(k=>k<=st?STAR:STAR0).join('')}${pc!==null?' meilleur score '+pc+S.NB+'%':' pas encore joué'}</span></button>`}).join('')}
+$('lvls').addEventListener('click',e=>{const b=e.target.closest('[data-l]');if(b)start(+b.dataset.l)});
+/* ---------- une série de questions ---------- */
+let run=null;
+function start(n){const L=G.levels[n-1],Q=[],seen=new Set();
+  for(let i=0;i<NQ;i++){let q,g=0;do{q=L.gen(i)}while((!q||seen.has(q.stmt+'|'+(q.scene||'')))&&g++<60);seen.add(q.stmt+'|'+(q.scene||''));Q.push(q)}
+  run={n,Q,i:0,score:0,res:[]};$('v-lvl').hidden=true;$('v-run').hidden=false;$('run-t').textContent='Niveau '+n+' · '+L.name;show();
+  window.scrollTo({top:$('t-niveaux').getBoundingClientRect().top+scrollY-12,behavior:'auto'})}
+function stopRun(){run=null;$('v-run').hidden=true;$('v-lvl').hidden=false;renderLevels()}
+$('quit').addEventListener('click',stopRun);
+function dots(){$('dots').innerHTML=run.Q.map((_,k)=>`<span class="dot ${k<run.res.length?(run.res[k]?'g':'r'):k===run.i?'c':''}"></span>`).join('');
+  $('run-n').textContent='Question '+(run.i+1)+' sur '+run.Q.length}
+let busy=false;
+function show(){const q=run.Q[run.i];busy=false;dots();
+  $('consigne').textContent=q.consigne||'';$('stmt').innerHTML=q.stmt||'';
+  const sc=$('scene');sc.innerHTML=q.scene||'';$('qgrid').classList.toggle('solo',!q.scene);
+  $('fb').hidden=true;$('fb').className='fb';$('next').hidden=true;
+  const A=$('ans');A.innerHTML='';
+  if(q.type==='choix'){A.innerHTML='<div class="chs">'+q.choices.map((c,k)=>`<button type="button" class="ch" data-i="${k}">${c}</button>`).join('')+'</div>';
+    A.querySelectorAll('.ch').forEach(b=>b.addEventListener('click',()=>answer(+b.dataset.i===q.answer,b)))}
+  else if(q.type==='saisie'){A.innerHTML=`<form class="inrow" id="fsai"><input class="inp${q.wide?' wide':''}" id="inp" autocomplete="off" spellcheck="false" aria-label="Ta réponse"${q.num?' inputmode="decimal"':''}>${q.unit?'<span class="unit">'+q.unit+'</span>':''}<button class="btn or" type="submit">Valider</button></form>`;
+    $('fsai').addEventListener('submit',e=>{e.preventDefault();const v=$('inp').value;if(!v.trim())return;answer(check(q,v),$('inp'))});setTimeout(()=>{try{$('inp').focus({preventScroll:true})}catch(e){}},30)}
+  else if(q.type==='pick'||q.type==='multi'){
+    A.innerHTML='<p class="pickhint">'+(q.type==='pick'?(q.pickHint||'Touche la bonne réponse sur le schéma.'):(q.pickHint||'Touche toutes les bonnes réponses, puis valide.'))+'</p>'+(q.type==='multi'?'<div class="row"><button class="btn or" id="mval" type="button">Valider</button></div>':'');
+    const sel=new Set();
+    document.querySelectorAll('#scene [data-pick],#stmt [data-pick]').forEach(el=>{el.setAttribute('tabindex','0');el.setAttribute('role','button');
+      if(el.dataset.label)el.setAttribute('aria-label',el.dataset.label);
+      const act=()=>{if(busy)return;const k=el.dataset.pick;if(q.type==='pick'){answer(String(k)===String(q.answer),el)}else{if(sel.has(k)){sel.delete(k);el.classList.remove('sel')}else{sel.add(k);el.classList.add('sel')}el.setAttribute('aria-pressed',sel.has(k)?'true':'false')}};
+      el.addEventListener('click',act);el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();act()}})});
+    if(q.type==='multi')$('mval').addEventListener('click',()=>{const want=new Set(q.answer.map(String));answer(sel.size===want.size&&[...sel].every(k=>want.has(k)),null,sel)})}
+}
+function normT(s){return String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[\s  ]+/g,'').replace(/[−–—]/g,'-').replace(/[«»"']/g,'')}
+function numOf(s){s=String(s).trim().replace(/[\s  ]/g,'').replace(/[−–]/g,'-').replace(',','.');return /^-?\d+(\.\d+)?$/.test(s)?parseFloat(s):NaN}
+function check(q,v){if(q.num){const x=numOf(v);return q.answers.some(a=>Math.abs(numOf(a)-x)<1e-9)}return q.answers.some(a=>normT(a)===normT(v))}
+function rightText(q){return q.type==='choix'?q.choices[q.answer]:q.type==='saisie'?(q.shown||q.answers[0])+(q.unit?' '+q.unit:''):q.rightText||''}
+function answer(ok,el,sel){if(busy)return;busy=true;const q=run.Q[run.i];
+  run.res.push(ok);if(ok)run.score++;
+  if(q.type==='choix'){$('ans').querySelectorAll('.ch').forEach(b=>{b.disabled=true;if(+b.dataset.i===q.answer)b.classList.add('ok');else if(b===el)b.classList.add('ko')})}
+  if(q.type==='saisie'){$('inp').classList.add(ok?'ok':'ko');$('inp').readOnly=true;$('ans').querySelector('button').disabled=true}
+  if(q.type==='pick'||q.type==='multi'){document.querySelectorAll('#scene [data-pick],#stmt [data-pick]').forEach(e=>{e.removeAttribute('tabindex');e.style.cursor='default'});const mv=$('mval');if(mv)mv.disabled=true}
+  if(q.reveal)try{q.reveal($('scene'),ok)}catch(e){console.error(e)}
+  if(ok)okSound();
+  const fb=$('fb');fb.hidden=false;fb.className='fb '+(ok?'ok':'ko');
+  fb.innerHTML=(ok?'<b>Bonne réponse'+S.NB+'!</b>':'<b>Pas tout à fait.</b>'+(q.type==='choix'?'':'<span>La bonne réponse'+S.NB+': <strong>'+rightText(q)+'</strong></span><br>'))+
+    '<span class="ex">'+(q.explain||'')+'</span><span class="ph">'+S.pick(ok?S.OKP:S.KOP)+'</span>';
+  dots();const nx=$('next');nx.hidden=false;nx.textContent=run.i+1<run.Q.length?'Question suivante →':'Voir mon résultat';
+  setTimeout(()=>{try{nx.focus({preventScroll:true})}catch(e){}},40)}
+$('next').addEventListener('click',()=>{if(!run)return;if(run.i+1<run.Q.length){run.i++;show();return}
+  const n=run.n,sc=run.score,tot=run.Q.length;
+  if(window.SigmaKit)SigmaKit.levelComplete({level:n,score:sc,total:tot}).then(v=>{if(v==='next'&&n<G.levels.length)start(n+1);else if(v==='replay')start(n);else stopRun()});else stopRun()});
+/* ---------- crochet de test : lecture seule de la question en cours ---------- */
+window.__snt={get q(){return run?run.Q[run.i]:null},get run(){return run},start,G};
+/* ---------- kit : niveaux, épreuves Bronze, Argent, Or, Platine ---------- */
+if(window.SigmaKit){SigmaKit.init({game:G.slug,title:G.title,levels:G.levels.length,levelNames:G.levels.map(l=>l.name),music:G.music||'aventure',encourage:false,finals:G.finals});
+  if(G.platine)SigmaKit.addFinal('platine',G.platine,{n:10})}
+/* ---------- typographie française (hors code) ---------- */
+(function(){const RX=/(^|[^\s  (])[ \t]([!?:;»])/g,LQ=/«[ \t]/g,SKIP={SCRIPT:1,STYLE:1,TEXTAREA:1,CODE:1,PRE:1};
+  function skip(n){for(let p=n.parentNode;p&&p.nodeType===1;p=p.parentNode){if(SKIP[p.nodeName]||(p.classList&&(p.classList.contains('code')||p.classList.contains('mono'))))return true}return false}
+  function fix(root){if(!root||root.nodeType!==1)return;const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let n;
+    while((n=w.nextNode())){if(skip(n))continue;const v=n.nodeValue,t=v.replace(RX,'$1 $2').replace(LQ,'« ');if(t!==v)n.nodeValue=t}}
+  fix(document.body);new MutationObserver(ms=>{for(const m of ms){if(m.type==='characterData')fix(m.target.parentNode);else m.addedNodes.forEach(a=>fix(a.nodeType===3?a.parentNode:a))}})
+    .observe(document.body,{childList:true,subtree:true,characterData:true})})();
+renderLevels();
+if(/[?&]niveaux\b/.test(location.search))showTab('niveaux');
+})();
+
+</script>
+</body>
+</html>

@@ -5,7 +5,6 @@ hero_title: Thème 2
 hero_subtitle: "Internet"
 description: "SNT, thème 2 — Internet : cours, activités en 4 séances (papier et salle), routage de paquets simulé avec pannes et TCP, résolution DNS simulée, Python sur les paquets, quiz et mini-évaluation d'entraînement."
 dossier_pdf: snt
-sans_jeu: true
 sections: [cours, ds_blancs, ds, erreurs]
 titre_activites: "Activités en séances"
 activites_note: "4 séances · papier et salle informatique"

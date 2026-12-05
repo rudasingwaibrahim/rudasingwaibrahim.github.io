@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<script src="/sigma-arcade/sigma-progression.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>L’Inspecteur du Web · Sigma Arcade</title>
+<meta name="description" content="SNT, le Web : décomposer une URL, reconnaître une page sécurisée et une adresse piégée, lire une requête HTTP, distinguer HTML et CSS, modifier une page simple, client et serveur, popularité d&#x27;une page, droit d&#x27;auteur.">
+<link rel="icon" href="/assets/images/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/assets/images/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="stylesheet" href="/assets/css/fonts.css">
+<link rel="stylesheet" href="/sigma-arcade/sigma-theme.css">
+<style>
+/* ===== Moteur commun des jeux SNT de Sigma Arcade (inliné dans chaque jeu) ===== */
+:root{
+--ink:var(--sg-text);--mut:var(--sg-muted);--line:var(--sg-border-strong);--soft:var(--sg-border);
+--ac:var(--sg-accent);--acsoft:var(--sg-accent-soft);--on:var(--sg-on-accent);--ok:var(--sg-ok);--ko:var(--sg-coral);
+--gold:var(--sg-gold);--gold2:var(--sg-gold-bright);--solid:var(--sg-panel-solid);--raise:var(--sg-raise)}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{overflow-x:clip}
+body{margin:0;color:var(--ink);font:17px/1.55 var(--sg-font)}
+header{max-width:1240px;margin:auto;padding:18px max(3vw,16px) 4px}
+.kicker{margin:0;font-size:13px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--gold2)}
+h1{font-size:clamp(30px,4vw,46px);font-weight:800;letter-spacing:-.01em;line-height:1.08;margin:2px 0 6px;text-wrap:balance}
+header p.intro{margin:0;color:var(--mut);max-width:74ch}
+.back{display:inline-flex;align-items:center;min-height:44px;margin:0 0 2px;font-weight:600;text-decoration:none;border-bottom:2px solid var(--ac);color:var(--ink)}
+button{font-family:var(--sg-font)}
+button:focus-visible,input:focus-visible,[data-pick]:focus-visible,select:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
+main{max-width:1240px;margin:auto;padding:8px max(3vw,16px) 48px}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 12px}
+.tabs button{min-height:44px;padding:0 18px;border-radius:999px;border:1.5px solid var(--line);background:transparent;color:var(--ink);font:600 15px var(--sg-font);cursor:pointer;transition:background .15s,border-color .15s}
+.tabs button:hover{background:var(--sg-hover);border-color:var(--ac)}
+.tabs button[aria-selected=true]{background:var(--ac);color:var(--on);border-color:var(--ac);box-shadow:0 6px 20px -10px var(--sg-glow)}
+.tabs .snd{margin-left:auto;border-style:dashed}.tabs .snd[aria-pressed=true]{border-color:var(--ac);background:var(--acsoft);color:var(--ink);box-shadow:none}
+.tab{background:var(--sg-panel);border:1px solid var(--soft);box-shadow:var(--sg-shadow-card);border-radius:16px;padding:20px clamp(14px,2.4vw,28px)}
+.tab h2{font-size:24px;line-height:1.2;margin:0 0 4px}
+.hint{color:var(--mut);margin:0 0 14px}
+.btn{min-height:48px;padding:0 20px;border-radius:12px;border:1.5px solid var(--line);background:var(--raise);color:var(--ink);font:600 16px var(--sg-font);cursor:pointer;transition:background .15s,border-color .15s,transform .1s}
+.btn:hover:not(:disabled){border-color:var(--ac);background:#18305a}.btn:active:not(:disabled){transform:translateY(1px)}
+.btn.or{background:var(--ac);border-color:var(--ac);color:var(--on);box-shadow:0 6px 20px -10px var(--sg-glow)}
+.btn.or:hover:not(:disabled){background:#829eff}
+.btn.gh{background:transparent}
+.btn.sm{min-height:44px;padding:0 14px;font-size:15px}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px}
+/* ----- découverte ----- */
+.xgrid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(300px,1fr);gap:clamp(16px,2.4vw,30px);align-items:start}
+.xbox{border:1px solid var(--soft);border-radius:14px;background:rgba(255,255,255,.025);padding:14px 16px}
+.xbox h3{margin:0 0 6px;font-size:18px}
+.ideas{margin:10px 0 0;padding-left:1.2em}.ideas li{margin:6px 0}
+.field{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:10px 0}
+.field>span{min-width:7em;color:var(--mut);font-weight:600}
+.txt{min-height:48px;padding:0 12px;border-radius:12px;border:1.5px solid var(--line);border-bottom:3px solid var(--ac);background:var(--solid);color:var(--ink);font:600 18px var(--sg-font);width:min(100%,22em)}
+input[type=range]{width:min(100%,260px);accent-color:var(--ac);min-height:44px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.chip{min-height:44px;padding:0 14px;border-radius:999px;border:1.5px solid var(--line);background:transparent;color:var(--ink);font:600 15px var(--sg-font);cursor:pointer}
+.chip:hover{border-color:var(--ac)}.chip[aria-pressed=true]{background:var(--acsoft);border-color:var(--ac)}
+/* ----- niveaux ----- */
+.lvls{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:12px}
+.lvc{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;min-height:118px;padding:14px 16px;border-radius:16px;border:1.5px solid var(--line);background:rgba(255,255,255,.03);color:var(--ink);cursor:pointer;font:inherit;transition:border-color .15s,transform .15s,background .15s}
+.lvc:hover{border-color:var(--ac);background:var(--sg-hover);transform:translateY(-2px)}
+.lvc .n{font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#aebfff}
+.lvc b{font-size:19px;line-height:1.2}
+.lvc small{color:var(--mut);font-size:14.5px;line-height:1.4}
+.lvc .st{margin-top:auto;display:flex;align-items:center;gap:8px;font-size:14px;color:var(--mut);font-variant-numeric:tabular-nums}
+.lvc .st svg{width:18px;height:18px}
+.lvc.done{border-color:rgba(200,168,75,.5)}
+.runtop{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:0 0 10px}
+.runtop .ttl{font-weight:700;font-size:19px}
+.runtop .cnt{color:var(--mut);font-variant-numeric:tabular-nums;margin-left:auto}
+.dots{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 12px}
+.dot{width:14px;height:14px;border-radius:50%;background:var(--line)}
+.dot.c{background:var(--ac);box-shadow:0 0 0 3px rgba(108,142,255,.22)}.dot.g{background:var(--ok)}.dot.r{background:var(--ko)}
+.qgrid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(300px,1fr);gap:clamp(14px,2.2vw,28px);align-items:start}
+.qgrid.solo{grid-template-columns:minmax(0,1fr)}
+.qgrid.solo .scene{display:none}
+.scene{border-radius:16px;border:1px solid var(--soft);background:linear-gradient(160deg,#0b1a33,#060e1d 75%);padding:12px;box-shadow:var(--sg-shadow-card);overflow:hidden}
+.scene svg{display:block;width:100%;height:auto}
+.scene svg text{font-family:var(--sg-font)}
+.consigne{margin:0 0 6px;font-size:14px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#aebfff}
+.stmt{font-size:clamp(18px,2.2vw,21px);font-weight:600;line-height:1.45;margin:0 0 14px}
+.stmt .m,.fb .m,.ex .m{white-space:nowrap}
+.code{font-family:var(--sg-mono);font-size:15px;font-weight:500;line-height:1.55;background:#050b17;border:1px solid var(--soft);border-radius:10px;padding:10px 12px;margin:8px 0;white-space:pre-wrap;overflow-wrap:anywhere;color:#dfe7ff}
+code,.mono{font-family:var(--sg-mono);font-size:.92em;overflow-wrap:anywhere}
+.chs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:10px}
+.ch{min-height:54px;padding:10px 14px;border-radius:14px;border:1.5px solid var(--line);background:var(--solid);color:var(--ink);font:600 17px/1.35 var(--sg-font);text-align:left;cursor:pointer;overflow-wrap:anywhere}
+.ch:hover:not(:disabled){border-color:var(--ac);background:rgba(108,142,255,.1)}
+.ch.ok{border-color:var(--ok);background:rgba(95,210,124,.14)}.ch.ko{border-color:var(--ko);background:rgba(255,107,107,.12)}
+.ch:disabled{cursor:default}
+.ch .sw{display:inline-block;width:1.3em;height:1.3em;border-radius:6px;vertical-align:-4px;margin-right:8px;border:1px solid rgba(255,255,255,.35)}
+.inrow{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.inp{width:9em;min-height:52px;padding:0 10px;font:700 21px var(--sg-font);text-align:center;border:1.5px solid var(--line);border-bottom:3px solid var(--ac);border-radius:12px;background:var(--solid);color:var(--ink)}
+.inp.wide{width:min(100%,14em)}
+.inp.ok{border-color:var(--ok);color:var(--ok)}.inp.ko{border-color:var(--ko);color:var(--ko)}
+.unit{font-weight:600;color:var(--mut)}
+.pickhint{color:var(--mut);font-size:15px;margin:0 0 10px}
+[data-pick]{cursor:pointer}
+.scene [data-pick]:hover>.pk,.stmt [data-pick]:hover{filter:brightness(1.25)}
+.sel>.pk{stroke:var(--gold2)!important;stroke-width:4!important}
+.fb{margin-top:14px;padding:12px 14px;border-radius:12px;line-height:1.5}
+.fb.ok{background:rgba(95,210,124,.14)}.fb.ko{background:rgba(200,168,75,.13)}
+.fb>b:first-child{display:block;font-size:18px;margin-bottom:2px}
+.fb .ph{display:block;color:var(--mut);font-size:15px;margin-top:4px}
+/* tables de données */
+.tbl{border-collapse:collapse;width:100%;font-size:15px;font-variant-numeric:tabular-nums}
+.tbl th,.tbl td{border:1px solid var(--soft);padding:6px 8px;text-align:left}
+.tbl th{color:#aebfff;font-weight:700;background:rgba(108,142,255,.08)}
+.tblw{overflow-x:auto;max-width:100%}
+.tbl tr[data-pick]:hover td{background:rgba(108,142,255,.12)}
+.tbl tr.sel td{background:rgba(232,199,102,.16)}
+.tbl tr.okrow td{background:rgba(95,210,124,.16)}
+.tbl tr.korow td{background:rgba(255,107,107,.12)}
+.tbl td.hl,.tbl th.hl{outline:2px solid var(--gold2);outline-offset:-2px}
+@media(max-width:860px){.xgrid,.qgrid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:560px){
+  body{font-size:16px}
+  .tabs .snd{margin-left:0}
+  .stmt{font-size:18px}
+  .tab{padding:16px 12px}
+  .scene{padding:8px}
+  .tbl{font-size:13.5px}.tbl th,.tbl td{padding:5px 5px}
+  .code{font-size:13.5px}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* barre d'adresse */
+.ub{display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:12px;background:#050b17;border:1px solid var(--line);font:600 17px/1.6 var(--sg-mono);overflow-wrap:anywhere}
+.ub-lock{flex:none;font-size:18px}
+.ub-u{min-width:0}
+.ub-s{display:inline-block;white-space:nowrap;line-height:1.5;padding:6px 3px;border-radius:6px;color:#dfe7ff;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.ub-s[data-pick]{background:rgba(108,142,255,.14);border-bottom:2px solid rgba(108,142,255,.5);cursor:pointer;line-height:2.4}
+.ub-s[data-pick]:hover{background:rgba(108,142,255,.28)}
+.ub-s.hl{background:rgba(232,199,102,.25);border-bottom:2px solid var(--gold2)}
+.ub-sep{color:var(--mut)}
+.ub-leg{display:flex;flex-wrap:wrap;gap:6px 14px;margin:8px 2px 0;font-size:13px;color:var(--mut)}
+/* navigateur simulé */
+.mb{border-radius:12px;overflow:hidden;border:1px solid var(--line);background:#fff;color:#111}
+.mb-bar{display:flex;gap:8px;align-items:center;padding:6px 10px;background:#dfe5f2;color:#333;font-size:13px}
+.mb-pg{padding:12px 16px 16px;font-family:system-ui,sans-serif;background:#f4f6ff}
+.mb-h1{font:800 24px/1.2 system-ui,sans-serif}
+.mb-a{text-decoration:underline;font-weight:600}
+/* lignes de code à toucher */
+.cl{display:grid;gap:8px}
+.cl-l{min-height:46px;display:flex;align-items:center;padding:6px 12px;border-radius:10px;border:1.5px solid var(--line);background:#050b17;color:#dfe7ff;cursor:pointer}
+.cl-l:hover{border-color:var(--ac)}
+.cl-l.sel{border-color:var(--gold2);background:rgba(232,199,102,.12)}
+.cl-l.css{border-color:var(--ok)}.cl-l.css::after{content:"CSS";margin-left:auto;padding-left:10px;font:700 12px var(--sg-font);color:var(--ok)}
+.cl-l.htm::after{content:"HTML";margin-left:auto;padding-left:10px;font:700 12px var(--sg-font);color:var(--mut)}
+@media(max-width:560px){.ub{font-size:15px;padding:10px}}
+
+</style>
+</head>
+<body>
+<!-- Jeu SNT de Sigma Arcade, construit par /home/claude/conf/out/arcade-snt/src/build.py à partir de src/inspecteur-web/game.js : ne pas éditer ce fichier, modifier la source puis reconstruire. -->
+<header>
+<a class="back" href="/sigma-arcade/#snt">← Sigma Arcade</a>
+<p class="kicker">SNT · Thème 3 · Le Web</p>
+<h1>L’Inspecteur du Web</h1>
+<p class="intro">Derrière chaque page se cachent une adresse, une requête, du HTML et du CSS. Muni de ta loupe, démonte les URL, déjoue les liens piégés, retouche le style d’une page et découvre qui, du navigateur ou du serveur, fait vraiment le travail.</p>
+</header>
+<main>
+<div class="tabs" role="tablist">
+<button type="button" role="tab" data-tab="decouvrir" aria-selected="true">Découvrir</button>
+<button type="button" role="tab" data-tab="niveaux" aria-selected="false">Niveaux</button>
+<button type="button" class="snd" id="snd" aria-pressed="true">♪ Bruitages : oui</button>
+</div>
+<section class="tab" id="t-decouvrir">
+<h2>La loupe de l’inspecteur</h2>
+<p class="hint">Décompose une adresse en direct et retouche le style d’une page. Puis passe aux niveaux.</p>
+<div id="explore"></div>
+</section>
+<section class="tab" id="t-niveaux" hidden>
+<div id="v-lvl">
+<h2>Les niveaux</h2>
+<p class="hint">Chaque niveau est une série de 8 questions corrigées. Quand tous les niveaux sont réussis à 70&nbsp;% au moins, l’épreuve Bronze s’ouvre (bouton «&nbsp;Épreuves&nbsp;»).</p>
+<div class="lvls" id="lvls"></div>
+</div>
+<div id="v-run" hidden>
+<div class="runtop"><button type="button" class="btn gh sm" id="quit">← Niveaux</button><span class="ttl" id="run-t"></span><span class="cnt" id="run-n"></span></div>
+<div class="dots" id="dots"></div>
+<div class="qgrid" id="qgrid">
+<div class="scene" id="scene" aria-live="polite"></div>
+<div class="qpanel">
+<p class="consigne" id="consigne"></p>
+<div class="stmt" id="stmt"></div>
+<div id="ans"></div>
+<div class="fb" id="fb" role="status" hidden></div>
+<div class="row"><button type="button" class="btn or" id="next" hidden>Question suivante →</button></div>
+</div>
+</div>
+</div>
+</section>
+</main>
+<script>
+/* ===== Moteur commun des jeux SNT de Sigma Arcade (inliné dans chaque jeu) =====
+   window.SNT : outils (hasard, mise en forme française, fabriques de questions d'épreuve).
+   Le jeu définit window.SNT_GAME = { slug, title, levels:[{name, sub, gen}], nq, explore(el), finals, platine }.
+   Une question de niveau :
+     { type:'choix', consigne, stmt, scene, choices:[html], answer:index, explain, v }
+     { type:'saisie', consigne, stmt, scene, answers:[texte accepté…], num:true|false, unit, size, explain, v }
+     { type:'pick', consigne, stmt, scene (éléments [data-pick=clé]), answer:clé, explain, v }
+     { type:'multi', … answer:[clés], explain, v }   (sélection multiple puis « Valider »)
+   Les sons ne sont joués que pour une bonne réponse (aucun son négatif). */
+(function(){'use strict';
+const NB=' ',NN=' ';
+const ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const range=(a,b)=>{const o=[];for(let i=a;i<=b;i++)o.push(i);return o};
+const uniq=a=>[...new Set(a)];
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+/* nombre à la française : espace fine insécable entre les milliers, virgule décimale */
+function fr(x,dec){if(typeof x!=='number')return String(x);let s=dec===undefined?String(Math.round(x*1e9)/1e9):x.toFixed(dec);
+  let neg=s[0]==='-';if(neg)s=s.slice(1);let [i,d]=s.split('.');i=i.replace(/\B(?=(\d{3})+(?!\d))/g,NN);return(neg?'−':'')+i+(d?','+d:'')}
+/* écritures acceptées pour un nombre : 1234,5 / 1234.5 / 1 234,5 */
+function nforms(x){const s=String(Math.round(x*1e9)/1e9);return uniq([s,s.replace('.',','),fr(x),fr(x).replace(/ /g,' ')])}
+/* QCM d'épreuve : bonne réponse + leurres distincts (3 ou 4 choix) */
+function QC(level,prompt,right,wrongs,explain,v){const seen=new Set([String(right)]),w=[];
+  for(const x of wrongs){if(x==null)continue;const k=String(x);if(!seen.has(k)){seen.add(k);w.push(k)}}
+  if(w.length<2)return null;const ch=shuf([String(right)].concat(w.slice(0,3)));
+  return{type:'qcm',level,prompt,choices:ch,answer:ch.indexOf(String(right)),explain,v}}
+const TR=(level,prompt,answers,explain,v,size)=>({type:'trous',level,prompt,blanks:[{answers:uniq(answers.map(String).flatMap(a=>[a,a.normalize('NFD').replace(/[\u0300-\u036f]/g,'')])),size:size||6}],explain,v});
+/* épreuve : 6 QCM + 4 textes à trous, niveaux donnés (10 valeurs), sans doublon d'énoncé */
+function assemble(GEN,lv,diff){const ty=shuf(['qcm','qcm','qcm','qcm','qcm','qcm','trous','trous','trous','trous']),out=[],seen=new Set(),pool=uniq(lv);lv=shuf(lv);
+  const fresh=q=>q&&!seen.has(q.prompt);
+  for(let i=0;i<10;i++){let q,g=0;do{q=GEN[lv[i]](ty[i],diff)}while(!fresh(q)&&g++<60);
+    if(!fresh(q))for(const l of shuf(pool)){let t=0;do{q=GEN[l](ty[i],diff)}while(!fresh(q)&&t++<40);if(fresh(q))break}   // même type, autre niveau du tirage
+    seen.add(q.prompt);out.push(q)}return out}
+/* question « choix » de niveau à partir d'une bonne réponse et de leurres */
+function CH(right,wrongs,o){const seen=new Set([String(right)]),w=[];for(const x of wrongs){if(x==null)continue;const k=String(x);if(!seen.has(k)){seen.add(k);w.push(k)}}
+  const ch=o&&o.fixed?[String(right)].concat(w.slice(0,(o.n||4)-1)):shuf([String(right)].concat(w.slice(0,(o&&o.n||4)-1)));
+  if(o&&o.order)ch.sort((a,b)=>o.order.indexOf(a)-o.order.indexOf(b));
+  return Object.assign({type:'choix',choices:ch,answer:ch.indexOf(String(right))},o||{})}
+/* phrases d'encouragement (neutres, sans adjectif genré, propres à la SNT) */
+const OKP=['Bien vu'+NB+'!','Exact'+NB+': tu as lu attentivement.','C’est juste'+NB+': ta méthode est la bonne.','Bravo, tu avances bien.','Oui'+NB+'! Tu maîtrises ce point.',
+  'Très bien'+NB+': tu as trouvé l’information utile.','Juste'+NB+'! Garde cette méthode.','Belle réponse, continue comme ça.','Excellent réflexe.','Bonne réponse'+NB+': tu comprends ce que tu fais.'];
+const KOP=['Pas grave'+NB+': lis la correction, elle te servira à la prochaine question.','On apprend aussi en se trompant'+NB+': regarde l’explication.','Presque'+NB+': la correction montre où regarder.','Prends le temps de relire la correction, puis continue.'];
+const de=x=>/^[aeiouyhéèêëàâîïôöûüœ]/i.test(x)?'d’'+x:'de '+x;
+window.SNT={de,NB,NN,ri,pick,shuf,range,uniq,esc,fr,nforms,QC,TR,CH,assemble,OKP,KOP};
+})();
+
+</script>
+<script>
+/* ===== L'INSPECTEUR DU WEB — Sigma Arcade · SNT, thème 3 « Le Web » =====
+   Programme (BO spécial n° 1 du 22/01/2019) : URL (décomposer, reconnaître les pages sécurisées) ; requête HTTP (décomposer, paramètres) ;
+   HTML et CSS (contenu / style ; étudier et modifier une page simple) ; hypertexte ; modèle client/serveur ; moteurs de recherche ;
+   paramètres de sécurité du navigateur ; notions juridiques ; repères historiques.
+   Conventions du cours de la classe : URL = protocole, nom de domaine, chemin, paramètres (nom=valeur, séparés par &) ; le nom de
+   domaine s'arrête au premier / après :// et se lit de droite à gauche ; adresses en .example (réservées aux exemples) ;
+   popularité d'une page = nombre de liens entrants (méthode 1 du cours). Aucun code de réponse HTTP (retiré du plan). */
+(function(){'use strict';
+const {de,NB,ri,pick,shuf,range,uniq,esc,fr,QC,TR,CH,assemble}=window.SNT;
+const M=s=>`<span class="mono">${esc(s)}</span>`;
+/* ---------- URL ---------- */
+const DOM=['www.bibliotheque.example','www.cinema.example','jeux.arcade.example','www.musee.example','boutique.mode.example','meteo.ciel.example','www.club-photo.example','sport.stade.example'];
+const PATHS=['/livres/recherche','/films/programme','/classement','/salles/plan','/catalogue/baskets','/previsions','/galerie/2026','/resultats/basket','/agenda','/profil/reglages'];
+const PN=[['mot','lune'],['page','2'],['tri','prix'],['couleur','bleu'],['taille','42'],['categorie','roman'],['annee','2026'],['niveau','3'],['langue','fr'],['salle','4']];
+function mkURL(o){o=o||{};const prot=o.prot||pick(['https','https','http']),dom=pick(DOM),path=pick(PATHS),np=o.np!==undefined?o.np:ri(0,3),P=shuf(PN).slice(0,np).map(([n,v])=>[n,n==='page'||n==='niveau'||n==='salle'?String(ri(2,9)):v]);
+  return{prot,dom,path,P,str:prot+'://'+dom+path+(P.length?'?'+P.map(p=>p.join('=')).join('&'):'')}}
+const PARTS={prot:'le protocole',dom:'le nom de domaine',path:'le chemin',par:'les paramètres'};
+function urlBar(U,o){o=o||{};const seg=[['prot',U.prot],[null,'://'],['dom',U.dom],['path',U.path]].concat(U.P.length?[[null,'?'],['par',U.P.map(p=>p.join('=')).join('&')]]:[]);
+  return `<div class="ub"><span class="ub-lock" aria-hidden="true">${U.prot==='https'?'🔒':'⚠'}</span><span class="ub-u">`+seg.map(([k,t])=>k?`<span class="ub-s${o.hl===k?' hl':''}"${o.pick?` data-pick="${k}" data-label="${PARTS[k]}"`:''}>${esc(t)}</span>`:`<span class="ub-sep">${esc(t)}</span>`).join('')+'</span></div>'+
+    (o.legend?`<div class="ub-leg"><span>protocole</span><span>nom de domaine</span><span>chemin</span>${U.P.length?'<span>paramètres</span>':''}</div>`:'')}
+/* ---------- page simulée ---------- */
+const COL=[['green','vert'],['purple','violet'],['navy','bleu marine'],['crimson','rouge'],['orange','orange'],['black','noir']];
+const CLUBS=[['Club vidéo','Tournage le mercredi.','planning.html','Le planning'],['Atelier robotique','Rendez-vous le jeudi.','robots.html','Nos robots'],['Club d’échecs','Tournoi le vendredi.','parties.html','Les parties'],['Ciné-club','Projection le mardi.','films.html','Les films']];
+function page(){const c=pick(CLUBS),cs=shuf(COL);return{h1:c[0],p:c[1],href:c[2],a:c[3],ch:cs[0][0],cp:cs[1][0],ca:cs[2][0]}}
+const htmlOf=P=>[`<h1>${P.h1}</h1>`,`<p>${P.p}</p>`,`<a href="${P.href}">${P.a}</a>`];
+const cssOf=P=>[`h1 { color: ${P.ch}; }`,`p { color: ${P.cp}; }`,`a { color: ${P.ca}; }`];
+const CN={green:'#2e9e4f',purple:'#7a3fb8',navy:'#1d2f7a',crimson:'#c0233f',orange:'#e07b00',black:'#111'};
+function mb(P,o){o=o||{};return `<div class="mb"><div class="mb-bar"><span>🔒</span><span class="mono">https://club.example/</span></div><div class="mb-pg"><div class="mb-h1" style="color:${CN[P.ch]}">${esc(P.h1)}</div><p style="color:${CN[P.cp]};margin:6px 0">${esc(P.p)}</p><span class="mb-a" style="color:${CN[P.ca]}">${esc(P.a)}</span></div></div>`+
+  (o.code?`<div class="code">${htmlOf(P).map(esc).join('\n')}</div><div class="code">${cssOf(P).map(esc).join('\n')}</div>`:'')}
+/* ===================== NIVEAUX ===================== */
+function L1(i){const k=i%3;
+  if(k<2){const U=mkURL({np:ri(1,3)}),w=pick(['prot','dom','path','par']);return{type:'pick',consigne:'Décortiquer l’URL',stmt:`Touche ${PARTS[w]} de cette adresse.`,scene:urlBar(U,{pick:true}),answer:w,rightText:esc(w==='prot'?U.prot:w==='dom'?U.dom:w==='path'?U.path:U.P.map(p=>p.join('=')).join('&')),
+    reveal:el=>{el.innerHTML=urlBar(U,{hl:w,legend:true})},explain:'Protocole, puis :// , puis le nom de domaine du serveur jusqu’au premier / , puis le chemin de la ressource, puis les paramètres après le ?.',v:{k:'part',url:U.str,w}}}
+  const U=mkURL({np:ri(1,2)}),w=pick(['dom','path','par']),t=w==='dom'?U.dom:w==='path'?U.path:U.P.map(p=>p.join('=')).join('&');
+  return Object.assign(CH(PARTS[w],Object.values(PARTS).filter(x=>x!==PARTS[w])),{consigne:'Décortiquer l’URL',stmt:`Dans l’adresse ${M(U.str)}, que représente ${M(t)}${NB}?`,scene:urlBar(U),reveal:el=>{el.innerHTML=urlBar(U,{hl:w,legend:true})},
+    explain:`${esc(t)} est ${PARTS[w]}.`,v:{k:'part',url:U.str,w,ans:PARTS[w]}})}
+const BR=['boutique','banque','compte','jeux','musique','cours'];
+function L2(i){const k=i%4;
+  if(k===0){const U=mkURL({np:ri(0,1)}),s=U.prot==='https';return Object.assign(CH(s?'Oui':'Non',[s?'Non':'Oui'],{fixed:true,n:2,order:['Oui','Non']}),{consigne:'Cadenas et pièges',stmt:`La page ${M(U.str)} est-elle sécurisée (échanges chiffrés)${NB}?`,scene:urlBar(U),
+    explain:s?'Oui : l’adresse commence par https.':'Non : l’adresse commence par http, sans s ; les échanges ne sont pas chiffrés.',v:{k:'https',url:U.str,ans:s}})}
+  if(k===1){const b=pick(BR),real=pick(['connexion-rapide','offre-speciale','verif-compte','cadeau-gratuit'])+'.example',fake=b+'.example',u=`https://${fake}.${real}/${pick(['compte','connexion','paiement'])}`;
+    return Object.assign(CH(M(real),[M(fake),M(fake+'.'+real),M('https')]),{consigne:'Cadenas et pièges',stmt:`À quel nom de domaine appartient vraiment la page ${M(u)}${NB}?`,scene:'',
+      explain:`Le nom de domaine se lit de droite à gauche${NB}: ce sont ses dernières parties qui désignent le vrai propriétaire, ici ${M(real)}, pas ${M(fake)}.`,v:{k:'vrai',url:u,ans:real}})}
+  if(k===2){const shown='www.'+pick(BR)+'.example',real='http://'+pick(['promo-flash','gain-facile','prix-mystere'])+'.example/'+pick(['connexion','gagner']);
+    return Object.assign(CH(M(real),[M(shown),'aucune page : un lien ne mène nulle part','la page d’accueil du navigateur']),{consigne:'Cadenas et pièges',stmt:`Dans un message, on lit ce lien. Vers quelle adresse mène-t-il vraiment${NB}?<div class="code">${esc(`<a href="${real}">${shown}</a>`)}</div>`,scene:'',
+      explain:'Le texte affiché peut cacher une autre adresse : c’est l’attribut href qui compte. On examine l’adresse avant de cliquer (hameçonnage).',v:{k:'href',ans:real}})}
+  const t=pick([['Le cadenas (https) prouve que…','les échanges avec le serveur sont chiffrés, pas que le site est honnête',['le site est forcément honnête','le site ne dépose aucun cookie','la page ne contient aucune publicité']],
+    ['On télécharge le fichier facture.pdf.exe. C’est…','un programme, à ne pas ouvrir sans vérifier son origine',['un document PDF ordinaire','une image','une page Web']],
+    ['La navigation privée…','n’enregistre ni historique ni cookies sur l’appareil, mais ne rend pas anonyme vis-à-vis des sites',['rend totalement anonyme sur internet','bloque tous les virus','empêche les sites de connaître l’adresse IP']],
+    ['Avant de saisir un mot de passe sur une page, on vérifie…','l’adresse (le vrai nom de domaine) et le cadenas',['la couleur de la page','le nombre d’images','la taille de la police']]]);
+  return Object.assign(CH(t[1],t[2]),{consigne:'Cadenas et pièges',stmt:t[0],scene:'',explain:'Sécuriser sa navigation : examiner l’adresse, le cadenas, la vraie extension des fichiers ; connaître les limites de la navigation privée.',v:{k:'fixe',id:'sec_'+t[0].slice(0,14),ans:t[1]}})}
+function req(U,o){o=o||{};const c=Math.random().toString(16).slice(2,8);return `GET ${U.path}${U.P.length?'?'+U.P.map(p=>p.join('=')).join('&'):''} HTTP/1.1\nHost: ${U.dom}\nUser-Agent: Mozilla/5.0 (Windows NT 10.0)\nAccept-Language: fr\nCookie: session=${c}`}
+function L3(i){const k=i%4,U=mkURL({np:ri(2,3)}),R=req(U),sc=`<div class="code">${esc(R)}</div>`;
+  if(k===0){const p=pick(U.P);return{type:'saisie',consigne:'La requête HTTP',wide:true,stmt:`Quelle est la valeur du paramètre ${M(p[0])} passé dans cette requête${NB}?`,answers:[p[1]],scene:sc,explain:`Après le ?, les paramètres s’écrivent nom=valeur${NB}: ${M(p.join('='))}.`,v:{k:'param',req:R,n:p[0],ans:p[1]}}}
+  if(k===1)return{type:'saisie',consigne:'La requête HTTP',num:true,stmt:'Combien de paramètres sont passés dans cette requête'+NB+'?',answers:[String(U.P.length)],scene:sc,explain:`${U.P.map(p=>M(p.join('='))).join(', ')}${NB}: ${U.P.length} paramètres, séparés par &.`,v:{k:'nparam',req:R,ans:U.P.length}};
+  if(k===2)return Object.assign(CH(M(U.dom),[M(U.path),M('Mozilla/5.0'),M('HTTP/1.1')]),{consigne:'La requête HTTP',stmt:'Quel serveur cette requête vise-t-elle'+NB+'?',scene:sc,explain:`L’en-tête ${M('Host')} indique le serveur visé${NB}: ${M(U.dom)}.`,v:{k:'host',req:R,ans:U.dom}});
+  const t=pick([['Dans cette requête, la méthode utilisée est…',M('GET'),[M('POST'),M('Host'),M('HTTP/1.1')],'GET demande une page ; ses paramètres sont visibles dans l’URL.'],
+    ['Avec la méthode POST (formulaire de connexion), les paramètres…','sont envoyés dans le corps de la requête, pas dans l’URL',['apparaissent dans l’URL après le ?','ne sont jamais envoyés','sont toujours chiffrés, même en http'],'Avec POST, ils ne sont pas dans l’URL ; seul HTTPS les protège en les chiffrant.'],
+    ['L’en-tête qui renseigne le navigateur utilisé est…',M('User-Agent'),[M('Host'),M('Cookie'),M('Accept-Language')],'User-Agent : le navigateur et le système.']]);
+  return Object.assign(CH(t[1],t[2]),{consigne:'La requête HTTP',stmt:t[0],scene:sc,explain:t[3],v:{k:'fixe',id:'req_'+t[0].slice(0,16),ans:t[1]}})}
+const HL=['<h1>Club vidéo</h1>','<p>Tournage le <strong>mercredi</strong>.</p>','<img src="camera.png" alt="Une caméra">','<a href="planning.html">Le planning</a>','<ul>','<li>Matériel</li>','<h2>Nos films</h2>','<title>Mon club</title>'];
+const CL=['h1 { color: navy; }','body { background: #f4f6ff; }','a { color: crimson; }','p { font-size: 18px; }','h2 { margin-top: 20px; }','li { color: green; }','body { font-family: sans-serif; }','img { width: 200px; }'];
+function L4(i){const k=i%3;
+  if(k<2){const css=Math.random()<.5,l=css?pick(CL):pick(HL);return Object.assign(CH(css?'Style (CSS)':'Contenu (HTML)',[css?'Contenu (HTML)':'Style (CSS)'],{fixed:true,n:2,order:['Contenu (HTML)','Style (CSS)']}),{consigne:'Contenu ou style',
+    stmt:`Cette ligne relève-t-elle du contenu de la page ou de son style de présentation${NB}?<div class="code">${esc(l)}</div>`,scene:'',explain:css?'Une règle CSS : sélecteur { propriété: valeur; }. Elle décrit la présentation.':'Une balise HTML : elle décrit le contenu et la structure de la page.',v:{k:'hc',line:l,ans:css?'CSS':'HTML'}})}
+  const h=shuf(HL).slice(0,3),c=shuf(CL).slice(0,ri(2,3)),all=shuf(h.map(x=>[x,0]).concat(c.map(x=>[x,1]))),A=all.map((x,j)=>x[1]?String(j):null).filter(x=>x!==null);
+  return{type:'multi',consigne:'Contenu ou style',stmt:'Ces lignes viennent des fichiers d’un site (page HTML et feuille de style), mélangées. Touche toutes les lignes de style (CSS).',
+    scene:`<div class="cl">${all.map((x,j)=>`<div class="cl-l" data-pick="${j}" data-label="${esc(x[0])}"><span class="mono">${esc(x[0])}</span></div>`).join('')}</div>`,answer:A,rightText:A.map(j=>esc(all[+j][0])).join(' ; '),
+    reveal:el=>{el.querySelectorAll('.cl-l').forEach((d,j)=>d.classList.add(all[j][1]?'css':'htm'))},explain:'Les règles CSS ont la forme sélecteur { propriété: valeur; } ; les lignes HTML sont des balises entre &lt; et &gt;.',v:{k:'hcm',lines:all,ans:A.map(Number)}}}
+function L5(i){const k=i%4,P=page();
+  if(k===0){const nc=pick(COL.filter(c=>c[0]!==P.ch)),tg=pick([['h1','le titre'],['p','le paragraphe'],['a','le lien']]),cur=tg[0]==='h1'?P.ch:tg[0]==='p'?P.cp:P.ca;
+    return Object.assign(CH(M(`${tg[0]} { color: ${nc[0]}; }`),[M(`${tg[0]} { background: ${nc[0]}; }`),M(`${tg[0]==='h1'?'p':'h1'} { color: ${nc[0]}; }`),M(`<${tg[0]} color="${nc[0]}">`)]),{consigne:'Retouche la page',
+      stmt:`On veut écrire ${tg[1]} en ${nc[1]}, sans toucher au fichier HTML. Par quelle règle remplacer ${M(`${tg[0]} { color: ${cur}; }`)}${NB}?`,scene:mb(P,{code:true}),
+      reveal:el=>{const Q=Object.assign({},P);Q[tg[0]==='h1'?'ch':tg[0]==='p'?'cp':'ca']=nc[0];el.innerHTML=mb(Q,{code:true})},explain:`La couleur du texte est une affaire de style${NB}: on modifie la propriété color dans la règle du sélecteur ${M(tg[0])} de la feuille CSS.`,v:{k:'css',tg:tg[0],c:nc[0]}})}
+  if(k===1)return Object.assign(CH(`le texte « ${esc(P.a)} », qui mène à la page ${M(P.href)}`,[`le texte « ${esc(P.href)} », qui mène à la page « ${esc(P.a)} »`,`le texte « ${esc(P.a)} », sans lien`,`l’adresse ${M(P.href)} en titre`]),{consigne:'Retouche la page',
+    stmt:`Que montre le navigateur pour cette ligne HTML${NB}?<div class="code">${esc(htmlOf(P)[2])}</div>`,scene:mb(P),explain:`Le texte entre ${M('<a …>')} et ${M('</a>')} s’affiche ; l’attribut ${M('href')} donne l’adresse visée.`,v:{k:'lien',href:P.href,a:P.a}});
+  if(k===2){const t=pick([['contact.html','Nous écrire'],['equipe.html','L’équipe'],['photos.html','Les photos'],['horaires.html','Les horaires']]);
+    return Object.assign(CH(M(`<a href="${t[0]}">${t[1]}</a>`),[M(`<a href="${t[1]}">${t[0]}</a>`),M(`<link href="${t[0]}">${t[1]}</link>`),M(`<p href="${t[0]}">${t[1]}</p>`)]),{consigne:'Retouche la page',
+      stmt:`Quelle ligne HTML insère un lien vers la page ${M(t[0])}, de texte «${NB}${esc(t[1])}${NB}»${NB}?`,scene:mb(P),explain:`Un lien hypertexte${NB}: ${M(`<a href="adresse">texte affiché</a>`)}.`,v:{k:'mklien',f:t[0],t:t[1]}})}
+  const t=pick([['alt',`L’attribut ${M('alt')} de la balise ${M('<img src="camera.png" alt="Une caméra">')} sert à…`,'décrire l’image par un texte',['donner la largeur de l’image','indiquer la couleur de l’image','créer un lien vers l’image']],
+    ['head','Dans une page HTML, la partie '+M('<head>')+' contient…','les informations sur la page (titre de l’onglet, lien vers la feuille de style)',['tout ce qui s’affiche dans la page','uniquement les images','les paramètres de l’URL']],
+    ['body','Dans une page HTML, la partie '+M('<body>')+' contient…','ce qui s’affiche dans la page',['le titre de l’onglet seulement','la feuille de style','l’adresse du serveur']],
+    ['strong',`La balise ${M('<strong>')} sert à…`,'marquer un texte important',['créer un lien','insérer une image','changer la couleur de fond']]]);
+  return Object.assign(CH(t[2],t[3]),{consigne:'Retouche la page',stmt:t[1],scene:mb(P,{code:true}),explain:'Balises courantes : <h1> titre, <p> paragraphe, <strong> texte important, <img src alt> image décrite par alt, <a href> lien ; <head> informations, <body> ce qui s’affiche.'.replace(/</g,'&lt;'),v:{k:'fixe',id:'bal_'+t[0],ans:t[2]}})}
+const CS=[['fabriquer la page de résultats d’une recherche à partir de la requête (programme en PHP)','Serveur'],['afficher la page en interprétant le HTML et le CSS reçus','Client'],['exécuter un programme JavaScript contenu dans la page','Client'],
+  ['envoyer la requête HTTP qui demande une page','Client'],['stocker les pages d’un site et les renvoyer à la demande','Serveur'],['fabriquer la page d’un compte à partir des données enregistrées','Serveur'],['montrer le code reçu avec « Inspecter » (touche F12)','Client']];
+function L6(i){const k=i%3;
+  if(k<2){const c=pick(CS);return Object.assign(CH(c[1]==='Client'?'Le client (navigateur)':'Le serveur',[c[1]==='Client'?'Le serveur':'Le client (navigateur)'],{fixed:true,n:2,order:['Le client (navigateur)','Le serveur']}),{consigne:'Client ou serveur',
+    stmt:`Qui se charge ${de(c[0])}${NB}?`,scene:'',explain:'Le client envoie la requête, affiche la page et exécute JavaScript ; le serveur renvoie une page stockée ou fabriquée à la demande (PHP).',v:{k:'cs',q:c[0],ans:c[1]}})}
+  const t=pick([['En inspectant la page de résultats d’un moteur de recherche, on voit les résultats écrits en HTML, mais pas la façon dont ils ont été choisis, car…','ce programme s’exécute sur le serveur : le client ne reçoit que le résultat',['le navigateur cache volontairement ce programme','ce programme est écrit en CSS','les résultats sont choisis au hasard']],
+    ['Un cookie est…','un petit fichier texte qu’un site enregistre dans le navigateur, renvoyé à chaque requête',['un programme qui protège des virus','une page Web cachée','un mot de passe chiffré']],
+    ['Bloquer les cookies tiers sert surtout à…','limiter le suivi de site en site par les régies publicitaires',['fermer toutes ses sessions sur tous les sites','accélérer la connexion à internet','supprimer l’historique']],
+    ['Dans le dialogue client / serveur, l’interaction est à l’initiative…','du client, qui envoie une requête',['du serveur, qui envoie les pages sans qu’on les demande','du routeur','du moteur de recherche']]]);
+  return Object.assign(CH(t[1],t[2]),{consigne:'Client ou serveur',stmt:t[0],scene:'',explain:'Le client demande et affiche ; le serveur calcule et répond. Les cookies sont stockés par le navigateur et renvoyés au site.',v:{k:'fixe',id:'cs_'+t[0].slice(0,14),ans:t[1]}})}
+/* popularité : graphe orienté de 5 pages */
+function mkWeb(){let A,inc,g=0;do{A=range(1,5).map(a=>shuf(range(1,5).filter(b=>b!==a)).slice(0,ri(1,2)).sort());inc=range(1,5).map(p=>A.filter(l=>l.includes(p)).length);g++}while(inc.filter(x=>x===Math.max(...inc)).length>1&&g<300);return{A,inc}}
+function svgW(W,o){o=o||{};const P=range(0,4).map(i=>{const a=-Math.PI/2+2*Math.PI*i/5;return[180+120*Math.cos(a),140+110*Math.sin(a)]});
+  let s=`<svg viewBox="0 0 360 270" role="img" aria-label="Graphe de 5 pages et de leurs liens"><defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#9fb4ff"/></marker></defs>`;
+  W.A.forEach((l,a)=>l.forEach(b=>{const [x1,y1]=P[a],[x2,y2]=P[b-1],dx=x2-x1,dy=y2-y1,d=Math.hypot(dx,dy),ux=dx/d,uy=dy/d,nx=-uy*6,ny=ux*6;
+    s+=`<line x1="${x1+ux*28+nx}" y1="${y1+uy*28+ny}" x2="${x2-ux*30+nx}" y2="${y2-uy*30+ny}" stroke="#9fb4ff" stroke-width="2.5" marker-end="url(#ar)"/>`}));
+  P.forEach(([x,y],i)=>{const hl=o.hl===i+1;s+=`<g${o.pick?` data-pick="${i+1}" data-label="Page ${i+1}"`:''}><circle cx="${x}" cy="${y}" r="30" fill="transparent"/><rect class="pk" x="${x-22}" y="${y-26}" width="44" height="52" rx="6" fill="${hl?'#e8c766':'#16305a'}" stroke="rgba(200,215,255,.6)" stroke-width="2.5"/>`+
+    `<text x="${x}" y="${y+8}" text-anchor="middle" font-size="21" font-weight="800" fill="${hl?'#071022':'#f0f4ff'}" style="pointer-events:none">${i+1}</text>${o.inc?`<text x="${x+(x<180?-38:38)}" y="${y+5}" text-anchor="middle" font-size="14" font-weight="700" fill="#e8c766">${W.inc[i]} ←</text>`:''}</g>`});
+  return s+'</svg>'}
+const WORDS=['musique','concert','guitare','piano','festival','danse','scène'];
+function index(){let I,q,r,g=0;do{const w=shuf(WORDS).slice(0,4);I=w.map(x=>[x,shuf(range(1,6)).slice(0,ri(2,4)).sort((a,b)=>a-b)]);q=shuf(I).slice(0,2);r=q[0][1].filter(p=>q[1][1].includes(p))}while((r.length<1||r.length>2||r.length>=uniq(q[0][1].concat(q[1][1])).length)&&g++<300);return{I,q,r}}
+const idxHTML=I=>`<div class="tblw"><table class="tbl"><thead><tr><th>Mot</th><th>Pages où il apparaît</th></tr></thead><tbody>${I.map(([w,p])=>`<tr><td>${w}</td><td>${p.join(', ')}</td></tr>`).join('')}</tbody></table></div>`;
+function L7(i){const k=i%4;
+  if(k===0){const W=mkWeb(),best=W.inc.indexOf(Math.max(...W.inc))+1;return{type:'pick',consigne:'Popularité et droits',stmt:'Une flèche a → b signifie que la page a contient un lien vers la page b. Touche la page la plus populaire, celle qui reçoit le plus de liens.',
+    scene:svgW(W,{pick:true}),answer:String(best),rightText:'la page '+best,reveal:el=>{el.innerHTML=svgW(W,{inc:true,hl:best})},explain:`Liens entrants${NB}: ${W.inc.map((n,j)=>'page '+(j+1)+' : '+n).join(' ; ')}.`,v:{k:'pop',A:W.A,ans:best}}}
+  if(k===1){const W=mkWeb(),p=ri(1,5);return{type:'saisie',consigne:'Popularité et droits',num:true,stmt:`Combien de liens la page ${p} reçoit-elle${NB}?`,answers:[String(W.inc[p-1])],scene:svgW(W,{}),reveal:el=>{el.innerHTML=svgW(W,{inc:true,hl:p})},
+    explain:`On compte les flèches qui arrivent sur la page ${p}${NB}: ${W.inc[p-1]}.`,v:{k:'inc',A:W.A,p,ans:W.inc[p-1]}}}
+  if(k===2){const X=index(),R=X.r.join(', '),U=uniq(X.q[0][1].concat(X.q[1][1])).sort((a,b)=>a-b).join(', ');
+    return Object.assign(CH(R,[U,X.q[0][1].join(', '),X.q[1][1].join(', ')]),{consigne:'Popularité et droits',stmt:`Avec cet index, quelles pages contiennent à la fois les mots «${NB}${X.q[0][0]}${NB}» et «${NB}${X.q[1][0]}${NB}»${NB}?`,scene:idxHTML(X.I),
+      explain:`On garde les pages présentes dans les deux lignes${NB}: ${R}.`,v:{k:'index',I:X.I,q:[X.q[0][0],X.q[1][0]],ans:R}})}
+  const t=pick([['Une photo trouvée sur le Web, sans licence indiquée…','est protégée par le droit d’auteur : on ne peut pas la réutiliser librement',['est libre de droits puisqu’elle est en ligne','peut être vendue par n’importe qui','appartient au moteur de recherche']],
+    ['Une image est publiée sous licence Creative Commons BY. Pour la réutiliser, il faut…','citer son auteur',['payer l’hébergeur','ne jamais la modifier ni la partager','demander l’accord du moteur de recherche']],
+    ['Acheter une application donne…','le droit de l’utiliser, pas celui de la revendre ou de la diffuser',['le droit de la copier pour tous ses amis','la propriété de son code source','le droit d’en vendre des copies']],
+    ['Le Web est né en 1989…','au CERN, grâce à Tim Berners-Lee',['dans un réseau social','avec le premier téléphone portable','en même temps que le premier ordinateur']],
+    ['Les premiers résultats d’un moteur de recherche…','ne sont pas forcément les meilleurs (annonces, référencement) : on vérifie et on croise les sources',['sont toujours les plus fiables','sont classés par ordre alphabétique','sont vérifiés par l’État']]]);
+  return Object.assign(CH(t[1],t[2]),{consigne:'Popularité et droits',stmt:t[0],scene:'',explain:'Droit d’auteur dès la création ; une licence fixe les conditions ; le droit d’usage limite ce qu’on peut faire d’un bien numérique ; esprit critique face aux résultats.',v:{k:'fixe',id:'dr_'+t[0].slice(0,16),ans:t[1]}})}
+/* ===================== ÉPREUVES ===================== */
+const mc=q=>{const c=q.choices;return[c[q.answer],c.filter((x,k)=>k!==q.answer)]};
+const GEN={
+1:(ty,d)=>{const U=mkURL({np:ri(1,2)});
+  if(ty==='qcm'){const w=pick(['dom','path','par']),t=w==='dom'?U.dom:w==='path'?U.path:U.P.map(p=>p.join('=')).join('&');return QC(1,`Dans l’adresse ${M(U.str)}, ${M(t)} est…`,PARTS[w],Object.values(PARTS).filter(x=>x!==PARTS[w]),`${esc(t)} est ${PARTS[w]}.`,{k:'part',url:U.str,w,ans:PARTS[w]})}
+  if(d===1)return TR(1,`Le nom de domaine de l’adresse ${M(U.str)} est {0}.`,[U.dom],`Il va de :// au premier /.`,{k:'dom',url:U.str,ans:U.dom},18);
+  return TR(1,`Le chemin de l’adresse ${M(U.str)} est {0}.`,[U.path],`Le chemin commence au premier / après le nom de domaine et s’arrête au ?.`,{k:'path',url:U.str,ans:U.path},18)},
+2:(ty,d)=>{if(ty==='qcm'){if(d===1){const U=mkURL({prot:'https',np:0}),V=mkURL({prot:'http',np:0});return QC(2,'Laquelle de ces pages est sécurisée (échanges chiffrés)'+NB+'?',M(U.str),[M(V.str),M(V.dom+V.path),M(U.dom)],'Une page sécurisée a une adresse qui commence par https.',{k:'https2',ans:U.str})}
+    const b=pick(BR),real=pick(['connexion-rapide','offre-speciale','verif-compte'])+'.example',fake=b+'.example',u=`https://${fake}.${real}/compte`;return QC(2,`La page ${M(u)} appartient en réalité au nom de domaine…`,M(real),[M(fake),M(fake+'.'+real),M('compte')],'Le nom de domaine se lit de droite à gauche : ses dernières parties désignent le vrai propriétaire.',{k:'vrai',url:u,ans:real})}
+  const U=mkURL({np:0});return TR(2,`L’adresse ${M(U.str)} commence par ${M(U.prot)}${NB}: la page {0} sécurisée (répondre «${NB}est${NB}» ou «${NB}n’est pas${NB}»).`,U.prot==='https'?['est']:['n’est pas',"n'est pas",'nest pas'],U.prot==='https'?'https : échanges chiffrés.':'http sans s : échanges non chiffrés.',{k:'https',url:U.str,ans:U.prot==='https'},9)},
+3:(ty,d)=>{const U=mkURL({np:ri(2,3)}),R=req(U).split('\n').slice(0,2).join(' ⏎ ');
+  if(ty==='qcm')return QC(3,`Début d’une requête HTTP${NB}: ${M(R)}. Le serveur visé est…`,M(U.dom),[M(U.path),M('HTTP/1.1'),M('GET')],'L’en-tête Host indique le serveur.',{k:'host',req:R,ans:U.dom});
+  const p=pick(U.P);return TR(3,`Début d’une requête HTTP${NB}: ${M(R)}. Le paramètre ${M(p[0])} a pour valeur {0}.`,[p[1]],`${esc(p.join('='))}.`,{k:'param',req:R,n:p[0],ans:p[1]},8)},
+4:(ty,d)=>{if(ty==='qcm'){const css=Math.random()<.5,l=css?pick(CL):pick(HL);return QC(4,`La ligne ${M(l)} relève…`,css?'du style de présentation (CSS)':'du contenu de la page (HTML)',[css?'du contenu de la page (HTML)':'du style de présentation (CSS)','de l’adresse de la page (URL)','de la requête HTTP'],css?'Règle CSS : sélecteur { propriété: valeur; }.':'Balise HTML : contenu et structure.',{k:'hc',line:l,ans:css?'CSS':'HTML'})}
+  return TR(4,`La règle ${M('h1 { color: navy; }')} est écrite dans le langage {0}.`,['CSS'],'Le CSS décrit la présentation.',{k:'fixe',id:'csslang',ans:'CSS'},6)},
+5:(ty,d)=>{const P=page();if(ty==='qcm'){const nc=pick(COL.filter(c=>c[0]!==P.ch));return QC(5,`Pour écrire tous les titres ${M('h1')} en ${nc[1]} sans toucher au HTML, on écrit dans la feuille de style…`,M(`h1 { color: ${nc[0]}; }`),[M(`h1 { background: ${nc[0]}; }`),M(`p { color: ${nc[0]}; }`),M(`<h1 color="${nc[0]}">`)],'On modifie la propriété color du sélecteur h1.',{k:'css',tg:'h1',c:nc[0]})}
+  if(d===1)return TR(5,`Dans la ligne ${M(htmlOf(P)[2])}, le navigateur affiche le texte {0}.`,[P.a],`Le texte entre les balises s’affiche ; href donne l’adresse.`,{k:'lien',href:P.href,a:P.a},12);
+  return TR(5,`Dans la ligne ${M(htmlOf(P)[2])}, le lien mène vers la page {0}.`,[P.href],`L’attribut href donne l’adresse visée.`,{k:'lien2',href:P.href,ans:P.href},12)},
+6:(ty,d)=>{if(ty==='qcm'){const c=pick(CS);return QC(6,`Dans le modèle client / serveur, qui se charge ${de(c[0])}${NB}?`,c[1]==='Client'?'le client (navigateur)':'le serveur',[c[1]==='Client'?'le serveur':'le client (navigateur)','le routeur','le DNS'],'Le client demande, affiche et exécute JavaScript ; le serveur renvoie ou fabrique la page.',{k:'cs',q:c[0],ans:c[1]})}
+  return TR(6,'Le petit fichier texte qu’un site enregistre dans le navigateur et qui lui est renvoyé à chaque requête s’appelle un {0}.',['cookie'],'Les cookies gardent une session, un panier… ou servent à suivre l’utilisateur.',{k:'fixe',id:'cookie',ans:'cookie'},8)},
+7:(ty,d)=>{if(ty==='qcm'){if(Math.random()<.5){const W=mkWeb(),best=W.inc.indexOf(Math.max(...W.inc))+1;
+      return QC(7,`Cinq pages et leurs liens (a → b : la page a contient un lien vers b)${NB}: ${W.A.map((l,a)=>l.map(b=>(a+1)+' → '+b).join(', ')).join(', ')}. La page qui reçoit le plus de liens est la page…`,String(best),range(1,5).filter(x=>x!==best).map(String),`Liens reçus${NB}: ${W.inc.map((n,j)=>(j+1)+' : '+n).join(' ; ')}.`,{k:'pop',A:W.A,ans:best})}
+    const q=pick([0,1,2]);const t=[['Une photo trouvée sur le Web, sans licence indiquée…','est protégée par le droit d’auteur',['est libre de droits','appartient au moteur de recherche','peut être revendue librement']],['Le Web est né en 1989…','au CERN, grâce à Tim Berners-Lee',['dans un réseau social','avec le premier smartphone','en même temps qu’internet']],['La licence Creative Commons BY impose…','de citer l’auteur',['de payer l’auteur','de ne jamais partager','de ne pas modifier l’œuvre']]][q];
+    return QC(7,t[0],t[1],t[2],'Droit d’auteur dès la création ; une licence fixe les conditions de réutilisation.',{k:'fixe',id:'qdr'+q,ans:t[1]})}
+  const X=index();return TR(7,`Index d’un moteur${NB}: ${X.I.map(([w,p])=>w+' → pages '+p.join(', ')).join(' ; ')}. Les pages qui contiennent «${NB}${X.q[0][0]}${NB}» et «${NB}${X.q[1][0]}${NB}» sont : {0} (séparer par des virgules).`,[X.r.join(', '),X.r.join(','),X.r.join(' et ')],`Pages communes aux deux lignes${NB}: ${X.r.join(', ')}.`,{k:'index',I:X.I,q:[X.q[0][0],X.q[1][0]],ans:X.r.join(', ')},10)}};
+const bronze=()=>assemble(GEN,[1,1,2,3,4,4,5,6,6,7],1);
+const argent=()=>assemble(GEN,[1,2,3,4,5,6,7,2,3,5],2);
+const or=()=>assemble(GEN,[1,2,2,3,3,5,5,6,7,7],3);
+/* ===================== PLATINE ===================== */
+const TPJ=['Toujours','Parfois','Jamais'];
+const tpj=(prompt,ans,explain,id)=>({type:'qcm',fixed:true,tag:'Toujours, parfois ou jamais',title:'Toujours, parfois ou jamais'+NB+'?',prompt,choices:TPJ,answer:TPJ.indexOf(ans),explain,v:{k:'fixe',id}});
+const PB={
+ordre1:()=>({type:'ordre',tag:'Étapes à remettre dans l’ordre',title:'Afficher une page',prompt:'Remets dans l’ordre ce qui se passe quand on clique sur un lien.',
+  steps:['Le navigateur (client) envoie une requête HTTP au serveur indiqué par l’URL.','Le serveur renvoie une page stockée, ou la fabrique à la demande.','Le navigateur reçoit le HTML, le CSS et les images.','Le navigateur affiche la page en interprétant le HTML et le CSS.'],explain:'L’interaction est à l’initiative du client ; le serveur répond ; le client affiche.',v:{k:'fixe',id:'ordre1'}}),
+ordre2:()=>({type:'ordre',tag:'Étapes à remettre dans l’ordre',title:'Un moteur de recherche',prompt:'Remets dans l’ordre le travail d’un moteur de recherche.',
+  steps:['Des robots parcourent le Web en suivant les liens et collectent les pages.','Les pages sont analysées et indexées sur les mots qu’elles contiennent.','Un utilisateur tape une requête de mots clés.','Le moteur classe les pages qui contiennent ces mots (popularité, pertinence).'],explain:'Collecte, indexation, requête, classement.',v:{k:'fixe',id:'ordre2'}}),
+ordre3:()=>({type:'ordre',tag:'Étapes à remettre dans l’ordre',title:'Repères historiques',prompt:'Remets ces étapes dans l’ordre chronologique.',
+  steps:['1965 : Ted Nelson invente le concept d’hypertexte.','1989 : naissance du Web au CERN.','1993 : premier navigateur grand public, Mosaic.','2010 : technologies pour les applications sur mobiles.'],explain:'Hypertexte, Web, navigateur grand public, mobiles.',v:{k:'fixe',id:'ordre3'}}),
+faute1:()=>{const U=mkURL({prot:'https',np:2});return{type:'faute',tag:'Trouver l’étape fausse',title:'Décomposer une URL',prompt:'Une seule ligne est fausse. Laquelle, et pourquoi'+NB+'?',
+  lines:[`Adresse${NB}: ${M(U.str)}`,`Protocole${NB}: ${M(U.prot)}, donc la page est sécurisée.`,`Nom de domaine${NB}: ${M(U.dom+U.path)}`,`Paramètres${NB}: ${U.P.map(p=>M(p.join('='))).join(' et ')}`],wrong:2,
+  reasons:[`Le nom de domaine s’arrête au premier / : c’est ${M(U.dom)} ; ${M(U.path)} est le chemin.`,'Une adresse en https n’est pas sécurisée.','Les paramètres sont avant le ?.'],explain:`Domaine ${M(U.dom)}, chemin ${M(U.path)}.`,v:{k:'faute_url',url:U.str}}},
+faute2:()=>{const P=page(),nc=pick(COL.filter(c=>c[0]!==P.ch));return{type:'faute',tag:'Trouver l’étape fausse',title:'Changer le style',prompt:'Une seule ligne est fausse. Laquelle, et pourquoi'+NB+'?',
+  lines:[`On veut écrire le titre en ${nc[1]}.`,'La couleur relève du style de présentation.',`Il faut donc modifier la balise ${M(`<h1>${P.h1}</h1>`)} dans le fichier HTML.`,`On écrit ${M(`h1 { color: ${nc[0]}; }`)}.`],wrong:2,
+  reasons:['C’est la feuille de style (CSS) qu’on modifie, pas le fichier HTML.','La couleur relève du contenu.','La règle doit porter sur p.'],explain:'Contenu en HTML, présentation en CSS : on change la règle h1 de la feuille de style.',v:{k:'fixe',id:'faute2'}}},
+faute3:()=>({type:'faute',tag:'Trouver l’étape fausse',title:'Un lien piégé',prompt:'Une seule ligne est fausse. Laquelle, et pourquoi'+NB+'?',
+  lines:[`Un message contient ${M('<a href="http://cadeau-gratuit.example/connexion">www.mabanque.example</a>')}.`,`Le texte affiché est ${M('www.mabanque.example')}.`,`Le lien mène donc à ${M('www.mabanque.example')}.`,'Il ne faut pas saisir son mot de passe sur la page ouverte.'],wrong:2,
+  reasons:[`C’est l’attribut href qui donne l’adresse : ${M('cadeau-gratuit.example')}.`,'Le texte affiché est faux.','On peut saisir son mot de passe sans risque.'],explain:'Le texte d’un lien peut cacher une adresse malveillante (hameçonnage).',v:{k:'fixe',id:'faute3'}}),
+demo1:()=>({type:'demo',tag:'Démonstration à compléter',title:'Pourquoi séparer HTML et CSS'+NB+'?',prompt:'Toutes les pages d’un site utilisent la même feuille de style. Le HTML décrit le {0} ; le CSS décrit la {1}. Pour changer la couleur de tous les titres du site, il suffit de modifier {2}.',
+  blanks:[{ok:'contenu',bad:['style','serveur']},{ok:'présentation',bad:['structure','requête']},{ok:'une seule règle de la feuille de style',bad:['chaque page HTML','l’adresse du site']}],explain:'Séparer contenu et style permet de changer l’apparence de tout un site en un seul endroit.',v:{k:'fixe',id:'demo1'}}),
+demo2:()=>{const W=mkWeb(),best=W.inc.indexOf(Math.max(...W.inc))+1,lk=W.A.map((l,a)=>l.map(b=>(a+1)+' → '+b).join(', ')).join(', ');
+  return{type:'demo',tag:'Démonstration à compléter',title:'La page la plus populaire',prompt:`Liens${NB}: ${lk}. La page la plus populaire (méthode 1) est celle qui reçoit le plus de liens : on compte, pour chaque page, les flèches qui {0}. La page ${best} en reçoit {1}, plus que toutes les autres : c’est donc la page {2}.`,
+  blanks:[{ok:'arrivent sur elle',bad:['partent d’elle','la traversent']},{ok:String(W.inc[best-1]),bad:[String(W.inc[best-1]+1),String(W.A[best-1].length===W.inc[best-1]?W.inc[best-1]+2:W.A[best-1].length)]},{ok:'la plus populaire',bad:['la moins populaire','la plus longue']}],
+  explain:`Liens entrants${NB}: ${W.inc.map((n,j)=>(j+1)+' : '+n).join(' ; ')}.`,v:{k:'demo_pop',A:W.A,best}}},
+tpj1:()=>tpj('Une page dont l’adresse commence par https appartient à un site honnête.','Parfois','Le cadenas garantit le chiffrement des échanges, pas l’honnêteté : un faux site peut aussi utiliser HTTPS.','tpj1'),
+tpj2:()=>tpj('Avec la méthode GET, les paramètres de la requête sont visibles dans l’URL.','Toujours','GET : les paramètres sont écrits après le ? de l’URL.','tpj2'),
+tpj3:()=>tpj('Le code PHP qui a fabriqué une page est visible avec « Inspecter ».','Jamais','Il s’exécute sur le serveur : le client ne reçoit que le résultat (HTML, CSS, JavaScript).','tpj3'),
+tpj4:()=>tpj('Une œuvre publiée sur le Web peut être réutilisée librement.','Parfois','Seulement si son auteur l’a permis par une licence, et dans les conditions de cette licence : le droit d’auteur protège toute œuvre dès sa création.','tpj4'),
+vf1:()=>({type:'qcm',tag:'Vrai ou faux',title:'Vrai ou faux'+NB+'?',prompt:'«'+NB+'En navigation privée, les sites visités ne peuvent pas savoir qui je suis.'+NB+'»',choices:['Faux : elle n’enregistre rien sur l’appareil, mais ne rend pas anonyme vis-à-vis des sites.','Vrai : la navigation privée chiffre tout.','Vrai : elle cache l’adresse IP.'],answer:0,explain:'Historique et cookies ne sont pas gardés sur l’appareil, c’est tout.',v:{k:'fixe',id:'vf1'}}),
+vf2:()=>({type:'qcm',tag:'Vrai ou faux',title:'Vrai ou faux'+NB+'?',prompt:'«'+NB+'Le texte d’un lien indique toujours la page vers laquelle il mène.'+NB+'»',choices:['Faux : seule l’adresse de l’attribut href compte ; le texte peut tromper.','Vrai : le navigateur l’interdit autrement.','Vrai : le texte et l’adresse sont toujours identiques.'],answer:0,explain:'On examine l’adresse avant de cliquer.',v:{k:'fixe',id:'vf2'}})};
+const PAT=[['ordre1','ordre2','ordre3'],['faute1'],['faute2','faute3'],['demo1'],['demo2'],['tpj1','tpj2'],['tpj3','tpj4'],['vf1','vf2'],['faute2','faute3'],['ordre1','ordre2','ordre3']];
+function platine(){const used=new Set(),out=[];for(const g of PAT){const c=g.filter(x=>!used.has(x));const id=pick(c.length?c:g);used.add(id);out.push(Object.assign(PB[id](),{pid:id}))}return shuf(out)}
+/* ===================== DÉCOUVRIR ===================== */
+function explore(el){el.innerHTML=`<div class="xbox"><h3>Décortiquer une adresse</h3><p class="hint">Écris ou modifie une URL : elle est découpée en direct.</p>
+<input class="txt" id="wx-u" style="width:100%" spellcheck="false" aria-label="URL à décomposer" value="https://www.bibliotheque.example/livres/recherche?mot=lune&amp;page=2"><div id="wx-o" aria-live="polite" style="margin-top:10px"></div></div>
+<div class="xgrid" style="margin-top:16px"><div class="xbox"><h3>Retoucher une page</h3><p class="hint">Change le style : seule la feuille CSS est modifiée, le HTML ne bouge pas.</p><div id="wx-p"></div>
+<div class="field"><span>Titre</span><select class="txt" id="wx-h" style="width:auto" aria-label="Couleur du titre">${COL.map(c=>`<option value="${c[0]}">${c[1]}</option>`).join('')}</select></div>
+<div class="field"><span>Lien</span><select class="txt" id="wx-a" style="width:auto" aria-label="Couleur du lien">${COL.map(c=>`<option value="${c[0]}">${c[1]}</option>`).join('')}</select></div></div>
+<div class="xbox"><h3>À retenir</h3><ul class="ideas"><li><b>HTML</b> : le contenu (balises <span class="mono">&lt;h1&gt;</span>, <span class="mono">&lt;p&gt;</span>, <span class="mono">&lt;a href&gt;</span>…). <b>CSS</b> : le style (<span class="mono">sélecteur { propriété: valeur; }</span>).</li>
+<li>Le <b>client</b> (navigateur) envoie la requête HTTP et affiche ; le <b>serveur</b> renvoie une page stockée ou fabriquée.</li><li><b>https</b> : échanges chiffrés, mais un faux site peut aussi avoir un cadenas. Le vrai nom de domaine se lit de droite à gauche.</li>
+<li>Avec <b>GET</b>, les paramètres sont visibles dans l’URL ; avec <b>POST</b>, ils sont dans le corps de la requête.</li></ul></div></div>`;
+  const $=id=>document.getElementById(id);
+  function u(){const s=$('wx-u').value.trim(),m=/^([a-zA-Z]+):\/\/([^\/?#]+)([^?#]*)(?:\?([^#]*))?/.exec(s);
+    if(!m){$('wx-o').innerHTML='<p class="hint">Une URL commence par un protocole, puis ://, puis un nom de domaine.</p>';return}
+    const P=m[4]?m[4].split('&').filter(Boolean).map(x=>x.split('=')):[];
+    $('wx-o').innerHTML=`<div class="tblw"><table class="tbl"><tbody>`+[['Protocole',m[1],m[1].toLowerCase()==='https'?'🔒 page sécurisée (échanges chiffrés)':'page non sécurisée'],['Nom de domaine',m[2],'propriétaire : <span class="mono">'+esc(m[2].split('.').slice(-2).join('.'))+'</span> (lu de droite à gauche)'],
+      ['Chemin',m[3]||'/','ressource sur le serveur'],['Paramètres',P.length?P.map(p=>p.join('=')).join(' & '):'aucun',P.length?P.length+' paramètre'+(P.length>1?'s':''):'']].map(r=>`<tr><th>${r[0]}</th><td><span class="mono">${esc(r[1])}</span>${r[2]?'<br><small style="color:var(--mut)">'+r[2]+'</small>':''}</td></tr>`).join('')+'</tbody></table></div>'+
+      `<div class="code">${esc(`GET ${m[3]||'/'}${m[4]?'?'+m[4]:''} HTTP/1.1\nHost: ${m[2]}`)}</div>`}
+  $('wx-u').addEventListener('input',u);u();
+  const P={h1:'Club vidéo',p:'Tournage le mercredi.',href:'planning.html',a:'Le planning',ch:'navy',cp:'black',ca:'crimson'};$('wx-h').value='navy';$('wx-a').value='crimson';
+  function p(){P.ch=$('wx-h').value;P.ca=$('wx-a').value;$('wx-p').innerHTML=mb(P,{code:true})}$('wx-h').addEventListener('change',p);$('wx-a').addEventListener('change',p);p()}
+window.SNT_GAME={slug:'inspecteur-web',title:'L’Inspecteur du Web',nq:8,music:'aventure',explore,
+  levels:[{name:'Décortiquer l’URL',sub:'Protocole, nom de domaine, chemin, paramètres.',gen:L1},{name:'Cadenas et pièges',sub:'Pages sécurisées, adresses piégées, fichiers douteux.',gen:L2},
+    {name:'La requête HTTP',sub:'Méthode, serveur visé, paramètres passés.',gen:L3},{name:'Contenu ou style',sub:'Ce qui relève du HTML, ce qui relève du CSS.',gen:L4},
+    {name:'Retouche la page',sub:'Modifier une page HTML simple et son style.',gen:L5},{name:'Client ou serveur',sub:'Qui fait quoi ? Cookies et confidentialité.',gen:L6},
+    {name:'Popularité et droits',sub:'Liens entrants, index, droit d’auteur, repères.',gen:L7}],
+  finals:{bronze,argent,or},platine,_gen:GEN,_pb:PB};
+})();
+
+</script>
+<script>window.SIGMA_MUSIC_STYLE='aventure'</script>
+<script src="/sigma-arcade/sigma-music.js"></script>
+<script src="/sigma-arcade/sigma-kit.js"></script>
+<script>
+/* ===== Moteur commun SNT : onglets, niveaux, déroulé d'une série, épreuves (après sigma-kit.js) ===== */
+(function(){'use strict';
+const G=window.SNT_GAME,S=window.SNT;if(!G||!S)return;
+const $=id=>document.getElementById(id);
+const NQ=G.nq||8;
+/* ---------- son : interrupteur « Bruitages » (clé partagée sigma-fanfare) ---------- */
+function soundOn(){try{return localStorage.getItem('sigma-fanfare')!=='0'}catch(e){return true}}
+function paintSnd(){const b=$('snd');if(!b)return;const on=soundOn();b.setAttribute('aria-pressed',on?'true':'false');b.textContent='♪ Bruitages'+S.NB+': '+(on?'oui':'non')}
+$('snd').addEventListener('click',()=>{try{localStorage.setItem('sigma-fanfare',soundOn()?'0':'1')}catch(e){}paintSnd()});
+paintSnd();
+function okSound(){if(window.SigmaKit&&soundOn())SigmaKit.fanfare('ok')}
+/* ---------- onglets ---------- */
+const tabs=[...document.querySelectorAll('.tabs [data-tab]')];
+function showTab(id){tabs.forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===id?'true':'false'));
+  document.querySelectorAll('.tab').forEach(t=>t.hidden=t.id!=='t-'+id);if(id==='niveaux'&&!run)renderLevels()}
+tabs.forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.tab)));
+/* ---------- découverte ---------- */
+try{G.explore($('explore'))}catch(e){console.error(e)}
+/* ---------- choix du niveau ---------- */
+const STAR='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3 6.1 20.6l1.3-6.6L2.5 9.4l6.6-.8z" fill="#e8c766" stroke="#a8862c" stroke-width="1.5"/></svg>';
+const STAR0='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3 6.1 20.6l1.3-6.6L2.5 9.4l6.6-.8z" fill="none" stroke="rgba(200,215,255,.4)" stroke-width="1.5"/></svg>';
+function rec(){try{const p=window.SigmaKit?SigmaKit.passport():null;return p&&p.games&&p.games[G.slug]||{levels:{}}}catch(e){return{levels:{}}}}
+function renderLevels(){const r=rec();
+  $('lvls').innerHTML=G.levels.map((L,i)=>{const n=i+1,st=(r.levels||{})[n]||0,pc=r.pct&&typeof r.pct[n]==='number'?Math.round(r.pct[n]*100):null;
+    return `<button type="button" class="lvc${st?' done':''}" data-l="${n}"><span class="n">Niveau ${n}</span><b>${L.name}</b><small>${L.sub}</small>`+
+      `<span class="st">${[1,2,3].map(k=>k<=st?STAR:STAR0).join('')}${pc!==null?' meilleur score '+pc+S.NB+'%':' pas encore joué'}</span></button>`}).join('')}
+$('lvls').addEventListener('click',e=>{const b=e.target.closest('[data-l]');if(b)start(+b.dataset.l)});
+/* ---------- une série de questions ---------- */
+let run=null;
+function start(n){const L=G.levels[n-1],Q=[],seen=new Set();
+  for(let i=0;i<NQ;i++){let q,g=0;do{q=L.gen(i)}while((!q||seen.has(q.stmt+'|'+(q.scene||'')))&&g++<60);seen.add(q.stmt+'|'+(q.scene||''));Q.push(q)}
+  run={n,Q,i:0,score:0,res:[]};$('v-lvl').hidden=true;$('v-run').hidden=false;$('run-t').textContent='Niveau '+n+' · '+L.name;show();
+  window.scrollTo({top:$('t-niveaux').getBoundingClientRect().top+scrollY-12,behavior:'auto'})}
+function stopRun(){run=null;$('v-run').hidden=true;$('v-lvl').hidden=false;renderLevels()}
+$('quit').addEventListener('click',stopRun);
+function dots(){$('dots').innerHTML=run.Q.map((_,k)=>`<span class="dot ${k<run.res.length?(run.res[k]?'g':'r'):k===run.i?'c':''}"></span>`).join('');
+  $('run-n').textContent='Question '+(run.i+1)+' sur '+run.Q.length}
+let busy=false;
+function show(){const q=run.Q[run.i];busy=false;dots();
+  $('consigne').textContent=q.consigne||'';$('stmt').innerHTML=q.stmt||'';
+  const sc=$('scene');sc.innerHTML=q.scene||'';$('qgrid').classList.toggle('solo',!q.scene);
+  $('fb').hidden=true;$('fb').className='fb';$('next').hidden=true;
+  const A=$('ans');A.innerHTML='';
+  if(q.type==='choix'){A.innerHTML='<div class="chs">'+q.choices.map((c,k)=>`<button type="button" class="ch" data-i="${k}">${c}</button>`).join('')+'</div>';
+    A.querySelectorAll('.ch').forEach(b=>b.addEventListener('click',()=>answer(+b.dataset.i===q.answer,b)))}
+  else if(q.type==='saisie'){A.innerHTML=`<form class="inrow" id="fsai"><input class="inp${q.wide?' wide':''}" id="inp" autocomplete="off" spellcheck="false" aria-label="Ta réponse"${q.num?' inputmode="decimal"':''}>${q.unit?'<span class="unit">'+q.unit+'</span>':''}<button class="btn or" type="submit">Valider</button></form>`;
+    $('fsai').addEventListener('submit',e=>{e.preventDefault();const v=$('inp').value;if(!v.trim())return;answer(check(q,v),$('inp'))});setTimeout(()=>{try{$('inp').focus({preventScroll:true})}catch(e){}},30)}
+  else if(q.type==='pick'||q.type==='multi'){
+    A.innerHTML='<p class="pickhint">'+(q.type==='pick'?(q.pickHint||'Touche la bonne réponse sur le schéma.'):(q.pickHint||'Touche toutes les bonnes réponses, puis valide.'))+'</p>'+(q.type==='multi'?'<div class="row"><button class="btn or" id="mval" type="button">Valider</button></div>':'');
+    const sel=new Set();
+    document.querySelectorAll('#scene [data-pick],#stmt [data-pick]').forEach(el=>{el.setAttribute('tabindex','0');el.setAttribute('role','button');
+      if(el.dataset.label)el.setAttribute('aria-label',el.dataset.label);
+      const act=()=>{if(busy)return;const k=el.dataset.pick;if(q.type==='pick'){answer(String(k)===String(q.answer),el)}else{if(sel.has(k)){sel.delete(k);el.classList.remove('sel')}else{sel.add(k);el.classList.add('sel')}el.setAttribute('aria-pressed',sel.has(k)?'true':'false')}};
+      el.addEventListener('click',act);el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();act()}})});
+    if(q.type==='multi')$('mval').addEventListener('click',()=>{const want=new Set(q.answer.map(String));answer(sel.size===want.size&&[...sel].every(k=>want.has(k)),null,sel)})}
+}
+function normT(s){return String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[\s  ]+/g,'').replace(/[−–—]/g,'-').replace(/[«»"']/g,'')}
+function numOf(s){s=String(s).trim().replace(/[\s  ]/g,'').replace(/[−–]/g,'-').replace(',','.');return /^-?\d+(\.\d+)?$/.test(s)?parseFloat(s):NaN}
+function check(q,v){if(q.num){const x=numOf(v);return q.answers.some(a=>Math.abs(numOf(a)-x)<1e-9)}return q.answers.some(a=>normT(a)===normT(v))}
+function rightText(q){return q.type==='choix'?q.choices[q.answer]:q.type==='saisie'?(q.shown||q.answers[0])+(q.unit?' '+q.unit:''):q.rightText||''}
+function answer(ok,el,sel){if(busy)return;busy=true;const q=run.Q[run.i];
+  run.res.push(ok);if(ok)run.score++;
+  if(q.type==='choix'){$('ans').querySelectorAll('.ch').forEach(b=>{b.disabled=true;if(+b.dataset.i===q.answer)b.classList.add('ok');else if(b===el)b.classList.add('ko')})}
+  if(q.type==='saisie'){$('inp').classList.add(ok?'ok':'ko');$('inp').readOnly=true;$('ans').querySelector('button').disabled=true}
+  if(q.type==='pick'||q.type==='multi'){document.querySelectorAll('#scene [data-pick],#stmt [data-pick]').forEach(e=>{e.removeAttribute('tabindex');e.style.cursor='default'});const mv=$('mval');if(mv)mv.disabled=true}
+  if(q.reveal)try{q.reveal($('scene'),ok)}catch(e){console.error(e)}
+  if(ok)okSound();
+  const fb=$('fb');fb.hidden=false;fb.className='fb '+(ok?'ok':'ko');
+  fb.innerHTML=(ok?'<b>Bonne réponse'+S.NB+'!</b>':'<b>Pas tout à fait.</b>'+(q.type==='choix'?'':'<span>La bonne réponse'+S.NB+': <strong>'+rightText(q)+'</strong></span><br>'))+
+    '<span class="ex">'+(q.explain||'')+'</span><span class="ph">'+S.pick(ok?S.OKP:S.KOP)+'</span>';
+  dots();const nx=$('next');nx.hidden=false;nx.textContent=run.i+1<run.Q.length?'Question suivante →':'Voir mon résultat';
+  setTimeout(()=>{try{nx.focus({preventScroll:true})}catch(e){}},40)}
+$('next').addEventListener('click',()=>{if(!run)return;if(run.i+1<run.Q.length){run.i++;show();return}
+  const n=run.n,sc=run.score,tot=run.Q.length;
+  if(window.SigmaKit)SigmaKit.levelComplete({level:n,score:sc,total:tot}).then(v=>{if(v==='next'&&n<G.levels.length)start(n+1);else if(v==='replay')start(n);else stopRun()});else stopRun()});
+/* ---------- crochet de test : lecture seule de la question en cours ---------- */
+window.__snt={get q(){return run?run.Q[run.i]:null},get run(){return run},start,G};
+/* ---------- kit : niveaux, épreuves Bronze, Argent, Or, Platine ---------- */
+if(window.SigmaKit){SigmaKit.init({game:G.slug,title:G.title,levels:G.levels.length,levelNames:G.levels.map(l=>l.name),music:G.music||'aventure',encourage:false,finals:G.finals});
+  if(G.platine)SigmaKit.addFinal('platine',G.platine,{n:10})}
+/* ---------- typographie française (hors code) ---------- */
+(function(){const RX=/(^|[^\s  (])[ \t]([!?:;»])/g,LQ=/«[ \t]/g,SKIP={SCRIPT:1,STYLE:1,TEXTAREA:1,CODE:1,PRE:1};
+  function skip(n){for(let p=n.parentNode;p&&p.nodeType===1;p=p.parentNode){if(SKIP[p.nodeName]||(p.classList&&(p.classList.contains('code')||p.classList.contains('mono'))))return true}return false}
+  function fix(root){if(!root||root.nodeType!==1)return;const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let n;
+    while((n=w.nextNode())){if(skip(n))continue;const v=n.nodeValue,t=v.replace(RX,'$1 $2').replace(LQ,'« ');if(t!==v)n.nodeValue=t}}
+  fix(document.body);new MutationObserver(ms=>{for(const m of ms){if(m.type==='characterData')fix(m.target.parentNode);else m.addedNodes.forEach(a=>fix(a.nodeType===3?a.parentNode:a))}})
+    .observe(document.body,{childList:true,subtree:true,characterData:true})})();
+renderLevels();
+if(/[?&]niveaux\b/.test(location.search))showTab('niveaux');
+})();
+
+</script>
+</body>
+</html>

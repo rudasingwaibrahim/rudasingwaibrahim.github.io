@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<script src="/sigma-arcade/sigma-progression.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>La Playlist · Sigma Arcade</title>
+<meta name="description" content="SNT, les données structurées : objets, descripteurs et valeurs, filtrer, trier, calculer, croiser deux tables, fichier CSV, format de date AAAA-MM-JJ, données personnelles et métadonnées.">
+<link rel="icon" href="/assets/images/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/assets/images/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="stylesheet" href="/assets/css/fonts.css">
+<link rel="stylesheet" href="/sigma-arcade/sigma-theme.css">
+<style>
+/* ===== Moteur commun des jeux SNT de Sigma Arcade (inliné dans chaque jeu) ===== */
+:root{
+--ink:var(--sg-text);--mut:var(--sg-muted);--line:var(--sg-border-strong);--soft:var(--sg-border);
+--ac:var(--sg-accent);--acsoft:var(--sg-accent-soft);--on:var(--sg-on-accent);--ok:var(--sg-ok);--ko:var(--sg-coral);
+--gold:var(--sg-gold);--gold2:var(--sg-gold-bright);--solid:var(--sg-panel-solid);--raise:var(--sg-raise)}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{overflow-x:clip}
+body{margin:0;color:var(--ink);font:17px/1.55 var(--sg-font)}
+header{max-width:1240px;margin:auto;padding:18px max(3vw,16px) 4px}
+.kicker{margin:0;font-size:13px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--gold2)}
+h1{font-size:clamp(30px,4vw,46px);font-weight:800;letter-spacing:-.01em;line-height:1.08;margin:2px 0 6px;text-wrap:balance}
+header p.intro{margin:0;color:var(--mut);max-width:74ch}
+.back{display:inline-flex;align-items:center;min-height:44px;margin:0 0 2px;font-weight:600;text-decoration:none;border-bottom:2px solid var(--ac);color:var(--ink)}
+button{font-family:var(--sg-font)}
+button:focus-visible,input:focus-visible,[data-pick]:focus-visible,select:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
+main{max-width:1240px;margin:auto;padding:8px max(3vw,16px) 48px}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 12px}
+.tabs button{min-height:44px;padding:0 18px;border-radius:999px;border:1.5px solid var(--line);background:transparent;color:var(--ink);font:600 15px var(--sg-font);cursor:pointer;transition:background .15s,border-color .15s}
+.tabs button:hover{background:var(--sg-hover);border-color:var(--ac)}
+.tabs button[aria-selected=true]{background:var(--ac);color:var(--on);border-color:var(--ac);box-shadow:0 6px 20px -10px var(--sg-glow)}
+.tabs .snd{margin-left:auto;border-style:dashed}.tabs .snd[aria-pressed=true]{border-color:var(--ac);background:var(--acsoft);color:var(--ink);box-shadow:none}
+.tab{background:var(--sg-panel);border:1px solid var(--soft);box-shadow:var(--sg-shadow-card);border-radius:16px;padding:20px clamp(14px,2.4vw,28px)}
+.tab h2{font-size:24px;line-height:1.2;margin:0 0 4px}
+.hint{color:var(--mut);margin:0 0 14px}
+.btn{min-height:48px;padding:0 20px;border-radius:12px;border:1.5px solid var(--line);background:var(--raise);color:var(--ink);font:600 16px var(--sg-font);cursor:pointer;transition:background .15s,border-color .15s,transform .1s}
+.btn:hover:not(:disabled){border-color:var(--ac);background:#18305a}.btn:active:not(:disabled){transform:translateY(1px)}
+.btn.or{background:var(--ac);border-color:var(--ac);color:var(--on);box-shadow:0 6px 20px -10px var(--sg-glow)}
+.btn.or:hover:not(:disabled){background:#829eff}
+.btn.gh{background:transparent}
+.btn.sm{min-height:44px;padding:0 14px;font-size:15px}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px}
+/* ----- découverte ----- */
+.xgrid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(300px,1fr);gap:clamp(16px,2.4vw,30px);align-items:start}
+.xbox{border:1px solid var(--soft);border-radius:14px;background:rgba(255,255,255,.025);padding:14px 16px}
+.xbox h3{margin:0 0 6px;font-size:18px}
+.ideas{margin:10px 0 0;padding-left:1.2em}.ideas li{margin:6px 0}
+.field{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:10px 0}
+.field>span{min-width:7em;color:var(--mut);font-weight:600}
+.txt{min-height:48px;padding:0 12px;border-radius:12px;border:1.5px solid var(--line);border-bottom:3px solid var(--ac);background:var(--solid);color:var(--ink);font:600 18px var(--sg-font);width:min(100%,22em)}
+input[type=range]{width:min(100%,260px);accent-color:var(--ac);min-height:44px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.chip{min-height:44px;padding:0 14px;border-radius:999px;border:1.5px solid var(--line);background:transparent;color:var(--ink);font:600 15px var(--sg-font);cursor:pointer}
+.chip:hover{border-color:var(--ac)}.chip[aria-pressed=true]{background:var(--acsoft);border-color:var(--ac)}
+/* ----- niveaux ----- */
+.lvls{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:12px}
+.lvc{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;min-height:118px;padding:14px 16px;border-radius:16px;border:1.5px solid var(--line);background:rgba(255,255,255,.03);color:var(--ink);cursor:pointer;font:inherit;transition:border-color .15s,transform .15s,background .15s}
+.lvc:hover{border-color:var(--ac);background:var(--sg-hover);transform:translateY(-2px)}
+.lvc .n{font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#aebfff}
+.lvc b{font-size:19px;line-height:1.2}
+.lvc small{color:var(--mut);font-size:14.5px;line-height:1.4}
+.lvc .st{margin-top:auto;display:flex;align-items:center;gap:8px;font-size:14px;color:var(--mut);font-variant-numeric:tabular-nums}
+.lvc .st svg{width:18px;height:18px}
+.lvc.done{border-color:rgba(200,168,75,.5)}
+.runtop{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:0 0 10px}
+.runtop .ttl{font-weight:700;font-size:19px}
+.runtop .cnt{color:var(--mut);font-variant-numeric:tabular-nums;margin-left:auto}
+.dots{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 12px}
+.dot{width:14px;height:14px;border-radius:50%;background:var(--line)}
+.dot.c{background:var(--ac);box-shadow:0 0 0 3px rgba(108,142,255,.22)}.dot.g{background:var(--ok)}.dot.r{background:var(--ko)}
+.qgrid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(300px,1fr);gap:clamp(14px,2.2vw,28px);align-items:start}
+.qgrid.solo{grid-template-columns:minmax(0,1fr)}
+.qgrid.solo .scene{display:none}
+.scene{border-radius:16px;border:1px solid var(--soft);background:linear-gradient(160deg,#0b1a33,#060e1d 75%);padding:12px;box-shadow:var(--sg-shadow-card);overflow:hidden}
+.scene svg{display:block;width:100%;height:auto}
+.scene svg text{font-family:var(--sg-font)}
+.consigne{margin:0 0 6px;font-size:14px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#aebfff}
+.stmt{font-size:clamp(18px,2.2vw,21px);font-weight:600;line-height:1.45;margin:0 0 14px}
+.stmt .m,.fb .m,.ex .m{white-space:nowrap}
+.code{font-family:var(--sg-mono);font-size:15px;font-weight:500;line-height:1.55;background:#050b17;border:1px solid var(--soft);border-radius:10px;padding:10px 12px;margin:8px 0;white-space:pre-wrap;overflow-wrap:anywhere;color:#dfe7ff}
+code,.mono{font-family:var(--sg-mono);font-size:.92em;overflow-wrap:anywhere}
+.chs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:10px}
+.ch{min-height:54px;padding:10px 14px;border-radius:14px;border:1.5px solid var(--line);background:var(--solid);color:var(--ink);font:600 17px/1.35 var(--sg-font);text-align:left;cursor:pointer;overflow-wrap:anywhere}
+.ch:hover:not(:disabled){border-color:var(--ac);background:rgba(108,142,255,.1)}
+.ch.ok{border-color:var(--ok);background:rgba(95,210,124,.14)}.ch.ko{border-color:var(--ko);background:rgba(255,107,107,.12)}
+.ch:disabled{cursor:default}
+.ch .sw{display:inline-block;width:1.3em;height:1.3em;border-radius:6px;vertical-align:-4px;margin-right:8px;border:1px solid rgba(255,255,255,.35)}
+.inrow{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.inp{width:9em;min-height:52px;padding:0 10px;font:700 21px var(--sg-font);text-align:center;border:1.5px solid var(--line);border-bottom:3px solid var(--ac);border-radius:12px;background:var(--solid);color:var(--ink)}
+.inp.wide{width:min(100%,14em)}
+.inp.ok{border-color:var(--ok);color:var(--ok)}.inp.ko{border-color:var(--ko);color:var(--ko)}
+.unit{font-weight:600;color:var(--mut)}
+.pickhint{color:var(--mut);font-size:15px;margin:0 0 10px}
+[data-pick]{cursor:pointer}
+.scene [data-pick]:hover>.pk,.stmt [data-pick]:hover{filter:brightness(1.25)}
+.sel>.pk{stroke:var(--gold2)!important;stroke-width:4!important}
+.fb{margin-top:14px;padding:12px 14px;border-radius:12px;line-height:1.5}
+.fb.ok{background:rgba(95,210,124,.14)}.fb.ko{background:rgba(200,168,75,.13)}
+.fb>b:first-child{display:block;font-size:18px;margin-bottom:2px}
+.fb .ph{display:block;color:var(--mut);font-size:15px;margin-top:4px}
+/* tables de données */
+.tbl{border-collapse:collapse;width:100%;font-size:15px;font-variant-numeric:tabular-nums}
+.tbl th,.tbl td{border:1px solid var(--soft);padding:6px 8px;text-align:left}
+.tbl th{color:#aebfff;font-weight:700;background:rgba(108,142,255,.08)}
+.tblw{overflow-x:auto;max-width:100%}
+.tbl tr[data-pick]:hover td{background:rgba(108,142,255,.12)}
+.tbl tr.sel td{background:rgba(232,199,102,.16)}
+.tbl tr.okrow td{background:rgba(95,210,124,.16)}
+.tbl tr.korow td{background:rgba(255,107,107,.12)}
+.tbl td.hl,.tbl th.hl{outline:2px solid var(--gold2);outline-offset:-2px}
+@media(max-width:860px){.xgrid,.qgrid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:560px){
+  body{font-size:16px}
+  .tabs .snd{margin-left:0}
+  .stmt{font-size:18px}
+  .tab{padding:16px 12px}
+  .scene{padding:8px}
+  .tbl{font-size:13.5px}.tbl th,.tbl td{padding:5px 5px}
+  .code{font-size:13.5px}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+</style>
+</head>
+<body>
+<!-- Jeu SNT de Sigma Arcade, construit par /home/claude/conf/out/arcade-snt/src/build.py à partir de src/la-playlist/game.js : ne pas éditer ce fichier, modifier la source puis reconstruire. -->
+<header>
+<a class="back" href="/sigma-arcade/#snt">← Sigma Arcade</a>
+<p class="kicker">SNT · Thème 1 · Les données structurées</p>
+<h1>La Playlist</h1>
+<p class="intro">Une playlist, c’est une table de données&nbsp;: un titre par ligne, un descripteur par colonne. Filtre les morceaux, trie-les, calcule la durée d’une soirée et croise deux tables pour faire parler tes données.</p>
+</header>
+<main>
+<div class="tabs" role="tablist">
+<button type="button" role="tab" data-tab="decouvrir" aria-selected="true">Découvrir</button>
+<button type="button" role="tab" data-tab="niveaux" aria-selected="false">Niveaux</button>
+<button type="button" class="snd" id="snd" aria-pressed="true">♪ Bruitages : oui</button>
+</div>
+<section class="tab" id="t-decouvrir">
+<h2>Le studio de données</h2>
+<p class="hint">Trie, filtre et calcule sur une playlist fictive, puis regarde-la au format CSV. Puis passe aux niveaux.</p>
+<div id="explore"></div>
+</section>
+<section class="tab" id="t-niveaux" hidden>
+<div id="v-lvl">
+<h2>Les niveaux</h2>
+<p class="hint">Chaque niveau est une série de 8 questions corrigées. Quand tous les niveaux sont réussis à 70&nbsp;% au moins, l’épreuve Bronze s’ouvre (bouton «&nbsp;Épreuves&nbsp;»).</p>
+<div class="lvls" id="lvls"></div>
+</div>
+<div id="v-run" hidden>
+<div class="runtop"><button type="button" class="btn gh sm" id="quit">← Niveaux</button><span class="ttl" id="run-t"></span><span class="cnt" id="run-n"></span></div>
+<div class="dots" id="dots"></div>
+<div class="qgrid" id="qgrid">
+<div class="scene" id="scene" aria-live="polite"></div>
+<div class="qpanel">
+<p class="consigne" id="consigne"></p>
+<div class="stmt" id="stmt"></div>
+<div id="ans"></div>
+<div class="fb" id="fb" role="status" hidden></div>
+<div class="row"><button type="button" class="btn or" id="next" hidden>Question suivante →</button></div>
+</div>
+</div>
+</div>
+</section>
+</main>
+<script>
+/* ===== Moteur commun des jeux SNT de Sigma Arcade (inliné dans chaque jeu) =====
+   window.SNT : outils (hasard, mise en forme française, fabriques de questions d'épreuve).
+   Le jeu définit window.SNT_GAME = { slug, title, levels:[{name, sub, gen}], nq, explore(el), finals, platine }.
+   Une question de niveau :
+     { type:'choix', consigne, stmt, scene, choices:[html], answer:index, explain, v }
+     { type:'saisie', consigne, stmt, scene, answers:[texte accepté…], num:true|false, unit, size, explain, v }
+     { type:'pick', consigne, stmt, scene (éléments [data-pick=clé]), answer:clé, explain, v }
+     { type:'multi', … answer:[clés], explain, v }   (sélection multiple puis « Valider »)
+   Les sons ne sont joués que pour une bonne réponse (aucun son négatif). */
+(function(){'use strict';
+const NB=' ',NN=' ';
+const ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const range=(a,b)=>{const o=[];for(let i=a;i<=b;i++)o.push(i);return o};
+const uniq=a=>[...new Set(a)];
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+/* nombre à la française : espace fine insécable entre les milliers, virgule décimale */
+function fr(x,dec){if(typeof x!=='number')return String(x);let s=dec===undefined?String(Math.round(x*1e9)/1e9):x.toFixed(dec);
+  let neg=s[0]==='-';if(neg)s=s.slice(1);let [i,d]=s.split('.');i=i.replace(/\B(?=(\d{3})+(?!\d))/g,NN);return(neg?'−':'')+i+(d?','+d:'')}
+/* écritures acceptées pour un nombre : 1234,5 / 1234.5 / 1 234,5 */
+function nforms(x){const s=String(Math.round(x*1e9)/1e9);return uniq([s,s.replace('.',','),fr(x),fr(x).replace(/ /g,' ')])}
+/* QCM d'épreuve : bonne réponse + leurres distincts (3 ou 4 choix) */
+function QC(level,prompt,right,wrongs,explain,v){const seen=new Set([String(right)]),w=[];
+  for(const x of wrongs){if(x==null)continue;const k=String(x);if(!seen.has(k)){seen.add(k);w.push(k)}}
+  if(w.length<2)return null;const ch=shuf([String(right)].concat(w.slice(0,3)));
+  return{type:'qcm',level,prompt,choices:ch,answer:ch.indexOf(String(right)),explain,v}}
+const TR=(level,prompt,answers,explain,v,size)=>({type:'trous',level,prompt,blanks:[{answers:uniq(answers.map(String).flatMap(a=>[a,a.normalize('NFD').replace(/[\u0300-\u036f]/g,'')])),size:size||6}],explain,v});
+/* épreuve : 6 QCM + 4 textes à trous, niveaux donnés (10 valeurs), sans doublon d'énoncé */
+function assemble(GEN,lv,diff){const ty=shuf(['qcm','qcm','qcm','qcm','qcm','qcm','trous','trous','trous','trous']),out=[],seen=new Set(),pool=uniq(lv);lv=shuf(lv);
+  const fresh=q=>q&&!seen.has(q.prompt);
+  for(let i=0;i<10;i++){let q,g=0;do{q=GEN[lv[i]](ty[i],diff)}while(!fresh(q)&&g++<60);
+    if(!fresh(q))for(const l of shuf(pool)){let t=0;do{q=GEN[l](ty[i],diff)}while(!fresh(q)&&t++<40);if(fresh(q))break}   // même type, autre niveau du tirage
+    seen.add(q.prompt);out.push(q)}return out}
+/* question « choix » de niveau à partir d'une bonne réponse et de leurres */
+function CH(right,wrongs,o){const seen=new Set([String(right)]),w=[];for(const x of wrongs){if(x==null)continue;const k=String(x);if(!seen.has(k)){seen.add(k);w.push(k)}}
+  const ch=o&&o.fixed?[String(right)].concat(w.slice(0,(o.n||4)-1)):shuf([String(right)].concat(w.slice(0,(o&&o.n||4)-1)));
+  if(o&&o.order)ch.sort((a,b)=>o.order.indexOf(a)-o.order.indexOf(b));
+  return Object.assign({type:'choix',choices:ch,answer:ch.indexOf(String(right))},o||{})}
+/* phrases d'encouragement (neutres, sans adjectif genré, propres à la SNT) */
+const OKP=['Bien vu'+NB+'!','Exact'+NB+': tu as lu attentivement.','C’est juste'+NB+': ta méthode est la bonne.','Bravo, tu avances bien.','Oui'+NB+'! Tu maîtrises ce point.',
+  'Très bien'+NB+': tu as trouvé l’information utile.','Juste'+NB+'! Garde cette méthode.','Belle réponse, continue comme ça.','Excellent réflexe.','Bonne réponse'+NB+': tu comprends ce que tu fais.'];
+const KOP=['Pas grave'+NB+': lis la correction, elle te servira à la prochaine question.','On apprend aussi en se trompant'+NB+': regarde l’explication.','Presque'+NB+': la correction montre où regarder.','Prends le temps de relire la correction, puis continue.'];
+const de=x=>/^[aeiouyhéèêëàâîïôöûüœ]/i.test(x)?'d’'+x:'de '+x;
+window.SNT={de,NB,NN,ri,pick,shuf,range,uniq,esc,fr,nforms,QC,TR,CH,assemble,OKP,KOP};
+})();
+
+</script>
+<script>
+/* ===== LA PLAYLIST — Sigma Arcade · SNT, thème 1 « Les données structurées et leur traitement » =====
+   Programme (BO spécial n° 1 du 22/01/2019) : données (donnée personnelle, formats et représentations) ; données structurées (descripteurs
+   d'un objet, valeur et descripteur) ; traitement de données structurées (recherche, filtre, tri, calcul sur une ou plusieurs tables) ;
+   métadonnées. Conventions du cours de la classe : un objet par ligne, un descripteur par colonne ; CSV (séparateur « ; », première
+   ligne = descripteurs) ; dates au format AAAA-MM-JJ (ISO 8601) ; croisement de deux tables par un descripteur commun.
+   Titres et groupes entièrement fictifs (aucun prénom). Durées en secondes. */
+(function(){'use strict';
+const {NB,ri,pick,shuf,range,uniq,esc,fr,QC,TR,CH,assemble}=window.SNT;
+const TIT=['Néon bleu','Minuit pile','Sous la pluie','Ligne droite','Plein phare','Zéro gravité','Échappée','Vague lente','Feu de joie','Coup de vent','Ciel ouvert','Cœur battant','Dernier métro','Nuit blanche','Code secret','Mode avion'];
+const ART=['Les Comètes','Onde Courte','Pixel Club','Nova Trio','Les Satellites','Velours','Les Lucioles','Polaris'];
+const GEN_=['pop','rap','rock','électro','jazz'];
+const D=['titre','artiste','genre','duree','annee'];
+const HEAD={titre:'titre',artiste:'artiste',genre:'genre',duree:'duree (s)',annee:'annee'};
+function mkT(n){n=n||7;let T,g=0;do{const ti=shuf(TIT).slice(0,n),ar=shuf(ART).slice(0,5);
+  T=ti.map(t=>({titre:t,artiste:pick(ar),genre:pick(GEN_),duree:ri(14,29)*10+ri(0,9),annee:ri(2016,2026)}))}while((uniq(T.map(r=>r.duree)).length<n||uniq(T.map(r=>r.genre)).length<3)&&g++<200);return T}
+function tbl(T,o){o=o||{};const C=o.cols||D;return `<div class="tblw"><table class="tbl"><thead><tr>${C.map(c=>`<th${o.hc===c?' class="hl"':''}>${HEAD[c]}</th>`).join('')}</tr></thead><tbody>`+
+  T.map((r,i)=>`<tr${o.pick?` data-pick="${i}" data-label="Ligne ${esc(r.titre)}"`:''}${o.ok&&o.ok.includes(i)?' class="okrow"':''}>${C.map(c=>`<td${o.cell&&o.cell[0]===i&&o.cell[1]===c?' class="hl"':''}${o.pickc?` data-pick="${i}|${c}" data-label="${esc(String(r[c]))}"`:''}>${esc(String(r[c]))}</td>`).join('')}</tr>`).join('')+'</tbody></table></div>'}
+const Q=t=>'«'+NB+t+NB+'»';
+/* filtres */
+function mkF(T){const t=pick(['genre','duree','annee']);
+  if(t==='genre'){const g=pick(uniq(T.map(r=>r.genre)));return{txt:`genre = ${g}`,lab:`du genre ${g}`,f:r=>r.genre===g,d:{c:'genre',op:'=',v:g}}}
+  if(t==='duree'){const s=pick([180,200,220,240]),op=pick(['<','>']);return{txt:`duree ${op} ${s}`,lab:`dont la durée est ${op==='<'?'inférieure':'supérieure'} à ${s}${NB}s`,f:r=>op==='<'?r.duree<s:r.duree>s,d:{c:'duree',op,v:s}}}
+  const a=pick([2019,2020,2021,2022,2023]),op=pick(['>=','<']);return{txt:`annee ${op==='>='?'≥':'<'} ${a}`,lab:op==='>='?`sorties en ${a} ou après`:`sorties avant ${a}`,f:r=>op==='>='?r.annee>=a:r.annee<a,d:{c:'annee',op,v:a}}}
+function goodF(T,mn,mx){let F,g=0;do{F=mkF(T)}while((T.filter(F.f).length<mn||T.filter(F.f).length>mx||(F.d.c==='duree'&&T.some(r=>r.duree===F.d.v)))&&g++<200);return F}   // jamais de durée égale au seuil : « inférieure à », « supérieure à » sans ambiguïté
+/* ===================== NIVEAUX ===================== */
+function L1(i){const k=i%4,T=mkT(6);
+  if(k===0){const j=ri(0,T.length-1),c=pick(['artiste','genre','duree','annee']);return{type:'pick',consigne:'Objets et descripteurs',stmt:`Touche la valeur du descripteur ${Q(c)} pour l’objet ${Q(T[j].titre)}.`,
+    scene:tbl(T,{pickc:true}),answer:j+'|'+c,rightText:esc(String(T[j][c])),reveal:el=>{el.innerHTML=tbl(T,{cell:[j,c],hc:c})},explain:`On croise la ligne de l’objet ${Q(T[j].titre)} et la colonne du descripteur ${c}${NB}: ${esc(String(T[j][c]))}.`,v:{k:'cell',T,j,c,ans:T[j][c]}}}
+  if(k===1){let j,c,g=0;do{j=ri(0,T.length-1);c=pick(['artiste','duree','annee','genre'])}while(T.filter(r=>r[c]===T[j][c]).length>1&&g++<100);if(T.filter(r=>r[c]===T[j][c]).length>1)c='duree';
+    return Object.assign(CH(c,D.filter(x=>x!==c)),{consigne:'Objets et descripteurs',stmt:`Dans cette table, quel est le descripteur de la valeur ${Q(esc(String(T[j][c])))}${NB}?`,scene:tbl(T),reveal:el=>{el.innerHTML=tbl(T,{cell:[j,c],hc:c})},
+      explain:`La valeur ${esc(String(T[j][c]))} est dans la colonne ${c}${NB}: c’est son descripteur.`,v:{k:'desc',T,val:T[j][c],ans:c}})}
+  if(k===2){const w=pick(['objets','descripteurs']);return{type:'saisie',consigne:'Objets et descripteurs',num:true,stmt:`Combien cette table décrit-elle ${w==='objets'?'d’objets (de titres)':'de descripteurs'}${NB}?`,answers:[String(w==='objets'?T.length:5)],scene:tbl(T),
+    explain:w==='objets'?`Un objet par ligne${NB}: ${T.length} lignes.`:'Un descripteur par colonne : titre, artiste, genre, duree, annee.',v:{k:'nb',T,w,ans:w==='objets'?T.length:5}}}
+  return Object.assign(CH('un objet (un titre et ses valeurs)',['un descripteur','une collection entière','un fichier CSV']),{consigne:'Objets et descripteurs',stmt:'Dans une table de données, une ligne représente…',scene:tbl(T),
+    explain:'Un objet par ligne, un descripteur par colonne ; l’ensemble des objets forme une collection.',v:{k:'fixe',id:'ligne'}})}
+function L2(i){const T=mkT(7),F=goodF(T,2,4),A=T.map((r,j)=>F.f(r)?String(j):null).filter(x=>x!==null);
+  if(i%3===2)return{type:'saisie',consigne:'Le bon filtre',num:true,stmt:`On filtre la table avec la condition ${Q(F.txt)}. Combien de lignes reste-t-il${NB}?`,answers:[String(A.length)],scene:tbl(T),reveal:el=>{el.innerHTML=tbl(T,{ok:A.map(Number),hc:F.d.c})},
+    explain:`Lignes gardées${NB}: ${A.map(j=>Q(T[j].titre)).join(', ')}.`,v:{k:'nfiltre',T,F:F.d,ans:A.length}};
+  return{type:'multi',consigne:'Le bon filtre',stmt:`Filtre ${Q(F.txt)}${NB}: touche toutes les lignes des titres ${F.lab}.`,scene:tbl(T,{pick:true}),answer:A,rightText:A.map(j=>esc(T[j].titre)).join(', '),
+    reveal:el=>{el.innerHTML=tbl(T,{ok:A.map(Number),hc:F.d.c})},explain:`Filtrer, c’est garder les lignes qui vérifient le test sur le descripteur ${F.d.c}${NB}: ${A.map(j=>esc(T[j].titre)).join(', ')}.`,v:{k:'filtre',T,F:F.d,ans:A.map(Number)}}}
+function sortT(T,c,dir){return T.map((r,i)=>i).sort((a,b)=>{const x=T[a][c],y=T[b][c];const s=typeof x==='number'?x-y:String(x).localeCompare(String(y),'fr');return dir==='dec'?-s:s})}
+function L3(i){let T,c,dir,O,g=0;do{T=mkT(6);c=pick(['duree','annee']);dir=pick(['cro','dec']);O=sortT(T,c,dir)}while(uniq(T.map(r=>r[c])).length<T.length&&g++<100);
+  const pos=i%2?1:ri(2,3),j=O[pos-1],nm=c==='duree'?'durée':'année',dw=dir==='cro'?'croissant':'décroissant';
+  return{type:'pick',consigne:'Trier',stmt:`On trie la table selon le descripteur ${nm}, dans l’ordre ${dw}. Touche la ligne qui arrive en ${pos===1?'première':pos===2?'deuxième':'troisième'} position.`,
+    scene:tbl(T,{pick:true}),answer:String(j),rightText:esc(T[j].titre),reveal:el=>{el.innerHTML=tbl(O.map(x=>T[x]),{ok:[pos-1],hc:c})},explain:`Après le tri${NB}: ${O.map(x=>esc(String(T[x][c]))).join(' ; ')}. En position ${pos}${NB}: ${Q(esc(T[j].titre))}.`,v:{k:'tri',T,c,dir,pos,ans:T[j].titre}}}
+function calc(T,op,c,F){const R=F?T.filter(F.f):T,v=R.map(r=>r[c]);return op==='somme'?v.reduce((a,b)=>a+b,0):op==='moyenne'?v.reduce((a,b)=>a+b,0)/v.length:op==='max'?Math.max(...v):op==='min'?Math.min(...v):v.length}
+function L4(i){let T,F,op,c,a,g=0;do{T=mkT(6);op=pick(['somme','moyenne','max','min']);c=op==='moyenne'||op==='somme'?'duree':pick(['duree','annee']);F=i%2?goodF(T,2,4):null;a=calc(T,op,c,F)}
+  while(op==='moyenne'&&Math.round(a*10)!==a*10&&g++<300);
+  const nm={somme:'la somme',moyenne:'la moyenne',max:'la plus grande valeur',min:'la plus petite valeur'}[op],R=F?T.filter(F.f):T;
+  return{type:'saisie',consigne:'Calculer',num:true,stmt:`Calcule ${nm} du descripteur ${c==='duree'?'duree (en secondes)':'annee'}${F?' pour les titres '+F.lab:' pour toute la table'}.`,answers:[String(a)],shown:fr(a),scene:tbl(T,{hc:c}),
+    reveal:el=>{el.innerHTML=tbl(T,{hc:c,ok:F?T.map((r,j)=>F.f(r)?j:-1).filter(j=>j>=0):[]})},explain:`Valeurs${NB}: ${R.map(r=>r[c]).join(' ; ')}. ${op==='somme'?'Somme':op==='moyenne'?'Somme '+R.reduce((s,r)=>s+r[c],0)+', divisée par '+R.length+NB+':':op==='max'?'La plus grande':'La plus petite'}${NB}: ${fr(a)}.`,v:{k:'calc',T,op,c,F:F?F.d:null,ans:a}}}
+function mkA(T){const A=uniq(T.map(r=>r.artiste));let R,g=0;do{R=A.map(a=>({artiste:a,debut:ri(2005,2020),membres:ri(1,5)}))}while(uniq(R.map(r=>r.membres)).length<2&&g++<50);return R}
+const tblA=(R,hl)=>`<div class="tblw"><table class="tbl"><thead><tr><th>artiste</th><th>debut</th><th>membres</th></tr></thead><tbody>${R.map(r=>`<tr${hl===r.artiste?' class="okrow"':''}><td>${esc(r.artiste)}</td><td>${r.debut}</td><td>${r.membres}</td></tr>`).join('')}</tbody></table></div>`;
+function L5(i){const k=i%3,T=mkT(5),R=mkA(T),j=ri(0,T.length-1),ar=T[j].artiste,ra=R.find(r=>r.artiste===ar),C=['titre','artiste','genre'],sc=tbl(T,{cols:C})+'<div style="height:8px"></div>'+tblA(R);
+  if(k===0)return{type:'saisie',consigne:'Croiser deux tables',num:true,stmt:`Combien de membres compte le groupe qui interprète ${Q(esc(T[j].titre))}${NB}?`,answers:[String(ra.membres)],scene:sc,
+    reveal:el=>{el.innerHTML=tbl(T,{cols:C,ok:[j]})+'<div style="height:8px"></div>'+tblA(R,ar)},explain:`Table des titres${NB}: ${Q(esc(T[j].titre))} → ${esc(ar)}. Table des artistes${NB}: ${esc(ar)} → ${ra.membres} membre${ra.membres>1?'s':''}. Le descripteur commun est artiste.`,v:{k:'join',T,R,j,c:'membres',ans:ra.membres}};
+  if(k===1)return{type:'saisie',consigne:'Croiser deux tables',num:true,stmt:`En quelle année a débuté l’artiste du titre ${Q(esc(T[j].titre))}${NB}?`,answers:[String(ra.debut)],scene:sc,
+    reveal:el=>{el.innerHTML=tbl(T,{cols:C,ok:[j]})+'<div style="height:8px"></div>'+tblA(R,ar)},explain:`${Q(esc(T[j].titre))} → ${esc(ar)} → début ${ra.debut}.`,v:{k:'join',T,R,j,c:'debut',ans:ra.debut}};
+  const t=pick([['Pourquoi ranger les artistes dans une seconde table plutôt que recopier leurs informations sur chaque ligne de titre${NB}?','pour éviter de recopier les mêmes données plusieurs fois (redondance)',['pour que la table soit plus longue','parce qu’un tableur ne peut pas avoir plus de trois colonnes','pour cacher les artistes']],
+    ['Pour croiser ces deux tables, on utilise…','le descripteur commun artiste',['le descripteur genre','le titre de la seconde table','le nombre de lignes']]]);
+  return Object.assign(CH(t[1],t[2]),{consigne:'Croiser deux tables',stmt:t[0].replace('${NB}',NB),scene:sc,explain:'Deux tables reliées par un descripteur commun : pas de redondance, et le croisement donne une nouvelle information.',v:{k:'fixe',id:'join_'+t[1].slice(0,10),ans:t[1]}})}
+const EXT=[['.csv','une table de données (valeurs séparées)'],['.mp3','un son'],['.jpg','une image'],['.vcf','des contacts (vCard)'],['.pdf','un document à imprimer'],['.mp4','une vidéo']];
+const PERSO=[['l’adresse électronique d’un élève',true],['le numéro de téléphone d’une personne',true],['la photo du visage d’une personne',true],['la plaque d’immatriculation d’une voiture',true],['le nombre d’habitants d’une ville',false],['la durée moyenne d’un titre de musique',false],['la température moyenne d’un mois',false]];
+function L6(i){const k=i%5;
+  if(k===0){const T=mkT(3),j=ri(0,2),c=pick(['artiste','genre','duree','annee']);const csv=['titre;artiste;genre;duree;annee'].concat(T.map(r=>D.map(x=>r[x]).join(';'))).join('\n');
+    return{type:'saisie',consigne:'CSV et formats',wide:true,stmt:`Dans ce fichier CSV, quelle est la valeur du descripteur ${Q(c)} pour l’objet ${Q(esc(T[j].titre))}${NB}?<div class="code">${esc(csv)}</div>`,answers:[String(T[j][c])],scene:'',
+      explain:`La première ligne donne les descripteurs ; ${c} est le ${D.indexOf(c)+1}e champ${NB}: ${esc(String(T[j][c]))}.`,v:{k:'csv',csv,j,c,ans:String(T[j][c])}}}
+  if(k===1){const d=ri(1,28),m=ri(1,12),y=ri(2000,2026),p=x=>String(x).padStart(2,'0');return{type:'saisie',consigne:'CSV et formats',wide:true,stmt:`Écris la date du ${p(d)}/${p(m)}/${y} au format international AAAA-MM-JJ.`,answers:[`${y}-${p(m)}-${p(d)}`],scene:'',
+    explain:`Année, mois, jour${NB}: ${y}-${p(m)}-${p(d)}. Ce format se trie facilement.`,v:{k:'iso',d,m,y,ans:`${y}-${p(m)}-${p(d)}`}}}
+  if(k===2){const e=pick(EXT);return Object.assign(CH(e[0],EXT.filter(x=>x!==e).map(x=>x[0])),{consigne:'CSV et formats',stmt:`Quelle extension désigne en général un fichier contenant ${e[1]}${NB}?`,scene:'',explain:EXT.map(x=>x[0]+' : '+x[1]).join(' ; ')+'.',v:{k:'ext',ans:e[0]}})}
+  if(k===3){const p=pick(PERSO);return Object.assign(CH(p[1]?'Oui, c’est une donnée personnelle':'Non, ce n’est pas une donnée personnelle',[p[1]?'Non, ce n’est pas une donnée personnelle':'Oui, c’est une donnée personnelle'],{fixed:true,n:2,order:['Oui, c’est une donnée personnelle','Non, ce n’est pas une donnée personnelle']}),
+    {consigne:'Données personnelles',stmt:`${p[0][0].toUpperCase()+p[0].slice(1)}${NB}: est-ce une donnée personnelle${NB}?`,scene:'',explain:'Une donnée personnelle se rapporte à une personne physique identifiée ou identifiable, directement ou indirectement.',v:{k:'perso',q:p[0],ans:p[1]}})}
+  const t=pick([['date de prise de vue d’une photo','enregistrée par l’appareil'],['modèle de l’appareil qui a pris la photo','enregistrée par l’appareil'],['titre donné à un document','renseignée par une personne'],['mots-clés ajoutés à un fichier','renseignée par une personne'],['taille du fichier','enregistrée par l’appareil']]);
+  return Object.assign(CH(t[1],[t[1]==='enregistrée par l’appareil'?'renseignée par une personne':'enregistrée par l’appareil'],{fixed:true,n:2,order:['enregistrée par l’appareil','renseignée par une personne']}),{consigne:'Métadonnées',stmt:`La métadonnée ${Q(t[0])} est en général…`,scene:'',
+    explain:'Certaines métadonnées sont enregistrées par un dispositif (date, appareil, taille, position), d’autres renseignées par l’utilisateur (titre, auteur, mots-clés).',v:{k:'meta',q:t[0],ans:t[1]}})}
+/* ===================== ÉPREUVES ===================== */
+const ttxt=(T,C)=>{C=C||D;return `<div class="tblw" style="margin-top:8px"><table class="tbl"><thead><tr>${C.map(c=>`<th>${HEAD[c]}</th>`).join('')}</tr></thead><tbody>${T.map(r=>`<tr>${C.map(c=>`<td>${esc(String(r[c]))}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`};
+const GEN={
+1:(ty,d)=>{const T=mkT(5),j=ri(0,4);if(ty==='qcm'){let c,g=0;do{c=pick(['artiste','duree','annee'])}while(T.filter(r=>r[c]===T[j][c]).length>1&&g++<50);if(T.filter(r=>r[c]===T[j][c]).length>1)c='duree';
+    return QC(1,`Dans la table ci-dessous, la valeur ${Q(esc(String(T[j][c])))} a pour descripteur…${ttxt(T)}`,c,D.filter(x=>x!==c),`Elle est dans la colonne ${c}.`,{k:'desc',T,val:T[j][c],ans:c})}
+  const c=pick(['genre','duree','annee']);return TR(1,`Dans la table ci-dessous, la valeur du descripteur ${c} pour l’objet ${Q(esc(T[j].titre))} est {0}.${ttxt(T)}`,[String(T[j][c])],`Ligne ${Q(esc(T[j].titre))}, colonne ${c}.`,{k:'cell',T,j,c,ans:T[j][c]},8)},
+2:(ty,d)=>{const T=mkT(6),F=goodF(T,1,4),n=T.filter(F.f).length;
+  if(ty==='qcm')return QC(2,`On filtre la table ci-dessous avec la condition ${Q(F.txt)}. Il reste…${ttxt(T)}`,n+' ligne'+(n>1?'s':''),[(T.length-n)+' ligne'+(T.length-n>1?'s':''),(n+1)+' lignes',T.length+' lignes'],`Lignes gardées${NB}: ${T.filter(F.f).map(r=>esc(r.titre)).join(', ')}.`,{k:'nfiltre',T,F:F.d,ans:n+' ligne'+(n>1?'s':'')});
+  return TR(2,`On filtre la table ci-dessous avec la condition ${Q(F.txt)}${NB}: il reste {0} ligne(s).${ttxt(T)}`,[String(n)],`Lignes gardées${NB}: ${T.filter(F.f).map(r=>esc(r.titre)).join(', ')}.`,{k:'nfiltre',T,F:F.d,ans:n},3)},
+3:(ty,d)=>{let T,c,dir,O,g=0;do{T=mkT(5);c=pick(['duree','annee']);dir=pick(['cro','dec']);O=sortT(T,c,dir)}while(uniq(T.map(r=>r[c])).length<T.length&&g++<100);
+  const nm=c==='duree'?'durée':'année',dw=dir==='cro'?'croissant':'décroissant';
+  if(ty==='qcm')return QC(3,`On trie la table ci-dessous selon ${nm}, dans l’ordre ${dw}. Le premier titre est…${ttxt(T)}`,esc(T[O[0]].titre),[esc(T[O[O.length-1]].titre),esc(T[0].titre===T[O[0]].titre?T[1].titre:T[0].titre),esc(T[O[1]].titre)],`Valeurs triées${NB}: ${O.map(x=>T[x][c]).join(' ; ')}.`,{k:'tri',T,c,dir,pos:1,ans:T[O[0]].titre});
+  return TR(3,`On trie la table ci-dessous selon ${nm}, dans l’ordre ${dw}. La valeur de ${c} de la deuxième ligne est alors {0}.${ttxt(T)}`,[String(T[O[1]][c])],`Valeurs triées${NB}: ${O.map(x=>T[x][c]).join(' ; ')}.`,{k:'tri2',T,c,dir,ans:T[O[1]][c]},6)},
+4:(ty,d)=>{let T,F,op,a,g=0;do{T=mkT(d===1?4:6);op=d===1?pick(['somme','max','min']):pick(['somme','moyenne','max']);F=d===3?goodF(T,2,4):null;a=calc(T,op,'duree',F)}while(op==='moyenne'&&Math.round(a*10)!==a*10&&g++<300);
+  const nm={somme:'La somme',moyenne:'La moyenne',max:'La plus grande valeur',min:'La plus petite valeur'}[op],R=F?T.filter(F.f):T,C=['titre','genre','duree','annee'];
+  if(ty==='qcm'){const s=R.reduce((x,r)=>x+r.duree,0);return QC(4,`${nm} du descripteur duree${F?' pour les titres '+F.lab:''} vaut…${ttxt(T,C)}`,fr(a),[fr(op==='somme'?s+10:s),fr(op==='max'?Math.min(...R.map(r=>r.duree)):Math.max(...R.map(r=>r.duree))),fr(op==='moyenne'?s:Math.round(s/R.length*10)/10),fr(R.length)],`Valeurs${NB}: ${R.map(r=>r.duree).join(' ; ')}.`,{k:'calc',T,op,c:'duree',F:F?F.d:null,ans:a})}
+  return TR(4,`${nm} du descripteur duree${F?' pour les titres '+F.lab:''} vaut {0} secondes.${ttxt(T,C)}`,[String(a),fr(a)],`Valeurs${NB}: ${R.map(r=>r.duree).join(' ; ')}.`,{k:'calc',T,op,c:'duree',F:F?F.d:null,ans:a},6)},
+5:(ty,d)=>{const T=mkT(4),R=mkA(T),j=ri(0,3),ra=R.find(r=>r.artiste===T[j].artiste),body=`${ttxt(T,['titre','artiste'])}${'<div class="tblw" style="margin-top:8px"><table class="tbl"><thead><tr><th>artiste</th><th>debut</th><th>membres</th></tr></thead><tbody>'+R.map(r=>`<tr><td>${esc(r.artiste)}</td><td>${r.debut}</td><td>${r.membres}</td></tr>`).join('')+'</tbody></table></div>'}`;
+  if(ty==='qcm'){if(d===1)return QC(5,'Deux tables ont en commun le descripteur artiste. Pour les croiser, on…','relie les lignes qui ont la même valeur d’artiste',['recopie toutes les colonnes dans une seule table','trie les deux tables par titre','supprime le descripteur artiste'],'Le descripteur commun permet de relier les deux tables.',{k:'fixe',id:'join_q',ans:'relie les lignes qui ont la même valeur d’artiste'});
+    return QC(5,`Le groupe qui interprète ${Q(esc(T[j].titre))} compte…${body}`,ra.membres+' membre'+(ra.membres>1?'s':''),uniq(R.map(r=>r.membres).concat([1,2,3,4,5])).filter(x=>x!==ra.membres).slice(0,3).map(x=>x+' membre'+(x>1?'s':'')),`${esc(T[j].titre)} → ${esc(ra.artiste)} → ${ra.membres}.`,{k:'join',T,R,j,c:'membres',ans:ra.membres+' membre'+(ra.membres>1?'s':'')})}
+  return TR(5,`L’artiste du titre ${Q(esc(T[j].titre))} a débuté en {0}.${body}`,[String(ra.debut)],`${esc(T[j].titre)} → ${esc(ra.artiste)} → ${ra.debut}.`,{k:'join',T,R,j,c:'debut',ans:ra.debut},6)},
+6:(ty,d)=>{if(ty==='qcm'){const t=pick(['ext','perso','meta']);
+    if(t==='ext'){const e=pick(EXT);return QC(6,`Un fichier qui contient ${e[1]} a en général l’extension…`,e[0],EXT.filter(x=>x!==e).map(x=>x[0]),EXT.map(x=>x[0]+' : '+x[1]).join(' ; ')+'.',{k:'ext',ans:e[0]})}
+    if(t==='perso'){const P=PERSO.filter(x=>x[1]),N=PERSO.filter(x=>!x[1]);const r=pick(P);return QC(6,'Parmi ces informations, laquelle est une donnée personnelle'+NB+'?',r[0],shuf(N).map(x=>x[0]),'Elle se rapporte à une personne identifiable.',{k:'perso1',ans:r[0]})}
+    return QC(6,'Parmi ces métadonnées d’une photo, laquelle est en général renseignée par une personne (et non enregistrée par l’appareil)'+NB+'?','les mots-clés',['la date de prise de vue','le modèle de l’appareil','la taille du fichier'],'Date, modèle, taille : enregistrés par le dispositif ; titre, auteur, mots-clés : renseignés par l’utilisateur.',{k:'fixe',id:'metaq',ans:'les mots-clés'})}
+  if(d>=2){const dd=ri(1,28),m=ri(1,12),y=ri(2000,2026),p=x=>String(x).padStart(2,'0');return TR(6,`La date du ${p(dd)}/${p(m)}/${y} s’écrit au format AAAA-MM-JJ : {0}.`,[`${y}-${p(m)}-${p(dd)}`],'Année, mois, jour.',{k:'iso',d:dd,m,y,ans:`${y}-${p(m)}-${p(dd)}`},11)}
+  const T=mkT(2),c=pick(['genre','annee']),csv='titre;artiste;genre;duree;annee\n'+T.map(r=>D.map(x=>r[x]).join(';')).join('\n');
+  return TR(6,`Fichier CSV${NB}:<div class="code">${esc(csv)}</div>La valeur de ${c} pour ${Q(esc(T[1].titre))} est {0}.`,[String(T[1][c])],`${c} est le ${D.indexOf(c)+1}e champ de la ligne.`,{k:'csv',csv,j:1,c,ans:String(T[1][c])},8)}};
+const bronze=()=>assemble(GEN,[1,1,2,2,3,4,4,5,6,6],1);
+const argent=()=>assemble(GEN,[1,2,3,4,5,6,2,3,4,5],2);
+const or=()=>assemble(GEN,[2,2,3,4,4,5,5,6,3,4],3);
+/* ===================== PLATINE ===================== */
+const TPJ=['Toujours','Parfois','Jamais'];
+const tpj=(prompt,ans,explain,id)=>({type:'qcm',fixed:true,tag:'Toujours, parfois ou jamais',title:'Toujours, parfois ou jamais'+NB+'?',prompt,choices:TPJ,answer:TPJ.indexOf(ans),explain,v:{k:'fixe',id}});
+const PB={
+ordre1:()=>({type:'ordre',tag:'Étapes à remettre dans l’ordre',title:'Une question, une méthode',prompt:'Pour trouver la durée moyenne des titres de rap sortis en 2022 ou après, remets les étapes dans l’ordre.',
+  steps:['Ouvrir la table et repérer les descripteurs genre, annee et duree.','Filtrer les lignes du genre rap.','Parmi elles, garder les lignes dont l’année est 2022 ou plus.','Calculer la moyenne des valeurs de duree des lignes restantes.'],explain:'On filtre d’abord (deux conditions), puis on calcule sur les lignes gardées.',v:{k:'fixe',id:'ordre1'}}),
+ordre2:()=>({type:'ordre',tag:'Étapes à remettre dans l’ordre',title:'Croiser deux tables',prompt:'Pour connaître le nombre de membres du groupe qui interprète un titre, remets les étapes dans l’ordre.',
+  steps:['Chercher la ligne du titre dans la table des titres.','Lire la valeur du descripteur artiste de cette ligne.','Chercher cet artiste dans la table des artistes (descripteur commun).','Lire la valeur du descripteur membres.'],explain:'On passe d’une table à l’autre par le descripteur commun artiste.',v:{k:'fixe',id:'ordre2'}}),
+faute1:()=>{let T,F,g=0;do{T=mkT(6);F=goodF(T,3,4)}while(T.filter(F.f).reduce((s,r)=>s+r.duree,0)%T.filter(F.f).length!==0&&g++<300);const R=T.filter(F.f),s=R.reduce((x,r)=>x+r.duree,0);
+  return{type:'faute',tag:'Trouver l’étape fausse',title:'Une moyenne filtrée',prompt:`Une seule ligne est fausse. Laquelle, et pourquoi${NB}?${ttxt(T,['titre','genre','duree','annee'])}`,
+  lines:[`On veut la durée moyenne des titres ${F.lab}.`,`Filtre ${Q(F.txt)}${NB}: ${R.length} lignes gardées.`,`Somme de leurs durées${NB}: ${R.map(r=>r.duree).join(' + ')} = ${s}.`,`Moyenne${NB}: ${s} ÷ ${T.length} = ${fr(Math.round(s/T.length*100)/100)}.`],wrong:3,
+  reasons:[`On divise par le nombre de lignes gardées (${R.length}), pas par le nombre total de lignes.`,'La somme est fausse.','Le filtre garde trop de lignes.'],explain:`Moyenne${NB}: ${s} ÷ ${R.length} = ${fr(s/R.length)}.`,v:{k:'faute_moy',T,F:F.d}}},
+faute2:()=>({type:'faute',tag:'Trouver l’étape fausse',title:'Trier des dates',prompt:'Une seule ligne est fausse. Laquelle, et pourquoi'+NB+'?',
+  lines:['On veut trier des dates de la plus ancienne à la plus récente.','Elles sont écrites au format JJ/MM/AAAA : 03/05/2025, 12/01/2024, 28/02/2025.','Un tri alphabétique du texte donne 03/05/2025, 12/01/2024, 28/02/2025.','C’est donc l’ordre chronologique.'],wrong:3,
+  reasons:['Au format JJ/MM/AAAA, l’ordre alphabétique n’est pas l’ordre chronologique : 12/01/2024 est la plus ancienne.','Le tri alphabétique est mal fait.','Les dates ne peuvent pas être triées.'],explain:'Au format AAAA-MM-JJ, l’ordre alphabétique et l’ordre chronologique coïncident : 2024-01-12, 2025-02-28, 2025-05-03.',v:{k:'fixe',id:'faute2'}}),
+demo1:()=>({type:'demo',tag:'Démonstration à compléter',title:'Pourquoi deux tables'+NB+'?',prompt:'Si l’on recopie l’année de début et le nombre de membres d’un groupe sur chaque ligne de ses titres, ces données sont {0}. Quand le groupe change de nombre de membres, il faut corriger {1}, au risque d’oublier une ligne. Avec une seconde table reliée par le descripteur {2}, on corrige {3}.',
+  blanks:[{ok:'répétées plusieurs fois',bad:['personnelles','supprimées']},{ok:'chaque ligne',bad:['une seule ligne','le titre']},{ok:'artiste',bad:['titre','duree']},{ok:'une seule ligne',bad:['toutes les lignes','le fichier CSV']}],explain:'Deux tables évitent la redondance et les anomalies de mise à jour ; le croisement retrouve l’information.',v:{k:'fixe',id:'demo1'}}),
+demo2:()=>{const T=mkT(5),F=goodF(T,2,3),n=T.filter(F.f).length;return{type:'demo',tag:'Démonstration à compléter',title:'Un filtre, puis un tri',prompt:`On filtre la table ci-dessous avec ${Q(F.txt)}, puis on trie le résultat. Le filtre garde {0} lignes. Trier ne {1} aucune ligne : le résultat trié contient donc {2} lignes.${ttxt(T)}`,
+  blanks:[{ok:String(n),bad:uniq([String(T.length),String(T.length-n),String(n+1),String(n+2)]).filter(x=>x!==String(n)).slice(0,2)},{ok:'supprime',bad:['ajoute toujours','garde']},{ok:String(n),bad:uniq([String(T.length),String(n+1),String(n+2)]).filter(x=>x!==String(n)).slice(0,2)}],explain:'Filtrer enlève des lignes ; trier ne fait que changer leur ordre.',v:{k:'demo_f',T,F:F.d,ans:n}}},
+tpj1:()=>tpj('Trier une table change le nombre de lignes.','Jamais','Le tri ne change que l’ordre des lignes.','tpj1'),
+tpj2:()=>tpj('Après un filtre, la moyenne d’un descripteur est la même qu’avant le filtre.','Parfois','Elle peut changer, puisque des valeurs sont retirées ; elle reste la même si les valeurs retirées ont la même moyenne, ou si aucune ligne n’est retirée.','tpj2'),
+tpj3:()=>tpj('La plus grande valeur d’une colonne, après un filtre, est inférieure ou égale à la plus grande valeur avant le filtre.','Toujours','Les lignes gardées font partie des lignes de départ.','tpj3'),
+tpj4:()=>tpj('Au format AAAA-MM-JJ, l’ordre alphabétique des dates est leur ordre chronologique.','Toujours','On compare d’abord l’année, puis le mois, puis le jour, tous écrits avec le même nombre de chiffres.','tpj4'),
+vf1:()=>({type:'qcm',tag:'Vrai ou faux',title:'Vrai ou faux'+NB+'?',prompt:'«'+NB+'Un pseudonyme n’est jamais une donnée personnelle.'+NB+'»',choices:['Faux : s’il permet d’identifier indirectement une personne, c’est une donnée personnelle.','Vrai : seuls le nom et le prénom sont des données personnelles.','Vrai : un pseudonyme est toujours anonyme.'],answer:0,explain:'Une donnée personnelle se rapporte à une personne identifiée ou identifiable, directement ou indirectement.',v:{k:'fixe',id:'vf1'}}),
+vf2:()=>({type:'qcm',tag:'Vrai ou faux',title:'Vrai ou faux'+NB+'?',prompt:'«'+NB+'Dans un fichier CSV, on ne peut pas savoir à quoi correspondent les valeurs.'+NB+'»',choices:['Faux : la première ligne donne en général les descripteurs, dans le même ordre que les valeurs.','Vrai : un CSV ne contient que des nombres.','Vrai : il faut un tableur payant pour le savoir.'],answer:0,explain:'Une ligne par objet, des valeurs séparées par un caractère, et une première ligne de descripteurs.',v:{k:'fixe',id:'vf2'}})};
+const PAT=[['ordre1','ordre2'],['faute1'],['faute2'],['demo1'],['demo2'],['tpj1','tpj2'],['tpj3','tpj4'],['vf1','vf2'],['tpj1','tpj2','tpj3','tpj4'],['ordre1','ordre2']];
+function platine(){const used=new Set(),out=[];for(const g of PAT){const c=g.filter(x=>!used.has(x));const id=pick(c.length?c:g);used.add(id);out.push(Object.assign(PB[id](),{pid:id}))}return shuf(out)}
+/* ===================== DÉCOUVRIR ===================== */
+function explore(el){el.innerHTML=`<div class="xbox"><h3>Ma playlist</h3><p class="hint">Trie en touchant un descripteur, filtre par genre, et lis les calculs.</p>
+<div class="chips" id="pl-g"><button type="button" class="chip" data-g="" aria-pressed="true">tous les genres</button>${GEN_.map(g=>`<button type="button" class="chip" data-g="${g}" aria-pressed="false">${g}</button>`).join('')}</div>
+<div id="pl-t"></div><p id="pl-c" aria-live="polite" style="margin:10px 0 0"></p><div class="row"><button type="button" class="btn sm" id="pl-n">Nouvelle playlist</button><button type="button" class="btn sm" id="pl-csv">Voir en CSV</button></div><div id="pl-o"></div></div>
+<div class="xbox" style="margin-top:16px"><h3>À retenir</h3><ul class="ideas"><li>Une <b>table</b> : un objet par ligne, un <b>descripteur</b> par colonne, une <b>valeur</b> à chaque croisement.</li>
+<li><b>Filtrer</b> garde les lignes qui vérifient un test ; <b>trier</b> change seulement l’ordre ; on peut <b>calculer</b> (nombre, somme, moyenne, minimum, maximum).</li>
+<li>Deux tables qui partagent un descripteur se <b>croisent</b> : pas de données recopiées deux fois.</li><li><b>CSV</b> : une ligne par objet, valeurs séparées par « ; », première ligne = descripteurs. Dates au format AAAA-MM-JJ.</li></ul></div>`;
+  const $=id=>document.getElementById(id);let T=mkT(8),g='',sc=null,dir=1,csv=false;
+  function draw(){let R=T.filter(r=>!g||r.genre===g);if(sc)R=R.slice().sort((a,b)=>{const x=a[sc],y=b[sc];return dir*(typeof x==='number'?x-y:String(x).localeCompare(String(y),'fr'))});
+    $('pl-t').innerHTML=`<div class="tblw"><table class="tbl"><thead><tr>${D.map(c=>`<th><button type="button" class="chip" style="min-height:40px;padding:0 8px" data-s="${c}">${HEAD[c]}${sc===c?(dir>0?' ▲':' ▼'):''}</button></th>`).join('')}</tr></thead><tbody>${R.map(r=>`<tr>${D.map(c=>`<td>${esc(String(r[c]))}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+    const v=R.map(r=>r.duree),s=v.reduce((a,b)=>a+b,0);$('pl-c').innerHTML=R.length?`${R.length} ligne${R.length>1?'s':''} · durée totale <b>${fr(s)} s</b> · moyenne <b>${fr(Math.round(s/R.length*10)/10)} s</b> · plus courte ${Math.min(...v)} s · plus longue ${Math.max(...v)} s`:'Aucune ligne.';
+    $('pl-o').innerHTML=csv?`<div class="code">${esc(['titre;artiste;genre;duree;annee'].concat(R.map(r=>D.map(x=>r[x]).join(';'))).join('\n'))}</div>`:'';
+    $('pl-t').querySelectorAll('[data-s]').forEach(b=>b.addEventListener('click',()=>{if(sc===b.dataset.s)dir=-dir;else{sc=b.dataset.s;dir=1}draw()}))}
+  $('pl-g').addEventListener('click',e=>{const b=e.target.closest('[data-g]');if(!b)return;g=b.dataset.g;$('pl-g').querySelectorAll('[data-g]').forEach(x=>x.setAttribute('aria-pressed',x===b?'true':'false'));draw()});
+  $('pl-n').addEventListener('click',()=>{T=mkT(8);draw()});$('pl-csv').addEventListener('click',()=>{csv=!csv;draw()});draw()}
+window.SNT_GAME={slug:'la-playlist',title:'La Playlist',nq:8,music:'aventure',explore,
+  levels:[{name:'Objets et descripteurs',sub:'Lire une table : lignes, colonnes, valeurs.',gen:L1},{name:'Le bon filtre',sub:'Garder les lignes qui vérifient un test.',gen:L2},
+    {name:'Trier',sub:'Ordre croissant ou décroissant.',gen:L3},{name:'Calculer',sub:'Somme, moyenne, maximum, minimum.',gen:L4},
+    {name:'Croiser deux tables',sub:'Un descripteur commun, une information nouvelle.',gen:L5},{name:'CSV, formats et données',sub:'Fichier CSV, dates, extensions, données personnelles, métadonnées.',gen:L6}],
+  finals:{bronze,argent,or},platine,_gen:GEN,_pb:PB};
+})();
+
+</script>
+<script>window.SIGMA_MUSIC_STYLE='aventure'</script>
+<script src="/sigma-arcade/sigma-music.js"></script>
+<script src="/sigma-arcade/sigma-kit.js"></script>
+<script>
+/* ===== Moteur commun SNT : onglets, niveaux, déroulé d'une série, épreuves (après sigma-kit.js) ===== */
+(function(){'use strict';
+const G=window.SNT_GAME,S=window.SNT;if(!G||!S)return;
+const $=id=>document.getElementById(id);
+const NQ=G.nq||8;
+/* ---------- son : interrupteur « Bruitages » (clé partagée sigma-fanfare) ---------- */
+function soundOn(){try{return localStorage.getItem('sigma-fanfare')!=='0'}catch(e){return true}}
+function paintSnd(){const b=$('snd');if(!b)return;const on=soundOn();b.setAttribute('aria-pressed',on?'true':'false');b.textContent='♪ Bruitages'+S.NB+': '+(on?'oui':'non')}
+$('snd').addEventListener('click',()=>{try{localStorage.setItem('sigma-fanfare',soundOn()?'0':'1')}catch(e){}paintSnd()});
+paintSnd();
+function okSound(){if(window.SigmaKit&&soundOn())SigmaKit.fanfare('ok')}
+/* ---------- onglets ---------- */
+const tabs=[...document.querySelectorAll('.tabs [data-tab]')];
+function showTab(id){tabs.forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===id?'true':'false'));
+  document.querySelectorAll('.tab').forEach(t=>t.hidden=t.id!=='t-'+id);if(id==='niveaux'&&!run)renderLevels()}
+tabs.forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.tab)));
+/* ---------- découverte ---------- */
+try{G.explore($('explore'))}catch(e){console.error(e)}
+/* ---------- choix du niveau ---------- */
+const STAR='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3 6.1 20.6l1.3-6.6L2.5 9.4l6.6-.8z" fill="#e8c766" stroke="#a8862c" stroke-width="1.5"/></svg>';
+const STAR0='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3 6.1 20.6l1.3-6.6L2.5 9.4l6.6-.8z" fill="none" stroke="rgba(200,215,255,.4)" stroke-width="1.5"/></svg>';
+function rec(){try{const p=window.SigmaKit?SigmaKit.passport():null;return p&&p.games&&p.games[G.slug]||{levels:{}}}catch(e){return{levels:{}}}}
+function renderLevels(){const r=rec();
+  $('lvls').innerHTML=G.levels.map((L,i)=>{const n=i+1,st=(r.levels||{})[n]||0,pc=r.pct&&typeof r.pct[n]==='number'?Math.round(r.pct[n]*100):null;
+    return `<button type="button" class="lvc${st?' done':''}" data-l="${n}"><span class="n">Niveau ${n}</span><b>${L.name}</b><small>${L.sub}</small>`+
+      `<span class="st">${[1,2,3].map(k=>k<=st?STAR:STAR0).join('')}${pc!==null?' meilleur score '+pc+S.NB+'%':' pas encore joué'}</span></button>`}).join('')}
+$('lvls').addEventListener('click',e=>{const b=e.target.closest('[data-l]');if(b)start(+b.dataset.l)});
+/* ---------- une série de questions ---------- */
+let run=null;
+function start(n){const L=G.levels[n-1],Q=[],seen=new Set();
+  for(let i=0;i<NQ;i++){let q,g=0;do{q=L.gen(i)}while((!q||seen.has(q.stmt+'|'+(q.scene||'')))&&g++<60);seen.add(q.stmt+'|'+(q.scene||''));Q.push(q)}
+  run={n,Q,i:0,score:0,res:[]};$('v-lvl').hidden=true;$('v-run').hidden=false;$('run-t').textContent='Niveau '+n+' · '+L.name;show();
+  window.scrollTo({top:$('t-niveaux').getBoundingClientRect().top+scrollY-12,behavior:'auto'})}
+function stopRun(){run=null;$('v-run').hidden=true;$('v-lvl').hidden=false;renderLevels()}
+$('quit').addEventListener('click',stopRun);
+function dots(){$('dots').innerHTML=run.Q.map((_,k)=>`<span class="dot ${k<run.res.length?(run.res[k]?'g':'r'):k===run.i?'c':''}"></span>`).join('');
+  $('run-n').textContent='Question '+(run.i+1)+' sur '+run.Q.length}
+let busy=false;
+function show(){const q=run.Q[run.i];busy=false;dots();
+  $('consigne').textContent=q.consigne||'';$('stmt').innerHTML=q.stmt||'';
+  const sc=$('scene');sc.innerHTML=q.scene||'';$('qgrid').classList.toggle('solo',!q.scene);
+  $('fb').hidden=true;$('fb').className='fb';$('next').hidden=true;
+  const A=$('ans');A.innerHTML='';
+  if(q.type==='choix'){A.innerHTML='<div class="chs">'+q.choices.map((c,k)=>`<button type="button" class="ch" data-i="${k}">${c}</button>`).join('')+'</div>';
+    A.querySelectorAll('.ch').forEach(b=>b.addEventListener('click',()=>answer(+b.dataset.i===q.answer,b)))}
+  else if(q.type==='saisie'){A.innerHTML=`<form class="inrow" id="fsai"><input class="inp${q.wide?' wide':''}" id="inp" autocomplete="off" spellcheck="false" aria-label="Ta réponse"${q.num?' inputmode="decimal"':''}>${q.unit?'<span class="unit">'+q.unit+'</span>':''}<button class="btn or" type="submit">Valider</button></form>`;
+    $('fsai').addEventListener('submit',e=>{e.preventDefault();const v=$('inp').value;if(!v.trim())return;answer(check(q,v),$('inp'))});setTimeout(()=>{try{$('inp').focus({preventScroll:true})}catch(e){}},30)}
+  else if(q.type==='pick'||q.type==='multi'){
+    A.innerHTML='<p class="pickhint">'+(q.type==='pick'?(q.pickHint||'Touche la bonne réponse sur le schéma.'):(q.pickHint||'Touche toutes les bonnes réponses, puis valide.'))+'</p>'+(q.type==='multi'?'<div class="row"><button class="btn or" id="mval" type="button">Valider</button></div>':'');
+    const sel=new Set();
+    document.querySelectorAll('#scene [data-pick],#stmt [data-pick]').forEach(el=>{el.setAttribute('tabindex','0');el.setAttribute('role','button');
+      if(el.dataset.label)el.setAttribute('aria-label',el.dataset.label);
+      const act=()=>{if(busy)return;const k=el.dataset.pick;if(q.type==='pick'){answer(String(k)===String(q.answer),el)}else{if(sel.has(k)){sel.delete(k);el.classList.remove('sel')}else{sel.add(k);el.classList.add('sel')}el.setAttribute('aria-pressed',sel.has(k)?'true':'false')}};
+      el.addEventListener('click',act);el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();act()}})});
+    if(q.type==='multi')$('mval').addEventListener('click',()=>{const want=new Set(q.answer.map(String));answer(sel.size===want.size&&[...sel].every(k=>want.has(k)),null,sel)})}
+}
+function normT(s){return String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[\s  ]+/g,'').replace(/[−–—]/g,'-').replace(/[«»"']/g,'')}
+function numOf(s){s=String(s).trim().replace(/[\s  ]/g,'').replace(/[−–]/g,'-').replace(',','.');return /^-?\d+(\.\d+)?$/.test(s)?parseFloat(s):NaN}
+function check(q,v){if(q.num){const x=numOf(v);return q.answers.some(a=>Math.abs(numOf(a)-x)<1e-9)}return q.answers.some(a=>normT(a)===normT(v))}
+function rightText(q){return q.type==='choix'?q.choices[q.answer]:q.type==='saisie'?(q.shown||q.answers[0])+(q.unit?' '+q.unit:''):q.rightText||''}
+function answer(ok,el,sel){if(busy)return;busy=true;const q=run.Q[run.i];
+  run.res.push(ok);if(ok)run.score++;
+  if(q.type==='choix'){$('ans').querySelectorAll('.ch').forEach(b=>{b.disabled=true;if(+b.dataset.i===q.answer)b.classList.add('ok');else if(b===el)b.classList.add('ko')})}
+  if(q.type==='saisie'){$('inp').classList.add(ok?'ok':'ko');$('inp').readOnly=true;$('ans').querySelector('button').disabled=true}
+  if(q.type==='pick'||q.type==='multi'){document.querySelectorAll('#scene [data-pick],#stmt [data-pick]').forEach(e=>{e.removeAttribute('tabindex');e.style.cursor='default'});const mv=$('mval');if(mv)mv.disabled=true}
+  if(q.reveal)try{q.reveal($('scene'),ok)}catch(e){console.error(e)}
+  if(ok)okSound();
+  const fb=$('fb');fb.hidden=false;fb.className='fb '+(ok?'ok':'ko');
+  fb.innerHTML=(ok?'<b>Bonne réponse'+S.NB+'!</b>':'<b>Pas tout à fait.</b>'+(q.type==='choix'?'':'<span>La bonne réponse'+S.NB+': <strong>'+rightText(q)+'</strong></span><br>'))+
+    '<span class="ex">'+(q.explain||'')+'</span><span class="ph">'+S.pick(ok?S.OKP:S.KOP)+'</span>';
+  dots();const nx=$('next');nx.hidden=false;nx.textContent=run.i+1<run.Q.length?'Question suivante →':'Voir mon résultat';
+  setTimeout(()=>{try{nx.focus({preventScroll:true})}catch(e){}},40)}
+$('next').addEventListener('click',()=>{if(!run)return;if(run.i+1<run.Q.length){run.i++;show();return}
+  const n=run.n,sc=run.score,tot=run.Q.length;
+  if(window.SigmaKit)SigmaKit.levelComplete({level:n,score:sc,total:tot}).then(v=>{if(v==='next'&&n<G.levels.length)start(n+1);else if(v==='replay')start(n);else stopRun()});else stopRun()});
+/* ---------- crochet de test : lecture seule de la question en cours ---------- */
+window.__snt={get q(){return run?run.Q[run.i]:null},get run(){return run},start,G};
+/* ---------- kit : niveaux, épreuves Bronze, Argent, Or, Platine ---------- */
+if(window.SigmaKit){SigmaKit.init({game:G.slug,title:G.title,levels:G.levels.length,levelNames:G.levels.map(l=>l.name),music:G.music||'aventure',encourage:false,finals:G.finals});
+  if(G.platine)SigmaKit.addFinal('platine',G.platine,{n:10})}
+/* ---------- typographie française (hors code) ---------- */
+(function(){const RX=/(^|[^\s  (])[ \t]([!?:;»])/g,LQ=/«[ \t]/g,SKIP={SCRIPT:1,STYLE:1,TEXTAREA:1,CODE:1,PRE:1};
+  function skip(n){for(let p=n.parentNode;p&&p.nodeType===1;p=p.parentNode){if(SKIP[p.nodeName]||(p.classList&&(p.classList.contains('code')||p.classList.contains('mono'))))return true}return false}
+  function fix(root){if(!root||root.nodeType!==1)return;const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let n;
+    while((n=w.nextNode())){if(skip(n))continue;const v=n.nodeValue,t=v.replace(RX,'$1 $2').replace(LQ,'« ');if(t!==v)n.nodeValue=t}}
+  fix(document.body);new MutationObserver(ms=>{for(const m of ms){if(m.type==='characterData')fix(m.target.parentNode);else m.addedNodes.forEach(a=>fix(a.nodeType===3?a.parentNode:a))}})
+    .observe(document.body,{childList:true,subtree:true,characterData:true})})();
+renderLevels();
+if(/[?&]niveaux\b/.test(location.search))showTab('niveaux');
+})();
+
+</script>
+</body>
+</html>

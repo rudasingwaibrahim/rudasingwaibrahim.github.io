@@ -5,7 +5,6 @@ hero_title: Thème 6
 hero_subtitle: "Les réseaux sociaux"
 description: "SNT, thème 6 — Les réseaux sociaux : cours, activités en 4 séances (papier et salle), profil simulé à paramétrer, graphe de relations (rayon, diamètre, centre), Python et petits mondes, quiz et mini-évaluation d'entraînement."
 dossier_pdf: snt
-sans_jeu: true
 sections: [cours, ds_blancs, ds, erreurs]
 titre_activites: "Activités en séances"
 activites_note: "4 séances · papier et salle informatique"

@@ -5,7 +5,6 @@ hero_title: Thème 4
 hero_subtitle: "Localisation, cartographie et mobilité"
 description: "SNT, thème 4 — Localisation, cartographie et mobilité : cours, activités en 4 séances (papier et salle), Python (distance au satellite, trame NMEA), carte à couches, itinéraire sur un graphe, quiz et mini-évaluation d'entraînement."
 dossier_pdf: snt
-sans_jeu: true
 sections: [cours, ds_blancs, ds, erreurs]
 titre_activites: "Activités en séances"
 activites_note: "4 séances · papier et salle informatique"

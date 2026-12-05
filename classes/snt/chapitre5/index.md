@@ -5,7 +5,6 @@ hero_title: Thème 5
 hero_subtitle: "La photographie numérique"
 description: "SNT, thème 5 — La photographie numérique : cours, activités en 4 séances (papier et salle), mélangeur RVB, Python sur une image (gris, négatif, contours), lecteur de métadonnées, quiz et mini-évaluation d'entraînement."
 dossier_pdf: snt
-sans_jeu: true
 sections: [cours, ds_blancs, ds, erreurs]
 titre_activites: "Activités en séances"
 activites_note: "4 séances · papier et salle informatique"

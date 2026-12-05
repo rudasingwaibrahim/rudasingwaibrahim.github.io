@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<script src="/sigma-arcade/sigma-progression.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Le Décodeur GPS · Sigma Arcade</title>
+<meta name="description" content="SNT, localisation : distance et durée du signal, trilatération avec trois émetteurs, trame NMEA 0183, degrés décimaux, itinéraire dans un graphe pondéré, couches de cartes, OpenStreetMap et confidentialité de la position.">
+<link rel="icon" href="/assets/images/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/assets/images/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="stylesheet" href="/assets/css/fonts.css">
+<link rel="stylesheet" href="/sigma-arcade/sigma-theme.css">
+<style>
+/* ===== Moteur commun des jeux SNT de Sigma Arcade (inliné dans chaque jeu) ===== */
+:root{
+--ink:var(--sg-text);--mut:var(--sg-muted);--line:var(--sg-border-strong);--soft:var(--sg-border);
+--ac:var(--sg-accent);--acsoft:var(--sg-accent-soft);--on:var(--sg-on-accent);--ok:var(--sg-ok);--ko:var(--sg-coral);
+--gold:var(--sg-gold);--gold2:var(--sg-gold-bright);--solid:var(--sg-panel-solid);--raise:var(--sg-raise)}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{overflow-x:clip}
+body{margin:0;color:var(--ink);font:17px/1.55 var(--sg-font)}
+header{max-width:1240px;margin:auto;padding:18px max(3vw,16px) 4px}
+.kicker{margin:0;font-size:13px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--gold2)}
+h1{font-size:clamp(30px,4vw,46px);font-weight:800;letter-spacing:-.01em;line-height:1.08;margin:2px 0 6px;text-wrap:balance}
+header p.intro{margin:0;color:var(--mut);max-width:74ch}
+.back{display:inline-flex;align-items:center;min-height:44px;margin:0 0 2px;font-weight:600;text-decoration:none;border-bottom:2px solid var(--ac);color:var(--ink)}
+button{font-family:var(--sg-font)}
+button:focus-visible,input:focus-visible,[data-pick]:focus-visible,select:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
+main{max-width:1240px;margin:auto;padding:8px max(3vw,16px) 48px}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 12px}
+.tabs button{min-height:44px;padding:0 18px;border-radius:999px;border:1.5px solid var(--line);background:transparent;color:var(--ink);font:600 15px var(--sg-font);cursor:pointer;transition:background .15s,border-color .15s}
+.tabs button:hover{background:var(--sg-hover);border-color:var(--ac)}
+.tabs button[aria-selected=true]{background:var(--ac);color:var(--on);border-color:var(--ac);box-shadow:0 6px 20px -10px var(--sg-glow)}
+.tabs .snd{margin-left:auto;border-style:dashed}.tabs .snd[aria-pressed=true]{border-color:var(--ac);background:var(--acsoft);color:var(--ink);box-shadow:none}
+.tab{background:var(--sg-panel);border:1px solid var(--soft);box-shadow:var(--sg-shadow-card);border-radius:16px;padding:20px clamp(14px,2.4vw,28px)}
+.tab h2{font-size:24px;line-height:1.2;margin:0 0 4px}
+.hint{color:var(--mut);margin:0 0 14px}
+.btn{min-height:48px;padding:0 20px;border-radius:12px;border:1.5px solid var(--line);background:var(--raise);color:var(--ink);font:600 16px var(--sg-font);cursor:pointer;transition:background .15s,border-color .15s,transform .1s}
+.btn:hover:not(:disabled){border-color:var(--ac);background:#18305a}.btn:active:not(:disabled){transform:translateY(1px)}
+.btn.or{background:var(--ac);border-color:var(--ac);color:var(--on);box-shadow:0 6px 20px -10px var(--sg-glow)}
+.btn.or:hover:not(:disabled){background:#829eff}
+.btn.gh{background:transparent}
+.btn.sm{min-height:44px;padding:0 14px;font-size:15px}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px}
+/* ----- découverte ----- */
+.xgrid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(300px,1fr);gap:clamp(16px,2.4vw,30px);align-items:start}
+.xbox{border:1px solid var(--soft);border-radius:14px;background:rgba(255,255,255,.025);padding:14px 16px}
+.xbox h3{margin:0 0 6px;font-size:18px}
+.ideas{margin:10px 0 0;padding-left:1.2em}.ideas li{margin:6px 0}
+.field{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:10px 0}
+.field>span{min-width:7em;color:var(--mut);font-weight:600}
+.txt{min-height:48px;padding:0 12px;border-radius:12px;border:1.5px solid var(--line);border-bottom:3px solid var(--ac);background:var(--solid);color:var(--ink);font:600 18px var(--sg-font);width:min(100%,22em)}
+input[type=range]{width:min(100%,260px);accent-color:var(--ac);min-height:44px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.chip{min-height:44px;padding:0 14px;border-radius:999px;border:1.5px solid var(--line);background:transparent;color:var(--ink);font:600 15px var(--sg-font);cursor:pointer}
+.chip:hover{border-color:var(--ac)}.chip[aria-pressed=true]{background:var(--acsoft);border-color:var(--ac)}
+/* ----- niveaux ----- */
+.lvls{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:12px}
+.lvc{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;min-height:118px;padding:14px 16px;border-radius:16px;border:1.5px solid var(--line);background:rgba(255,255,255,.03);color:var(--ink);cursor:pointer;font:inherit;transition:border-color .15s,transform .15s,background .15s}
+.lvc:hover{border-color:var(--ac);background:var(--sg-hover);transform:translateY(-2px)}
+.lvc .n{font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#aebfff}
+.lvc b{font-size:19px;line-height:1.2}
+.lvc small{color:var(--mut);font-size:14.5px;line-height:1.4}
+.lvc .st{margin-top:auto;display:flex;align-items:center;gap:8px;font-size:14px;color:var(--mut);font-variant-numeric:tabular-nums}
+.lvc .st svg{width:18px;height:18px}
+.lvc.done{border-color:rgba(200,168,75,.5)}
+.runtop{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:0 0 10px}
+.runtop .ttl{font-weight:700;font-size:19px}
+.runtop .cnt{color:var(--mut);font-variant-numeric:tabular-nums;margin-left:auto}
+.dots{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 12px}
+.dot{width:14px;height:14px;border-radius:50%;background:var(--line)}
+.dot.c{background:var(--ac);box-shadow:0 0 0 3px rgba(108,142,255,.22)}.dot.g{background:var(--ok)}.dot.r{background:var(--ko)}
+.qgrid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(300px,1fr);gap:clamp(14px,2.2vw,28px);align-items:start}
+.qgrid.solo{grid-template-columns:minmax(0,1fr)}
+.qgrid.solo .scene{display:none}
+.scene{border-radius:16px;border:1px solid var(--soft);background:linear-gradient(160deg,#0b1a33,#060e1d 75%);padding:12px;box-shadow:var(--sg-shadow-card);overflow:hidden}
+.scene svg{display:block;width:100%;height:auto}
+.scene svg text{font-family:var(--sg-font)}
+.consigne{margin:0 0 6px;font-size:14px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#aebfff}
+.stmt{font-size:clamp(18px,2.2vw,21px);font-weight:600;line-height:1.45;margin:0 0 14px}
+.stmt .m,.fb .m,.ex .m{white-space:nowrap}
+.code{font-family:var(--sg-mono);font-size:15px;font-weight:500;line-height:1.55;background:#050b17;border:1px solid var(--soft);border-radius:10px;padding:10px 12px;margin:8px 0;white-space:pre-wrap;overflow-wrap:anywhere;color:#dfe7ff}
+code,.mono{font-family:var(--sg-mono);font-size:.92em;overflow-wrap:anywhere}
+.chs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:10px}
+.ch{min-height:54px;padding:10px 14px;border-radius:14px;border:1.5px solid var(--line);background:var(--solid);color:var(--ink);font:600 17px/1.35 var(--sg-font);text-align:left;cursor:pointer;overflow-wrap:anywhere}
+.ch:hover:not(:disabled){border-color:var(--ac);background:rgba(108,142,255,.1)}
+.ch.ok{border-color:var(--ok);background:rgba(95,210,124,.14)}.ch.ko{border-color:var(--ko);background:rgba(255,107,107,.12)}
+.ch:disabled{cursor:default}
+.ch .sw{display:inline-block;width:1.3em;height:1.3em;border-radius:6px;vertical-align:-4px;margin-right:8px;border:1px solid rgba(255,255,255,.35)}
+.inrow{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.inp{width:9em;min-height:52px;padding:0 10px;font:700 21px var(--sg-font);text-align:center;border:1.5px solid var(--line);border-bottom:3px solid var(--ac);border-radius:12px;background:var(--solid);color:var(--ink)}
+.inp.wide{width:min(100%,14em)}
+.inp.ok{border-color:var(--ok);color:var(--ok)}.inp.ko{border-color:var(--ko);color:var(--ko)}
+.unit{font-weight:600;color:var(--mut)}
+.pickhint{color:var(--mut);font-size:15px;margin:0 0 10px}
+[data-pick]{cursor:pointer}
+.scene [data-pick]:hover>.pk,.stmt [data-pick]:hover{filter:brightness(1.25)}
+.sel>.pk{stroke:var(--gold2)!important;stroke-width:4!important}
+.fb{margin-top:14px;padding:12px 14px;border-radius:12px;line-height:1.5}
+.fb.ok{background:rgba(95,210,124,.14)}.fb.ko{background:rgba(200,168,75,.13)}
+.fb>b:first-child{display:block;font-size:18px;margin-bottom:2px}
+.fb .ph{display:block;color:var(--mut);font-size:15px;margin-top:4px}
+/* tables de données */
+.tbl{border-collapse:collapse;width:100%;font-size:15px;font-variant-numeric:tabular-nums}
+.tbl th,.tbl td{border:1px solid var(--soft);padding:6px 8px;text-align:left}
+.tbl th{color:#aebfff;font-weight:700;background:rgba(108,142,255,.08)}
+.tblw{overflow-x:auto;max-width:100%}
+.tbl tr[data-pick]:hover td{background:rgba(108,142,255,.12)}
+.tbl tr.sel td{background:rgba(232,199,102,.16)}
+.tbl tr.okrow td{background:rgba(95,210,124,.16)}
+.tbl tr.korow td{background:rgba(255,107,107,.12)}
+.tbl td.hl,.tbl th.hl{outline:2px solid var(--gold2);outline-offset:-2px}
+@media(max-width:860px){.xgrid,.qgrid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:560px){
+  body{font-size:16px}
+  .tabs .snd{margin-left:0}
+  .stmt{font-size:18px}
+  .tab{padding:16px 12px}
+  .scene{padding:8px}
+  .tbl{font-size:13.5px}.tbl th,.tbl td{padding:5px 5px}
+  .code{font-size:13.5px}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+.nm{font:600 16px/1.5 var(--sg-mono);padding:10px 8px;border-radius:12px;background:#050b17;border:1px solid var(--line);display:flex;flex-wrap:wrap;align-items:center;gap:6px 0}
+.nm-f{display:inline-flex;align-items:center;justify-content:center;min-height:44px;min-width:28px;padding:0 6px;border-radius:8px;color:#dfe7ff}
+.nm-f[data-pick]{min-width:44px;background:rgba(108,142,255,.14);border-bottom:2px solid rgba(108,142,255,.5);cursor:pointer}
+.nm-f[data-pick]:hover{background:rgba(108,142,255,.28)}
+.nm-f.hl{background:rgba(232,199,102,.28);border-bottom:2px solid var(--gold2)}
+.nm-c{color:var(--mut);padding:0;margin:0 -1px}
+@media(max-width:560px){.nm{font-size:14px}}
+
+</style>
+</head>
+<body>
+<!-- Jeu SNT de Sigma Arcade, construit par /home/claude/conf/out/arcade-snt/src/build.py à partir de src/decodeur-gps/game.js : ne pas éditer ce fichier, modifier la source puis reconstruire. -->
+<header>
+<a class="back" href="/sigma-arcade/#snt">← Sigma Arcade</a>
+<p class="kicker">SNT · Thème 4 · Localisation et cartographie</p>
+<h1>Le Décodeur GPS</h1>
+<p class="intro">Ton téléphone ne fait qu’écouter des satellites, puis il calcule. Mesure des distances à la vitesse de la lumière, croise des cercles, décode une trame NMEA et trouve le trajet le plus rapide&nbsp;: à toi de jouer au récepteur.</p>
+</header>
+<main>
+<div class="tabs" role="tablist">
+<button type="button" role="tab" data-tab="decouvrir" aria-selected="true">Découvrir</button>
+<button type="button" role="tab" data-tab="niveaux" aria-selected="false">Niveaux</button>
+<button type="button" class="snd" id="snd" aria-pressed="true">♪ Bruitages : oui</button>
+</div>
+<section class="tab" id="t-decouvrir">
+<h2>La salle de navigation</h2>
+<p class="hint">Place un récepteur sur la carte et décode des trames. Puis passe aux niveaux.</p>
+<div id="explore"></div>
+</section>
+<section class="tab" id="t-niveaux" hidden>
+<div id="v-lvl">
+<h2>Les niveaux</h2>
+<p class="hint">Chaque niveau est une série de 8 questions corrigées. Quand tous les niveaux sont réussis à 70&nbsp;% au moins, l’épreuve Bronze s’ouvre (bouton «&nbsp;Épreuves&nbsp;»).</p>
+<div class="lvls" id="lvls"></div>
+</div>
+<div id="v-run" hidden>
+<div class="runtop"><button type="button" class="btn gh sm" id="quit">← Niveaux</button><span class="ttl" id="run-t"></span><span class="cnt" id="run-n"></span></div>
+<div class="dots" id="dots"></div>
+<div class="qgrid" id="qgrid">
+<div class="scene" id="scene" aria-live="polite"></div>
+<div class="qpanel">
+<p class="consigne" id="consigne"></p>
+<div class="stmt" id="stmt"></div>
+<div id="ans"></div>
+<div class="fb" id="fb" role="status" hidden></div>
+<div class="row"><button type="button" class="btn or" id="next" hidden>Question suivante →</button></div>
+</div>
+</div>
+</div>
+</section>
+</main>
+<script>
+/* ===== Moteur commun des jeux SNT de Sigma Arcade (inliné dans chaque jeu) =====
+   window.SNT : outils (hasard, mise en forme française, fabriques de questions d'épreuve).
+   Le jeu définit window.SNT_GAME = { slug, title, levels:[{name, sub, gen}], nq, explore(el), finals, platine }.
+   Une question de niveau :
+     { type:'choix', consigne, stmt, scene, choices:[html], answer:index, explain, v }
+     { type:'saisie', consigne, stmt, scene, answers:[texte accepté…], num:true|false, unit, size, explain, v }
+     { type:'pick', consigne, stmt, scene (éléments [data-pick=clé]), answer:clé, explain, v }
+     { type:'multi', … answer:[clés], explain, v }   (sélection multiple puis « Valider »)
+   Les sons ne sont joués que pour une bonne réponse (aucun son négatif). */
+(function(){'use strict';
+const NB=' ',NN=' ';
+const ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const range=(a,b)=>{const o=[];for(let i=a;i<=b;i++)o.push(i);return o};
+const uniq=a=>[...new Set(a)];
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+/* nombre à la française : espace fine insécable entre les milliers, virgule décimale */
+function fr(x,dec){if(typeof x!=='number')return String(x);let s=dec===undefined?String(Math.round(x*1e9)/1e9):x.toFixed(dec);
+  let neg=s[0]==='-';if(neg)s=s.slice(1);let [i,d]=s.split('.');i=i.replace(/\B(?=(\d{3})+(?!\d))/g,NN);return(neg?'−':'')+i+(d?','+d:'')}
+/* écritures acceptées pour un nombre : 1234,5 / 1234.5 / 1 234,5 */
+function nforms(x){const s=String(Math.round(x*1e9)/1e9);return uniq([s,s.replace('.',','),fr(x),fr(x).replace(/ /g,' ')])}
+/* QCM d'épreuve : bonne réponse + leurres distincts (3 ou 4 choix) */
+function QC(level,prompt,right,wrongs,explain,v){const seen=new Set([String(right)]),w=[];
+  for(const x of wrongs){if(x==null)continue;const k=String(x);if(!seen.has(k)){seen.add(k);w.push(k)}}
+  if(w.length<2)return null;const ch=shuf([String(right)].concat(w.slice(0,3)));
+  return{type:'qcm',level,prompt,choices:ch,answer:ch.indexOf(String(right)),explain,v}}
+const TR=(level,prompt,answers,explain,v,size)=>({type:'trous',level,prompt,blanks:[{answers:uniq(answers.map(String).flatMap(a=>[a,a.normalize('NFD').replace(/[\u0300-\u036f]/g,'')])),size:size||6}],explain,v});
+/* épreuve : 6 QCM + 4 textes à trous, niveaux donnés (10 valeurs), sans doublon d'énoncé */
+function assemble(GEN,lv,diff){const ty=shuf(['qcm','qcm','qcm','qcm','qcm','qcm','trous','trous','trous','trous']),out=[],seen=new Set(),pool=uniq(lv);lv=shuf(lv);
+  const fresh=q=>q&&!seen.has(q.prompt);
+  for(let i=0;i<10;i++){let q,g=0;do{q=GEN[lv[i]](ty[i],diff)}while(!fresh(q)&&g++<60);
+    if(!fresh(q))for(const l of shuf(pool)){let t=0;do{q=GEN[l](ty[i],diff)}while(!fresh(q)&&t++<40);if(fresh(q))break}   // même type, autre niveau du tirage
+    seen.add(q.prompt);out.push(q)}return out}
+/* question « choix » de niveau à partir d'une bonne réponse et de leurres */
+function CH(right,wrongs,o){const seen=new Set([String(right)]),w=[];for(const x of wrongs){if(x==null)continue;const k=String(x);if(!seen.has(k)){seen.add(k);w.push(k)}}
+  const ch=o&&o.fixed?[String(right)].concat(w.slice(0,(o.n||4)-1)):shuf([String(right)].concat(w.slice(0,(o&&o.n||4)-1)));
+  if(o&&o.order)ch.sort((a,b)=>o.order.indexOf(a)-o.order.indexOf(b));
+  return Object.assign({type:'choix',choices:ch,answer:ch.indexOf(String(right))},o||{})}
+/* phrases d'encouragement (neutres, sans adjectif genré, propres à la SNT) */
+const OKP=['Bien vu'+NB+'!','Exact'+NB+': tu as lu attentivement.','C’est juste'+NB+': ta méthode est la bonne.','Bravo, tu avances bien.','Oui'+NB+'! Tu maîtrises ce point.',
+  'Très bien'+NB+': tu as trouvé l’information utile.','Juste'+NB+'! Garde cette méthode.','Belle réponse, continue comme ça.','Excellent réflexe.','Bonne réponse'+NB+': tu comprends ce que tu fais.'];
+const KOP=['Pas grave'+NB+': lis la correction, elle te servira à la prochaine question.','On apprend aussi en se trompant'+NB+': regarde l’explication.','Presque'+NB+': la correction montre où regarder.','Prends le temps de relire la correction, puis continue.'];
+const de=x=>/^[aeiouyhéèêëàâîïôöûüœ]/i.test(x)?'d’'+x:'de '+x;
+window.SNT={de,NB,NN,ri,pick,shuf,range,uniq,esc,fr,nforms,QC,TR,CH,assemble,OKP,KOP};
+})();
+
+</script>
+<script>
+/* ===== LE DÉCODEUR GPS — Sigma Arcade · SNT, thème 4 « Localisation, cartographie et mobilité » =====
+   Programme (BO spécial n° 1 du 22/01/2019) : GPS, Galileo (principe de la géolocalisation) ; cartes numériques (couches, OpenStreetMap) ;
+   protocole NMEA 0183 (décoder une trame) ; calculs d'itinéraires (représenter un itinéraire comme un problème sur un graphe) ;
+   confidentialité (partage de la position).
+   Conventions du cours de la classe : d = c × t avec c ≈ 300 000 km/s, soit 300 km par milliseconde ; trilatération sur une carte plane
+   (cercles) ; trame $GPGGA (heure, latitude ddmm.mmm, N/S, longitude dddmm.mmm, E/W, qualité, satellites, précision, altitude) ;
+   degrés décimaux = degrés + minutes / 60, négatifs au sud et à l'ouest. Aucun lieu réel nommé ; aucun algorithme de plus court
+   chemin pas à pas (retiré du plan) : on compare quelques chemins. */
+(function(){'use strict';
+const {NB,ri,pick,shuf,range,uniq,esc,fr,nforms,QC,TR,CH,assemble}=window.SNT;
+/* ---------- trames NMEA ---------- */
+const p2=(x,n)=>String(x).padStart(n,'0');
+function cks(body){let x=0;for(const ch of body)x^=ch.charCodeAt(0);return p2(x.toString(16).toUpperCase(),2)}
+function mkFix(){const lat=ri(1,79),lam=ri(0,19)*3,lon=ri(1,179),lom=ri(0,19)*3,ns=pick(['N','S']),ew=pick(['E','W']),h=ri(0,23),mi=ri(0,59),s=ri(0,59),sat=ri(4,12),alt=ri(2,900)+ri(0,9)/10;
+  const f={lat,lam,lon,lom,ns,ew,h,mi,s,sat,alt};f.latS=p2(lat,2)+p2(lam,2)+'.000';f.lonS=p2(lon,3)+p2(lom,2)+'.000';f.time=p2(h,2)+p2(mi,2)+p2(s,2);f.altS=alt.toFixed(1);
+  f.body=`GPGGA,${f.time},${f.latS},${ns},${f.lonS},${ew},1,${p2(sat,2)},0.9,${f.altS},M,46.9,M,,`;f.str='$'+f.body+'*'+cks(f.body);
+  f.dlat=(ns==='S'?-1:1)*(lat+lam/60);f.dlon=(ew==='W'?-1:1)*(lon+lom/60);return f}
+const r9=x=>Math.round(x*1e9)/1e9;
+const FIELD={time:[1,'l’heure de la mesure'],lat:[2,'la latitude'],ns:[3,'l’hémisphère Nord ou Sud'],lon:[4,'la longitude'],ew:[5,'Est ou Ouest'],sat:[7,'le nombre de satellites utilisés'],alt:[9,'l’altitude']};
+function frameSVG(f,o){o=o||{};const F=f.str.split(',');return `<div class="nm">${F.map((x,i)=>`<span class="nm-f${o.hl===i?' hl':''}"${o.pick&&x!==''?` data-pick="${i}" data-label="Champ ${i} : ${esc(x)}"`:''}>${esc(x)}</span>`).join('<span class="nm-c">,</span>')}</div>`}
+/* ---------- trilatération (carte plane, unités) ---------- */
+const U=30,OX=15,OY=15,W=11,H=8;
+const dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
+function refl(P,A,B){const dx=B[0]-A[0],dy=B[1]-A[1],t=((P[0]-A[0])*dx+(P[1]-A[1])*dy)/(dx*dx+dy*dy),X=[A[0]+t*dx,A[1]+t*dy];return[2*X[0]-P[0],2*X[1]-P[1]]}
+const inside=P=>P[0]>=0.5&&P[0]<=W-0.5&&P[1]>=0.5&&P[1]<=H-0.5;
+function mkTri(){let A,B,C,R,P2,d,g=0;
+  do{A=[ri(1,W-2),ri(1,H-2)];B=[ri(1,W-2),ri(1,H-2)];R=[ri(1,W-2),ri(1,H-2)];if(dist(A,B)<4||dist(A,R)<2||dist(B,R)<2){g++;continue}
+    P2=refl(R,A,B);d=ri(2,5);const dir=pick([[1,0],[-1,0],[0,1],[0,-1]]);C=[R[0]+dir[0]*d,R[1]+dir[1]*d];
+    if(inside(P2)&&dist(P2,R)>=2.5&&inside(C)&&dist(C,A)>1.5&&dist(C,B)>1.5&&Math.abs(dist(C,P2)-d)>=1.2)break;g++}while(g<2000);
+  return{A,B,C,R,P2,d,rA:dist(A,R),rB:dist(B,R)}}
+function triSVG(T,o){o=o||{};const X=p=>OX+p[0]*U,Y=p=>OY+p[1]*U;let s=`<svg viewBox="0 0 360 270" role="img" aria-label="Carte quadrillée avec trois émetteurs A, B et C">`;
+  for(let i=0;i<=W;i++)s+=`<line x1="${OX+i*U}" y1="${OY}" x2="${OX+i*U}" y2="${OY+H*U}" stroke="rgba(120,160,255,.13)"/>`;for(let j=0;j<=H;j++)s+=`<line x1="${OX}" y1="${OY+j*U}" x2="${OX+W*U}" y2="${OY+j*U}" stroke="rgba(120,160,255,.13)"/>`;
+  const circ=(c,r,col)=>`<circle cx="${X(c)}" cy="${Y(c)}" r="${r*U}" fill="none" stroke="${col}" stroke-width="2.5" opacity=".85"/>`;
+  s+=`<defs><clipPath id="tclip"><rect x="${OX}" y="${OY}" width="${W*U}" height="${H*U}"/></clipPath></defs><g clip-path="url(#tclip)">`+circ(T.A,T.rA,'#6cb4ff')+circ(T.B,T.rB,'#ff8fb1')+(o.c3?circ(T.C,T.d,'#7fe3a0'):'')+'</g>';
+  [['A',T.A,'#6cb4ff'],['B',T.B,'#ff8fb1'],['C',T.C,'#7fe3a0']].forEach(([n,p,c])=>{s+=`<path d="M${X(p)} ${Y(p)-11}l9 18h-18z" fill="${c}" stroke="#081224" stroke-width="1.5"/><text x="${X(p)+12}" y="${Y(p)-8}" font-size="16" font-weight="800" fill="${c}">${n}</text>`});
+  (o.cand||[]).forEach((p,i)=>{const hl=o.hl===i;s+=`<g${o.pick?` data-pick="${i}" data-label="Point ${i+1}"`:''}><circle cx="${X(p)}" cy="${Y(p)}" r="26" fill="transparent"/><circle class="pk" cx="${X(p)}" cy="${Y(p)}" r="12" fill="${hl?'#e8c766':'#16305a'}" stroke="#e8c766" stroke-width="2.5"/><text x="${X(p)}" y="${Y(p)+5}" text-anchor="middle" font-size="13" font-weight="800" fill="${hl?'#071022':'#f0f4ff'}" style="pointer-events:none">${i+1}</text></g>`});
+  return s+`<text x="${OX+W*U}" y="${OY+H*U+12}" text-anchor="end" font-size="11" fill="rgba(200,215,255,.7)">1 carreau = 1 unité</text></svg>`}
+/* ---------- graphes routiers ---------- */
+const LET='ABCDEF';
+const GP=[[40,130],[120,50],[120,210],[230,50],[230,210],[320,130]];
+const GE=[[0,1],[0,2],[1,2],[1,3],[2,4],[3,4],[3,5],[4,5],[1,4],[2,3]];
+function mkRoad(){let E,g=0;do{E=GE.filter(()=>Math.random()<.8).map(([a,b])=>[a,b,ri(2,12)])}while((!conn(E)||E.length<7)&&g++<200);return E}
+function conn(E){const s=new Set([0]);let ch=true;while(ch){ch=false;for(const [a,b] of E){if(s.has(a)&&!s.has(b)){s.add(b);ch=true}if(s.has(b)&&!s.has(a)){s.add(a);ch=true}}}return s.size===6}
+const w=(E,a,b)=>{const e=E.find(e=>(e[0]===a&&e[1]===b)||(e[0]===b&&e[1]===a));return e?e[2]:null};
+function paths(E,s,t){const out=[];(function go(p){const u=p[p.length-1];if(u===t){out.push(p.slice());return}if(p.length>5)return;for(const e of E){const v=e[0]===u?e[1]:e[1]===u?e[0]:null;if(v!==null&&!p.includes(v)){p.push(v);go(p);p.pop()}}})([s]);return out}
+const plen=(E,p)=>p.slice(1).reduce((s,v,i)=>s+w(E,p[i],v),0);
+const pT=p=>p.map(i=>LET[i]).join(' – ');
+function roadSVG(E,o){o=o||{};const hp=o.path,on=(a,b)=>hp&&hp.some((x,k)=>k<hp.length-1&&((hp[k]===a&&hp[k+1]===b)||(hp[k]===b&&hp[k+1]===a)));let s=`<svg viewBox="0 0 360 260" role="img" aria-label="Graphe routier pondéré">`;
+  E.forEach(([a,b,c])=>{const h=on(a,b),[x1,y1]=GP[a],[x2,y2]=GP[b],tt=(a===1&&b===4)||(a===2&&b===3)?.3:.5,mx=x1+(x2-x1)*tt,my=y1+(y2-y1)*tt;s+=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${h?'#e8c766':'rgba(160,185,255,.55)'}" stroke-width="${h?7:4}" stroke-linecap="round"/>`+
+    `<rect x="${mx-14}" y="${my-12}" width="28" height="22" rx="6" fill="#0b1a33" stroke="rgba(200,215,255,.35)"/><text x="${mx}" y="${my+4}" text-anchor="middle" font-size="14" font-weight="700" fill="#e8c766">${c}</text>`});
+  GP.forEach(([x,y],i)=>{s+=`<circle cx="${x}" cy="${y}" r="20" fill="${o.ends&&o.ends.includes(i)?'#6c8eff':'#16305a'}" stroke="rgba(200,215,255,.6)" stroke-width="2.5"/><text x="${x}" y="${y+7}" text-anchor="middle" font-size="19" font-weight="800" fill="${o.ends&&o.ends.includes(i)?'#071022':'#f0f4ff'}">${LET[i]}</text>`});
+  return s+'</svg>'}
+const etxt=E=>E.map(([a,b,c])=>`${LET[a]}–${LET[b]} : ${c}`).join(' ; ');
+/* ===================== NIVEAUX ===================== */
+function L1(i){const k=i%3;
+  if(k===0){const t=ri(60,90);return{type:'saisie',consigne:'Distance = vitesse × durée',num:true,unit:'km',stmt:`Le signal d’un satellite met ${t}${NB}ms (millisecondes) à arriver. La lumière parcourt 300${NB}km par milliseconde. À quelle distance est le satellite${NB}?`,answers:nforms(300*t),shown:fr(300*t),scene:'',
+    explain:`d = c × t = 300 × ${t} = ${fr(300*t)} km.`,v:{k:'dist',t,ans:300*t}}}
+  if(k===1){const t=ri(60,90),d=300*t;return{type:'saisie',consigne:'Distance = vitesse × durée',num:true,unit:'ms',stmt:`Un satellite est à ${fr(d)}${NB}km du récepteur. Combien de millisecondes son signal met-il à arriver (300${NB}km par ms)${NB}?`,answers:[String(t)],scene:'',
+    explain:`t = d ÷ c = ${fr(d)} ÷ 300 = ${t} ms.`,v:{k:'temps',d,ans:t}}}
+  const e=pick([[1,'d’une microseconde (un millionième de seconde)','300 m'],[10,'de dix microsecondes','3 km'],[100,'de cent microsecondes','30 km']]);
+  return Object.assign(CH(e[2],['3 m','30 cm','300 km','3 000 km'].filter(x=>x!==e[2])),{consigne:'Distance = vitesse × durée',stmt:`L’horloge du récepteur se trompe ${e[1]}. Quelle erreur cela entraîne-t-il sur la distance (300${NB}000${NB}km/s)${NB}?`,scene:'',
+    explain:`Une microseconde, c’est 0,000${NB}001 s${NB}: 300${NB}000 km/s × 0,000${NB}001 s = 0,3 km = 300 m. Donc une erreur ${e[1]} donne ${e[2]} d’écart. D’où le besoin d’horloges très précises (atomiques dans les satellites).`,v:{k:'err',us:e[0],ans:e[2]}})}
+function L2(i){const T=mkTri();
+  if(i%2===0){let X3,g3=0;do{X3=[ri(1,W-1),ri(1,H-1)];g3++}while((dist(X3,T.R)<2||dist(X3,T.P2)<2||Math.abs(dist(X3,T.C)-T.d)<1.2||(Math.abs(dist(X3,T.A)-T.rA)<.6&&Math.abs(dist(X3,T.B)-T.rB)<.6))&&g3<500);
+    const cand=shuf([T.R,T.P2,X3]);const k=cand.findIndex(p=>p===T.R);
+    return{type:'pick',consigne:'Trois émetteurs',stmt:`Le récepteur est sur le cercle bleu (centre A), sur le cercle rose (centre B) et à ${T.d}${NB}unités de l’émetteur C. Touche sa position.`,scene:triSVG(T,{cand,pick:true}),answer:String(k),rightText:'le point '+(k+1),
+      reveal:el=>{el.innerHTML=triSVG(T,{cand,c3:true,hl:k})},explain:`Deux cercles se coupent en deux points ; le troisième émetteur permet de choisir${NB}: seul le point ${k+1} est à ${T.d} unités de C (le cercle vert passe par lui).`,v:{k:'tri',A:T.A,B:T.B,C:T.C,d:T.d,cand,ans:k}}}
+  const t=pick([['Avec la distance à un seul satellite, le récepteur sait qu’il est…','sur une sphère centrée sur ce satellite',['exactement à un point précis','sur une droite qui passe par le satellite','au centre de la Terre']],
+    ['Sur une carte plane, deux cercles se coupent en général en…','deux points',['un seul point','trois points','une infinité de points']],
+    ['Un quatrième satellite sert surtout à…','corriger l’horloge du récepteur, bien moins précise',['éclairer la Terre','envoyer la carte','mesurer la vitesse du vent']],
+    ['Galileo est…','le système européen de géolocalisation par satellites',['un satellite américain unique','une carte collaborative','un format de trame']]]);
+  return Object.assign(CH(t[1],t[2]),{consigne:'Trois émetteurs',stmt:t[0],scene:triSVG(T,{c3:true}),explain:'Chaque distance place le récepteur sur une sphère (un cercle sur la carte) ; plusieurs satellites, et des horloges très précises, donnent la position.',v:{k:'fixe',id:'tri_'+t[1].slice(0,10),ans:t[1]}})}
+function L3(i){const f=mkFix(),k=i%4;
+  if(k===0){const w0=pick(['time','lat','lon','sat','alt']),ix=FIELD[w0][0];return{type:'pick',consigne:'Lire une trame',stmt:`Dans cette trame NMEA, touche le champ qui donne ${FIELD[w0][1]}.`,scene:frameSVG(f,{pick:true}),answer:String(ix),rightText:esc(f.str.split(',')[ix]),
+    reveal:el=>{el.innerHTML=frameSVG(f,{hl:ix})},explain:'$GPGGA, heure, latitude, N/S, longitude, E/W, qualité, nombre de satellites, précision, altitude, M (mètres)…',v:{k:'champ',fr:f.str,w:w0,ans:ix}}}
+  if(k===1)return{type:'saisie',consigne:'Lire une trame',num:true,stmt:`Combien de satellites le récepteur utilise-t-il${NB}?`,answers:[String(f.sat)],scene:frameSVG(f),reveal:el=>{el.innerHTML=frameSVG(f,{hl:7})},explain:`Le champ après la qualité (1)${NB}: ${p2(f.sat,2)} satellites.`,v:{k:'sat',fr:f.str,ans:f.sat}};
+  if(k===2)return{type:'saisie',consigne:'Lire une trame',num:true,unit:'m',stmt:`Quelle est l’altitude indiquée par cette trame, en mètres${NB}?`,answers:nforms(f.alt),shown:fr(f.alt),scene:frameSVG(f),reveal:el=>{el.innerHTML=frameSVG(f,{hl:9})},explain:`${f.altS},M${NB}: ${fr(f.alt)} mètres.`,v:{k:'alt',fr:f.str,ans:f.alt}};
+  const hm=`${f.h} h ${p2(f.mi,2)} min ${p2(f.s,2)} s`;
+  return Object.assign(CH(hm,[`${f.s} h ${p2(f.mi,2)} min ${p2(f.h,2)} s`,`${p2(f.mi,2)} h ${p2(f.h,2)} min ${p2(f.s,2)} s`,`${f.lat} h ${p2(f.lam,2)} min`]),{consigne:'Lire une trame',stmt:'À quelle heure (temps universel) la mesure a-t-elle été faite'+NB+'?',scene:frameSVG(f),
+    reveal:el=>{el.innerHTML=frameSVG(f,{hl:1})},explain:`${f.time}${NB}: heures, minutes, secondes.`,v:{k:'heure',fr:f.str,ans:hm}})}
+function L4(i){const f=mkFix(),k=i%3,isLat=Math.random()<.5,deg=isLat?f.lat:f.lon,m=isLat?f.lam:f.lom,neg=isLat?f.ns==='S':f.ew==='W',val=r9((neg?-1:1)*(deg+m/60)),S=isLat?f.latS+','+f.ns:f.lonS+','+f.ew;
+  if(k<2)return{type:'saisie',consigne:'Degrés décimaux',num:true,stmt:`Convertis ${isLat?'la latitude':'la longitude'} <span class="mono">${S}</span> en degrés décimaux (négatif ${isLat?'au sud':'à l’ouest'}).`,answers:nforms(val),shown:fr(val),scene:'',
+    explain:`${deg}° et ${m} minutes${NB}: ${deg} + ${m}/60 = ${fr(Math.abs(val))}${neg?', et le signe moins pour '+(isLat?'le sud':'l’ouest')+NB+': '+fr(val):''}.`,v:{k:'deg',s:S,isLat,ans:val}};
+  return Object.assign(CH(fr(val),[fr(-val),fr(r9((neg?-1:1)*(deg+m/100)))]),{consigne:'Degrés décimaux',stmt:`${isLat?'La latitude':'La longitude'} <span class="mono">${S}</span> s’écrit en degrés décimaux…`,scene:'',
+    explain:`Un degré vaut 60 minutes${NB}: ${deg} + ${m}/60 = ${fr(Math.abs(val))}${neg?', négatif '+(isLat?'au sud':'à l’ouest'):''}. Erreur fréquente${NB}: écrire les minutes après la virgule.`,v:{k:'deg',s:S,isLat,ans:val}})}
+function L5(i){let q,g=0;do{q=L5b(i)}while(!q&&g++<30);return q}
+function L5b(i){const k=i%3,E=mkRoad();
+  if(k===0){let P;do{P=pick(paths(E,0,5))}while(P.length<3);const L=plen(E,P);return{type:'saisie',consigne:'Itinéraire',num:true,stmt:`Les nombres sont des durées en minutes. Quelle est la durée du trajet ${pT(P)}${NB}?`,answers:[String(L)],scene:roadSVG(E,{ends:[0,5]}),
+    reveal:el=>{el.innerHTML=roadSVG(E,{path:P,ends:[0,5]})},explain:`On additionne les poids des arêtes${NB}: ${P.slice(1).map((v,j)=>w(E,P[j],v)).join(' + ')} = ${L} min.`,v:{k:'plen',E,P,ans:L}}}
+  if(k===1){let Ps,g=0;do{Ps=shuf(paths(E,0,5)).slice(0,3)}while((Ps.length<3||uniq(Ps.map(p=>plen(E,p))).length<3)&&g++<100);if(Ps.length<3||uniq(Ps.map(p=>plen(E,p))).length<3)return null;const L=Ps.map(p=>plen(E,p)),b=L.indexOf(Math.min(...L));
+    return Object.assign(CH(pT(Ps[b]),Ps.filter((p,j)=>j!==b).map(pT)),{consigne:'Itinéraire',stmt:'Parmi ces trois trajets de A à F, lequel est le plus rapide (durées en minutes)'+NB+'?',scene:roadSVG(E,{ends:[0,5]}),reveal:el=>{el.innerHTML=roadSVG(E,{path:Ps[b],ends:[0,5]})},
+      explain:Ps.map((p,j)=>`${pT(p)}${NB}: ${L[j]} min`).join(' ; ')+'.',v:{k:'best',E,Ps,ans:pT(Ps[b])}})}
+  const t=pick([['Pour représenter un réseau routier par un graphe, les sommets sont…','les lieux et les carrefours',['les routes','les durées','les voitures']],['Dans ce graphe, une arête représente…','une route entre deux lieux',['un carrefour','une ville','un satellite']],
+    ['Le nombre écrit sur une arête (graphe pondéré) peut être…','une distance, une durée ou un coût',['le nom de la route uniquement','le nombre de satellites','l’altitude du lieu']],['Un logiciel de calcul d’itinéraire cherche…','un chemin du graphe dont la somme des poids est la plus petite',['le chemin qui passe par le plus de sommets','la route la plus droite sur la carte','toujours l’autoroute']]]);
+  return Object.assign(CH(t[1],t[2]),{consigne:'Itinéraire',stmt:t[0],scene:roadSVG(E,{}),explain:'Graphe : sommets (lieux, carrefours), arêtes (routes), poids (distance, durée, coût). Un itinéraire est un chemin.',v:{k:'fixe',id:'it_'+t[1].slice(0,10),ans:t[1]}})}
+const CQ=[['Pour connaître l’altitude d’un sommet sur une carte numérique, on affiche la couche…','relief et altitudes',['limites administratives','parcelles','photographies aériennes']],
+  ['Pour voir les bâtiments et la végétation vus du ciel, on affiche la couche…','photographies aériennes',['relief et altitudes','limites administratives','cours d’eau']],
+  ['Quand on dézoome, le nom d’une petite rue disparaît car…','le zoom est discret : chaque niveau a son propre dessin, avec moins de détails en vue large',['la rue a été supprimée de la base de données','le GPS ne fonctionne plus','la carte est en panne']],
+  ['Sur OpenStreetMap, l’attribut amenity=bench décrit…','un banc',['un arrêt de bus','un point d’eau potable','une route']],
+  ['Sur OpenStreetMap, on ajoute…','uniquement ce qu’on a observé soi-même sur le terrain',['tout ce qu’on trouve sur une autre carte protégée','des informations inventées','les adresses de ses amis']],
+  ['Pour ne partager sa position qu’avec une application de cartes, et seulement pendant son utilisation, on règle…','les autorisations de localisation du téléphone',['la luminosité de l’écran','le volume','le fond d’écran']],
+  ['L’historique de géolocalisation d’un téléphone…','peut révéler où l’on vit, où l’on étudie et ses habitudes : on peut le consulter et l’effacer',['ne contient aucune donnée personnelle','est effacé à chaque appel','n’est enregistré nulle part']]];
+function L6(i){const t=pick(CQ);return Object.assign(CH(t[1],t[2]),{consigne:'Cartes et confidentialité',stmt:t[0],scene:'',explain:'Couches d’information, zoom par niveaux, contribution à OpenStreetMap et réglages de confidentialité de la position.',v:{k:'fixe',id:'c_'+t[1].slice(0,14),ans:t[1]}})}
+/* ===================== ÉPREUVES ===================== */
+const mc=t=>[t[1],t[2]];
+const GEN={
+1:(ty,d)=>{const t=ri(60,90);if(ty==='qcm')return QC(1,`Le signal d’un satellite met ${t}${NB}ms à arriver (300${NB}km par ms). Le satellite est à…`,fr(300*t)+' km',[fr(300*t/1000)+' km',fr(300*t*10)+' km',fr(t+300)+' km'],`300 × ${t} = ${fr(300*t)} km.`,{k:'dist',t,ans:fr(300*t)+' km'});
+  if(d===1)return TR(1,`Un signal qui met ${t}${NB}ms à arriver (300${NB}km par ms) vient d’un satellite situé à {0} km.`,nforms(300*t),`300 × ${t} = ${fr(300*t)}.`,{k:'dist',t,ans:300*t},8);
+  const D=300*t;return TR(1,`Un satellite est à ${fr(D)}${NB}km du récepteur (300${NB}km par ms)${NB}: son signal met {0} ms à arriver.`,[String(t)],`${fr(D)} ÷ 300 = ${t}.`,{k:'temps',d:D,ans:t},4)},
+2:(ty,d)=>{const t=pick([['Avec la distance à un seul satellite, le récepteur sait qu’il est…','sur une sphère centrée sur ce satellite',['exactement à un point précis','sur une droite qui passe par le satellite','au centre de la Terre']],['Sur une carte plane, deux cercles se coupent en général en…','deux points',['un seul point','trois points','une infinité de points']],
+    ['Un quatrième satellite sert surtout à…','corriger l’horloge du récepteur, bien moins précise',['éclairer la Terre','envoyer la carte','mesurer la vitesse du vent']],['Le principe de la géolocalisation par satellites repose sur…','la mesure de la durée de trajet des signaux de plusieurs satellites',['la photographie du récepteur depuis l’espace','la lecture de la plaque de rue','le nombre d’habitants du lieu']]]);
+  if(ty==='qcm'){const q=t;return QC(2,q[0],q[1],q[2],'Chaque distance place le récepteur sur une sphère ; plusieurs satellites donnent la position.',{k:'fixe',id:'tri_'+q[1].slice(0,10),ans:q[1]})}
+  return TR(2,'Sur une carte plane, deux cercles se coupent en général en deux points ; il faut un {0} émetteur pour choisir entre eux.',['troisième','3e','3ème'],'Le troisième cercle passe par un seul des deux points.',{k:'fixe',id:'trois',ans:'troisième'},9)},
+3:(ty,d)=>{const f=mkFix(),fs=`<div class="code">${esc(f.str)}</div>`;
+  if(ty==='qcm'){if(Math.random()<.5)return QC(3,`D’après cette trame, le récepteur utilise…${fs}`,f.sat+' satellites',[f.sat+1+' satellites','1 satellite',Math.round(f.alt)+' satellites'],`Le champ après la qualité (1) donne ${p2(f.sat,2)}.`,{k:'sat',fr:f.str,ans:f.sat+' satellites'});
+    const hm=`${f.h} h ${p2(f.mi,2)} min ${p2(f.s,2)} s`;return QC(3,`D’après cette trame, la mesure a été faite à…${fs}`,hm,[`${f.s} h ${p2(f.mi,2)} min ${p2(f.h,2)} s`,`${p2(f.mi,2)} h ${p2(f.h,2)} min ${p2(f.s,2)} s`,`${f.lat} h ${p2(f.lam,2)} min`],`${f.time}${NB}: heures, minutes, secondes.`,{k:'heure',fr:f.str,ans:hm})}
+  return TR(3,`D’après cette trame, l’altitude est {0} m.${fs}`,nforms(f.alt),`${f.altS},M.`,{k:'alt',fr:f.str,ans:f.alt},7)},
+4:(ty,d)=>{const f=mkFix(),isLat=d===1?true:Math.random()<.5,deg=isLat?f.lat:f.lon,m=isLat?f.lam:f.lom,neg=d===1?false:(isLat?f.ns==='S':f.ew==='W'),val=r9((neg?-1:1)*(deg+m/60)),S=(isLat?f.latS:f.lonS)+','+(isLat?(neg?'S':'N'):(neg?'W':'E'));
+  if(ty==='qcm')return QC(4,`${isLat?'La latitude':'La longitude'} <span class="mono">${S}</span> s’écrit en degrés décimaux…`,fr(val),[fr(-val),fr(r9((neg?-1:1)*(deg+m/100))),fr(r9((neg?-1:1)*(deg+m/60+1)))],`${deg} + ${m}/60 = ${fr(Math.abs(val))}${neg?', négatif':''}.`,{k:'deg',s:S,isLat,ans:val});
+  return TR(4,`${isLat?'La latitude':'La longitude'} <span class="mono">${S}</span> vaut {0} en degrés décimaux.`,nforms(val),`${deg} + ${m}/60${neg?', avec le signe moins':''}.`,{k:'deg',s:S,isLat,ans:val},8)},
+5:(ty,d)=>{const E=mkRoad();
+  if(ty==='qcm'){let Ps,g=0;do{Ps=shuf(paths(E,0,5)).slice(0,3)}while((Ps.length<3||uniq(Ps.map(p=>plen(E,p))).length<3)&&g++<100);if(Ps.length<3||uniq(Ps.map(p=>plen(E,p))).length<3)return null;const L=Ps.map(p=>plen(E,p)),b=L.indexOf(Math.min(...L));
+    return QC(5,`Réseau routier (durées en minutes)${NB}: ${etxt(E)}. Parmi ces trajets de A à F, le plus rapide est…`,pT(Ps[b]),Ps.filter((p,j)=>j!==b).map(pT),Ps.map((p,j)=>`${pT(p)}${NB}: ${L[j]}`).join(' ; ')+'.',{k:'best',E,Ps,ans:pT(Ps[b])})}
+  let P;do{P=pick(paths(E,0,5))}while(P.length<3);const L=plen(E,P);return TR(5,`Réseau routier (durées en minutes)${NB}: ${etxt(E)}. Le trajet ${pT(P)} dure {0} minutes.`,[String(L)],`${P.slice(1).map((v,j)=>w(E,P[j],v)).join(' + ')} = ${L}.`,{k:'plen',E,P,ans:L},4)},
+6:(ty,d)=>{if(ty==='qcm'){const t=pick(CQ);return QC(6,t[0],t[1],t[2],'Couches, zoom par niveaux, OpenStreetMap, confidentialité de la position.',{k:'fixe',id:'c_'+t[1].slice(0,14),ans:t[1]})}
+  const t=pick([['Sur OpenStreetMap, une contribution décrit un objet et ses attributs sous la forme clé={0}.',['valeur'],'kv'],['Une carte numérique superpose des {0} d’information que l’on affiche ou masque.',['couches','couche'],'couches'],['OpenStreetMap est une carte {0} : chacun peut y ajouter des informations.',['collaborative','participative'],'collab']]);
+  return TR(6,t[0],t[1],'Voir le cours : cartes numériques et OpenStreetMap.',{k:'fixe',id:'t_'+t[2],ans:t[1][0]},10)}};
+const bronze=()=>assemble(GEN,[1,1,2,3,3,4,4,5,6,6],1);
+const argent=()=>assemble(GEN,[1,2,3,4,5,6,1,3,4,5],2);
+const or=()=>assemble(GEN,[1,3,4,4,5,5,6,3,4,2],3);
+/* ===================== PLATINE ===================== */
+const TPJ=['Toujours','Parfois','Jamais'];
+const tpj=(prompt,ans,explain,id)=>({type:'qcm',fixed:true,tag:'Toujours, parfois ou jamais',title:'Toujours, parfois ou jamais'+NB+'?',prompt,choices:TPJ,answer:TPJ.indexOf(ans),explain,v:{k:'fixe',id}});
+const PB={
+ordre1:()=>({type:'ordre',tag:'Étapes à remettre dans l’ordre',title:'Du satellite à la position',prompt:'Remets dans l’ordre le calcul de la position par un récepteur.',
+  steps:['Chaque satellite envoie un message contenant l’heure d’émission.','Le récepteur mesure la durée du trajet de chaque message.','Il en déduit sa distance à chaque satellite : d = c × t.','Il cherche le point commun aux sphères centrées sur les satellites.'],explain:'Heure d’émission, durée, distance, puis intersection.',v:{k:'fixe',id:'ordre1'}}),
+ordre2:()=>({type:'ordre',tag:'Étapes à remettre dans l’ordre',title:'Décoder une latitude',prompt:'Remets dans l’ordre le décodage de la latitude d’une trame $GPGGA.',
+  steps:['Repérer le troisième champ de la trame (après le type et l’heure).','Séparer les degrés (deux premiers chiffres) et les minutes.','Calculer degrés + minutes / 60.','Mettre un signe moins si le champ suivant est S.'],explain:'Champ, degrés et minutes, conversion, signe.',v:{k:'fixe',id:'ordre2'}}),
+faute1:()=>{let f;do{f=mkFix()}while(f.lam===0);const m=f.lam,deg=f.lat;return{type:'faute',tag:'Trouver l’étape fausse',title:'Une conversion',prompt:'Une seule ligne est fausse (la suivante en découle). Laquelle, et pourquoi'+NB+'?',
+  lines:[`Latitude lue dans la trame${NB}: <span class="mono">${f.latS},${f.ns}</span>.`,`Degrés${NB}: ${deg} ; minutes${NB}: ${m}.`,`En degrés décimaux${NB}: ${deg} + ${m}/100 = ${fr(r9(deg+m/100))}.`,`${f.ns==='S'?'Au sud, donc '+fr(-r9(deg+m/100)):'Au nord, donc '+fr(r9(deg+m/100))}.`],wrong:2,
+  reasons:[`Un degré vaut 60 minutes : il faut ${deg} + ${m}/60 = ${fr(r9(deg+m/60))}.`,'Il fallait lire les trois premiers chiffres comme degrés.','Au nord, la latitude est négative.'],explain:`${deg} + ${m}/60 = ${fr(r9(deg+m/60))}${f.ns==='S'?', soit '+fr(-r9(deg+m/60))+' au sud':''}.`,v:{k:'faute_deg',lat:deg,m,ns:f.ns}}},
+faute2:()=>{const t=ri(60,90);return{type:'faute',tag:'Trouver l’étape fausse',title:'Une distance',prompt:'Une seule ligne est fausse. Laquelle, et pourquoi'+NB+'?',
+  lines:[`Un signal met ${t}${NB}ms à arriver.`,`La lumière parcourt 300${NB}000${NB}km par seconde, soit 300${NB}km par milliseconde.`,`d = 300 × ${t} = ${fr(300*t)} km.`,`Une erreur d’une milliseconde change la distance de 300 m seulement.`],wrong:3,
+  reasons:['Une milliseconde d’erreur fait 300 km d’écart, pas 300 m.','300 000 km/s ne font pas 300 km/ms.','Il faut diviser par 300.'],explain:'300 km par milliseconde : 300 m correspondent à une microseconde.',v:{k:'faute_dist',t}}},
+faute3:()=>{const E=mkRoad();let P,g=0;do{P=pick(paths(E,0,5))}while(P.length<4&&g++<100);const L=plen(E,P),bad=L+pick([-3,-2,2,3]);const parts=P.slice(1).map((v,j)=>w(E,P[j],v));
+  return{type:'faute',tag:'Trouver l’étape fausse',title:'Une durée de trajet',prompt:`Réseau (durées en minutes)${NB}: ${etxt(E)}. Une seule ligne est fausse (la suivante en découle). Laquelle, et pourquoi${NB}?`,
+  lines:[`On calcule la durée du trajet ${pT(P)}.`,`On relève les durées des routes${NB}: ${parts.join(', ')}.`,`On les additionne${NB}: ${parts.join(' + ')} = ${bad}.`,`Le trajet dure donc ${bad} minutes.`],wrong:2,reasons:[`L’addition est fausse : ${parts.join(' + ')} = ${L}.`,'Il fallait multiplier les durées.','Le trajet ne passe pas par ces routes.'],explain:`${parts.join(' + ')} = ${L} minutes.`,v:{k:'faute_plen',E,P,bad}}},
+demo1:()=>({type:'demo',tag:'Démonstration à compléter',title:'Pourquoi trois émetteurs'+NB+'?',prompt:'Sur une carte plane, la distance à l’émetteur A place le récepteur sur un {0} de centre A. La distance à B donne un second cercle : les deux cercles se coupent en général en {1}. La distance à C permet de {2} entre ces deux points.',
+  blanks:[{ok:'cercle',bad:['carré','segment']},{ok:'deux points',bad:['un point','trois points']},{ok:'choisir',bad:['additionner','supprimer']}],explain:'Dans l’espace, ce sont des sphères ; un quatrième satellite corrige l’horloge du récepteur.',v:{k:'fixe',id:'demo1'}}),
+demo2:()=>{const s=pick([3,6,12,15,30,45]);return{type:'demo',tag:'Démonstration à compléter',title:'Des minutes aux degrés',prompt:`Un degré vaut {0} minutes. Donc ${s} minutes valent ${s}/60 degré, soit {1} degré.`,blanks:[{ok:'60',bad:['100','10']},{ok:fr(s/60),bad:[fr(s/100),fr(s/10)]}],explain:`${s} ÷ 60 = ${fr(s/60)}.`,v:{k:'demo_min',s}}},
+tpj1:()=>tpj('Une latitude décimale est négative.','Parfois','Négative au sud, positive au nord.','tpj1'),
+tpj2:()=>tpj('Le trajet qui passe par le moins de routes est le plus rapide.','Parfois','On compare la somme des poids, pas le nombre d’arêtes : deux routes rapides peuvent battre une seule route lente.','tpj2'),
+tpj3:()=>tpj('Dans une trame $GPGGA, les minutes de la latitude sont comprises entre 0 et 60 (60 exclu).','Toujours','60 minutes feraient un degré de plus.','tpj3'),
+tpj4:()=>tpj('Sur une carte plane, connaître ses distances à deux émetteurs suffit pour connaître sa position.','Parfois','En général, les deux cercles se coupent en deux points : il faut un troisième émetteur pour choisir. Ils n’ont qu’un point commun seulement s’ils sont tangents.','tpj4'),
+vf1:()=>({type:'qcm',tag:'Vrai ou faux',title:'Vrai ou faux'+NB+'?',prompt:'«'+NB+'Mon téléphone envoie ma position au satellite pour qu’il me localise.'+NB+'»',choices:['Faux : le récepteur ne fait que recevoir les signaux des satellites et calcule lui-même sa position.','Vrai : le satellite calcule la position de chaque téléphone.','Vrai : sans connexion internet, le GPS ne marche pas.'],answer:0,explain:'Les satellites émettent ; le récepteur calcule.',v:{k:'fixe',id:'vf1'}}),
+vf2:()=>({type:'qcm',tag:'Vrai ou faux',title:'Vrai ou faux'+NB+'?',prompt:'«'+NB+'Une photo partagée ne peut jamais révéler où elle a été prise.'+NB+'»',choices:['Faux : ses métadonnées EXIF peuvent contenir la position de la prise de vue.','Vrai : une photo ne contient que des pixels.','Vrai : la position est toujours effacée à l’envoi.'],answer:0,explain:'La géolocalisation peut être extraite des métadonnées d’une photo : on règle le partage de sa position.',v:{k:'fixe',id:'vf2'}})};
+const PAT=[['ordre1','ordre2'],['faute1'],['faute2','faute3'],['demo1'],['demo2'],['tpj1','tpj2'],['tpj3','tpj4'],['vf1','vf2'],['faute2','faute3'],['ordre1','ordre2']];
+function platine(){const used=new Set(),out=[];for(const g of PAT){const c=g.filter(x=>!used.has(x));const id=pick(c.length?c:g);used.add(id);out.push(Object.assign(PB[id](),{pid:id}))}return shuf(out)}
+/* ===================== DÉCOUVRIR ===================== */
+function explore(el){el.innerHTML=`<div class="xgrid"><div class="xbox"><h3>Où est le récepteur${NB}?</h3><p class="hint">Touche la carte pour placer le récepteur : les trois cercles se coupent en ce point.</p><div id="gx-m"></div><p id="gx-d" aria-live="polite"></p></div>
+<div class="xbox"><h3>Décoder une trame</h3><p class="hint">Une nouvelle trame est décodée champ par champ.</p><div id="gx-f"></div><div id="gx-t"></div><div class="row"><button type="button" class="btn sm" id="gx-n">Nouvelle trame</button></div></div></div>
+<div class="xbox" style="margin-top:16px"><h3>À retenir</h3><ul class="ideas"><li>d = c × t : la lumière parcourt environ 300${NB}000 km par seconde, soit 300 km par milliseconde.</li><li>Une distance place le récepteur sur une sphère (un cercle sur une carte plane) ; plusieurs satellites donnent la position, un de plus corrige l’horloge.</li>
+<li>Trame $GPGGA : heure, latitude <span class="mono">ddmm.mmm</span>, N/S, longitude <span class="mono">dddmm.mmm</span>, E/W… ; degrés décimaux = degrés + minutes / 60, négatifs au sud et à l’ouest.</li><li>Un itinéraire est un chemin dans un graphe pondéré (distance, durée ou coût) ; la position se partage, ou non, dans les réglages du téléphone.</li></ul></div>`;
+  const $=id=>document.getElementById(id);const T={A:[2,2],B:[9,2],C:[5,7]};
+  function map(P){const R=P||[5,4],tt={A:T.A,B:T.B,C:T.C,rA:dist(T.A,R),rB:dist(T.B,R),d:dist(T.C,R)};$('gx-m').innerHTML=triSVG(tt,{c3:true,cand:[R]});
+    $('gx-d').innerHTML=`Distances au récepteur${NB}: A ${fr(Math.round(tt.rA*100)/100)} ; B ${fr(Math.round(tt.rB*100)/100)} ; C ${fr(Math.round(tt.d*100)/100)} unités.`;
+    const svg=$('gx-m').querySelector('svg');svg.style.cursor='crosshair';svg.addEventListener('click',e=>{const r=svg.getBoundingClientRect(),x=(e.clientX-r.left)*360/r.width,y=(e.clientY-r.top)*270/r.height;map([Math.max(0,Math.min(W,(x-OX)/U)),Math.max(0,Math.min(H,(y-OY)/U))])})}
+  map();
+  function fx(){const f=mkFix(),F=f.str.split(',');$('gx-f').innerHTML=`<div class="code">${esc(f.str)}</div>`+frameSVG(f);
+    $('gx-t').innerHTML=`<div class="tblw"><table class="tbl"><tbody><tr><th>Heure (UTC)</th><td>${f.h} h ${p2(f.mi,2)} min ${p2(f.s,2)} s</td></tr><tr><th>Latitude</th><td><span class="mono">${F[2]},${F[3]}</span> → ${f.lat} + ${f.lam}/60 = <b>${fr(r9(f.dlat))}</b></td></tr>`+
+      `<tr><th>Longitude</th><td><span class="mono">${F[4]},${F[5]}</span> → ${f.lon} + ${f.lom}/60 = <b>${fr(r9(f.dlon))}</b></td></tr><tr><th>Satellites</th><td>${f.sat}</td></tr><tr><th>Altitude</th><td>${fr(f.alt)} m</td></tr></tbody></table></div>`}
+  $('gx-n').addEventListener('click',fx);fx()}
+window.SNT_GAME={slug:'decodeur-gps',title:'Le Décodeur GPS',nq:8,music:'aventure',explore,
+  levels:[{name:'Distance et vitesse',sub:'d = c × t : 300 km par milliseconde.',gen:L1},{name:'Trois émetteurs',sub:'Se situer avec des cercles.',gen:L2},
+    {name:'Lire une trame',sub:'Les champs d’une trame NMEA.',gen:L3},{name:'Degrés décimaux',sub:'Degrés + minutes / 60, et le signe.',gen:L4},
+    {name:'Itinéraire',sub:'Un trajet est un chemin dans un graphe.',gen:L5},{name:'Cartes et confidentialité',sub:'Couches, zoom, OpenStreetMap, position.',gen:L6}],
+  finals:{bronze,argent,or},platine,_gen:GEN,_pb:PB,_lib:{mkFix,cks,mkTri,dist,paths,plen}};
+})();
+
+</script>
+<script>window.SIGMA_MUSIC_STYLE='aventure'</script>
+<script src="/sigma-arcade/sigma-music.js"></script>
+<script src="/sigma-arcade/sigma-kit.js"></script>
+<script>
+/* ===== Moteur commun SNT : onglets, niveaux, déroulé d'une série, épreuves (après sigma-kit.js) ===== */
+(function(){'use strict';
+const G=window.SNT_GAME,S=window.SNT;if(!G||!S)return;
+const $=id=>document.getElementById(id);
+const NQ=G.nq||8;
+/* ---------- son : interrupteur « Bruitages » (clé partagée sigma-fanfare) ---------- */
+function soundOn(){try{return localStorage.getItem('sigma-fanfare')!=='0'}catch(e){return true}}
+function paintSnd(){const b=$('snd');if(!b)return;const on=soundOn();b.setAttribute('aria-pressed',on?'true':'false');b.textContent='♪ Bruitages'+S.NB+': '+(on?'oui':'non')}
+$('snd').addEventListener('click',()=>{try{localStorage.setItem('sigma-fanfare',soundOn()?'0':'1')}catch(e){}paintSnd()});
+paintSnd();
+function okSound(){if(window.SigmaKit&&soundOn())SigmaKit.fanfare('ok')}
+/* ---------- onglets ---------- */
+const tabs=[...document.querySelectorAll('.tabs [data-tab]')];
+function showTab(id){tabs.forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===id?'true':'false'));
+  document.querySelectorAll('.tab').forEach(t=>t.hidden=t.id!=='t-'+id);if(id==='niveaux'&&!run)renderLevels()}
+tabs.forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.tab)));
+/* ---------- découverte ---------- */
+try{G.explore($('explore'))}catch(e){console.error(e)}
+/* ---------- choix du niveau ---------- */
+const STAR='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3 6.1 20.6l1.3-6.6L2.5 9.4l6.6-.8z" fill="#e8c766" stroke="#a8862c" stroke-width="1.5"/></svg>';
+const STAR0='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3 6.1 20.6l1.3-6.6L2.5 9.4l6.6-.8z" fill="none" stroke="rgba(200,215,255,.4)" stroke-width="1.5"/></svg>';
+function rec(){try{const p=window.SigmaKit?SigmaKit.passport():null;return p&&p.games&&p.games[G.slug]||{levels:{}}}catch(e){return{levels:{}}}}
+function renderLevels(){const r=rec();
+  $('lvls').innerHTML=G.levels.map((L,i)=>{const n=i+1,st=(r.levels||{})[n]||0,pc=r.pct&&typeof r.pct[n]==='number'?Math.round(r.pct[n]*100):null;
+    return `<button type="button" class="lvc${st?' done':''}" data-l="${n}"><span class="n">Niveau ${n}</span><b>${L.name}</b><small>${L.sub}</small>`+
+      `<span class="st">${[1,2,3].map(k=>k<=st?STAR:STAR0).join('')}${pc!==null?' meilleur score '+pc+S.NB+'%':' pas encore joué'}</span></button>`}).join('')}
+$('lvls').addEventListener('click',e=>{const b=e.target.closest('[data-l]');if(b)start(+b.dataset.l)});
+/* ---------- une série de questions ---------- */
+let run=null;
+function start(n){const L=G.levels[n-1],Q=[],seen=new Set();
+  for(let i=0;i<NQ;i++){let q,g=0;do{q=L.gen(i)}while((!q||seen.has(q.stmt+'|'+(q.scene||'')))&&g++<60);seen.add(q.stmt+'|'+(q.scene||''));Q.push(q)}
+  run={n,Q,i:0,score:0,res:[]};$('v-lvl').hidden=true;$('v-run').hidden=false;$('run-t').textContent='Niveau '+n+' · '+L.name;show();
+  window.scrollTo({top:$('t-niveaux').getBoundingClientRect().top+scrollY-12,behavior:'auto'})}
+function stopRun(){run=null;$('v-run').hidden=true;$('v-lvl').hidden=false;renderLevels()}
+$('quit').addEventListener('click',stopRun);
+function dots(){$('dots').innerHTML=run.Q.map((_,k)=>`<span class="dot ${k<run.res.length?(run.res[k]?'g':'r'):k===run.i?'c':''}"></span>`).join('');
+  $('run-n').textContent='Question '+(run.i+1)+' sur '+run.Q.length}
+let busy=false;
+function show(){const q=run.Q[run.i];busy=false;dots();
+  $('consigne').textContent=q.consigne||'';$('stmt').innerHTML=q.stmt||'';
+  const sc=$('scene');sc.innerHTML=q.scene||'';$('qgrid').classList.toggle('solo',!q.scene);
+  $('fb').hidden=true;$('fb').className='fb';$('next').hidden=true;
+  const A=$('ans');A.innerHTML='';
+  if(q.type==='choix'){A.innerHTML='<div class="chs">'+q.choices.map((c,k)=>`<button type="button" class="ch" data-i="${k}">${c}</button>`).join('')+'</div>';
+    A.querySelectorAll('.ch').forEach(b=>b.addEventListener('click',()=>answer(+b.dataset.i===q.answer,b)))}
+  else if(q.type==='saisie'){A.innerHTML=`<form class="inrow" id="fsai"><input class="inp${q.wide?' wide':''}" id="inp" autocomplete="off" spellcheck="false" aria-label="Ta réponse"${q.num?' inputmode="decimal"':''}>${q.unit?'<span class="unit">'+q.unit+'</span>':''}<button class="btn or" type="submit">Valider</button></form>`;
+    $('fsai').addEventListener('submit',e=>{e.preventDefault();const v=$('inp').value;if(!v.trim())return;answer(check(q,v),$('inp'))});setTimeout(()=>{try{$('inp').focus({preventScroll:true})}catch(e){}},30)}
+  else if(q.type==='pick'||q.type==='multi'){
+    A.innerHTML='<p class="pickhint">'+(q.type==='pick'?(q.pickHint||'Touche la bonne réponse sur le schéma.'):(q.pickHint||'Touche toutes les bonnes réponses, puis valide.'))+'</p>'+(q.type==='multi'?'<div class="row"><button class="btn or" id="mval" type="button">Valider</button></div>':'');
+    const sel=new Set();
+    document.querySelectorAll('#scene [data-pick],#stmt [data-pick]').forEach(el=>{el.setAttribute('tabindex','0');el.setAttribute('role','button');
+      if(el.dataset.label)el.setAttribute('aria-label',el.dataset.label);
+      const act=()=>{if(busy)return;const k=el.dataset.pick;if(q.type==='pick'){answer(String(k)===String(q.answer),el)}else{if(sel.has(k)){sel.delete(k);el.classList.remove('sel')}else{sel.add(k);el.classList.add('sel')}el.setAttribute('aria-pressed',sel.has(k)?'true':'false')}};
+      el.addEventListener('click',act);el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();act()}})});
+    if(q.type==='multi')$('mval').addEventListener('click',()=>{const want=new Set(q.answer.map(String));answer(sel.size===want.size&&[...sel].every(k=>want.has(k)),null,sel)})}
+}
+function normT(s){return String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[\s  ]+/g,'').replace(/[−–—]/g,'-').replace(/[«»"']/g,'')}
+function numOf(s){s=String(s).trim().replace(/[\s  ]/g,'').replace(/[−–]/g,'-').replace(',','.');return /^-?\d+(\.\d+)?$/.test(s)?parseFloat(s):NaN}
+function check(q,v){if(q.num){const x=numOf(v);return q.answers.some(a=>Math.abs(numOf(a)-x)<1e-9)}return q.answers.some(a=>normT(a)===normT(v))}
+function rightText(q){return q.type==='choix'?q.choices[q.answer]:q.type==='saisie'?(q.shown||q.answers[0])+(q.unit?' '+q.unit:''):q.rightText||''}
+function answer(ok,el,sel){if(busy)return;busy=true;const q=run.Q[run.i];
+  run.res.push(ok);if(ok)run.score++;
+  if(q.type==='choix'){$('ans').querySelectorAll('.ch').forEach(b=>{b.disabled=true;if(+b.dataset.i===q.answer)b.classList.add('ok');else if(b===el)b.classList.add('ko')})}
+  if(q.type==='saisie'){$('inp').classList.add(ok?'ok':'ko');$('inp').readOnly=true;$('ans').querySelector('button').disabled=true}
+  if(q.type==='pick'||q.type==='multi'){document.querySelectorAll('#scene [data-pick],#stmt [data-pick]').forEach(e=>{e.removeAttribute('tabindex');e.style.cursor='default'});const mv=$('mval');if(mv)mv.disabled=true}
+  if(q.reveal)try{q.reveal($('scene'),ok)}catch(e){console.error(e)}
+  if(ok)okSound();
+  const fb=$('fb');fb.hidden=false;fb.className='fb '+(ok?'ok':'ko');
+  fb.innerHTML=(ok?'<b>Bonne réponse'+S.NB+'!</b>':'<b>Pas tout à fait.</b>'+(q.type==='choix'?'':'<span>La bonne réponse'+S.NB+': <strong>'+rightText(q)+'</strong></span><br>'))+
+    '<span class="ex">'+(q.explain||'')+'</span><span class="ph">'+S.pick(ok?S.OKP:S.KOP)+'</span>';
+  dots();const nx=$('next');nx.hidden=false;nx.textContent=run.i+1<run.Q.length?'Question suivante →':'Voir mon résultat';
+  setTimeout(()=>{try{nx.focus({preventScroll:true})}catch(e){}},40)}
+$('next').addEventListener('click',()=>{if(!run)return;if(run.i+1<run.Q.length){run.i++;show();return}
+  const n=run.n,sc=run.score,tot=run.Q.length;
+  if(window.SigmaKit)SigmaKit.levelComplete({level:n,score:sc,total:tot}).then(v=>{if(v==='next'&&n<G.levels.length)start(n+1);else if(v==='replay')start(n);else stopRun()});else stopRun()});
+/* ---------- crochet de test : lecture seule de la question en cours ---------- */
+window.__snt={get q(){return run?run.Q[run.i]:null},get run(){return run},start,G};
+/* ---------- kit : niveaux, épreuves Bronze, Argent, Or, Platine ---------- */
+if(window.SigmaKit){SigmaKit.init({game:G.slug,title:G.title,levels:G.levels.length,levelNames:G.levels.map(l=>l.name),music:G.music||'aventure',encourage:false,finals:G.finals});
+  if(G.platine)SigmaKit.addFinal('platine',G.platine,{n:10})}
+/* ---------- typographie française (hors code) ---------- */
+(function(){const RX=/(^|[^\s  (])[ \t]([!?:;»])/g,LQ=/«[ \t]/g,SKIP={SCRIPT:1,STYLE:1,TEXTAREA:1,CODE:1,PRE:1};
+  function skip(n){for(let p=n.parentNode;p&&p.nodeType===1;p=p.parentNode){if(SKIP[p.nodeName]||(p.classList&&(p.classList.contains('code')||p.classList.contains('mono'))))return true}return false}
+  function fix(root){if(!root||root.nodeType!==1)return;const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let n;
+    while((n=w.nextNode())){if(skip(n))continue;const v=n.nodeValue,t=v.replace(RX,'$1 $2').replace(LQ,'« ');if(t!==v)n.nodeValue=t}}
+  fix(document.body);new MutationObserver(ms=>{for(const m of ms){if(m.type==='characterData')fix(m.target.parentNode);else m.addedNodes.forEach(a=>fix(a.nodeType===3?a.parentNode:a))}})
+    .observe(document.body,{childList:true,subtree:true,characterData:true})})();
+renderLevels();
+if(/[?&]niveaux\b/.test(location.search))showTab('niveaux');
+})();
+
+</script>
+</body>
+</html>

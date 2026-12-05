@@ -5,7 +5,6 @@ hero_title: Thème 3
 hero_subtitle: "Le Web"
 description: "SNT, thème 3 — Le Web : cours, activités en 5 séances (papier et salle), éditeur HTML/CSS en ligne, simulateur d'URL et de requête HTTP, popularité des pages en Python, quiz et mini-évaluation d'entraînement."
 dossier_pdf: snt
-sans_jeu: true
 sections: [cours, ds_blancs, ds, erreurs]
 titre_activites: "Activités en séances"
 activites_note: "5 séances · papier et salle informatique"

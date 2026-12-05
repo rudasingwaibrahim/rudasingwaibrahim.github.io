@@ -58,6 +58,10 @@ function doGet(e) {
 function doPost(e) {
   try {
     var brut = (e && e.postData && e.postData.contents) || '';
+    /* ATELIER:DÉBUT */
+    /* Atelier de code : rendus des carnets (fichier Atelier.gs du même projet ; taille propre, contrôlée là-bas). */
+    if (typeof atelierDoPost_ === 'function' && /^\s*\{\s*"action"\s*:\s*"atelier-rendre"/.test(brut)) return atelierDoPost_(brut);
+    /* ATELIER:FIN */
     if (brut.length > SIGMA.TAILLE_MAX) return sortie(erreur('TAILLE', 'Envoi trop volumineux.'));
     var d;
     try { d = JSON.parse(brut); } catch (x) { return sortie(erreur('REQUETE', 'Requête illisible.')); }
@@ -388,6 +392,11 @@ function onOpen() {
     .addItem('Tester l\'envoi d\'un courriel', 'menuTestCourriel')
     .addSeparator()
     .addItem('Installer / réparer', 'installer')
+    /* ATELIER:DÉBUT menu */
+    .addSeparator()
+    .addItem('Ateliers : installer / réparer', 'installerAteliers')
+    .addItem('Ateliers : essai d\'envoi', 'testerAteliers')
+    /* ATELIER:FIN menu */
     .addToUi();
 }
 function menuRecapitulatif() {
