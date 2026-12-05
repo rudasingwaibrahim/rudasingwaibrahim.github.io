@@ -54,8 +54,14 @@
   });
   if (desktop.addEventListener) desktop.addEventListener('change', function () { if (panel && !panel.hidden) setMenu(false); });
 
-  /* ── Formules (KaTeX, chargé seulement sur les pages qui en contiennent) ── */
-  if (window.renderMathInElement) {
+  /* ── Formules (KaTeX) ─────────────────────────────────────────────────
+     Lot C6 : sur un chapitre à formules (<main data-katex>), la bibliothèque n'est demandée que lorsqu'une formule
+     approche de l’écran (à moins d’un écran, au-dessus ou au-dessous), ou dès le premier usage du clavier (lecteur d'écran, navigation au clavier).
+     Feuille, script et extension sont attendus avant le rendu : aucune formule n'est mise en forme à moitié.
+     Hors connexion, les fichiers viennent de la copie gardée (sigma-horsligne.js, sw.js). */
+  var KX = '/assets/lib/katex/';
+  function rendreFormules() {
+    if (!window.renderMathInElement) return;
     try {
       window.renderMathInElement(doc.querySelector('main') || body, {
         delimiters: [{ left: '$', right: '$', display: false }],
@@ -63,6 +69,56 @@
         throwOnError: false, ignoredTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code', 'input']
       });
     } catch (e) {}
+  }
+  function attendre(test, src) {
+    return new Promise(function (ok) {
+      if (test()) return ok();
+      if (src && !doc.querySelector('script[src="' + src + '"]')) { var sc = doc.createElement('script'); sc.src = src; sc.async = false; doc.head.appendChild(sc); }
+      var t0 = Date.now();
+      (function guette() { if (test() || Date.now() - t0 > 15000) ok(); else setTimeout(guette, 40); })();
+    });
+  }
+  var katexPret = null;
+  function chargerKatex() {
+    if (katexPret) return katexPret;
+    var css = new Promise(function (ok) {
+      var l = doc.querySelector('link[href*="katex.min.css"]');
+      if (l) return ok();
+      l = doc.createElement('link'); l.rel = 'stylesheet'; l.href = KX + 'katex.min.css';
+      l.onload = l.onerror = function () { ok(); }; doc.head.appendChild(l);
+      setTimeout(ok, 8000);
+    });
+    var js = attendre(function () { return !!window.katex; }, KX + 'katex.min.js')
+      .then(function () { return attendre(function () { return !!window.renderMathInElement; }, KX + 'contrib/auto-render.min.js'); });
+    katexPret = Promise.all([css, js]).then(rendreFormules);
+    return katexPret;
+  }
+  window.SigmaFormules = { charger: chargerKatex };
+  var mainK = doc.querySelector('main[data-katex]');
+  if (window.renderMathInElement) rendreFormules();
+  else if (mainK) {
+    var porteurs = [], tw = doc.createTreeWalker(mainK, NodeFilter.SHOW_TEXT, {
+      acceptNode: function (n) {
+        return n.nodeValue.indexOf('$') >= 0 && !(n.parentNode && n.parentNode.closest && n.parentNode.closest('script,noscript,style,textarea,pre,code'))
+          ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_SKIP;
+      }
+    });
+    while (tw.nextNode()) { var pe = tw.currentNode.parentNode; if (porteurs.indexOf(pe) < 0) porteurs.push(pe); }
+    if (porteurs.length) {
+      if ('IntersectionObserver' in window) {
+        var guetteur = new IntersectionObserver(function (es) {
+          for (var i = 0; i < es.length; i++) if (es[i].isIntersecting) { guetteur.disconnect(); chargerKatex(); return; }
+        }, { rootMargin: '100% 0px 100% 0px' });
+        porteurs.forEach(function (e) { guetteur.observe(e); });
+      } else chargerKatex();
+      doc.addEventListener('keydown', function () { chargerKatex(); }, { once: true });
+      /* Impression et lecture continue (lecteur d'écran) : sans ce filet, une page imprimée avant tout défilement
+         montrerait le texte LaTeX brut. La bibliothèque est donc aussi demandée une fois la page chargée et au repos,
+         après le premier affichage (le LCP n'est pas touché), et au plus tard à la demande d'impression. */
+      window.addEventListener('beforeprint', chargerKatex);
+      var auRepos = function () { setTimeout(function () { (window.requestIdleCallback || function (f) { setTimeout(f, 1); })(chargerKatex, { timeout: 3000 }); }, 2500); };
+      if (doc.readyState === 'complete') auRepos(); else window.addEventListener('load', auRepos);
+    }
   }
 
   /* ── Liens PDF : nouvel onglet (contenus anciens) ─────────────────── */

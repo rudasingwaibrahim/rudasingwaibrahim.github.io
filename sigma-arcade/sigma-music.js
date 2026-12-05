@@ -161,18 +161,24 @@
 
   /* ================= bouton flottant ================= */
   var css = '.smus{position:absolute;top:12px;right:max(12px,env(safe-area-inset-right));z-index:9000;display:flex;gap:6px;font:600 14px Outfit,system-ui,sans-serif}' +
-    '.smus button{min-height:44px;padding:0 14px;border-radius:999px;border:1.5px solid rgba(120,160,255,.32);background:rgba(10,22,40,.92);color:#f0f4ff;cursor:pointer;box-shadow:0 6px 18px -8px rgba(0,0,0,.35);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);font:inherit}' +
+    '.smus button{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;border-radius:999px;border:1.5px solid rgba(120,160,255,.32);background:rgba(10,22,40,.92);color:#f0f4ff;cursor:pointer;box-shadow:0 6px 18px -8px rgba(0,0,0,.35);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);font:inherit}' +
     '.smus button[aria-pressed=true]{background:#6c8eff;color:#071022;border-color:#6c8eff}' +
     '.smus .sty{font-size:13px}.smus button:focus-visible{outline:3px solid #6c8eff;outline-offset:2px}' +
+    '.smus svg{width:20px;height:20px;flex:none}.smus .i-off{display:none}.smus button[aria-pressed=false] .i-off{display:inline}' +
     '@media(max-width:520px){.smus .sty{display:none}.smus button{min-height:44px;padding:0 12px;font-size:13px}}' +
     '@media print{.smus{display:none}}';
   var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
-  var box = document.createElement('div'); box.className = 'smus'; box.setAttribute('aria-label', 'Musique de fond');
+  /* Nom accessible « Musique » : région nommée quand le bouton flotte seul dans la page,
+     groupe nommé quand il est rangé dans la barre commune des jeux (sigma-kit.js, nav « Barre du jeu »). */
+  var box = document.createElement('div'); box.className = 'smus'; box.setAttribute('role', 'region'); box.setAttribute('aria-label', 'Musique');
   var bOn = document.createElement('button'), bSty = document.createElement('button');
   bOn.type = bSty.type = 'button'; bSty.className = 'sty';
+  /* note de musique au trait (même dessin que l'icône « musique » du site) ; barrée quand la musique est coupée */
+  bOn.innerHTML = '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' +
+    '<circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/><path d="M9 18V5.5l10-2V16"/><path class="i-off" d="M3 3l18 18"/></svg><span class="smus-t">Musique</span>';
   function label() {
-    bOn.setAttribute('aria-pressed', on ? 'true' : 'false');
-    bOn.textContent = on ? '♪ Musique : oui' : '♪ Musique : non';
+    bOn.setAttribute('aria-pressed', on ? 'true' : 'false');   // nom « Musique », état « activé / désactivé » annoncé par aria-pressed
+    bOn.title = on ? 'Musique : oui (appuie pour la couper)' : 'Musique : non (appuie pour la mettre)';
     bSty.textContent = style === 'epique' ? 'Style : épique' : 'Style : aventure';
   }
   bOn.addEventListener('click', function (e) {
@@ -185,7 +191,11 @@
     if (playing) { stop(); setTimeout(start, 450); }
   });
   box.appendChild(bSty); box.appendChild(bOn);
-  function mount() { document.body.appendChild(box); label(); }
+  function mount() {
+    var slot = document.querySelector('.sg-bar-son');               // barre commune déjà construite : le bouton s'y range
+    if (slot) { slot.appendChild(box); box.setAttribute('role', 'group'); } else document.body.appendChild(box);
+    label();
+  }
   if (document.body) mount(); else document.addEventListener('DOMContentLoaded', mount);
 
   /* premier geste : la musique peut démarrer */

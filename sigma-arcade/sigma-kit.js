@@ -88,7 +88,7 @@
   var CSS = [
     ':root{--sk-or:var(--sg-accent,#6c8eff);--sk-on:var(--sg-on-accent,#071022);--sk-ink:var(--sg-text,#f0f4ff);--sk-bg:var(--sg-panel-solid,#0c1a30);',
     '--sk-mut:var(--sg-muted,rgba(200,215,255,.72));--sk-panel:rgba(255,255,255,.04);--sk-line:var(--sg-border-strong,rgba(120,160,255,.32));',
-    '--sk-ok:var(--sg-ok,#5fd27c);--sk-ko:var(--sg-coral,#ff6b6b);--sk-gold:var(--sg-gold,#c8a84b)}',
+    '--sk-ok:var(--sg-ok,#5fd27c);--sk-ko:var(--s-revoir,#ffb86b);--sk-gold:var(--sg-gold,#c8a84b)}',   /* erreur : ambre doux du site, jamais de rouge (D6) */
     '.sk-ov{position:fixed;inset:0;z-index:20000;background:rgba(3,7,16,.72);display:flex;align-items:center;justify-content:center;padding:16px;',
     '-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);animation:skfade .2s ease-out}',
     '@keyframes skfade{from{opacity:0}to{opacity:1}}',
@@ -120,7 +120,7 @@
     '.sk-ch{min-height:56px;padding:10px 16px;border-radius:14px;border:1.5px solid var(--sk-line);background:var(--sk-bg);color:var(--sk-ink);',
     'font:600 19px var(--sg-font,Outfit,system-ui,sans-serif);text-align:left;cursor:pointer}',
     '.sk-ch:hover:not(:disabled){border-color:var(--sk-or);background:rgba(108,142,255,.1)}',
-    '.sk-ch.ok{border-color:var(--sk-ok);background:rgba(95,210,124,.14)}.sk-ch.ko{border-color:var(--sk-ko);background:rgba(255,107,107,.14)}',
+    '.sk-ch.ok{border-color:var(--sk-ok);background:rgba(95,210,124,.14)}.sk-ch.ko{border-color:var(--sk-ko);background:rgba(255,184,107,.12)}',
     '.sk-ch:disabled{cursor:default}',
     '.sk-in{width:5.5em;height:46px;margin:2px 4px;padding:0 8px;font:700 20px var(--sg-font,Outfit,system-ui,sans-serif);text-align:center;border:1.5px solid var(--sk-line);',
     'border-bottom:3px solid var(--sk-or);border-radius:10px;background:var(--sk-bg);color:var(--sk-ink);vertical-align:middle}',
@@ -131,7 +131,7 @@
     '.sk-res{font:700 clamp(48px,9vw,72px)/1 var(--sg-font,Outfit,system-ui,sans-serif)}.sk-res small{font-size:.4em;color:var(--sk-mut)}',
     '.sk-verdict{display:inline-block;margin-top:8px;padding:6px 14px;border-radius:999px;font-weight:700}',
     '.sk-verdict.a{background:rgba(95,210,124,.14);color:var(--sk-ok)}.sk-verdict.b{background:rgba(108,142,255,.15);color:var(--sg-gold-bright,#e8c766)}',
-    '.sk-verdict.c{background:rgba(255,107,107,.14);color:var(--sk-ko)}',
+    '.sk-verdict.c{background:rgba(255,184,107,.12);color:var(--sk-ko)}',
     '.sk-list{margin:12px 0 0;padding-left:1.2em}.sk-list li{margin:4px 0}',
     '.sk-trophy{display:flex;align-items:center;gap:10px;margin-top:12px;font-weight:700}',
     '.sk-trophy svg{width:44px;height:44px;flex:none}',
@@ -184,7 +184,7 @@
     '.sk-ln:hover:not(:disabled),.sk-rs:hover:not(:disabled){border-color:var(--sk-or)}',
     '.sk-ln[aria-pressed=true],.sk-rs[aria-pressed=true]{border-color:var(--sk-or);background:rgba(108,142,255,.16);box-shadow:inset 0 0 0 1.5px var(--sk-or)}',
     '.sk-ln:disabled,.sk-rs:disabled{cursor:default}',
-    '.sk-ln.ok,.sk-rs.ok{border-color:var(--sk-ok);background:rgba(95,210,124,.12);box-shadow:none}.sk-ln.ko,.sk-rs.ko{border-color:var(--sk-ko);background:rgba(255,107,107,.1);box-shadow:none}',
+    '.sk-ln.ok,.sk-rs.ok{border-color:var(--sk-ok);background:rgba(95,210,124,.12);box-shadow:none}.sk-ln.ko,.sk-rs.ko{border-color:var(--sk-ko);background:rgba(255,184,107,.1);box-shadow:none}',
     '.sk-sub{font-weight:700;margin:12px 0 4px!important}.sk-sol{margin:4px 0 8px;padding-left:1.4em}.sk-sol li{margin:4px 0}',
     '.sk-eq{font:700 clamp(20px,2.4vw,26px)/1.4 var(--sg-font,Outfit,system-ui,sans-serif);margin:10px 0}',
     '.sk-ln:focus-visible,.sk-mv:focus-visible,.sk-sel:focus-visible{outline:3px solid var(--sk-or);outline-offset:2px}',
@@ -320,14 +320,16 @@
     { id: 'platine', name: 'Platine', sub: 'Le raisonnement', desc: 'On corse un peu les choses\u00a0: démontrer, remettre des étapes dans l’ordre, débusquer l’étape fausse, justifier.', col: '#eef2f8', col2: '#5f6f86' }
   ];
   function tierOf(id) { for (var k = 0; k < TIERS.length; k++) if (TIERS[k].id === id) return TIERS[k]; return TIERS[1]; }
-  function medal(id, earned) {
-    var t = tierOf(id), c = earned ? t.col : 'rgba(200,215,255,.22)', c2 = earned ? t.col2 : 'rgba(200,215,255,.35)', u = 'skm' + id + (earned ? 1 : 0), pt = id === 'platine';
-    return '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M15 3h7l4 12h-7zM33 3h-7l-4 12h7z" fill="' + (earned ? (pt ? '#9d8cff' : '#6c8eff') : 'rgba(108,142,255,.25)') + '"/>' +
-      '<defs><radialGradient id="' + u + '" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#fff" stop-opacity="' + (earned ? '.75' : '.1') + '"/><stop offset=".45" stop-color="' + c + '"/><stop offset="1" stop-color="' + c2 + '"/></radialGradient></defs>' +
-      '<circle cx="24" cy="30" r="14" fill="url(#' + u + ')" stroke="' + c2 + '" stroke-width="1.5"/><circle cx="24" cy="30" r="9.5" fill="none" stroke="' + c2 + '" stroke-width="1" opacity=".7"/>' +
-      '<text x="24" y="34.5" text-anchor="middle" font-family="Outfit,sans-serif" font-weight="800" font-size="12" fill="' + c2 + '">Σ</text>' +
-      (pt ? '<path d="M35.5 16.5l1.1 2.6 2.6 1.1-2.6 1.1-1.1 2.6-1.1-2.6-2.6-1.1 2.6-1.1z" fill="' + (earned ? '#fff' : 'rgba(200,215,255,.35)') + '" stroke="' + c2 + '" stroke-width=".6"/>' : '') + '</svg>';
+  function medal(id, earned) {                       // médaille non gagnée : teintes par variables (pâles la nuit, ardoise en thème clair, D6)
+    var t = tierOf(id), c = earned ? t.col : 'var(--sk-med-c,rgba(200,215,255,.22))', c2 = earned ? t.col2 : 'var(--sk-med-c2,rgba(200,215,255,.35))', u = 'skm' + id + (earned ? 1 : 0), pt = id === 'platine';
+    function pa(k, v) { return ' style="' + k + ':' + v + '"'; }
+    return '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M15 3h7l4 12h-7zM33 3h-7l-4 12h7z"' + pa('fill', earned ? (pt ? '#9d8cff' : '#6c8eff') : 'var(--sk-med-ruban,rgba(108,142,255,.25))') + '/>' +
+      '<defs><radialGradient id="' + u + '" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#fff" stop-opacity="' + (earned ? '.75' : '.1') + '"/><stop offset=".45"' + pa('stop-color', c) + '/><stop offset="1"' + pa('stop-color', c2) + '/></radialGradient></defs>' +
+      '<circle cx="24" cy="30" r="14" fill="url(#' + u + ')"' + pa('stroke', c2) + ' stroke-width="1.5"/><circle cx="24" cy="30" r="9.5" fill="none"' + pa('stroke', c2) + ' stroke-width="1" opacity=".7"/>' +
+      '<text x="24" y="34.5" text-anchor="middle" font-family="Outfit,sans-serif" font-weight="800" font-size="12"' + pa('fill', c2) + '>Σ</text>' +
+      (pt ? '<path d="M35.5 16.5l1.1 2.6 2.6 1.1-2.6 1.1-1.1 2.6-1.1-2.6-2.6-1.1 2.6-1.1z" style="fill:' + (earned ? '#fff' : 'var(--sk-med-c2,rgba(200,215,255,.35))') + ';stroke:' + c2 + '" stroke-width=".6"/>' : '') + '</svg>';
   }
+
   var extra = {}, extraMeta = {};                    // épreuves ajoutées par addFinal (Platine)
   function finalsOf() {
     if (!cfg) return {};
@@ -588,18 +590,20 @@
     show();
   }
 
-  /* ---------------- bouton « Épreuves » ---------------- */
+  /* ---------------- bouton « Épreuves » (dans la barre commune, lot D6) ---------------- */
   function mountFinalButton() {
+    if (document.querySelector('.sk-final-btn')) return;
     var b = document.createElement('button'); b.type = 'button'; b.className = 'sk-final-btn sk-launch';
     b.innerHTML = medal('or', true) + '<span class="l">Épreuves finales</span><span class="s">Épreuves</span>'; b.title = 'Épreuves finales\u00a0: Bronze, Argent, Or' + (finalsOf().platine ? ', Platine' : '');
     b.onclick = function () { openFinal(); };
-    var hdr = document.querySelector('header');
-    if (hdr) { b.classList.remove('sk-launch'); b.style.margin = '8px 0 0'; hdr.appendChild(b); }
+    var hdr = document.querySelector('header'), slot = barSlot('epreuves');
+    if (slot) { b.classList.remove('sk-launch'); slot.appendChild(b); }
+    else if (hdr) { b.classList.remove('sk-launch'); b.style.margin = '8px 0 0'; hdr.appendChild(b); }
     else document.body.appendChild(b);
     refreshButton();
-    if (window.SigmaProg && !document.querySelector('.sk-lyc')) {           // mode lycée : « Changer d'élève » toujours visible
-      var w = document.createElement('div'); w.className = 'sk-lyc'; if (hdr) w.style.margin = '8px 0 0 8px';
-      if (hdr) { w.style.display = 'inline-block'; w.style.position = 'static'; w.style.verticalAlign = 'top'; b.insertAdjacentElement('afterend', w); } else document.body.appendChild(w);
+    if (window.SigmaProg && !document.querySelector('.sk-lyc')) {           // mode lycée : « Changer d'élève » toujours visible, sous la présentation du jeu
+      var w = document.createElement('div'); w.className = 'sk-lyc';
+      if (hdr) { w.style.display = 'block'; w.style.position = 'static'; w.style.margin = '10px 0 0'; hdr.appendChild(w); } else document.body.appendChild(w);
       var bd = SigmaProg.mountBadge(w); w.hidden = bd.hidden;
       new MutationObserver(function () { w.hidden = bd.hidden; }).observe(bd, { attributes: true, attributeFilter: ['hidden'] });
     }
@@ -627,8 +631,102 @@
     });
   }
 
+  /* ---------------- barre commune et thème (lot D6, 05/12) ----------------
+     Barre identique dans tous les jeux : « ← Sigma Arcade » (même adresse que l'ancien lien de l'en-tête),
+     « Épreuves », « Musique » (sigma-music.js), thème clair ou sombre. Sa place est réservée par
+     sigma-theme.css (html.sg-barre) : elle s'insère sans rien décaler.
+     Thème : clé « sigma-theme » du site (choix de l'élève), sinon réglage clair ou sombre de l'appareil ;
+     le <head> du jeu l'applique avant le premier affichage, la barre le change et suit l'appareil. */
+  function ico(d, c) { return '<svg class="s-ico' + (c ? ' ' + c : '') + '" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' + d + '</svg>'; }
+  var I_RETOUR = '<path d="M20 12H4M10 6l-6 6 6 6"/>';
+  var I_LUNE = '<path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/>';
+  var I_SOLEIL = '<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6 6 6M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4 6 18M18 6l1.4-1.4"/>';
+  var root = document.documentElement, barEl = null;
+  function isLight() { return root.getAttribute('data-theme') === 'light'; }
+  function storedTheme() { try { var t = localStorage.getItem('sigma-theme'); return t === 'light' || t === 'dark' ? t : null; } catch (e) { return null; } }
+  var sysLight = window.matchMedia ? window.matchMedia('(prefers-color-scheme: light)') : null;
+  function wantedTheme() { return storedTheme() || (sysLight && sysLight.matches ? 'light' : 'dark'); }
+  function applyTheme(t) { if (t === 'light') root.setAttribute('data-theme', 'light'); else root.removeAttribute('data-theme'); syncTheme(); }
+  function syncTheme() {
+    var L = isLight(), tb = barEl && barEl.querySelector('.sg-bar-theme');
+    if (tb) { tb.setAttribute('aria-pressed', L ? 'true' : 'false'); tb.setAttribute('aria-label', L ? 'Passer en thème sombre' : 'Passer en thème clair'); tb.title = L ? 'Thème sombre' : 'Thème clair'; }
+    var mt = document.querySelector('meta[name="theme-color"]'); if (mt) mt.content = L ? '#ffffff' : '#060d1a';
+    contrast();
+  }
+  if (!root.classList.contains('sg-barre')) { root.classList.add('sg-barre'); if (wantedTheme() === 'light') root.setAttribute('data-theme', 'light'); }   // page sans le script de tête : même résultat, un peu plus tard
+  if (sysLight) { var onSys = function () { if (!storedTheme()) applyTheme(sysLight.matches ? 'light' : 'dark'); }; if (sysLight.addEventListener) sysLight.addEventListener('change', onSys); else if (sysLight.addListener) sysLight.addListener(onSys); }
+  window.addEventListener('storage', function (e) { if (e.key === 'sigma-theme') applyTheme(wantedTheme()); });   // thème changé dans un autre onglet du site
+  function bar() {
+    if (barEl) return barEl;
+    if (!document.body) return null;
+    var back = document.querySelector('header a.back'), href = back && back.getAttribute('href') || '/sigma-arcade/';
+    var n = document.createElement('nav'); n.className = 'sg-bar'; n.setAttribute('aria-label', 'Barre du jeu');
+    n.innerHTML = '<div class="sg-bar-in"><a class="sg-bar-retour" href="' + esc(href) + '">' + ico(I_RETOUR) + '<span>Sigma Arcade</span></a>' +
+      '<div class="sg-bar-outils"><span class="sg-bar-epreuves"></span><span class="sg-bar-son"></span>' +
+      '<button type="button" class="sg-bar-b sg-bar-theme">' + ico(I_SOLEIL, 'i-soleil') + ico(I_LUNE, 'i-lune') + '</button></div></div>';
+    document.body.insertBefore(n, document.body.firstChild);
+    barEl = n;
+    n.querySelector('.sg-bar-theme').addEventListener('click', function () {
+      var t = isLight() ? 'dark' : 'light'; try { localStorage.setItem('sigma-theme', t); } catch (e) {} applyTheme(t);
+    });
+    adoptMusic(); syncTheme();
+    return n;
+  }
+  function barSlot(name) { var b = bar(); return b ? b.querySelector('.sg-bar-' + name) : null; }
+  function adoptMusic() {                             // le bouton « Musique » (sigma-music.js) rejoint la barre
+    var m = document.querySelector('.smus'), slot = barEl && barEl.querySelector('.sg-bar-son');
+    if (m && slot && m.parentNode !== slot) { slot.appendChild(m); m.setAttribute('role', 'group'); }
+  }
+
+  /* Garde de contraste, thème clair seulement : dans l'en-tête et les fenêtres, un texte que le jeu a coloré
+     pour la nuit (bleu pâle, or vif…) est foncé dans sa propre teinte jusqu'à 7:1 sur son fond clair.
+     La couleur d'origine est rendue en thème sombre. */
+  function rgbOf(c) { var m = /rgba?\(([^)]*)\)/.exec(c || ''); if (!m) return null; var a = m[1].split(/[\s,\/]+/).filter(Boolean).map(parseFloat); return [a[0], a[1], a[2], a.length > 3 ? a[3] : 1]; }
+  function lum(c) { var v = [c[0], c[1], c[2]].map(function (x) { x /= 255; return x <= .03928 ? x / 12.92 : Math.pow((x + .055) / 1.055, 2.4); }); return .2126 * v[0] + .7152 * v[1] + .0722 * v[2]; }
+  function ratio(a, b) { var x = lum(a), y = lum(b); return (Math.max(x, y) + .05) / (Math.min(x, y) + .05); }
+  function backOf(el, stop) {
+    var layers = [];
+    for (var e = el; e && e.nodeType === 1; e = e.parentElement) {
+      var b = rgbOf(getComputedStyle(e).backgroundColor); if (b && b[3] > 0) { layers.push(b); if (b[3] >= 1) break; }
+      if (e === stop) break;
+    }
+    var c = [245, 247, 252];                          // fond clair du site (--s-fond), le plus sombre des fonds clairs
+    for (var i = layers.length - 1; i >= 0; i--) { var l = layers[i]; c = [l[0] * l[3] + c[0] * (1 - l[3]), l[1] * l[3] + c[1] * (1 - l[3]), l[2] * l[3] + c[2] * (1 - l[3])]; }
+    return c;
+  }
+  function darker(fg, bg) {                           // même teinte, plus foncée, jusqu'à 7:1
+    var r = fg[0] / 255, g = fg[1] / 255, b = fg[2] / 255, mx = Math.max(r, g, b), mn = Math.min(r, g, b), h = 0, s = 0, l = (mx + mn) / 2, d = mx - mn;
+    if (d) { s = l > .5 ? d / (2 - mx - mn) : d / (mx + mn); h = mx === r ? (g - b) / d + (g < b ? 6 : 0) : mx === g ? (b - r) / d + 2 : (r - g) / d + 4; h /= 6; }
+    function hsl(L) { if (!s) return [L * 255, L * 255, L * 255]; var q = L < .5 ? L * (1 + s) : L + s - L * s, p = 2 * L - q;
+      function t(x) { x = x < 0 ? x + 1 : x > 1 ? x - 1 : x; return x < 1 / 6 ? p + (q - p) * 6 * x : x < .5 ? q : x < 2 / 3 ? p + (q - p) * (2 / 3 - x) * 6 : p; }
+      return [t(h + 1 / 3) * 255, t(h) * 255, t(h - 1 / 3) * 255]; }
+    var c = fg; while (l > 0 && ratio(c, bg) < 7) { l = Math.max(0, l - .02); c = hsl(l); }
+    return 'rgb(' + c.map(Math.round).join(',') + ')';
+  }
+  function ownText(el) { for (var n = el.firstChild; n; n = n.nextSibling) if (n.nodeType === 3 && /\S/.test(n.nodeValue)) return true; return false; }
+  function contrast() {
+    var marked = document.querySelectorAll('[data-sg-c]');
+    for (var i = 0; i < marked.length; i++) {        // retour à la couleur d'origine, puis nouveau calcul si besoin
+      var e = marked[i], o = e.getAttribute('data-sg-c'); e.removeAttribute('data-sg-c');
+      if (o) e.style.setProperty('color', o.slice(1), o.charAt(0) === '!' ? 'important' : ''); else e.style.removeProperty('color');
+    }
+    if (!isLight()) return;
+    var zones = document.querySelectorAll('body>header,.sk-card,.sp-card');
+    for (var z = 0; z < zones.length; z++) {
+      var els = [zones[z]].concat([].slice.call(zones[z].querySelectorAll('*')));
+      for (var k = 0; k < els.length; k++) {
+        var el = els[k]; if (el.closest('svg') || !ownText(el) || !el.getClientRects().length) continue;
+        var cs = getComputedStyle(el), fg = rgbOf(cs.color); if (!fg || fg[3] < .5) continue;   // texte en dégradé (titre) : déjà réglé par la feuille
+        var bg = backOf(el, zones[z]); if (lum(bg) < .4 || ratio(fg, bg) >= 7) continue;   // fond sombre propre au jeu, ou texte déjà au niveau AAA
+        var prev = el.style.getPropertyValue('color');
+        el.setAttribute('data-sg-c', prev ? (el.style.getPropertyPriority('color') ? '!' : '-') + prev : '');
+        el.style.setProperty('color', darker(fg, bg), 'important');
+      }
+    }
+  }
+
   /* ---------------- accessibilité commune (C3, 05/12) ----------------
-     - le bouton « Musique » (sigma-music.js) est déclaré comme région nommée « Musique de fond » ;
+     - le bouton « Musique » : son rôle et son nom sont posés par sigma-music.js (D6) ; le kit le range dans la barre ;
      - une figure SVG déclarée role="img" qui contient des éléments à toucher ou à focaliser devient
        role="group" (un « img » ne peut pas contenir d'éléments interactifs) ; son nom est conservé ;
      - un aria-label posé sur un élément sans rôle (span, div…, où il est interdit et ignoré) reçoit un rôle :
@@ -636,8 +734,7 @@
   var A11Y_FOC = 'a[href],button,input,select,textarea,[tabindex]:not([tabindex="-1"])';
   var A11Y_GEN = ['div', 'span', 'p', 'b', 'i', 'u', 's', 'small', 'strong', 'em', 'code', 'sub', 'sup', 'mark'].map(function (t) { return t + '[aria-label]:not([role])'; }).join(',') + ',[data-sk-role]';
   function a11y() {
-    var m = document.querySelector('.smus');
-    if (m && !m.getAttribute('role') && !m.closest('header,main,nav,aside,footer,[role]')) m.setAttribute('role', 'region');
+    adoptMusic();                                     // rôle et nom du bouton « Musique » : sigma-music.js (D6)
     var ims = document.querySelectorAll('svg[role="img"]');
     for (var i = 0; i < ims.length; i++) if (ims[i].querySelector(A11Y_FOC)) ims[i].setAttribute('role', 'group');
     var gen = document.querySelectorAll(A11Y_GEN);
@@ -645,11 +742,17 @@
       var e = gen[j], sym = !/[0-9A-Za-zÀ-ÿ]/.test(e.textContent || '') && !e.querySelector(A11Y_FOC), r = sym ? 'img' : 'group';
       if (e.getAttribute('role') !== r) { e.setAttribute('role', r); e.setAttribute('data-sk-role', r); }   // réévalué si le contenu change
     }
+    var sc = document.querySelectorAll('.sk-card *');   // fenêtres : un contenu qui défile (tableau large au téléphone) s'atteint au clavier (D6)
+    for (var q = 0; q < sc.length; q++) {
+      var x = sc[q]; if (x.hasAttribute('tabindex') || x.scrollWidth <= x.clientWidth + 1 || x.querySelector(A11Y_FOC)) continue;
+      var ox = getComputedStyle(x).overflowX; if (ox !== 'auto' && ox !== 'scroll') continue;
+      x.setAttribute('tabindex', '0'); if (!x.getAttribute('role')) { x.setAttribute('role', 'region'); x.setAttribute('aria-label', 'Contenu à faire défiler'); }
+    }
   }
   (function () {
     var due = false;
-    function soon() { if (due) return; due = true; setTimeout(function () { due = false; a11y(); }, 0); }
-    function start() { a11y(); if (window.MutationObserver) new MutationObserver(soon).observe(document.body, { childList: true, subtree: true }); }
+    function soon() { if (due) return; due = true; setTimeout(function () { due = false; a11y(); if (isLight()) contrast(); }, 0); }
+    function start() { bar(); a11y(); if (window.MutationObserver) new MutationObserver(soon).observe(document.body, { childList: true, subtree: true }); }
     if (document.body) start(); else document.addEventListener('DOMContentLoaded', start);
   })();
 

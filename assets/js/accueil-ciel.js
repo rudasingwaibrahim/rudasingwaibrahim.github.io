@@ -84,7 +84,15 @@
     var n = Math.round(Math.max(50, Math.min(170, W * H / 8000)));
     for (var i = 0; i < n; i++) etoiles.push({ x: alea() * W, y: alea() * H, r: .5 + alea() * 1.1, ph: alea() * TAU, v: .4 + alea() * 1.1, or: alea() < .13 });
   }
-  function figureDe(c, cycle) { return FIG[(c.k + cases.length * cycle) % FIG.length]; }
+  /* Une seule figure par emplacement et jamais deux fois la même à l'écran.
+     Mode léger : toutes les cases changent ensemble, la case k montre k, puis k + n, k + 2n… (n cases, n ≤ 3).
+     Mode complet : les cases sont décalées d'un quart de cycle et la case k commence son cycle c au départ
+     numéro 4c − k ; chaque départ prend la figure suivante de la liste. Les quatre figures visibles à un instant
+     viennent de quatre départs consécutifs : elles sont toutes différentes (six figures). */
+  function figureDe(c, cycle) {
+    var L = FIG.length, i = leger ? c.k + cases.length * cycle : cases.length * cycle - c.k;
+    return FIG[((i % L) + L) % L];
+  }
   function tracer(c, g, p, alpha) {
     var X = function (q) { return c.x + q[0] * c.R; }, Y = function (q) { return c.y - q[1] * c.R; }, i, j;
     ctx.lineCap = 'round'; ctx.lineJoin = 'round';
@@ -121,7 +129,8 @@
   function figures(fixe) {
     for (var i = 0; i < cases.length; i++) {
       var c = cases[i];
-      if (fixe) { tracer(c, figureDe(c, 0), 1, 1); continue; }
+      /* Image fixe : les figures du moment (mêmes que celles que l'animation reprendra), entièrement tracées. */
+      if (fixe) { tracer(c, figureDe(c, Math.floor((T + phase(c)) / DUREE)), 1, 1); continue; }
       var t = T + phase(c), cycle = Math.floor(t / DUREE), u = t - cycle * DUREE;
       var p = Math.min(1, u / 3), alpha = u > 9.4 ? Math.max(0, 1 - (u - 9.4) / 1.6) : 1;
       if (u < DUREE - 1) tracer(c, figureDe(c, cycle), p, alpha);

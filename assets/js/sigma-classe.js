@@ -80,20 +80,22 @@
     });
     var fini = e.total > 0 && e.n === e.total;
     carte.classList.toggle('est-fait', fini);
-    carte.classList.toggle('est-commence', e.vu && !fini);
+    /* États : ouvert (chapitre consulté, aucune étape cochée), commencé (au moins une étape), terminé. */
+    carte.classList.toggle('est-ouvert', e.vu && e.n === 0);
+    carte.classList.toggle('est-commence', e.n > 0 && !fini);
     var etat = carte.querySelector('[data-sc-etat]'), dit = carte.querySelector('[data-sc-dit]');
     var txt = '';
     if (fini) txt = 'Terminé';
-    else if (e.n > 0) txt = pluriel(e.n, 'étape') + ' sur ' + e.total;
-    else if (e.vu) txt = 'Commencé';
+    else if (e.n > 0) txt = 'Commencé · ' + e.n + ' sur ' + e.total;
+    else if (e.vu) txt = 'Ouvert';
     if (etat) {
       etat.hidden = !txt;
-      etat.className = 'cl-carte__etat' + (fini ? ' s-pastille s-pastille--reussite' : '');
+      etat.className = 'cl-carte__etat' + (fini ? ' s-pastille s-pastille--reussite' : e.n > 0 ? ' est-commence' : '');
       etat.textContent = '';
       if (fini) { var g = doc.getElementById('cl-gabarit-coche'); if (g && g.content) etat.appendChild(g.content.cloneNode(true)); etat.appendChild(doc.createTextNode(' ')); }
       etat.appendChild(doc.createTextNode(txt));
     }
-    if (dit) dit.textContent = fini ? ', terminé' : e.n > 0 ? ', ' + pluriel(e.n, 'étape') + ' sur ' + e.total + ' faite' + (e.n > 1 ? 's' : '') : e.vu ? ', commencé' : '';
+    if (dit) dit.textContent = fini ? ', terminé' : e.n > 0 ? ', ' + pluriel(e.n, 'étape') + ' sur ' + e.total + ' faite' + (e.n > 1 ? 's' : '') : e.vu ? ', ouvert, aucune étape cochée' : '';
   }
 
   /* ---------------- page d'une classe ---------------- */
@@ -151,9 +153,12 @@
       var n = Object.keys(vus).length;
       Object.keys(vus).forEach(function (k) { var b = vus[k]; etapes += (b & 1) + ((b >> 1) & 1) + ((b >> 2) & 1); });
       var z = carte.querySelector('[data-sc-resume-txt]'); if (!z) return;
+      /* Même règle que les cartes de chapitre : chapitres seulement ouverts → « Ouvert » ; dès une étape cochée → « En cours ». */
       z.hidden = !n;
-      z.textContent = n ? (ici ? 'Reprendre' : 'En cours') + (etapes ? ' · ' + pluriel(etapes, 'étape') + ' cochée' + (etapes > 1 ? 's' : '') : '') : '';
-      carte.classList.toggle('est-commence', n > 0);
+      z.textContent = n ? (ici ? 'Reprendre' : etapes ? 'En cours' : 'Ouvert') + (etapes ? ' · ' + pluriel(etapes, 'étape') + ' cochée' + (etapes > 1 ? 's' : '') : '') : '';
+      z.classList.toggle('s-pastille--action', etapes > 0);
+      carte.classList.toggle('est-ouvert', n > 0 && !etapes);
+      carte.classList.toggle('est-commence', etapes > 0);
     });
   }
 

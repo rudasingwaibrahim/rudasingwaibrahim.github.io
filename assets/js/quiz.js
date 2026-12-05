@@ -66,7 +66,7 @@
     if (window.SigmaEncourage) return Promise.resolve(window.SigmaEncourage);
     if (encP) return encP;
     encP = new Promise(function (res) {
-      var s = doc.createElement('script'); s.src = '/assets/js/encouragements.js?v=1'; s.async = true;
+      var s = doc.createElement('script'); s.src = '/assets/js/encouragements.js?v=3'; s.async = true;
       s.onload = function () { res(window.SigmaEncourage || null); }; s.onerror = function () { res(null); };
       doc.head.appendChild(s);
     });
