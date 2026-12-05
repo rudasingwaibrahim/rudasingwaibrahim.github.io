@@ -10,20 +10,23 @@ chapitres:
   titre: Automatismes
   url: /classes/premiere-enseignement-scientifique/chapitre1/
 - num: 2
-  titre: Les suites
+  titre: Analyse de l'information chiffrée
   url: /classes/premiere-enseignement-scientifique/chapitre2/
 - num: 3
-  titre: Fonctions affines
+  titre: Variation linéaire
   url: /classes/premiere-enseignement-scientifique/chapitre3/
 - num: 4
-  titre: Fonctions exponentielles
+  titre: Phénomènes aléatoires
   url: /classes/premiere-enseignement-scientifique/chapitre4/
 - num: 5
-  titre: Dérivation
+  titre: Modélisation quadratique
   url: /classes/premiere-enseignement-scientifique/chapitre5/
 - num: 6
-  titre: Statistiques et probabilités
+  titre: Variation exponentielle
   url: /classes/premiere-enseignement-scientifique/chapitre6/
+- num: 7
+  titre: Variation instantanée, variation globale
+  url: /classes/premiere-enseignement-scientifique/chapitre7/
 ---
 
 {% include chapter-list.html %}
