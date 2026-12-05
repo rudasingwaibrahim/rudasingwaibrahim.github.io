@@ -29,10 +29,12 @@ ds_blancs:
   contenu: Probabilités conditionnelles · Arbres pondérés · Indépendance
   duree: "55 min"
   pdf: tale-techno/tale-techno-commun-ch5-dsblanc-01-sujet.pdf
+  correction: /assets/pdf/tale-techno/tale-techno-commun-ch5-dsblanc-01-corrige.pdf
 - num: 2
   contenu: Probabilités conditionnelles · Arbres pondérés · Indépendance
   duree: "55 min"
   pdf: tale-techno/tale-techno-commun-ch5-dsblanc-02-sujet.pdf
+  correction: /assets/pdf/tale-techno/tale-techno-commun-ch5-dsblanc-02-corrige.pdf
 activites:
 - titre: Activités — Version élève
   pdf: tale-techno/tale-techno-commun-ch5-activites.pdf

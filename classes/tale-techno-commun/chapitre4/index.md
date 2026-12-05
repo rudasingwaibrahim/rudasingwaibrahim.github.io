@@ -26,13 +26,15 @@ dm:
   pdf: tale-techno/tale-techno-commun-ch4-dm-02-sujet.pdf
 ds_blancs:
 - num: 1
-  contenu: Automatismes · Tangentes à l'hyperbole · Coût moyen
+  contenu: Coût moyen · Coût marginal · Vitesse maximale
   duree: "55 min"
   pdf: tale-techno/tale-techno-commun-ch4-dsblanc-01-sujet.pdf
+  correction: /assets/pdf/tale-techno/tale-techno-commun-ch4-dsblanc-01-corrige.pdf
 - num: 2
-  contenu: Coût moyen · Coût marginal · Positions relatives
+  contenu: Fonction inverse · Tangentes parallèles · Tableau de variations
   duree: "55 min"
   pdf: tale-techno/tale-techno-commun-ch4-dsblanc-02-sujet.pdf
+  correction: /assets/pdf/tale-techno/tale-techno-commun-ch4-dsblanc-02-corrige.pdf
 activites:
 - titre: Activités — Version élève
   pdf: tale-techno/tale-techno-commun-ch4-activites.pdf

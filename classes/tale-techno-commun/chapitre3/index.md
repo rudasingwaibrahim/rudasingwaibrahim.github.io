@@ -26,9 +26,10 @@ dm:
   pdf: tale-techno/tale-techno-commun-ch3-dm-02-sujet.pdf
 ds_blancs:
 - num: 1
-  contenu: Calculs avec log · Équations · Inéquations
-  duree: "2 h"
+  contenu: Seuils · Suites géométriques · Inéquations avec log
+  duree: "55 min"
   pdf: tale-techno/tale-techno-commun-ch3-dsblanc-01-sujet.pdf
+  correction: /assets/pdf/tale-techno/tale-techno-commun-ch3-dsblanc-01-corrige.pdf
 ds_published: false
 ds:
 - num: 1

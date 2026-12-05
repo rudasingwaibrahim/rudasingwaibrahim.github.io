@@ -26,13 +26,15 @@ dm:
   pdf: tale-techno/tale-techno-commun-ch2-dm-02-sujet.pdf
 ds_blancs:
 - num: 1
-  contenu: Calculs de puissances · Décroissance radioactive · Taux moyen · Étude de k × aˣ
+  contenu: Automatismes (QCM) · Réseau social · Pliage
   duree: "55 min"
   pdf: tale-techno/tale-techno-commun-ch2-dsblanc-01-sujet.pdf
+  correction: /assets/pdf/tale-techno/tale-techno-commun-ch2-dsblanc-01-corrige.pdf
 - num: 2
-  contenu: QCM · Placement · Croissance bactérienne · Python et sommes
+  contenu: QCM · Flocon de Von Koch · Placement
   duree: "55 min"
   pdf: tale-techno/tale-techno-commun-ch2-dsblanc-02-sujet.pdf
+  correction: /assets/pdf/tale-techno/tale-techno-commun-ch2-dsblanc-02-corrige.pdf
 activites:
 - titre: Activités — Version élève
   pdf: tale-techno/tale-techno-commun-ch2-activites.pdf

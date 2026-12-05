@@ -29,10 +29,12 @@ ds_blancs:
   contenu: Suites · Modélisation · Python
   duree: "55 min"
   pdf: tale-techno/tale-techno-commun-ch1-dsblanc-01-sujet.pdf
+  correction: /assets/pdf/tale-techno/tale-techno-commun-ch1-dsblanc-01-corrige.pdf
 - num: 2
   contenu: Suites géométriques · Sommes · Moyennes
   duree: "55 min"
   pdf: tale-techno/tale-techno-commun-ch1-dsblanc-02-sujet.pdf
+  correction: /assets/pdf/tale-techno/tale-techno-commun-ch1-dsblanc-02-corrige.pdf
 activites:
 - titre: Activités — Version élève
   pdf: tale-techno/tale-techno-commun-ch1-activites.pdf
