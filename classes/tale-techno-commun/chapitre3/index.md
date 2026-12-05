@@ -15,6 +15,15 @@ planches:
   pdf: tale-techno/tale-techno-commun-ch3-planche-01.pdf
 - num: 2
   pdf: tale-techno/tale-techno-commun-ch3-planche-02.pdf
+dm:
+- num: 1
+  contenu: Propriétés algébriques · Équations et inéquations · Seuil et taux moyen
+  duree: "1 semaine"
+  pdf: tale-techno/tale-techno-commun-ch3-dm-01-sujet.pdf
+- num: 2
+  contenu: Nombre de chiffres · pH · Repère semi-logarithmique
+  duree: "1 semaine"
+  pdf: tale-techno/tale-techno-commun-ch3-dm-02-sujet.pdf
 ds_blancs:
 - num: 1
   contenu: Calculs avec log · Équations · Inéquations

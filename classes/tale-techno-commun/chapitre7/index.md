@@ -9,7 +9,32 @@ cours:
 - titre: Cours — Version professeur
   pdf: tale-techno/tale-techno-commun-ch7-cours-prof.pdf
 - titre: Cours complet — Statistiques à deux variables
-  fichier: /assets/pdf/tale-techno-commun-ch7-cours.pdf
+  fichier: /assets/pdf/tale-techno/tale-techno-commun-ch7-cours.pdf
+planches:
+- num: 1
+  pdf: tale-techno/tale-techno-commun-ch7-planche-01.pdf
+- num: 2
+  pdf: tale-techno/tale-techno-commun-ch7-planche-02.pdf
+dm:
+- num: 1
+  contenu: Nuage · Point moyen · Moindres carrés · Python
+  duree: "1 semaine"
+  pdf: tale-techno/tale-techno-commun-ch7-dm-01-sujet.pdf
+- num: 2
+  contenu: Changements de variable z = log y et u = 1/n · Seuil
+  duree: "1 semaine"
+  pdf: tale-techno/tale-techno-commun-ch7-dm-02-sujet.pdf
+ds_blancs:
+- num: 1
+  contenu: Automatismes · Ajustement affine · Somme des carrés des écarts
+  duree: "55 min"
+  pdf: tale-techno/tale-techno-commun-ch7-dsblanc-01-sujet.pdf
+  correction: /assets/pdf/tale-techno/tale-techno-commun-ch7-dsblanc-01-corrige.pdf
+- num: 2
+  contenu: Automatismes · Changement de variable z = log C · Choix d'un modèle
+  duree: "55 min"
+  pdf: tale-techno/tale-techno-commun-ch7-dsblanc-02-sujet.pdf
+  correction: /assets/pdf/tale-techno/tale-techno-commun-ch7-dsblanc-02-corrige.pdf
 ds_published: false
 ds:
 - num: 1
