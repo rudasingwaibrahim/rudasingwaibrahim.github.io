@@ -1,8 +1,8 @@
 ---
-title: "Chapitre 11 — Graphes 2/2 : chaînes de Markov et suites de matrices"
+title: "Chapitre 11 — Graphes et chaînes de Markov"
 permalink: /classes/terminale-maths-expertes/chapitre11/
 hero_title: Chapitre 11
-hero_subtitle: "Graphes 2/2 : chaînes de Markov et suites de matrices"
+hero_subtitle: "Graphes et chaînes de Markov"
 dossier_pdf: terminale-maths-expertes
 activites:
 - titre: Activités — Version élève
