@@ -14,6 +14,15 @@
     - un PDF absent du dépôt n'est jamais un lien : carte « En cours de construction » ;
     - DS non publié ou absent : « Disponible sur demande auprès du professeur » ;
     - le corrigé <sujet>-correction.pdf est détecté automatiquement.
+  Lot D3 :
+    - bandeau « Je révise ce chapitre » (section .pc) : un maillon n'est écrit que si la ressource existe
+      (cours en ligne, quiz chN.json, jeu lié, DS blanc en ligne) ; son état réel est peint par
+      /assets/js/sigma-parcours.js à partir de /assets/js/sigma-memoire.js (lot F1) ;
+    - un seul « Cours » mis en avant (premier document élève dont le titre commence par « Cours ») ;
+    - documents « Version professeur » (titre contenant « professeur » ou fichier *-prof.pdf) regroupés
+      dans le bloc replié « Pour le professeur » en bas de page ;
+    - quiz.js n'est plus chargé à l'ouverture : sigma-parcours.js le charge à l'approche d'une carte de quiz
+      ou au premier appui (attribut data-quiz-js), le fichier chN.json n'est donc lu qu'à la demande.
 {%- endcomment -%}
 {%- include init.html -%}
 {%- include context.html -%}
@@ -25,7 +34,7 @@
 {%- assign _games = "" | split: "" -%}
 {%- if page.jeux -%}
   {%- for j in site.data.arcade.jeux -%}{%- if page.jeux contains j.slug -%}{%- assign _games = _games | push: j -%}{%- endif -%}{%- endfor -%}
-{%- elsif _is_chap and _base == "/classes/seconde220/" or _is_chap and _base == "/classes/seconde219/" -%}
+{%- elsif _is_chap and _base == "/classes/seconde/" -%}
   {%- for j in site.data.arcade.jeux -%}{%- if j.chapitres contains _chnum -%}{%- assign _games = _games | push: j -%}{%- endif -%}{%- endfor -%}
 {%- elsif _is_chap -%}
   {%- comment -%} Autres classes : champ chapitres_classes.<id de la classe> de _data/arcade.yml. {%- endcomment -%}
@@ -34,10 +43,28 @@
 {%- endif -%}
 
 {%- comment -%} Nombres de documents par étape (pour la barre de parcours). {%- endcomment -%}
-{%- assign _n_cours = 0 -%}
+{%- assign _cours_el = "" | split: "" -%}{%- assign _act_el = "" | split: "" -%}{%- assign _prof = "" | split: "" -%}
 {%- for _it in page.cours -%}
+  {%- assign _pt = _it.titre | default: "" -%}{%- assign _pp = _it.pdf | default: "" -%}
+  {%- if _pt contains "professeur" or _pp contains "-prof." -%}{%- assign _prof = _prof | push: _it -%}{%- else -%}{%- assign _cours_el = _cours_el | push: _it -%}{%- endif -%}
+{%- endfor -%}
+{%- for _it in page.activites -%}
+  {%- assign _pt = _it.titre | default: "" -%}{%- assign _pp = _it.pdf | default: "" -%}
+  {%- if _pt contains "professeur" or _pp contains "-prof." -%}{%- assign _prof = _prof | push: _it -%}{%- else -%}{%- assign _act_el = _act_el | push: _it -%}{%- endif -%}
+{%- endfor -%}
+{%- assign _n_cours = 0 -%}{%- assign _ved_pdf = nil -%}{%- assign _ved_i = -1 -%}
+{%- for _it in _cours_el -%}
   {%- if _it.fichier -%}{%- assign _h = _it.fichier -%}{%- else -%}{%- assign _d = _it.dossier | default: page.dossier_pdf -%}{%- capture _h -%}/assets/pdf/{% if _d and _d != "" %}{{ _d }}/{% endif %}{{ _it.pdf }}{%- endcapture -%}{%- endif -%}
-  {%- if _sf contains _h -%}{%- assign _n_cours = _n_cours | plus: 1 -%}{%- endif -%}
+  {%- if _sf contains _h -%}
+    {%- assign _n_cours = _n_cours | plus: 1 -%}
+    {%- assign _t5 = _it.titre | default: "Cours" | slice: 0, 5 -%}
+    {%- if _ved_pdf == nil and _t5 == "Cours" -%}{%- assign _ved_pdf = _h -%}{%- assign _ved_i = forloop.index0 -%}{%- endif -%}
+  {%- endif -%}
+{%- endfor -%}
+{%- assign _n_prof = 0 -%}
+{%- for _it in _prof -%}
+  {%- if _it.fichier -%}{%- assign _h = _it.fichier -%}{%- else -%}{%- assign _d = _it.dossier | default: page.dossier_pdf -%}{%- capture _h -%}/assets/pdf/{% if _d and _d != "" %}{{ _d }}/{% endif %}{{ _it.pdf }}{%- endcapture -%}{%- endif -%}
+  {%- if _sf contains _h -%}{%- assign _n_prof = _n_prof | plus: 1 -%}{%- endif -%}
 {%- endfor -%}
 {%- assign _n_ex = page.planches | size -%}{%- if page.dm_published != false -%}{%- assign _n_dm = page.dm | size -%}{%- assign _n_ex = _n_ex | plus: _n_dm -%}{%- endif -%}
 {%- assign _n_games = _games | size -%}
@@ -54,9 +81,105 @@
   {%- endif -%}
 {%- endif -%}
 
-<div class="chap"{% if _quiz %} data-quiz="{{ _quiz }}" data-quiz-dir="{{ _qdir }}" data-quiz-ch="{{ _chnum }}"{% if page.libelle_quiz %} data-quiz-label="{{ page.libelle_quiz | escape }}"{% endif %}{% endif %} data-chap-url="{{ page.url }}" data-chap-title="{{ page.hero_title | escape }} — {{ page.hero_subtitle | escape }}" data-chap-classe="{% if _cls %}{{ _cls.nom | escape }}{% endif %}">
+{%- comment -%} Lot D3 — maillons du bandeau « Je révise ce chapitre » : seuls ceux dont la ressource existe. {%- endcomment -%}
+{%- assign _u = page.libelle_unite | default: "chapitre" -%}
+{%- assign _ds1 = nil -%}{%- assign _ds1c = false -%}
+{%- if _sections contains "ds_blancs" and page.dsblancs_published != false -%}
+  {%- for _it in page.ds_blancs -%}
+    {%- unless _ds1 -%}
+      {%- assign _d = _it.dossier | default: page.dossier_pdf -%}
+      {%- if _it.fichier -%}{%- assign _h = _it.fichier -%}{%- else -%}{%- capture _h -%}/assets/pdf/{% if _d and _d != "" %}{{ _d }}/{% endif %}{{ _it.pdf }}{%- endcapture -%}{%- endif -%}
+      {%- if _sf contains _h -%}
+        {%- assign _ds1 = _it -%}
+        {%- if _it.correction -%}
+          {%- if _it.correction contains "/" -%}{%- assign _c = _it.correction -%}{%- else -%}{%- capture _c -%}/assets/pdf/{% if _d and _d != "" %}{{ _d }}/{% endif %}{{ _it.correction }}{%- endcapture -%}{%- endif -%}
+        {%- else -%}
+          {%- assign _c = _h | remove: "-sujet.pdf" | remove: ".pdf" | append: "-correction.pdf" -%}
+        {%- endif -%}
+        {%- if _sf contains _c -%}{%- assign _ds1c = true -%}{%- endif -%}
+      {%- endif -%}
+    {%- endunless -%}
+  {%- endfor -%}
+{%- endif -%}
+{%- assign _ds1_nom = nil -%}
+{%- if _ds1 -%}
+  {%- if _ds1.label -%}
+    {%- if _ds1.label contains "Mini-évaluation" -%}{%- assign _ds1_nom = "Mini-évaluation" -%}{%- else -%}{%- assign _ds1_nom = _ds1.label -%}{%- endif -%}
+  {%- else -%}
+    {%- capture _ds1_nom -%}DS blanc {{ _ds1.num }}{%- endcapture -%}
+  {%- endif -%}
+{%- endif -%}
+{%- assign _m_jeu = false -%}{%- if _n_games > 0 and _nojeu == false -%}{%- assign _m_jeu = true -%}{%- endif -%}
+{%- assign _n_m = 0 -%}{%- assign _m1 = nil -%}
+{%- if _n_cours > 0 -%}{%- assign _n_m = _n_m | plus: 1 -%}{%- unless _m1 -%}{%- assign _m1 = "cours" -%}{%- endunless -%}{%- endif -%}
+{%- if _quiz -%}{%- assign _n_m = _n_m | plus: 2 -%}{%- unless _m1 -%}{%- assign _m1 = "flash" -%}{%- endunless -%}{%- endif -%}
+{%- if _m_jeu -%}{%- assign _n_m = _n_m | plus: 1 -%}{%- unless _m1 -%}{%- assign _m1 = "jeu" -%}{%- endunless -%}{%- endif -%}
+{%- if _ds1 -%}{%- assign _n_m = _n_m | plus: 1 -%}{%- unless _m1 -%}{%- assign _m1 = "ds" -%}{%- endunless -%}{%- endif -%}
+{%- assign _next_u0 = nil -%}
+{%- if _is_chap and _cls -%}
+  {%- assign _nn = _chnum | plus: 1 -%}{%- capture _nu -%}{{ _base }}chapitre{{ _nn }}/{%- endcapture -%}
+  {%- assign _np0 = site.pages | where: "url", _nu | first -%}{%- if _np0 -%}{%- assign _next_u0 = _np0.url -%}{%- endif -%}
+{%- endif -%}
+
+<div class="chap"{% if _quiz %} data-quiz="{{ _quiz }}" data-quiz-dir="{{ _qdir }}" data-quiz-ch="{{ _chnum }}"{% if page.libelle_quiz %} data-quiz-label="{{ page.libelle_quiz | escape }}"{% endif %} data-quiz-js="/assets/js/quiz.js?v=10"{% endif %} data-chap-url="{{ page.url }}" data-chap-title="{{ page.hero_title | escape }} — {{ page.hero_subtitle | escape }}" data-chap-classe="{% if _cls %}{{ _cls.nom | escape }}{% endif %}">
+{%- comment -%} Feuille du lot D3, placée dans .chap (contenu HTML brut pour Markdown). {%- endcomment %}
+<link rel="stylesheet" href="/assets/css/chapitre.css?v=1">
 {%- if page.canonical_url and page.canonical_url != page.url %}
 <p class="callout note-legacy">Cette page reprend le chapitre publié dans <a href="{{ page.canonical_url }}">{% if _cls %}{{ _cls.nom }} — {% endif %}{{ page.title | replace: " - ", " — " }}</a>.</p>
+{%- endif %}
+
+{%- if _n_m > 0 %}
+<section class="pc" id="parcours" aria-labelledby="pc-t" data-pc data-pc-unite="{{ _u }}"{% if _quiz %} data-pc-sid="{{ _qdir }}/ch{{ _chnum }}"{% endif %}{% if _m_jeu %} data-pc-jeux="{% for j in _games %}{{ j.slug }}{% unless forloop.last %},{% endunless %}{% endfor %}"{% endif %}{% if _next_u0 %} data-pc-suivant="{{ _next_u0 }}"{% elsif _cls %} data-pc-classe="{{ _cls.url }}"{% endif %}>
+  <div class="pc-tete">
+    <div class="pc-txt">
+      <p class="pc-sur">Je révise ce {{ _u }}</p>
+      <h2 class="pc-titre" id="pc-t" data-pc-titre>{% case _m1 %}{% when "cours" %}Prochaine étape : {% if _ses %}les dossiers et le cours{% else %}le cours{% endif %}{% when "flash" %}Prochaine étape : questions flash{% when "jeu" %}Prochaine étape : le jeu{% else %}Prochaine étape : {{ _ds1_nom | downcase | replace: "ds blanc", "DS blanc" }}{% endcase %}</h2>
+      <p class="pc-note" data-pc-note>{{ _n_m }} étape{% if _n_m > 1 %}s{% endif %}, à ton rythme.</p>
+    </div>
+    <a class="btn btn--gold pc-go" href="{% case _m1 %}{% when "cours" %}#comprendre{% when "flash" %}#echauffement{% when "jeu" %}#jouer{% else %}#ds-blancs{% endcase %}" data-pc-go><span data-pc-go-t>Commencer</span>{% include icone.html n="fleche-droite" c="pc-ico" %}</a>
+  </div>
+  <ol class="pc-maillons" aria-label="État de chaque étape">
+    {%- if _n_cours > 0 %}
+    <li class="pc-m{% if _m1 == "cours" %} est-suivant{% endif %}" data-pc-m="cours" data-pc-nom="{% if _ses %}les dossiers et le cours{% else %}le cours{% endif %}"><a href="#comprendre"><b>{% if _ses %}Dossiers et cours{% else %}Cours{% endif %}</b><span class="pc-etat" data-pc-etat>à lire</span></a></li>
+    {%- endif %}
+    {%- if _quiz %}
+    <li class="pc-m{% if _m1 == "flash" %} est-suivant{% endif %}" data-pc-m="flash" data-pc-nom="questions flash" data-pc-quiz="flash"><a href="#echauffement"><b>Questions flash</b><span class="pc-etat" data-pc-etat>à faire</span></a></li>
+    {%- endif %}
+    {%- if _m_jeu %}
+    <li class="pc-m{% if _m1 == "jeu" %} est-suivant{% endif %}" data-pc-m="jeu" data-pc-nom="{% if _n_games > 1 %}les jeux{% else %}le jeu{% endif %}"{% if _n_games == 1 %} data-pc-direct="/sigma-arcade/{{ _games[0].slug }}/"{% endif %}><a href="#jouer"><b>{% if _n_games > 1 %}Jeux{% else %}Jeu{% endif %}</b><span class="pc-etat" data-pc-etat>à jouer</span></a></li>
+    {%- endif %}
+    {%- if _quiz %}
+    <li class="pc-m" data-pc-m="qcm_final" data-pc-nom="QCM final" data-pc-quiz="qcm_final"><a href="#qcm-final"><b>QCM final</b><span class="pc-etat" data-pc-etat>à faire</span></a></li>
+    {%- endif %}
+    {%- if _ds1 %}
+    <li class="pc-m{% if _m1 == "ds" %} est-suivant{% endif %}" data-pc-m="ds" data-pc-nom="{{ _ds1_nom | downcase | replace: "ds blanc", "DS blanc" | escape }}"><a href="#ds-blancs"><b>{{ _ds1_nom }}</b><span class="pc-etat" data-pc-etat data-pc-repos="{% if _ds1c %}sujet et corrigé{% else %}sujet en ligne{% endif %}">{% if _ds1c %}sujet et corrigé{% else %}sujet en ligne{% endif %}</span></a></li>
+    {%- endif %}
+  </ol>
+  <div class="pc-barre" role="progressbar" aria-label="Avancement du parcours" aria-valuemin="0" aria-valuemax="{{ _n_m }}" aria-valuenow="0" aria-valuetext="0 étape sur {{ _n_m }}" data-pc-barre><span></span></div>
+  <div class="pc-app" data-pc-app hidden>
+    <p class="pc-app-q" id="pc-app-q"><b>Où travailles-tu ?</b> <span>Choisis une fois : ta progression sera rangée au bon endroit, sans compte.</span></p>
+    <div class="pc-app-choix" role="group" aria-labelledby="pc-app-q">
+      <button class="pc-app-btn" type="button" data-pc-mode="perso">{% include icone.html n="telephone" c="pc-ico" %}<span><b>Mon téléphone</b><small>ou mon appareil personnel : ma progression y reste enregistrée.</small></span></button>
+      <button class="pc-app-btn" type="button" data-pc-mode="lycee">{% include icone.html n="ordinateur" c="pc-ico" %}<span><b>Ordinateur du lycée</b><small>Tout s'efface à la fermeture du navigateur.</small></span></button>
+    </div>
+  </div>
+  <p class="pc-pied" data-pc-pied><span>Sans compte : tout reste sur cet appareil.</span></p>
+  <p class="sr-only" role="status" data-pc-annonce></p>
+</section>
+{%- elsif _is_chap %}
+<section class="pc pc--chantier" id="parcours" aria-labelledby="pc-t">
+  <div class="pc-tete">
+    <span class="pc-chantier-ico">{% include icone.html n="chantier" c="pc-ico" %}</span>
+    <div class="pc-txt">
+      <p class="pc-sur">En cours de construction</p>
+      <h2 class="pc-titre" id="pc-t">Ce {{ _u }} arrive bientôt</h2>
+      <p class="pc-note">Les documents sont en préparation. Le plan du {{ _u }} est déjà visible ci-dessous{% if _cls %}, et les autres {{ _u }}s de la classe sont ouverts{% endif %}.</p>
+    </div>
+    {%- if _cls %}
+    <a class="btn btn--ghost pc-go" href="{{ _cls.url }}">{{ page.libelle_chapitres | default: "Tous les chapitres" }}{% include icone.html n="fleche-droite" c="pc-ico" %}</a>
+    {%- endif %}
+  </div>
+</section>
 {%- endif %}
 
 <div class="parcours-bar">
@@ -77,7 +200,7 @@
   <div class="block block--activites">
     <h3 class="block-title">{{ page.titre_activites | default: "Activités d'introduction" }} <span class="count">{{ page.activites_note | default: "d'après Sésamath" }}</span></h3>
     <ul class="doc-grid">
-    {%- for item in page.activites %}
+    {%- for item in _act_el %}
       {% include doc.html item=item kind="cours" %}
     {%- endfor %}
     </ul>
@@ -116,9 +239,17 @@
   {%- endif %}
   <div class="block">
     <h3 class="block-title">{% if _ses %}Dossiers et cours{% else %}Cours{% endif %}{% if _n_cours > 0 %} <span class="count">{{ _n_cours }} document{% if _n_cours > 1 %}s{% endif %} en ligne</span>{% endif %}</h3>
-    <ul class="doc-grid">
-    {%- for item in page.cours %}
+    <ul class="doc-grid{% if _ved_i >= 0 %} doc-grid--vedette{% endif %}">
+    {%- comment -%} Le cours mis en avant d'abord (un seul), puis les autres documents de l'élève. {%- endcomment -%}
+    {%- for item in _cours_el %}
+      {%- if forloop.index0 == _ved_i %}
+      {% include doc.html item=item kind="cours" vedette=true %}
+      {%- endif %}
+    {%- endfor %}
+    {%- for item in _cours_el %}
+      {%- if forloop.index0 != _ved_i %}
       {% include doc.html item=item kind="cours" %}
+      {%- endif %}
     {%- else %}
       {% include doc.html item=nil kind="cours" %}
     {%- endfor %}
@@ -144,7 +275,7 @@
 <section class="step step--entrainer" id="entrainer" aria-labelledby="t-entrainer">
   <div class="step-head"><span class="n" aria-hidden="true">2</span><div><h2 id="t-entrainer">S'entraîner</h2><p>Cherche d'abord seul, puis compare avec le corrigé.</p></div></div>
   {%- if _quiz %}
-  <div class="qz-shortcut" data-qz-item>
+  <div class="qz-shortcut" id="echauffement" data-qz-item>
     <span class="qz-ico qz-ico--flash" aria-hidden="true">⚡</span>
     <p><b>Échauffement&nbsp;: Questions flash</b><small>10 questions en 5&nbsp;minutes pour réveiller les automatismes.</small></p>
     <button class="btn btn--gold btn--sm" type="button" data-qz-open="flash">Lancer</button>
@@ -242,14 +373,13 @@
       <li data-qz-item><button class="qz-card qz-card--flash" type="button" data-qz-open="flash"><span class="qz-ico" aria-hidden="true">⚡</span><span class="qz-card-t"><b>Questions flash</b><small>10 questions · 5&nbsp;min</small><span class="qz-best" data-qz-best="flash"></span></span></button></li>
       <li data-qz-item><button class="qz-card qz-card--inter" type="button" data-qz-open="qcm_inter"><span class="qz-ico" aria-hidden="true">?</span><span class="qz-card-t"><b>QCM intermédiaire</b><small>8 questions · correction immédiate</small><span class="qz-best" data-qz-best="qcm_inter"></span></span></button></li>
       <li data-qz-item><button class="qz-card qz-card--trous" type="button" data-qz-open="trous"><span class="qz-ico" aria-hidden="true">…</span><span class="qz-card-t"><b>Texte à trous</b><small>Définitions et méthodes du cours</small><span class="qz-best" data-qz-best="trous"></span></span></button></li>
-      <li data-qz-item><button class="qz-card qz-card--final" type="button" data-qz-open="qcm_final"><span class="qz-ico" aria-hidden="true">✓</span><span class="qz-card-t"><b>QCM final</b><small>12 questions · réussi à partir de 9/12</small><span class="qz-best" data-qz-best="qcm_final"></span></span></button></li>
+      <li data-qz-item id="qcm-final"><button class="qz-card qz-card--final" type="button" data-qz-open="qcm_final"><span class="qz-ico" aria-hidden="true">✓</span><span class="qz-card-t"><b>QCM final</b><small>12 questions · réussi à partir de 9/12</small><span class="qz-best" data-qz-best="qcm_final"></span></span></button></li>
       <li data-qz-item hidden><button class="qz-card qz-card--plus" type="button" data-qz-open="approfondissement"><span class="qz-ico" aria-hidden="true">+</span><span class="qz-card-t"><b>Approfondissement</b><small>Questions exigeantes, au programme du {{ page.libelle_unite | default: "chapitre" }}</small><span class="qz-best" data-qz-best="approfondissement"></span></span></button></li>
     </ul>
   </div>
-  <script src="/assets/js/quiz.js?v=9" defer></script>
   {%- endif %}
   {%- if _sections contains "ds_blancs" %}
-  <div class="block">
+  <div class="block" id="ds-blancs">
     <h3 class="block-title">{{ page.titre_ds_blancs | default: "Devoirs surveillés blancs" }}</h3>
     <ul class="doc-grid">
     {%- if page.dsblancs_published == false %}
@@ -304,6 +434,21 @@
 
 {%- comment %} Liens externes retirés des chapitres à la demande du professeur (les ressources externes sont sur /ressources/). {% endcomment %}
 
+{%- comment -%} Lot D3 (Q3) — versions « professeur » : bloc replié, en bas de page, hors du parcours de l'élève. {%- endcomment -%}
+{%- if _n_prof > 0 %}
+<details class="chap-prof" id="pour-le-professeur">
+  <summary>{% include icone.html n="professeur" c="pc-ico" %}<span class="chap-prof-t">Pour le professeur</span><span class="chap-prof-n">{{ _n_prof }} document{% if _n_prof > 1 %}s{% endif %}</span>{% include icone.html n="chevron-bas" c="pc-ico chap-prof-chev" %}</summary>
+  <div class="chap-prof-corps">
+    <p class="chap-prof-note">Versions « professeur » des documents du {{ page.libelle_unite | default: "chapitre" }} : déroulé, corrigés et points de vigilance.</p>
+    <ul class="doc-grid">
+    {%- for item in _prof %}
+      {% include doc.html item=item kind="cours" %}
+    {%- endfor %}
+    </ul>
+  </div>
+</details>
+{%- endif %}
+
 {%- if _is_chap and _cls %}
 {%- assign _prev_n = _chnum | minus: 1 -%}{%- assign _next_n = _chnum | plus: 1 -%}
 {%- capture _prev_u -%}{{ _base }}chapitre{{ _prev_n }}/{%- endcapture -%}
@@ -317,4 +462,9 @@
   <a class="up" href="{{ _cls.url }}"><small>{{ page.libelle_chapitres | default: "Tous les chapitres" }}</small><b>{{ _cls.nom }}</b></a>
 </nav>
 {%- endif %}
+{%- comment -%} Lot D3 — mémoire locale (lot F1) puis bandeau. sigma-memoire.js est chargé ici, sans « defer », pour s'exécuter
+  avant sigma.js (différé) : en mode « Ordinateur du lycée », les écritures de sigma.js et de quiz.js sont alors rangées
+  dans la session dès la première. Quand le gabarit (lot D1) chargera ce module, cette ligne pourra être retirée
+  (le module ignore un second chargement). {%- endcomment -%}
+<script src="/assets/js/sigma-parcours.js?v=1" defer></script>
 </div>

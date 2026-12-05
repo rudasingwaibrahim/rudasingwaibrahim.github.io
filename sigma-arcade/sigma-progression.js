@@ -109,8 +109,10 @@
       progKeys(SS).forEach(function (k) { if (k !== KEY) { var v = rawGet(SS, k); if (rawGet(LS, k) === null || (+v > +rawGet(LS, k))) rawSet(LS, k, v); } rawRem(SS, k); });
     }
     rawSet(LS, MODE_KEY, m);
+    var M = window.SigmaMemoire; if (M && M.appareil && M.appareil.ranger) { if (m === 'lycee' && M.rediriger) M.rediriger(); M.appareil.ranger(); }   // chapitres, quiz et travaux suivent le même choix
   }
   function resetStudent() {
+    var M = window.SigmaMemoire; if (M && M.appareil && M.appareil.mode() === 'lycee') { M.appareil.changerEleve(); return; }   // efface aussi chapitres, quiz et travaux de l'élève
     if (SS) { progKeys(SS).forEach(function (k) { rawRem(SS, k); }); rawRem(SS, 'sigma-prof'); rawSet(SS, 'sigma-nouvel-eleve', '1'); }
     try { location.reload(); } catch (e) {}
   }
@@ -269,7 +271,15 @@
       return { ok: true, masks: masks };
     } catch (e) { return BAD; }
   }
+  /* Mémoire unifiée (assets/js/sigma-memoire.js, lot F1) : quand le module est chargé avant ce fichier, le code de
+     progression est le code global (chapitres, quiz, médailles) et les deux familles de codes sont acceptées. */
+  function memoire() { var M = window.SigmaMemoire; return M && M.code && M.appareil ? M : null; }
   function restore(code) {
+    var M = memoire();
+    if (M) { var r = M.code.restaurer(code); if (!r.ok) return r;
+      return { ok: true, added: r.ajouts.medailles, autres: r.total - r.ajouts.medailles, games: countMedals(load()) ? 1 : 0, type: r.type, ajouts: r.ajouts }; }
+    if (/^[J-R]/.test(String(code || '').toUpperCase().replace(/[^A-Z0-9]/g, '')) && String(code).replace(/[^A-Za-z0-9]/g, '').length >= 8)
+      return { ok: false, err: 'Ce code contient aussi tes chapitres et tes quiz : saisis-le sur la page Sigma Arcade, bouton « Mon code de progression ».' };
     var d = decode(code); if (!d.ok) return d;
     var p = load(), added = 0, today = new Date().toISOString().slice(0, 10);
     Object.keys(d.masks).forEach(function (g) {
@@ -290,12 +300,13 @@
   function countMedals(p) { var n = 0; Object.keys(p.games).forEach(function (g) { var m = medals(p.games[g]); TIER_IDS.forEach(function (t) { if (m[t]) n++; }); }); return n; }
   function openCode(onRestore) {
     ready(function () {
-      var p = load(), n = countMedals(p), code = encode(p);
+      var p = load(), n = countMedals(p), M = memoire(), code = M ? M.code.generer() : encode(p);
+      if (M) { var rs = M.resume(); n = n || rs.chapitres || rs.quiz; }
       var d = dialog('<h2>Mon code de progression</h2>' +
-        (n ? '<p>Ce code résume tes <b>' + n + ' médaille' + (n > 1 ? 's' : '') + '</b>. Recopie-le (ou prends-le en photo)&nbsp;: saisi sur un autre appareil, il y restaure tes médailles.</p><output class="sp-code" aria-label="Code de progression">' + code + '</output>' +
+        (n ? '<p>' + (M ? 'Ce code résume <b>ta progression</b> (chapitres, quiz, médailles)' : 'Ce code résume tes <b>' + n + ' médaille' + (n > 1 ? 's' : '') + '</b>') + '. Recopie-le (ou prends-le en photo)&nbsp;: saisi sur un autre appareil, il y restaure ' + (M ? 'ta progression' : 'tes médailles') + '.</p><output class="sp-code" aria-label="Code de progression">' + code + '</output>' +
           '<div class="sp-row"><button type="button" class="sp-btn gh" data-copy>Copier le code</button></div>'
           : '<p>Tu n’as pas encore de médaille&nbsp;: ton code apparaîtra ici dès ta première médaille.</p>') +
-        '<p style="font-size:14px">Le code ne contient que tes médailles&nbsp;: aucun nom, aucune donnée personnelle, rien n’est envoyé.</p>' +
+        '<p style="font-size:14px">Le code ne contient que ' + (M ? 'des numéros de jeux, de chapitres et des scores' : 'tes médailles') + '&nbsp;: aucun nom, aucune donnée personnelle, rien n’est envoyé.</p>' +
         '<hr class="sp-sep"><form class="sp-f"><label for="sp-in" style="font-weight:700">J’ai déjà un code&nbsp;:</label>' +
         '<input id="sp-in" class="sp-in" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ex. K7Q-29F-M4X" aria-describedby="sp-msg">' +
         '<p id="sp-msg" class="sp-msg" role="status" aria-live="polite"></p>' +
@@ -310,8 +321,8 @@
         e.preventDefault(); var r = restore(f.querySelector('input').value);
         msg.className = 'sp-msg ' + (r.ok ? 'ok' : 'ko');
         if (!r.ok) { msg.textContent = r.err; return; }
-        msg.textContent = r.added ? 'Progression restaurée : ' + r.added + ' médaille' + (r.added > 1 ? 's' : '') + ' ajoutée' + (r.added > 1 ? 's' : '') + '.' : (r.games ? 'Ces médailles sont déjà sur cet appareil.' : 'Ce code est valide mais ne contient encore aucune médaille.');
-        if (r.added && onRestore) setTimeout(function () { d.close(); onRestore(r); }, 900);
+        msg.textContent = r.added ? 'Progression restaurée : ' + r.added + ' médaille' + (r.added > 1 ? 's' : '') + ' ajoutée' + (r.added > 1 ? 's' : '') + '.' : r.autres ? 'Progression restaurée : tes chapitres et tes quiz sont à jour.' : (r.games ? 'Ces médailles sont déjà sur cet appareil.' : 'Ce code est valide mais ne contient encore aucune médaille.');
+        if ((r.added || r.autres) && onRestore) setTimeout(function () { d.close(); onRestore(r); }, 900);
       };
     });
   }

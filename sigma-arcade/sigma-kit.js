@@ -264,12 +264,15 @@
 
   /* ---------------- fenêtre modale ---------------- */
   var lastFocus = null;
+  function nameDialog(card) {                         // nom accessible de la fenêtre : son titre (h2)
+    var h = card && card.querySelector('h2'); if (h) card.setAttribute('aria-label', h.textContent.replace(/\s+/g, ' ').trim());
+  }
   function modal(html, onClose) {
     lastFocus = document.activeElement;
     var ov = document.createElement('div'); ov.className = 'sk-ov';
     ov.innerHTML = '<div class="sk-card" role="dialog" aria-modal="true">' + html + '</div>';
     document.body.appendChild(ov);
-    var card = ov.firstChild;
+    var card = ov.firstChild; nameDialog(card);
     function close(v) { if (!ov.parentNode) return; ov.remove(); document.removeEventListener('keydown', key); if (lastFocus && lastFocus.focus) try { lastFocus.focus(); } catch (e) {} if (onClose) onClose(v); }
     function key(e) { if (e.key === 'Escape') close('close'); }
     document.addEventListener('keydown', key);
@@ -402,7 +405,7 @@
         : '<span class="sk-ti-st">À tenter' + (nq ? ' · ' + nq + ' questions, ' + Math.ceil(.8 * nq) + ' bonnes réponses pour la médaille' : '') + '</span>';
       return '<div class="sk-ti' + (open ? '' : ' locked') + (got ? ' got' : '') + (t.id === 'platine' ? ' pt' : '') + '">' + medal(t.id, got) +
         '<div class="sk-ti-t"><b>' + t.name + ' · ' + t.sub + '</b><span>' + t.desc + '</span>' + st + '</div>' +
-        '<button class="sk-btn ' + (open ? 'or' : 'gh') + '" data-t="' + t.id + '"' + (open ? '' : ' disabled aria-label="' + t.name + '\u00a0: verrouillée"') + '>' + (r ? 'Rejouer' : 'Commencer') + '</button></div>';
+        '<button class="sk-btn ' + (open ? 'or' : 'gh') + '" data-t="' + t.id + '"' + (open ? '' : ' disabled aria-label="' + (r ? 'Rejouer' : 'Commencer') + '\u00a0: épreuve ' + t.name + ' verrouillée"') + '>' + (r ? 'Rejouer' : 'Commencer') + '</button></div>';
     }).join('');
     var m = modal('<div class="sk-head">' + maki('pense') + '<div><h2>Épreuves finales</h2><p>' + cfg.title + (F.platine ? ' · Bronze, Argent, Or\u00a0: 10 questions sans aide, 8 bonnes réponses pour la médaille. Platine\u00a0: un défi de raisonnement, après l’Or.' : ' · 10 questions sans aide, 8 bonnes réponses pour la médaille.') + ' Chaque médaille ouvre la suivante.' + '</p></div></div>' +
       '<div class="sk-body"><div class="sk-tis">' + cards + '</div>' +
@@ -566,6 +569,7 @@
       var head = v === 'a' ? (first ? 'Médaille ' + (tier === 'platine' ? 'de Platine' : tier === 'or' ? 'd’Or' : tier === 'argent' ? 'd’Argent' : 'de Bronze') + '\u00a0!' : 'Encore réussi\u00a0!') : v === 'b' ? 'Presque\u00a0!' : PT ? 'Un beau défi' : 'À retravailler';
       box.parentNode.querySelector('.sk-head').innerHTML = (v === 'a' ? medal(tier, true) : maki(v === 'b' ? 'joie' : 'pense')) +
         '<div><h2>' + head + '</h2><p>' + cfg.title + ' · Épreuve ' + T.name + '</p></div>';
+      nameDialog(box.parentNode);
       box.innerHTML = '<div class="sk-res">' + score + '<small> / ' + tot + '</small></div>' +
         '<span class="sk-verdict ' + v + '">' + (v === 'a' ? (tier === 'bronze' ? 'Les bases sont en place' : tier === 'argent' ? 'Notion acquise' : PT ? 'Raisonnement solide' : 'Notion maîtrisée') : v === 'b' ? (PT ? 'Raisonnement en construction' : 'En cours d’acquisition') : PT ? 'Le raisonnement se travaille' : 'Pas encore acquis') + '</span>' +
         (v === 'a' ? '<div class="sk-trophy">' + maki('bravo') + '<span>' + (first ? 'Médaille ajoutée à ton Passeport Sigma Arcade\u00a0!' : 'Ta médaille est déjà dans ton Passeport.') + (nx ? (nx === 'platine' ? ' Envie d’un défi\u00a0? L’épreuve Platine t’attend.' : ' L’épreuve ' + tierOf(nx).name + ' est débloquée.') : '') + '</span></div>'
@@ -622,6 +626,32 @@
       if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go); else go();
     });
   }
+
+  /* ---------------- accessibilité commune (C3, 05/12) ----------------
+     - le bouton « Musique » (sigma-music.js) est déclaré comme région nommée « Musique de fond » ;
+     - une figure SVG déclarée role="img" qui contient des éléments à toucher ou à focaliser devient
+       role="group" (un « img » ne peut pas contenir d'éléments interactifs) ; son nom est conservé ;
+     - un aria-label posé sur un élément sans rôle (span, div…, où il est interdit et ignoré) reçoit un rôle :
+       « img » s'il ne contient que des symboles (étoiles ★, pastilles de progression), « group » sinon. */
+  var A11Y_FOC = 'a[href],button,input,select,textarea,[tabindex]:not([tabindex="-1"])';
+  var A11Y_GEN = ['div', 'span', 'p', 'b', 'i', 'u', 's', 'small', 'strong', 'em', 'code', 'sub', 'sup', 'mark'].map(function (t) { return t + '[aria-label]:not([role])'; }).join(',') + ',[data-sk-role]';
+  function a11y() {
+    var m = document.querySelector('.smus');
+    if (m && !m.getAttribute('role') && !m.closest('header,main,nav,aside,footer,[role]')) m.setAttribute('role', 'region');
+    var ims = document.querySelectorAll('svg[role="img"]');
+    for (var i = 0; i < ims.length; i++) if (ims[i].querySelector(A11Y_FOC)) ims[i].setAttribute('role', 'group');
+    var gen = document.querySelectorAll(A11Y_GEN);
+    for (var j = 0; j < gen.length; j++) {
+      var e = gen[j], sym = !/[0-9A-Za-zÀ-ÿ]/.test(e.textContent || '') && !e.querySelector(A11Y_FOC), r = sym ? 'img' : 'group';
+      if (e.getAttribute('role') !== r) { e.setAttribute('role', r); e.setAttribute('data-sk-role', r); }   // réévalué si le contenu change
+    }
+  }
+  (function () {
+    var due = false;
+    function soon() { if (due) return; due = true; setTimeout(function () { due = false; a11y(); }, 0); }
+    function start() { a11y(); if (window.MutationObserver) new MutationObserver(soon).observe(document.body, { childList: true, subtree: true }); }
+    if (document.body) start(); else document.addEventListener('DOMContentLoaded', start);
+  })();
 
   window.SigmaKit = { init: init, levelComplete: levelComplete, openFinal: openFinal, addFinal: addFinal, _finals: function () { return finalsOf(); }, _meta: function () { return extraMeta; }, medal: medal, tiers: TIERS, fanfare: fanfare, maki: maki,
     stars: stars, trophy: trophy, passport: load, starsFor: starsFor, _norm: norm, _cfg: function () { return cfg; },

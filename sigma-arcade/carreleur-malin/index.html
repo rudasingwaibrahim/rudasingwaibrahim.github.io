@@ -2,11 +2,15 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
+<script src="/assets/js/sigma-memoire.js?v=1"></script>
 <script src="/sigma-arcade/sigma-progression.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Calcul littéral, de la 5e à la Seconde : développer et factoriser. Un produit est un terrain rectangulaire ; développer, c'est le carreler morceau par morceau, factoriser, c'est recoller les morceaux en un seul rectangle.">
+<link rel="icon" href="/assets/images/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/assets/images/favicon-32.png" sizes="32x32" type="image/png">
 <title>Le Carreleur Malin</title>
 <link rel="stylesheet" href="/assets/css/fonts.css">
-<link rel="stylesheet" href="/sigma-arcade/sigma-theme.css">
+<link rel="stylesheet" href="/sigma-arcade/sigma-theme.css?v=2">
 <style>
 /* VOICE : clair, encourageant, ludique sans être enfantin ; jamais de mise en échec.
    IDEA : un chantier de carrelage la nuit, éclairé par des lampes dorées ; un produit est un terrain rectangulaire.
@@ -57,7 +61,7 @@ button:focus-visible,input:focus-visible,a:focus-visible,[tabindex]:focus-visibl
 .msg.hey{color:var(--ink);background:rgba(255,107,107,.08);border:1px solid rgba(255,107,107,.28);border-left:4px solid var(--coral);border-radius:12px;padding:10px 14px;text-align:left}
 .msg.hey.tip{background:var(--accsoft);border-color:var(--line);border-left-color:var(--acc)}
 .tray{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
-.tray h3{grid-column:1/-1;margin:0 0 2px;font-size:15px;color:var(--mut);font-weight:600}
+.tray h3,.tray .ttl{grid-column:1/-1;margin:0 0 2px;font-size:15px;color:var(--mut);font-weight:600}
 .card{position:relative;min-height:64px;padding:6px 10px;border-radius:14px;border:1px solid var(--line);background:var(--field);color:var(--ink);cursor:grab;display:flex;align-items:center;gap:10px;justify-content:flex-start;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;transition:transform .15s,box-shadow .15s,border-color .15s}
 .card svg{flex:0 0 auto;width:52px;height:38px}
 .card b{font-size:20px;white-space:nowrap;font-variant-numeric:tabular-nums}
@@ -74,7 +78,7 @@ body:has(.sk-ov) .selbar{display:none!important}
 .ghost .vx{color:#2a1470}
 body.dragging{-webkit-user-select:none;user-select:none;cursor:grabbing}
 .choices{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:8px 0}
-.choices h3{flex:1 1 100%;margin:0;font-size:15px;color:var(--mut);font-weight:600}
+.choices h3,.choices .ttl{flex:1 1 100%;margin:0;font-size:15px;color:var(--mut);font-weight:600}
 .ch{min-height:52px;min-width:56px;padding:0 18px;border-radius:14px;border:1px solid var(--line);background:var(--field);color:var(--ink);font:700 clamp(18px,2.2vw,24px) var(--sg-font);font-variant-numeric:tabular-nums;cursor:pointer;transition:background .15s,border-color .15s}
 .ch:hover:not(:disabled){border-color:var(--acc);background:var(--raise)}
 .ch.tried{opacity:.42}
@@ -255,7 +259,7 @@ body.dragging{-webkit-user-select:none;user-select:none;cursor:grabbing}
 <div class="eqbig" id="eq" aria-live="polite"></div>
 <p class="msg" id="msg" aria-live="polite"></p>
 
-<div class="tray" id="tray" aria-label="Réserve de carreaux"></div>
+<div class="tray" id="tray" role="group" aria-label="Réserve de carreaux"></div>
 <div class="selbar" id="selbar" role="status" hidden><b id="selname"></b><span>Touche maintenant le morceau à couvrir</span><button type="button" id="selno">Annuler</button></div>
 <div class="choices" id="choices" hidden></div>
 
@@ -313,7 +317,7 @@ body.dragging{-webkit-user-select:none;user-select:none;cursor:grabbing}
 
 <script>window.SIGMA_MUSIC_STYLE='aventure'</script>
 <script src="/sigma-arcade/sigma-music.js"></script>
-<script src="/sigma-arcade/sigma-kit.js"></script>
+<script src="/sigma-arcade/sigma-kit.js?v=2"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -763,7 +767,7 @@ function trayUI(){
   const q=Q,tr=$('tray');
   if(q.kind!=='dev'||q.step!=='pose'){tr.hidden=true;tr.innerHTML='';return}
   tr.hidden=false;
-  tr.innerHTML='<h3>Réserve de carreaux : touche un carreau, puis touche le morceau du terrain à couvrir. Tu peux aussi faire glisser le carreau.</h3>'+q.cards.map((c,i)=>`<button type="button" class="card${c.s<0?' neg':''}" data-c="${i}" aria-pressed="${sel===i}" aria-label="Carreau ${strip(c.lab)}">${miniSVG(c)}<b>${c.lab}</b></button>`).join('');
+  tr.innerHTML='<p class="ttl">Réserve de carreaux : touche un carreau, puis touche le morceau du terrain à couvrir. Tu peux aussi faire glisser le carreau.</p>'+q.cards.map((c,i)=>`<button type="button" class="card${c.s<0?' neg':''}" data-c="${i}" aria-pressed="${sel===i}" aria-label="Carreau ${strip(c.lab)}">${miniSVG(c)}<b>${c.lab}</b></button>`).join('');
   tr.querySelectorAll('.card').forEach(el=>el.addEventListener('touchstart',e=>e.preventDefault(),{passive:false}));
 }
 function miniSVG(c){
@@ -776,16 +780,16 @@ function miniSVG(c){
 function choicesUI(){
   const q=Q,el=$('choices');let h='';
   if(q.kind==='dev'&&(q.step==='tot'||q.step==='red')){
-    h=`<h3>${q.step==='tot'?'Combien de carreaux en tout sur le terrain ?':'Réduis : regroupe les morceaux de même sorte. Quelle est l\'écriture réduite ?'}</h3>`+
+    h=`<p class="ttl">${q.step==='tot'?'Combien de carreaux en tout sur le terrain ?':'Réduis : regroupe les morceaux de même sorte. Quelle est l\'écriture réduite ?'}</p>`+
       q.choices.map((c,i)=>`<button type="button" class="ch${q.tried.includes(i)?' tried':''}" data-ch="${i}">${c.h}</button>`).join('');
   }else if(q.kind==='fac'&&!q.done){
-    h='<h3>Largeur commune du terrain :</h3>'+q.chips.map((k,i)=>`<button type="button" class="ch${q.tried.includes(i)?' tried':''}${q.k===k?' good':''}" data-fk="${i}">${k==='x'?XH:k}</button>`).join('');
+    h='<p class="ttl">Largeur commune du terrain :</p>'+q.chips.map((k,i)=>`<button type="button" class="ch${q.tried.includes(i)?' tried':''}${q.k===k?' good':''}" data-fk="${i}">${k==='x'?XH:k}</button>`).join('');
   }else if(q.kind==='sq'&&q.step===0){
-    h='<h3>Quel est le côté du petit carré enlevé ?</h3>'+q.chips.map((k,i)=>`<button type="button" class="ch${q.tried.includes(i)?' tried':''}" data-sc="${i}">${k}</button>`).join('');
+    h='<p class="ttl">Quel est le côté du petit carré enlevé ?</p>'+q.chips.map((k,i)=>`<button type="button" class="ch${q.tried.includes(i)?' tried':''}" data-sc="${i}">${k}</button>`).join('');
   }else if(q.kind==='sq'&&q.step===1){
-    h=`<h3>Découpe la bande du bas et recolle-la sur le côté.</h3><button type="button" class="btn or" id="cutbtn">✂ Découper et recoller</button>`;
+    h=`<p class="ttl">Découpe la bande du bas et recolle-la sur le côté.</p><button type="button" class="btn or" id="cutbtn">✂ Découper et recoller</button>`;
   }else if(q.kind==='sq'&&q.step===2){
-    h='<h3>Le terrain est maintenant un rectangle. Quelle écriture lui correspond ?</h3>'+q.writes.map((w,i)=>`<button type="button" class="ch${q.tried.includes('w'+i)?' tried':''}" data-sw="${i}">${w.h}</button>`).join('');
+    h='<p class="ttl">Le terrain est maintenant un rectangle. Quelle écriture lui correspond ?</p>'+q.writes.map((w,i)=>`<button type="button" class="ch${q.tried.includes('w'+i)?' tried':''}" data-sw="${i}">${w.h}</button>`).join('');
   }
   el.innerHTML=h;el.hidden=!h;
 }

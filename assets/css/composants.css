@@ -1,0 +1,738 @@
+/* ═══════════════════════════════════════════════════════════════════
+   Σ Sigma — composants (lot D0). Requiert jetons.css.
+   Un seul modèle par fonction. Toutes les classes sont préfixées « s- »
+   et aucun sélecteur de balise nue n'est utilisé : la feuille est sans
+   effet sur une page qui n'emploie pas ces classes.
+
+   États normalisés : repos · survol · focus (anneau double) · actif ·
+   désactivé · chargement (aria-busy) · « en cours de construction ».
+   Les classes .est-survol, .est-focus et .est-actif reproduisent les
+   états pour la documentation (page /design/) et les tests.
+
+   Règle de l'ombre : un composant ne déclare jamais box-shadow hors de
+   la variable --s-ombre-c, afin que l'anneau de focus ne puisse plus
+   être écrasé (constat C1 de l'audit).
+
+   Sommaire : 1 mouvement · 2 socle et typographie · 3 focus
+     4 icônes · 5 boutons · 6 champs et choix · 7 pastilles et numéros
+     8 bandeaux · 9 cartes · 10 onglets · 11 progression · 12 fenêtre
+     13 navigation · 14 mathématiques · 15 médailles et attente
+     16 décor · 17 mouvement réduit, contrastes forcés, impression
+   ═══════════════════════════════════════════════════════════════════ */
+
+/* ── 1. Mouvement : quatre animations, pas une de plus ─────────────── */
+@keyframes s-apparition {            /* apparition d'une carte */
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes s-validation {            /* validation d'une étape */
+  0% { transform: scale(.6); opacity: 0; }
+  60% { transform: scale(1.12); opacity: 1; }
+  100% { transform: none; opacity: 1; }
+}
+@keyframes s-remplissage {           /* remplissage d'une barre (et attente, en boucle) */
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+@keyframes s-medaille {              /* remise d'une médaille */
+  0% { transform: perspective(240px) rotateY(-80deg) scale(.7); opacity: 0; }
+  60% { transform: perspective(240px) rotateY(10deg) scale(1.06); opacity: 1; }
+  100% { transform: none; opacity: 1; }
+}
+
+/* ── 2. Socle et typographie ───────────────────────────────────────── */
+.s-page {
+  margin: 0;
+  font-family: var(--s-police);
+  font-size: var(--s-t-corps);
+  line-height: var(--s-il-corps);
+  font-weight: var(--s-g-normal);
+  color: var(--s-texte);
+  background: var(--s-ciel);
+  background-attachment: fixed;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  overflow-wrap: break-word;
+}
+.s-page *, .s-page *::before, .s-page *::after { box-sizing: border-box; }
+.s-page ::selection { background: var(--s-selection); }
+.s-page [hidden] { display: none !important; }
+
+/* Un bloc qui porte data-theme rétablit ses propres couleurs (vis-à-vis des deux thèmes). */
+.s-theme { color: var(--s-texte); background: var(--s-ciel); }
+
+.s-affiche, .s-h1, .s-h2, .s-h3 {
+  margin: 0;
+  color: var(--s-texte);
+  text-wrap: balance;
+}
+.s-affiche { font-size: var(--s-t-affiche); line-height: var(--s-il-affiche); letter-spacing: var(--s-ap-affiche); font-weight: var(--s-g-fort); }
+.s-h1 { font-size: var(--s-t-h1); line-height: var(--s-il-titre); letter-spacing: var(--s-ap-titre); font-weight: var(--s-g-fort); }
+.s-h2 { font-size: var(--s-t-h2); line-height: var(--s-il-titre); letter-spacing: var(--s-ap-titre); font-weight: var(--s-g-fort); }
+.s-h3 { font-size: var(--s-t-h3); line-height: var(--s-il-h3); letter-spacing: var(--s-ap-h3); font-weight: var(--s-g-gras); }
+.s-corps { margin: 0; font-size: var(--s-t-corps); line-height: var(--s-il-corps); font-weight: var(--s-g-normal); }
+.s-petit { margin: 0; font-size: var(--s-t-petit); line-height: var(--s-il-petit); font-weight: var(--s-g-moyen); }
+.s-legende { margin: 0; font-size: var(--s-t-legende); line-height: var(--s-il-legende); letter-spacing: var(--s-ap-legende); font-weight: var(--s-g-demi); }
+.s-surtitre {
+  margin: 0;
+  font-size: var(--s-t-surtitre); line-height: var(--s-il-legende);
+  letter-spacing: var(--s-ap-surtitre); text-transform: uppercase;
+  font-weight: var(--s-g-gras); color: var(--s-or);
+}
+.s-t2 { color: var(--s-texte-2); }
+.s-t3 { color: var(--s-texte-3); }
+.s-chiffres { font-variant-numeric: tabular-nums; font-feature-settings: "tnum" 1; }
+
+/* Texte courant : largeur de lecture limitée à 68 caractères. */
+.s-prose { max-width: var(--s-mesure); color: var(--s-texte-2); text-wrap: pretty; }
+.s-prose > * { margin-block: 0; }
+.s-prose > * + * { margin-top: var(--s-e4); }
+.s-prose > .s-h2 { margin-top: var(--s-e7); }
+.s-prose > .s-h3 { margin-top: var(--s-e6); }
+.s-prose > .s-h2 + *, .s-prose > .s-h3 + * { margin-top: var(--s-e3); }
+.s-prose strong { color: var(--s-texte); font-weight: var(--s-g-demi); }
+.s-prose ul, .s-prose ol { padding-left: 1.4em; }
+.s-prose li + li { margin-top: var(--s-e2); }
+.s-prose li::marker { color: var(--s-texte-3); font-weight: var(--s-g-demi); }
+
+/* Lien dans un texte : toujours souligné (la couleur seule ne suffit pas). */
+.s-lien, .s-prose a {
+  color: var(--s-lien);
+  text-decoration: underline;
+  text-decoration-thickness: .08em;
+  text-underline-offset: .2em;
+  border-radius: 4px;
+  transition: color var(--s-d1) var(--s-courbe), text-decoration-color var(--s-d1) var(--s-courbe);
+}
+.s-lien:hover, .s-lien.est-survol, .s-prose a:hover { color: var(--s-lien-survol); text-decoration-thickness: .12em; }
+.s-lien:active, .s-lien.est-actif { color: var(--s-texte); }
+/* Lien autonome (« Voir les 67 jeux ») : cible de 44 px, flèche qui avance au survol. */
+.s-lien--bloc {
+  display: inline-flex; align-items: center; gap: var(--s-e2);
+  min-height: var(--s-cible);
+  font-size: var(--s-t-petit); font-weight: var(--s-g-demi);
+  text-decoration: none;
+}
+.s-lien--bloc .s-ico { transition: transform var(--s-d2) var(--s-courbe); }
+.s-lien--bloc:hover .s-ico, .s-lien--bloc.est-survol .s-ico { transform: translateX(3px); }
+
+/* Utilitaires de mise en page. */
+.s-conteneur { width: 100%; max-width: calc(var(--s-largeur) + 2 * var(--s-gouttiere)); margin-inline: auto; padding-inline: var(--s-gouttiere); }
+.s-pile { display: flex; flex-direction: column; gap: var(--s-pas, var(--s-e4)); }
+.s-rang { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-pas, var(--s-e3)); }
+.s-grille { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(var(--s-colonne, 300px), 100%), 1fr)); gap: var(--s-pas, var(--s-e4)); }
+/* Icône suivie d'un texte, hors bouton et pastille. */
+.s-avec-ico { display: inline-flex; align-items: center; gap: .4em; }
+.s-sr {
+  position: absolute !important; width: 1px; height: 1px; margin: -1px; padding: 0;
+  overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; border: 0;
+}
+.s-evitement {
+  position: absolute; left: var(--s-e3); top: -80px; z-index: var(--s-z-annonce);
+  display: inline-flex; align-items: center; min-height: var(--s-cible); padding: 0 var(--s-e4);
+  border-radius: var(--s-r2); background: var(--s-or-plein); color: var(--s-sur-or);
+  font-weight: var(--s-g-gras); font-size: var(--s-t-petit); text-decoration: none;
+}
+.s-evitement:focus { top: var(--s-e3); }
+
+/* ── 3. Focus : anneau double, visible sur tous les fonds ──────────── */
+/* Extérieur : contour (subsiste en mode « contrastes forcés »). Intérieur : liseré de la couleur du fond.
+   L'ombre propre du composant est conservée grâce à --s-ombre-c. */
+.s-page :focus-visible,
+[class^="s-"]:focus-visible,
+[class*=" s-"]:focus-visible,
+[class].est-focus {
+  outline: 2px solid var(--s-focus-ext);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 2px var(--s-focus-int), var(--s-ombre-c, 0 0 0 0 transparent);
+}
+.s-page :focus:not(:focus-visible) { outline: none; }
+
+/* ── 4. Icônes ─────────────────────────────────────────────────────── */
+.s-ico { flex: none; width: 1.25em; height: 1.25em; vertical-align: -.24em; stroke-width: var(--s-trait); }
+.s-ico--p { width: 16px; height: 16px; stroke-width: 2; }      /* à 16 px le trait s'épaissit pour rester lisible */
+.s-ico--g { width: 24px; height: 24px; }
+.s-ico--tg { width: 32px; height: 32px; stroke-width: 1.5; }
+
+/* ── 5. Boutons : principal, or, secondaire ────────────────────────── */
+.s-btn {
+  --s-btn-fond: var(--s-action-plein);
+  --s-btn-texte: var(--s-sur-action);
+  --s-btn-bord: transparent;
+  --s-ombre-c: inset 0 1px 0 var(--s-reflet), inset 0 -1px 0 var(--s-assise), 0 1px 2px var(--s-assise);
+  position: relative;
+  display: inline-flex; align-items: center; justify-content: center; gap: var(--s-e2);
+  min-height: var(--s-cible); padding: 0 var(--s-e5);
+  border: 1px solid var(--s-btn-bord); border-radius: var(--s-r-pilule);
+  background: var(--s-btn-fond); color: var(--s-btn-texte);
+  box-shadow: var(--s-ombre-c);
+  font: inherit; font-family: var(--s-police); font-size: var(--s-t-petit); font-weight: var(--s-g-demi);
+  line-height: 1.2; letter-spacing: .005em; text-decoration: none; text-align: center;
+  cursor: pointer; user-select: none; -webkit-tap-highlight-color: transparent;
+  transition: background-color var(--s-d1) var(--s-courbe), border-color var(--s-d1) var(--s-courbe),
+              color var(--s-d1) var(--s-courbe), transform var(--s-d1) var(--s-courbe), box-shadow var(--s-d2) var(--s-courbe);
+}
+.s-btn:hover, .s-btn.est-survol {
+  --s-btn-fond: var(--s-action-plein-survol);
+  --s-ombre-c: inset 0 1px 0 var(--s-reflet), inset 0 -1px 0 var(--s-assise), var(--s-lueur-action);
+  transform: translateY(-1px);
+}
+.s-btn:active, .s-btn.est-actif {
+  --s-btn-fond: var(--s-action-plein-actif);
+  --s-ombre-c: inset 0 2px 4px var(--s-assise-forte);
+  transform: translateY(0) scale(.985);
+}
+
+.s-btn--or { --s-btn-fond: var(--s-or-plein); --s-btn-texte: var(--s-sur-or); }
+.s-btn--or:hover, .s-btn--or.est-survol {
+  --s-btn-fond: var(--s-or-plein-survol);
+  --s-ombre-c: inset 0 1px 0 var(--s-reflet), inset 0 -1px 0 var(--s-assise), var(--s-lueur-or);
+}
+.s-btn--or:active, .s-btn--or.est-actif { --s-btn-fond: var(--s-or-plein-actif); --s-ombre-c: inset 0 2px 4px var(--s-assise-forte); }
+
+.s-btn--secondaire {
+  --s-btn-fond: transparent; --s-btn-texte: var(--s-texte); --s-btn-bord: var(--s-bord-champ);
+  --s-ombre-c: 0 0 0 0 transparent;
+}
+.s-btn--secondaire:hover, .s-btn--secondaire.est-survol {
+  --s-btn-fond: var(--s-survol); --s-btn-bord: var(--s-action); --s-ombre-c: 0 0 0 0 transparent;
+}
+.s-btn--secondaire:active, .s-btn--secondaire.est-actif {
+  --s-btn-fond: var(--s-enfonce); --s-btn-bord: var(--s-action); --s-ombre-c: 0 0 0 0 transparent;
+}
+
+/* Tailles. Le petit bouton garde une cible de 44 px grâce à une zone d'appui invisible. */
+.s-btn--petit { min-height: 36px; padding: 0 var(--s-e4); font-size: var(--s-t-legende); }
+.s-btn--petit::before { content: ""; position: absolute; inset: -4px 0; }
+.s-btn--grand { min-height: 52px; padding: 0 var(--s-e6); font-size: var(--s-t-corps); }
+.s-btn--large { display: flex; width: 100%; }
+/* Bouton réduit à une icône (thème, fermeture) : carré de 44 px, nom accessible obligatoire (aria-label). */
+.s-btn--icone { flex: none; width: var(--s-cible); padding: 0; }
+.s-btn--icone.s-btn--petit { width: 36px; }
+.s-btn--icone.s-btn--petit::before { inset: -4px; }
+
+/* Désactivé : lisible mais visiblement inerte. */
+.s-btn:disabled, .s-btn[aria-disabled="true"] {
+  --s-btn-fond: var(--s-surface-2); --s-btn-texte: var(--s-texte-3); --s-btn-bord: var(--s-bord);
+  --s-ombre-c: 0 0 0 0 transparent;
+  transform: none; cursor: not-allowed;
+}
+.s-btn--secondaire:disabled, .s-btn--secondaire[aria-disabled="true"] { --s-btn-fond: transparent; --s-btn-bord: var(--s-bord-fort); border-style: dashed; }
+
+/* Chargement : aria-busy="true". Le libellé reste lisible ; un fil se remplit sous le texte. */
+.s-btn[aria-busy="true"] { cursor: progress; pointer-events: none; transform: none; }
+.s-btn[aria-busy="true"]::after {
+  content: ""; position: absolute; left: var(--s-e5); right: var(--s-e5); bottom: 7px; height: 2px;
+  border-radius: 2px; background: currentColor; transform-origin: left center;
+  animation: s-remplissage 1.1s var(--s-courbe) infinite alternate;
+}
+.s-btn--icone[aria-busy="true"]::after { left: 10px; right: 10px; }
+
+/* ── 6. Champs et choix ────────────────────────────────────────────── */
+.s-champ { display: grid; gap: 6px; }
+.s-champ__nom { font-size: var(--s-t-petit); font-weight: var(--s-g-demi); color: var(--s-texte); }
+.s-champ__aide .s-ico { margin-right: 4px; }
+.s-champ__aide { font-size: var(--s-t-legende); line-height: var(--s-il-legende); color: var(--s-texte-3); }
+.s-champ__zone {
+  --s-ombre-c: inset 0 1px 2px var(--s-assise);
+  width: 100%; min-height: var(--s-cible); padding: 0 14px;
+  border: 1px solid var(--s-bord-champ); border-radius: var(--s-r2);
+  background: var(--s-surface); color: var(--s-texte);
+  box-shadow: var(--s-ombre-c);
+  font: inherit; font-family: var(--s-police); font-size: var(--s-t-corps);
+  transition: border-color var(--s-d1) var(--s-courbe), background-color var(--s-d1) var(--s-courbe);
+}
+.s-champ__zone::placeholder { color: var(--s-texte-3); opacity: 1; }
+.s-champ__zone:hover, .s-champ__zone.est-survol { border-color: var(--s-action); }
+.s-champ__zone:disabled { background: var(--s-surface-2); color: var(--s-texte-3); border-color: var(--s-bord-fort); border-style: dashed; cursor: not-allowed; }
+/* Saisie à reprendre : ambre et message d'aide, jamais de rouge. */
+.s-champ--revoir .s-champ__zone { border-color: var(--s-revoir); border-width: 2px; padding: 0 13px; }
+.s-champ--revoir .s-champ__aide { color: var(--s-revoir); font-weight: var(--s-g-demi); }
+.s-champ--reussite .s-champ__zone { border-color: var(--s-reussite); border-width: 2px; padding: 0 13px; }
+.s-champ--reussite .s-champ__aide { color: var(--s-reussite); font-weight: var(--s-g-demi); }
+
+/* Déclencheur de recherche : un bouton qui ressemble à un champ. */
+.s-recherche {
+  --s-ombre-c: var(--s-ombre-1);
+  display: inline-flex; align-items: center; gap: var(--s-e3);
+  min-height: 52px; width: min(100%, 520px); padding: 0 var(--s-e4) 0 var(--s-e5);
+  border: 1px solid var(--s-bord-champ); border-radius: var(--s-r-pilule);
+  background: var(--s-surface); color: var(--s-texte-3);
+  box-shadow: var(--s-ombre-c);
+  font: inherit; font-family: var(--s-police); font-size: var(--s-t-corps); text-align: left; cursor: pointer;
+  transition: border-color var(--s-d1) var(--s-courbe), color var(--s-d1) var(--s-courbe);
+}
+.s-recherche > span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.s-recherche:hover, .s-recherche.est-survol { border-color: var(--s-action); color: var(--s-texte-2); }
+.s-recherche--compacte { min-height: var(--s-cible); width: auto; padding: 0 var(--s-e3) 0 var(--s-e4); font-size: var(--s-t-petit); font-weight: var(--s-g-demi); color: var(--s-texte); --s-ombre-c: 0 0 0 0 transparent; }
+
+.s-touche {
+  display: inline-grid; place-items: center; min-width: 24px; height: 24px; padding: 0 6px;
+  border: 1px solid var(--s-bord-fort); border-bottom-width: 2px; border-radius: 6px;
+  background: var(--s-surface-2); color: var(--s-texte-2);
+  font-family: var(--s-mono); font-size: var(--s-t-surtitre); font-weight: 600; line-height: 1;
+}
+
+/* Choix de réponse (quiz, questions flash) : 56 px de haut, retour immédiat et bienveillant. */
+.s-choix {
+  --s-ombre-c: var(--s-ombre-1);
+  position: relative;
+  display: flex; align-items: center; gap: var(--s-e3);
+  width: 100%; min-height: 56px; padding: var(--s-e2) var(--s-e4);
+  border: 1px solid var(--s-bord-champ); border-radius: var(--s-r2);
+  background: var(--s-surface); color: var(--s-texte);
+  box-shadow: var(--s-ombre-c);
+  font: inherit; font-family: var(--s-police); font-size: var(--s-t-corps); text-align: left; cursor: pointer;
+  transition: border-color var(--s-d1) var(--s-courbe), background-color var(--s-d1) var(--s-courbe), transform var(--s-d1) var(--s-courbe);
+}
+.s-choix__lettre {
+  flex: none; display: grid; place-items: center; width: 32px; height: 32px;
+  border-radius: var(--s-r1); background: var(--s-surface-2); color: var(--s-texte-2);
+  font-size: var(--s-t-petit); font-weight: var(--s-g-gras);
+}
+.s-choix__texte { flex: 1; min-width: 0; }
+.s-choix__etat { flex: none; display: none; align-items: center; gap: 6px; font-size: var(--s-t-legende); font-weight: var(--s-g-gras); }
+.s-choix:hover, .s-choix.est-survol { border-color: var(--s-action); background: var(--s-action-teinte); }
+.s-choix:active, .s-choix.est-actif { transform: scale(.992); }
+.s-choix[aria-pressed="true"], .s-choix[aria-checked="true"], .s-choix.est-choisi {
+  border-color: var(--s-action); background: var(--s-action-teinte);
+  --s-ombre-c: inset 0 0 0 1px var(--s-action);
+}
+.s-choix[aria-pressed="true"] .s-choix__lettre, .s-choix[aria-checked="true"] .s-choix__lettre, .s-choix.est-choisi .s-choix__lettre { background: var(--s-action-plein); color: var(--s-sur-action); }
+.s-choix.est-juste { border-color: var(--s-reussite); background: var(--s-reussite-teinte); --s-ombre-c: inset 0 0 0 1px var(--s-reussite); cursor: default; }
+.s-choix.est-juste .s-choix__lettre { background: var(--s-reussite-plein); color: var(--s-sur-reussite); }
+.s-choix.est-juste .s-choix__etat { display: inline-flex; color: var(--s-reussite); animation: s-validation var(--s-d3) var(--s-courbe-ressort) both; }
+.s-choix.est-a-revoir { border-color: var(--s-revoir); background: var(--s-revoir-teinte); --s-ombre-c: inset 0 0 0 1px var(--s-revoir); cursor: default; }
+.s-choix.est-a-revoir .s-choix__lettre { background: var(--s-revoir-plein); color: var(--s-sur-revoir); }
+.s-choix.est-a-revoir .s-choix__etat { display: inline-flex; color: var(--s-revoir); }
+.s-choix:disabled:not(.est-juste):not(.est-a-revoir) { background: transparent; color: var(--s-texte-3); border-color: var(--s-bord-fort); border-style: dashed; --s-ombre-c: 0 0 0 0 transparent; cursor: default; }
+
+/* Case à cocher (« J'ai lu le cours ») : cible de 44 px, case de 22 px. */
+.s-coche { display: inline-flex; align-items: center; gap: var(--s-e3); min-height: var(--s-cible); cursor: pointer; font-size: var(--s-t-petit); font-weight: var(--s-g-moyen); color: var(--s-texte); }
+.s-coche__case {
+  --s-ombre-c: 0 0 0 0 transparent;
+  appearance: none; -webkit-appearance: none; flex: none; position: relative;
+  width: 22px; height: 22px; margin: 0;
+  border: 1.5px solid var(--s-bord-champ); border-radius: 6px; background: var(--s-surface);
+  cursor: pointer;
+  transition: background-color var(--s-d1) var(--s-courbe), border-color var(--s-d1) var(--s-courbe);
+}
+.s-coche__case::after {
+  content: ""; position: absolute; left: 6.5px; top: 2.5px; width: 6px; height: 11px;
+  border: solid var(--s-sur-reussite); border-width: 0 2.5px 2.5px 0; border-radius: 1px;
+  transform: rotate(45deg) scale(0); transform-origin: 60% 60%;
+  transition: transform var(--s-d2) var(--s-courbe-ressort);
+}
+.s-coche:hover .s-coche__case, .s-coche__case.est-survol { border-color: var(--s-action); }
+.s-coche__case:checked { background: var(--s-reussite-plein); border-color: var(--s-reussite-plein); }
+.s-coche__case:checked::after { transform: rotate(45deg) scale(1); }
+.s-coche__case:disabled { border-style: dashed; border-color: var(--s-bord-fort); background: var(--s-surface-2); cursor: not-allowed; }
+
+/* ── 7. Pastilles d'état et numéros d'étape ────────────────────────── */
+.s-pastille {
+  --s-p-fond: var(--s-surface-2); --s-p-texte: var(--s-texte-2); --s-p-bord: var(--s-bord-fort);
+  display: inline-flex; align-items: center; gap: 6px;
+  min-height: 26px; padding: 2px 10px;
+  border: 1px solid var(--s-p-bord); border-radius: var(--s-r-pilule);
+  background: var(--s-p-fond); color: var(--s-p-texte);
+  font-size: var(--s-t-legende); line-height: 1.3; font-weight: var(--s-g-demi); letter-spacing: var(--s-ap-legende);
+  white-space: nowrap;
+}
+.s-pastille .s-ico { width: 14px; height: 14px; stroke-width: 2.2; }
+.s-pastille--action { --s-p-fond: var(--s-action-teinte); --s-p-texte: var(--s-lien); --s-p-bord: var(--s-action-bord); }
+.s-pastille--violet { --s-p-fond: var(--s-violet-teinte); --s-p-texte: var(--s-violet); --s-p-bord: var(--s-violet-bord); }
+.s-pastille--or { --s-p-fond: var(--s-or-teinte); --s-p-texte: var(--s-or); --s-p-bord: var(--s-or-bord); }
+.s-pastille--reussite { --s-p-fond: var(--s-reussite-teinte); --s-p-texte: var(--s-reussite); --s-p-bord: var(--s-reussite-bord); }
+.s-pastille--revoir { --s-p-fond: var(--s-revoir-teinte); --s-p-texte: var(--s-revoir); --s-p-bord: var(--s-revoir-bord); }
+.s-pastille--info { --s-p-fond: var(--s-info-teinte); --s-p-texte: var(--s-info); --s-p-bord: var(--s-info-bord); }
+/* « En cours de construction » : contour en pointillé, jamais de lien mort. */
+.s-pastille--chantier { --s-p-fond: transparent; --s-p-texte: var(--s-texte-2); --s-p-bord: var(--s-bord-champ); border-style: dashed; }
+
+/* Numéro d'étape de la méthode : 1 Comprendre, 2 S'entraîner, 3 Jouer, 4 Vérifier. */
+.s-num {
+  --s-n-fond: var(--s-action-plein); --s-n-texte: var(--s-sur-action);
+  flex: none; display: inline-grid; place-items: center;
+  width: 28px; height: 28px; border-radius: 50%;
+  background: var(--s-n-fond); color: var(--s-n-texte);
+  font-size: var(--s-t-legende); font-weight: var(--s-g-fort); line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.s-num--2 { --s-n-fond: var(--s-violet-plein); --s-n-texte: var(--s-sur-violet); }
+.s-num--3 { --s-n-fond: var(--s-or-plein); --s-n-texte: var(--s-sur-or); }
+.s-num--4 { --s-n-fond: var(--s-reussite-plein); --s-n-texte: var(--s-sur-reussite); }
+.s-num--g { width: 44px; height: 44px; font-size: var(--s-t-h3); box-shadow: 0 0 0 4px var(--s-fond), 0 0 0 5px var(--s-bord-fort); }
+.s-num.est-valide { animation: s-validation var(--s-d3) var(--s-courbe-ressort) both; }
+
+/* ── 8. Bandeaux d'information ─────────────────────────────────────── */
+.s-bandeau {
+  --s-b-fond: var(--s-info-teinte); --s-b-accent: var(--s-info); --s-b-bord: var(--s-info-bord);
+  display: grid; grid-template-columns: auto 1fr; gap: var(--s-e1) var(--s-e3); align-items: start;
+  padding: var(--s-e4); border: 1px solid var(--s-b-bord); border-radius: var(--s-r2);
+  background: var(--s-b-fond); color: var(--s-texte-2);
+  font-size: var(--s-t-petit); line-height: var(--s-il-petit);
+}
+.s-bandeau > .s-ico { grid-row: span 3; width: 22px; height: 22px; margin-top: 1px; color: var(--s-b-accent); }
+.s-bandeau__titre { margin: 0; font-size: var(--s-t-petit); font-weight: var(--s-g-gras); color: var(--s-texte); }
+.s-bandeau__texte { margin: 0; grid-column: 2; }
+.s-bandeau__actions { grid-column: 2; display: flex; flex-wrap: wrap; gap: var(--s-e2); margin-top: var(--s-e2); }
+.s-bandeau--reussite { --s-b-fond: var(--s-reussite-teinte); --s-b-accent: var(--s-reussite); --s-b-bord: var(--s-reussite-bord); }
+.s-bandeau--revoir { --s-b-fond: var(--s-revoir-teinte); --s-b-accent: var(--s-revoir); --s-b-bord: var(--s-revoir-bord); }
+.s-bandeau--or { --s-b-fond: var(--s-or-teinte); --s-b-accent: var(--s-or); --s-b-bord: var(--s-or-bord); }
+.s-bandeau--action { --s-b-fond: var(--s-action-teinte); --s-b-accent: var(--s-lien); --s-b-bord: var(--s-action-bord); }
+.s-bandeau--chantier { --s-b-fond: transparent; --s-b-accent: var(--s-texte-2); --s-b-bord: var(--s-bord-champ); border-style: dashed; }
+
+/* ── 9. Cartes ─────────────────────────────────────────────────────── */
+.s-carte {
+  --s-ombre-c: var(--s-ombre-1);
+  position: relative;
+  display: block; padding: var(--s-e5);
+  border: 1px solid var(--s-bord); border-radius: var(--s-r3);
+  background: var(--s-surface); color: var(--s-texte);
+  box-shadow: var(--s-ombre-c);
+  text-decoration: none;
+}
+.s-carte--relief { background: var(--s-surface-2); border-color: var(--s-bord-fort); --s-ombre-c: var(--s-ombre-2); }
+.s-carte--creux { background: var(--s-surface-2); --s-ombre-c: 0 0 0 0 transparent; }
+.s-carte.est-nouvelle { animation: s-apparition var(--s-d3) var(--s-courbe) both; animation-delay: calc(var(--s-rang, 0) * 40ms); }
+/* Carte cliquable : toute la surface est la cible ; le lien principal s'étire sur la carte. */
+.s-carte--lien { transition: transform var(--s-d2) var(--s-courbe), border-color var(--s-d1) var(--s-courbe), box-shadow var(--s-d2) var(--s-courbe), background-color var(--s-d1) var(--s-courbe); }
+.s-carte--lien:hover, .s-carte--lien.est-survol { --s-ombre-c: var(--s-ombre-2); border-color: var(--s-bord-fort); transform: translateY(-2px); }
+.s-carte--lien:active, .s-carte--lien.est-actif { --s-ombre-c: var(--s-ombre-1); transform: translateY(0) scale(.995); }
+.s-carte__lien { color: inherit; text-decoration: none; border-radius: 4px; }
+.s-carte__lien::after { content: ""; position: absolute; inset: 0; border-radius: inherit; }
+.s-carte__lien:focus-visible { outline: none; box-shadow: none; }
+.s-carte:has(.s-carte__lien:focus-visible) { outline: 2px solid var(--s-focus-ext); outline-offset: 2px; box-shadow: 0 0 0 2px var(--s-focus-int), var(--s-ombre-c); }
+/* « En cours de construction » : contour en pointillé, pas d'ombre, pas de flèche. */
+.s-carte.est-chantier { background: transparent; border-style: dashed; border-color: var(--s-bord-champ); --s-ombre-c: 0 0 0 0 transparent; }
+.s-carte.est-chantier:hover { transform: none; --s-ombre-c: 0 0 0 0 transparent; background: var(--s-survol); }
+/* Chargement : aria-busy="true" ; contenu remplacé par des blocs d'attente (.s-attente). */
+.s-carte[aria-busy="true"] { cursor: progress; }
+
+/* Carte de chapitre. */
+.s-carte-chapitre { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: var(--s-e4); padding: var(--s-e4); }
+.s-carte-chapitre__num {
+  display: grid; place-items: center; width: 48px; height: 48px;
+  border: 1px solid var(--s-action-bord); border-radius: var(--s-r2);
+  background: var(--s-action-teinte); color: var(--s-lien);
+  font-size: var(--s-t-h3); font-weight: var(--s-g-fort); line-height: 1; font-variant-numeric: tabular-nums;
+}
+.s-carte-chapitre__corps { min-width: 0; display: grid; gap: var(--s-e1); }
+.s-carte-chapitre__titre { margin: 0; font-size: var(--s-t-corps); line-height: 1.3; font-weight: var(--s-g-demi); color: var(--s-texte); }
+.s-carte-chapitre__meta { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-e1) var(--s-e3); font-size: var(--s-t-legende); font-weight: var(--s-g-moyen); color: var(--s-texte-3); }
+.s-carte-chapitre__suite { color: var(--s-texte-3); transition: transform var(--s-d2) var(--s-courbe), color var(--s-d1) var(--s-courbe); }
+.s-carte--lien:hover .s-carte-chapitre__suite, .s-carte--lien.est-survol .s-carte-chapitre__suite { transform: translateX(3px); color: var(--s-lien); }
+.s-carte-chapitre.est-fait .s-carte-chapitre__num { background: var(--s-reussite-teinte); border-color: var(--s-reussite-bord); color: var(--s-reussite); }
+.s-carte-chapitre.est-chantier .s-carte-chapitre__num { background: transparent; border-style: dashed; border-color: var(--s-bord-champ); color: var(--s-texte-3); }
+.s-carte-chapitre.est-chantier .s-carte-chapitre__titre { color: var(--s-texte-2); }
+
+/* Carte de document (cours, planche, devoir) : vignette de feuille, titre, méta, actions. */
+.s-carte-doc { display: grid; grid-template-columns: auto 1fr; gap: var(--s-e4); padding: var(--s-e4); }
+.s-carte-doc__vignette {
+  position: relative; width: 64px; aspect-ratio: 210 / 297;
+  border: 1px solid var(--s-bord-fort); border-radius: 6px;
+  background:
+    linear-gradient(var(--s-papier-titre), var(--s-papier-titre)) 8px 10px / 58% 3px no-repeat,
+    repeating-linear-gradient(180deg, transparent 0 5px, var(--s-papier-ligne) 5px 6.5px) 8px 20px / calc(100% - 16px) 46px no-repeat,
+    var(--s-papier);
+  box-shadow: 0 6px 14px -8px var(--s-assise-forte);
+  overflow: hidden;
+}
+.s-carte-doc__vignette > img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.s-carte-doc__type {
+  position: absolute; right: 4px; bottom: 4px; display: grid; place-items: center; width: 24px; height: 24px;
+  border-radius: 6px; background: var(--s-action-plein); color: var(--s-sur-action);
+}
+.s-carte-doc__type .s-ico { width: 14px; height: 14px; stroke-width: 2.2; }
+.s-carte-doc__corps { min-width: 0; display: grid; gap: var(--s-e2); align-content: start; }
+.s-carte-doc__titre { margin: 0; font-size: var(--s-t-corps); line-height: 1.3; font-weight: var(--s-g-demi); color: var(--s-texte); }
+.s-carte-doc__meta { display: flex; flex-wrap: wrap; gap: var(--s-e2); }
+.s-carte-doc__actions { display: flex; flex-wrap: wrap; gap: var(--s-e2); margin-top: var(--s-e1); }
+.s-carte-doc.est-chantier .s-carte-doc__vignette { background: transparent; border-style: dashed; border-color: var(--s-bord-champ); box-shadow: none; }
+
+/* Carte de jeu : illustration sous un ciel, titre, notion, niveaux, médailles. */
+.s-carte-jeu { display: grid; grid-template-rows: auto 1fr; padding: 0; overflow: hidden; }
+.s-carte-jeu__scene {
+  position: relative; aspect-ratio: 16 / 9; display: grid; place-items: center;
+  background: var(--s-ciel-bandeau); border-bottom: 1px solid var(--s-bord);
+  color: var(--s-or);
+}
+.s-carte-jeu__scene > svg:not(.s-ico) { width: 100%; height: 100%; display: block; }
+.s-carte-jeu.est-chantier .s-carte-jeu__scene { background: transparent; border-bottom-style: dashed; border-bottom-color: var(--s-bord-champ); color: var(--s-texte-3); }
+.s-carte-jeu__corps { display: grid; gap: var(--s-e2); align-content: start; padding: var(--s-e4); }
+.s-carte-jeu__titre { margin: 0; font-size: var(--s-t-corps); line-height: 1.3; font-weight: var(--s-g-gras); color: var(--s-texte); }
+.s-carte-jeu__notion { margin: 0; font-size: var(--s-t-legende); font-weight: var(--s-g-moyen); color: var(--s-texte-3); }
+.s-carte-jeu__pied { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s-e2); margin-top: var(--s-e1); }
+.s-carte-jeu.s-carte--lien:hover, .s-carte-jeu.s-carte--lien.est-survol { border-color: var(--s-or-profond); --s-ombre-c: var(--s-ombre-2), var(--s-lueur-or); }
+/* Illustrations « constellation » : traits et astres prennent les couleurs du thème. */
+.s-trace { fill: none; stroke: var(--s-constellation); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.s-trace--or { stroke: var(--s-or-profond); }
+.s-trace--action { stroke: var(--s-action); }
+.s-astre { fill: var(--s-etoile); stroke: none; }
+.s-astre--or { fill: var(--s-or-profond); }
+.s-astre--action { fill: var(--s-action); }
+/* Jeu en ligne compacte (accueil) : vignette carrée à gauche. */
+.s-carte-jeu--ligne { grid-template-rows: none; grid-template-columns: 72px minmax(0, 1fr); align-items: stretch; }
+.s-carte-jeu--ligne .s-carte-jeu__scene { aspect-ratio: auto; min-height: 72px; border-bottom: 0; border-right: 1px solid var(--s-bord); }
+.s-carte-jeu--ligne .s-carte-jeu__corps { min-width: 0; align-content: center; padding: var(--s-e3) var(--s-e4); gap: var(--s-e1); }
+
+/* ── 10. Onglets ───────────────────────────────────────────────────── */
+.s-onglets {
+  display: inline-flex; max-width: 100%; gap: var(--s-e1); padding: var(--s-e1);
+  border: 1px solid var(--s-bord); border-radius: var(--s-r-pilule);
+  background: var(--s-surface-2);
+  overflow-x: auto; scrollbar-width: none;
+}
+.s-onglets::-webkit-scrollbar { display: none; }
+.s-onglet {
+  --s-ombre-c: 0 0 0 0 transparent;
+  flex: none; display: inline-flex; align-items: center; gap: var(--s-e2);
+  min-height: var(--s-cible); padding: 0 var(--s-e4);
+  border: 0; border-radius: var(--s-r-pilule);
+  background: transparent; color: var(--s-texte-2);
+  box-shadow: var(--s-ombre-c);
+  font: inherit; font-family: var(--s-police); font-size: var(--s-t-petit); font-weight: var(--s-g-demi); white-space: nowrap; cursor: pointer;
+  transition: background-color var(--s-d1) var(--s-courbe), color var(--s-d1) var(--s-courbe);
+}
+.s-onglet:hover, .s-onglet.est-survol { background: var(--s-survol); color: var(--s-texte); }
+.s-onglet[aria-selected="true"] { --s-ombre-c: var(--s-ombre-1); background: var(--s-surface); color: var(--s-texte); }
+.s-onglet[aria-selected="true"]::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--s-or-profond); }
+.s-onglet:disabled { color: var(--s-texte-3); cursor: not-allowed; background: transparent; text-decoration: line-through; text-decoration-color: var(--s-bord-fort); }
+.s-panneau { margin-top: var(--s-e4); }
+
+/* ── 11. Progression ───────────────────────────────────────────────── */
+/* Barre : <div class="s-barre" role="progressbar" aria-valuenow="60" …><span style="--s-valeur:60%"></span></div> */
+.s-barre { display: block; height: 8px; border-radius: var(--s-r-pilule); background: var(--s-piste); overflow: hidden; }
+.s-barre > span {
+  display: block; height: 100%; width: var(--s-valeur, 0%); min-width: 8px;
+  border-radius: inherit; background: linear-gradient(90deg, var(--s-action), var(--s-or-profond));
+  transform-origin: left center;
+}
+.s-barre--action > span { background: var(--s-action); }
+.s-barre--reussite > span { background: var(--s-reussite-plein); }
+.s-barre--fine { height: 4px; }
+.s-barre.est-animee > span { animation: s-remplissage 600ms var(--s-courbe) both; }
+/* Attente de durée inconnue : la barre va et vient. */
+.s-barre--attente > span { width: 100%; background: var(--s-action); animation: s-remplissage 1.1s var(--s-courbe) infinite alternate; }
+
+/* Anneau à quatre segments (carte de progression d'un chapitre) : un quart par étape de la méthode. */
+.s-anneau { flex: none; width: 44px; height: 44px; transform: rotate(-90deg); }
+.s-anneau circle { fill: none; stroke: var(--s-piste); stroke-width: 4; stroke-linecap: round; stroke-dasharray: 18.5 100; }
+.s-anneau .est-fait:nth-of-type(1) { stroke: var(--s-action); }
+.s-anneau .est-fait:nth-of-type(2) { stroke: var(--s-violet-plein); }
+.s-anneau .est-fait:nth-of-type(3) { stroke: var(--s-or-profond); }
+.s-anneau .est-fait:nth-of-type(4) { stroke: var(--s-reussite-plein); }
+
+/* ── 12. Fenêtre ───────────────────────────────────────────────────── */
+.s-fenetre {
+  --s-ombre-c: var(--s-ombre-2);
+  width: min(100% - 2 * var(--s-e4), 520px); max-height: min(100dvh - 2 * var(--s-e4), 720px);
+  margin: auto; padding: 0;
+  border: 1px solid var(--s-bord-fort); border-radius: var(--s-r3);
+  background: var(--s-surface); color: var(--s-texte);
+  box-shadow: var(--s-ombre-c);
+  overflow: auto; overscroll-behavior: contain;
+}
+.s-fenetre::backdrop { background: var(--s-voile); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+.s-fenetre[open] { animation: s-apparition var(--s-d3) var(--s-courbe) both; }
+.s-fenetre__tete { display: flex; align-items: center; justify-content: space-between; gap: var(--s-e3); padding: var(--s-e4) var(--s-e4) 0 var(--s-e5); }
+.s-fenetre__corps { padding: var(--s-e3) var(--s-e5) var(--s-e5); color: var(--s-texte-2); font-size: var(--s-t-corps); }
+.s-fenetre__corps > * { margin-block: 0; }
+.s-fenetre__corps > * + * { margin-top: var(--s-e3); }
+.s-fenetre__pied { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--s-e2); padding: var(--s-e4) var(--s-e5); border-top: 1px solid var(--s-bord); background: var(--s-surface-2); }
+.s-fenetre--exemple { position: relative; display: block; margin: 0; }   /* montrée dans le flux de la page /design/ */
+
+/* ── 13. Navigation ────────────────────────────────────────────────── */
+/* En-tête : translucide, réellement clair en thème clair. */
+.s-entete {
+  position: sticky; top: 0; z-index: var(--s-z-entete);
+  border-bottom: 1px solid var(--s-bord);
+  background: var(--s-verre); backdrop-filter: saturate(1.4) blur(14px); -webkit-backdrop-filter: saturate(1.4) blur(14px);
+}
+.s-entete__barre { display: flex; align-items: center; gap: var(--s-e3); min-height: var(--s-entete-h); }
+.s-entete__vide { flex: 1; }
+.s-marque { display: inline-flex; align-items: center; gap: var(--s-e3); min-height: var(--s-cible); padding-right: var(--s-e2); color: var(--s-texte); font-size: var(--s-t-h3); font-weight: var(--s-g-gras); letter-spacing: -.01em; text-decoration: none; border-radius: var(--s-r-pilule); }
+.s-marque__sigle {
+  display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%;
+  background: radial-gradient(circle at 30% 25%, var(--s-surface-3), var(--s-surface-2));
+  border: 1px solid var(--s-action-bord); color: var(--s-or);
+  box-shadow: 0 0 0 3px var(--s-action-teinte);
+}
+.s-marque__sigle .s-ico { width: 20px; height: 20px; stroke-width: 2.4; }
+.s-nav { display: flex; align-items: center; gap: var(--s-e1); margin-left: var(--s-e4); }
+.s-nav__lien {
+  --s-ombre-c: 0 0 0 0 transparent;
+  position: relative; display: inline-flex; align-items: center; gap: 6px;
+  min-height: var(--s-cible); padding: 0 var(--s-e3);
+  border: 0; border-radius: var(--s-r-pilule); background: transparent; color: var(--s-texte-2);
+  font: inherit; font-family: var(--s-police); font-size: var(--s-t-petit); font-weight: var(--s-g-demi); text-decoration: none; cursor: pointer;
+  transition: background-color var(--s-d1) var(--s-courbe), color var(--s-d1) var(--s-courbe);
+}
+.s-nav__lien:hover, .s-nav__lien.est-survol { background: var(--s-survol); color: var(--s-texte); }
+.s-nav__lien[aria-current], .s-nav__lien.est-courant { color: var(--s-texte); }
+.s-nav__lien[aria-current]::after, .s-nav__lien.est-courant::after { content: ""; position: absolute; left: var(--s-e3); right: var(--s-e3); bottom: 6px; height: 2px; border-radius: 2px; background: var(--s-or-profond); }
+.s-nav__lien--or { color: var(--s-or); }
+.s-nav__lien--or:hover { color: var(--s-or); }
+@media (max-width: 860px) { .s-nav { display: none; } }
+
+/* Fil d'Ariane : cibles de 44 px. */
+.s-fil { font-size: var(--s-t-petit); font-weight: var(--s-g-moyen); }
+.s-fil ol { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--s-e1); margin: 0 0 0 calc(-1 * var(--s-e2)); padding: 0; list-style: none; }
+.s-fil li { display: inline-flex; align-items: center; gap: var(--s-e1); color: var(--s-texte-3); }
+.s-fil li + li::before { content: ""; width: 6px; height: 6px; border: solid currentColor; border-width: 1.5px 1.5px 0 0; transform: rotate(45deg); margin-right: 2px; }
+.s-fil a, .s-fil [aria-current] { display: inline-flex; align-items: center; min-height: var(--s-cible); padding: 0 var(--s-e2); border-radius: var(--s-r1); }
+.s-fil a { color: var(--s-texte-2); text-decoration: none; transition: color var(--s-d1) var(--s-courbe), background-color var(--s-d1) var(--s-courbe); }
+.s-fil a:hover { color: var(--s-texte); background: var(--s-survol); text-decoration: underline; text-underline-offset: .2em; }
+.s-fil [aria-current] { color: var(--s-texte); font-weight: var(--s-g-demi); }
+
+/* Les quatre étapes de la méthode. */
+.s-etapes { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--s-e1); padding: var(--s-e1); border: 1px solid var(--s-bord); border-radius: var(--s-r-pilule); background: var(--s-surface); box-shadow: var(--s-ombre-1); }
+.s-etape {
+  --s-ombre-c: 0 0 0 0 transparent;
+  display: inline-flex; align-items: center; justify-content: center; gap: var(--s-e2);
+  min-height: var(--s-cible); padding: 0 var(--s-e3); border-radius: var(--s-r-pilule);
+  color: var(--s-texte-2); font-size: var(--s-t-petit); font-weight: var(--s-g-demi); text-decoration: none;
+  transition: background-color var(--s-d1) var(--s-courbe), color var(--s-d1) var(--s-courbe);
+}
+.s-etape:hover, .s-etape.est-survol { background: var(--s-survol); color: var(--s-texte); }
+.s-etape[aria-current] { background: var(--s-surface-2); color: var(--s-texte); }
+@media (max-width: 640px) {
+  .s-etapes { border-radius: var(--s-r3); }
+  .s-etape { flex-direction: column; gap: var(--s-e1); padding: var(--s-e2) 2px; font-size: var(--s-t-legende); border-radius: var(--s-r2); }
+}
+
+/* Pied de page. */
+.s-pied { margin-top: var(--s-e8); border-top: 1px solid var(--s-bord); background: var(--s-surface); color: var(--s-texte-2); font-size: var(--s-t-petit); }
+.s-pied__barre { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s-e3) var(--s-e5); padding-block: var(--s-e5); }
+.s-pied__liens { display: flex; flex-wrap: wrap; gap: 0 var(--s-e2); margin: 0 calc(-1 * var(--s-e3)); padding: 0; list-style: none; }
+.s-pied__liens a { display: inline-flex; align-items: center; gap: 6px; min-height: var(--s-cible); padding: 0 var(--s-e3); border-radius: var(--s-r1); color: var(--s-texte-2); font-weight: var(--s-g-moyen); text-decoration: none; }
+.s-pied__liens a:hover { color: var(--s-texte); background: var(--s-survol); text-decoration: underline; text-underline-offset: .2em; }
+
+/* ── 14. Mathématiques ─────────────────────────────────────────────── */
+/* KaTeX garde le dessin des cours PDF (continuité écran-papier) ; on l'accorde à Outfit :
+   taille 1,08 em (au lieu de 1,21), couleur du texte courant, interlignage qui laisse passer les fractions. */
+.s-page .katex, .s-prose .katex, .s-math .katex, .s-formule .katex, .s-enonce .katex, .s-choix .katex, .s-tableau .katex {
+  font-size: 1.08em; color: inherit; line-height: 1.2; text-rendering: auto;
+}
+.s-page .katex svg, .s-formule .katex svg { max-width: none; }      /* flèches de vecteur */
+[data-theme="dark"] .katex, :root:not([data-theme="light"]) .s-page .katex { -webkit-font-smoothing: auto; }   /* traits fins un peu plus nourris sur fond sombre */
+[data-theme="light"] .katex { -webkit-font-smoothing: antialiased; }
+/* Une formule en ligne ne se coupe pas, sauf si elle est plus large que l'écran. */
+.s-math { white-space: nowrap; }
+
+/* Formule en bloc : centrée, numérotable, défilement horizontal propre sur téléphone. */
+.s-formule {
+  --s-ombre-c: 0 0 0 0 transparent;
+  position: relative; display: block; margin: var(--s-e5) 0; padding: var(--s-e4) var(--s-e5);
+  border: 1px solid var(--s-bord); border-radius: var(--s-r2);
+  background: var(--s-surface-2); color: var(--s-texte);
+  font-size: var(--s-t-corps); text-align: center;
+  overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; scrollbar-width: thin; scrollbar-color: var(--s-bord-champ) transparent;
+}
+.s-formule .katex-display { margin: 0; }
+.s-formule .katex-display > .katex { font-size: 1.18em; white-space: nowrap; }
+.s-formule[data-num] { padding-right: calc(var(--s-e5) + 3ch); }
+.s-formule[data-num]::after { content: "(" attr(data-num) ")"; position: absolute; right: var(--s-e4); top: 50%; transform: translateY(-50%); color: var(--s-texte-3); font-size: var(--s-t-legende); font-weight: var(--s-g-demi); font-variant-numeric: tabular-nums; }
+.s-formule--nue { border: 0; background: transparent; padding-inline: 0; }
+
+/* Énoncés du cours : définition, propriété, méthode, exemple, point de vigilance. */
+.s-enonce {
+  --s-en-accent: var(--s-lien); --s-en-fond: var(--s-action-teinte); --s-en-bord: var(--s-action-bord);
+  margin: var(--s-e5) 0; padding: var(--s-e4) var(--s-e5) var(--s-e5);
+  border: 1px solid var(--s-en-bord); border-radius: var(--s-r2);
+  background: var(--s-en-fond); color: var(--s-texte);
+}
+.s-enonce__tete { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-e2); margin: 0 0 var(--s-e2); }
+.s-enonce__genre { display: inline-flex; align-items: center; gap: 6px; font-size: var(--s-t-surtitre); font-weight: var(--s-g-gras); letter-spacing: var(--s-ap-surtitre); text-transform: uppercase; color: var(--s-en-accent); }
+.s-enonce__genre .s-ico { width: 16px; height: 16px; stroke-width: 2; }
+.s-enonce__titre { margin: 0; font-size: var(--s-t-corps); font-weight: var(--s-g-gras); color: var(--s-texte); }
+.s-enonce__corps { color: var(--s-texte); }
+.s-enonce__corps > * { margin-block: 0; }
+.s-enonce__corps > * + * { margin-top: var(--s-e3); }
+.s-enonce .s-formule { margin: var(--s-e3) 0 0; background: var(--s-surface); }
+.s-enonce--propriete { --s-en-accent: var(--s-or); --s-en-fond: var(--s-or-teinte); --s-en-bord: var(--s-or-bord); }
+.s-enonce--methode { --s-en-accent: var(--s-violet); --s-en-fond: var(--s-violet-teinte); --s-en-bord: var(--s-violet-bord); }
+.s-enonce--exemple { --s-en-accent: var(--s-texte-2); --s-en-fond: var(--s-surface); --s-en-bord: var(--s-bord-fort); }
+.s-enonce--vigilance { --s-en-accent: var(--s-revoir); --s-en-fond: var(--s-revoir-teinte); --s-en-bord: var(--s-revoir-bord); }
+
+/* Tableau (valeurs, signes) : chiffres à chasse fixe, défilement horizontal si nécessaire. */
+.s-tableau { --s-ombre-c: 0 0 0 0 transparent; overflow-x: auto; border: 1px solid var(--s-bord-fort); border-radius: var(--s-r2); background: var(--s-surface); }
+.s-tableau table { width: 100%; border-collapse: collapse; font-size: var(--s-t-petit); font-variant-numeric: tabular-nums; }
+.s-tableau th, .s-tableau td { padding: var(--s-e3) var(--s-e4); text-align: center; border-bottom: 1px solid var(--s-bord); white-space: nowrap; }
+.s-tableau th + th, .s-tableau th + td, .s-tableau td + td { border-left: 1px solid var(--s-bord); }
+.s-tableau th { background: var(--s-surface-2); color: var(--s-texte); font-weight: var(--s-g-demi); }
+.s-tableau td { color: var(--s-texte); }
+.s-tableau tr:last-child > * { border-bottom: 0; }
+.s-tableau caption { caption-side: bottom; padding: var(--s-e2) var(--s-e4); font-size: var(--s-t-legende); color: var(--s-texte-3); text-align: left; border-top: 1px solid var(--s-bord); }
+
+/* Code : pile système à chasse fixe, aucun téléchargement. */
+.s-code { font-family: var(--s-mono); font-size: var(--s-t-petit); padding: .12em .4em; border: 1px solid var(--s-bord); border-radius: 6px; background: var(--s-surface-2); color: var(--s-texte); }
+.s-code--bloc { --s-ombre-c: 0 0 0 0 transparent; display: block; margin: var(--s-e4) 0; padding: var(--s-e4); border-radius: var(--s-r2); font-size: var(--s-t-petit); line-height: 1.6; overflow-x: auto; white-space: pre; tab-size: 4; }
+
+/* ── 15. Médailles et attente ──────────────────────────────────────── */
+.s-medaille {
+  --s-m: var(--s-bord-champ);
+  flex: none; display: inline-grid; place-items: center; width: 44px; height: 44px; border-radius: 50%;
+  border: 1.5px dashed var(--s-m); color: var(--s-texte-3); background: transparent;
+}
+.s-medaille .s-ico { width: 22px; height: 22px; }
+/* Petite médaille (rangée de trois sur une carte de jeu) : un disque plein si elle est obtenue, un cercle en pointillé sinon.
+   Le nom accessible (aria-label) dit laquelle et si elle est obtenue. */
+.s-medaille--p { width: 20px; height: 20px; }
+.s-medaille--p.est-obtenue { background: var(--s-m); box-shadow: inset 0 0 0 2px var(--s-surface), 0 0 0 1px var(--s-m); border-color: transparent; }
+.s-medaille.est-obtenue { border-style: solid; border-color: var(--s-m); color: var(--s-m); background: radial-gradient(circle at 32% 28%, var(--s-surface-3), var(--s-surface-2)); box-shadow: inset 0 0 0 3px var(--s-surface), 0 4px 10px -6px var(--s-m); }
+.s-medaille--bronze { --s-m: var(--s-bronze); }
+.s-medaille--argent { --s-m: var(--s-argent); }
+.s-medaille--or { --s-m: var(--s-or-profond); }
+.s-medaille.est-remise { animation: s-medaille 480ms var(--s-courbe) both; }
+
+/* Blocs d'attente (chargement d'une carte) : immobiles, la barre d'attente indique l'activité. */
+.s-attente { display: block; height: 14px; border-radius: var(--s-r1); background: var(--s-piste); }
+.s-attente--titre { height: 20px; width: 62%; }
+.s-attente--court { width: 38%; }
+
+/* ── 16. Décor : ciel et étoiles (CSS seul, aucune image) ──────────── */
+.s-ciel { position: relative; background: var(--s-ciel-bandeau); isolation: isolate; }
+.s-ciel::before {
+  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background-image:
+    radial-gradient(1.2px 1.2px at 12% 22%, var(--s-etoile) 50%, transparent 52%),
+    radial-gradient(1px 1px at 27% 64%, var(--s-etoile) 50%, transparent 52%),
+    radial-gradient(1.4px 1.4px at 41% 14%, var(--s-etoile-or) 50%, transparent 52%),
+    radial-gradient(1px 1px at 58% 46%, var(--s-etoile) 50%, transparent 52%),
+    radial-gradient(1.2px 1.2px at 69% 78%, var(--s-etoile) 50%, transparent 52%),
+    radial-gradient(1.6px 1.6px at 83% 30%, var(--s-etoile-or) 50%, transparent 52%),
+    radial-gradient(1px 1px at 93% 62%, var(--s-etoile) 50%, transparent 52%),
+    radial-gradient(1px 1px at 6% 82%, var(--s-etoile) 50%, transparent 52%),
+    radial-gradient(1.2px 1.2px at 50% 88%, var(--s-etoile) 50%, transparent 52%),
+    radial-gradient(1px 1px at 76% 10%, var(--s-etoile) 50%, transparent 52%);
+  opacity: .9;
+}
+.s-ciel--bord { border-bottom: 1px solid var(--s-bord); }
+
+/* ── 17. Mouvement réduit, contrastes forcés, impression ───────────── */
+@media (prefers-reduced-motion: reduce) {
+  [class^="s-"], [class*=" s-"],
+  [class^="s-"]::before, [class*=" s-"]::before,
+  [class^="s-"]::after, [class*=" s-"]::after,
+  .s-barre > span {
+    animation: none !important;
+    transition: none !important;
+  }
+  .s-btn:hover, .s-btn:active, .s-carte--lien:hover, .s-carte--lien:active, .s-choix:active,
+  .s-lien--bloc:hover .s-ico, .s-carte--lien:hover .s-carte-chapitre__suite { transform: none; }
+  /* Sans mouvement, l'attente reste visible : fil et barre figés à mi-course. */
+  .s-btn[aria-busy="true"]::after, .s-barre--attente > span { transform: scaleX(.5); }
+  .s-fenetre::backdrop { backdrop-filter: none; -webkit-backdrop-filter: none; }
+}
+@media (forced-colors: active) {
+  .s-btn, .s-carte, .s-pastille, .s-choix, .s-onglet[aria-selected="true"], .s-etape[aria-current] { border: 1px solid ButtonText; }
+  .s-barre > span { background: Highlight; forced-color-adjust: none; }
+  .s-btn:disabled, .s-btn[aria-disabled="true"] { border-color: GrayText; color: GrayText; }
+}
+@media print {
+  .s-entete, .s-pied, .s-btn, .s-etapes, .s-onglets { display: none !important; }
+  .s-page { background: white; color: black; }
+  .s-carte, .s-enonce, .s-formule, .s-bandeau { box-shadow: none; break-inside: avoid; }
+}

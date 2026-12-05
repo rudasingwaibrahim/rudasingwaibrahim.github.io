@@ -1,7 +1,9 @@
 {%- comment -%}
-  Une carte de document. Paramètres : item, kind (cours | planche | dm | dsb | ds), label (titre par défaut).
+  Une carte de document. Paramètres : item, kind (cours | planche | dm | dsb | ds), label (titre par défaut),
+  vedette (true : « Le cours », seule carte mise en avant de l'étape Comprendre ; lot D3).
   - Le chemin est vérifié dans site.static_files : un document absent n'est jamais un lien (carte « En cours de construction »).
   - Le corrigé est trouvé automatiquement : <nom>-correction.pdf à côté du sujet (ou champ correction).
+  - Sujet en ligne sans corrigé (planche, DM, DS blanc, DS) : pastille « Corrigé bientôt disponible », jamais de lien mort.
 {%- endcomment -%}
 {%- assign _it = include.item -%}
 {%- assign _d = _it.dossier | default: page.dossier_pdf -%}
@@ -33,9 +35,17 @@
   {%- endcase -%}
 {%- endunless -%}
 {%- assign _sub = _it.sub | default: _it.themes | default: _it.contenu -%}
+{%- assign _ved = false -%}{%- assign _vsub = nil -%}
+{%- if include.vedette and _ok -%}
+  {%- assign _ved = true -%}
+  {%- if _t contains " — " -%}{%- assign _vsub = _t | split: " — " | last -%}{%- endif -%}
+  {%- assign _t = "Le cours" -%}
+{%- endif -%}
+{%- assign _att = false -%}
+{%- if _ok and _cok == false and include.kind != "cours" -%}{%- assign _att = true -%}{%- endif -%}
 {%- assign _th = _h | replace_first: "/assets/pdf/", "/assets/thumbs/" | replace: ".pdf", ".webp" -%}
 {%- assign _np = site.data.pdf_pages[_h] -%}
-<li class="doc {{ _cl }}{% unless _ok %} doc--off{% endunless %}">
+<li class="doc {{ _cl }}{% unless _ok %} doc--off{% endunless %}{% if _ved %} doc--vedette{% endif %}"{% if _ved %} id="le-cours"{% endif %}>
   {%- if _ok and _sf contains _th %}
   <span class="doc-thumb"><img src="{{ _th }}?v={{ site.time | date: "%y%m%d%H%M" }}" alt="" width="60" height="85" loading="lazy" decoding="async"><span class="doc-thumb-ico">{% include icon.html n=_ic %}</span></span>
   {%- else %}
@@ -44,10 +54,10 @@
   <div>
     <span class="doc-title">{{ _t }}</span>
     {%- if _sub %}<span class="doc-sub">{{ _sub }}</span>{% endif %}
-    {%- if _it.duree or _ok and _np %}<span class="doc-meta">{% if _it.duree %}<span class="chip chip--gold">{{ _it.duree }}</span>{% endif %}{% if _ok and _np %}<span class="chip chip--off">{{ _np }} page{% if _np > 1 %}s{% endif %}</span>{% endif %}</span>{% endif %}
+    {%- if _it.duree or _vsub or _att or _ok and _np %}<span class="doc-meta">{% if _vsub %}<span class="chip chip--vedette">{{ _vsub }}</span>{% endif %}{% if _it.duree %}<span class="chip chip--gold">{{ _it.duree }}</span>{% endif %}{% if _ok and _np %}<span class="chip chip--off">{{ _np }} page{% if _np > 1 %}s{% endif %}</span>{% endif %}{% if _att %}<span class="chip chip--attente">{% include icone.html n="horloge" c="chip-ico" %}Corrigé bientôt disponible</span>{% endif %}</span>{% endif %}
     {%- if _ok %}
     <span class="doc-actions">
-      <a class="doc-btn" href="{{ _h }}?v={{ site.time | date: "%y%m%d%H%M" }}" target="_blank" rel="noopener">{% include icon.html n="open" %}{% if include.kind == "cours" %}Ouvrir{% else %}Sujet{% endif %}<span class="sr-only"> : {{ _t }} (PDF, nouvel onglet)</span></a>
+      <a class="doc-btn" href="{{ _h }}?v={{ site.time | date: "%y%m%d%H%M" }}" target="_blank" rel="noopener">{% include icon.html n="open" %}{% if include.kind == "cours" %}Ouvrir{% else %}Sujet{% endif %}<span class="sr-only"> : {{ _t }}{% if _vsub %}, {{ _vsub | downcase }}{% endif %} (PDF, nouvel onglet)</span></a>
       {%- if _cok %}
       <a class="doc-btn doc-btn--corr" href="{{ _c }}?v={{ site.time | date: "%y%m%d%H%M" }}" target="_blank" rel="noopener">{% include icon.html n="check" %}Corrigé<span class="sr-only"> : {{ _t }} (PDF, nouvel onglet)</span></a>
       {%- endif %}

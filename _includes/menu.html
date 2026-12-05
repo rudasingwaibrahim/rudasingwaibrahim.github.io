@@ -1,62 +1,69 @@
-{%- comment -%} Menu du site : HTML statique (lisible par les moteurs de recherche), même contenu sur ordinateur et téléphone. {%- endcomment -%}
+{%- comment -%}
+  Menu du site : HTML statique (lisible par les moteurs de recherche), même contenu sur ordinateur et téléphone.
+  Téléphone : panneau plein écran, accès rapides puis groupes repliables. Ordinateur : méga-menu, tous les groupes ouverts.
+  Icônes : famille unique du lot D0 (_includes/icone.html). Niveaux et comptes de Sigma Arcade : _includes/arcade-niveaux.html.
+{%- endcomment -%}
 <div class="menu-panel" id="site-menu" hidden>
   <nav class="menu-inner" aria-label="Menu des classes">
     <div class="menu-quick">
-      <a href="/"><span class="q-ico" aria-hidden="true">⌂</span><span>Accueil<small>Choisir sa classe</small></span></a>
-      <a href="/classes/"><span class="q-ico" aria-hidden="true">☰</span><span>Toutes les classes<small>Seconde, Première, Terminale, BTS</small></span></a>
-      <a class="is-arcade" href="/sigma-arcade/"><span class="q-ico" aria-hidden="true">★</span><span>Sigma Arcade<small>Jeux par niveau et par thème</small></span></a>
-      <a href="/ressources/"><span class="q-ico" aria-hidden="true">🔗</span><span>Ressources<small>Sites et outils recommandés</small></span></a>
+      <a href="/"><span class="q-ico" aria-hidden="true">{% include icone.html n="accueil" %}</span><span>Accueil<small>Choisir sa classe</small></span></a>
+      <a href="/classes/"><span class="q-ico" aria-hidden="true">{% include icone.html n="cours" %}</span><span>Toutes les classes<small>Seconde, Première, Terminale, BTS</small></span></a>
+      <a class="is-arcade" href="/sigma-arcade/"><span class="q-ico" aria-hidden="true">{% include icone.html n="manette" %}</span><span>Sigma Arcade<small>Jeux par niveau et par thème</small></span></a>
+      <a href="/ressources/"><span class="q-ico" aria-hidden="true">{% include icone.html n="lien" %}</span><span>Ressources<small>Sites et outils recommandés</small></span></a>
+      <a class="menu-quick--large" href="/reviser/"{% if page.url == "/reviser/" %} aria-current="page"{% endif %}><span class="q-ico" aria-hidden="true">{% include icone.html n="revoir" %}</span><span>Mes révisions du jour<small>Les questions flash à revoir aujourd'hui</small></span></a>
     </div>
-    <button class="btn btn--ghost btn--sm install-btn menu-install" type="button" data-install hidden>📲 Installer Sigma sur ton téléphone</button>
+    <button class="btn btn--ghost btn--sm install-btn menu-install" type="button" data-install hidden>{% include icone.html n="installer" %}Installer Sigma sur ton téléphone</button>
     <div class="menu-groups">
       {%- for g in site.data.classes %}
       <section class="menu-group">
         <button class="menu-group-btn" type="button" aria-expanded="{% if forloop.first %}true{% else %}false{% endif %}" aria-controls="mg-{{ g.id }}">
-          <span>{{ g.titre }}<small>{{ g.sous_titre }}</small></span>{% include icon.html n="chev" %}
+          <span>{{ g.titre }}<small>{{ g.sous_titre }}</small></span>{% include icone.html n="chevron-bas" %}
         </button>
         <p class="menu-group-title">{{ g.titre }}<small>{{ g.sous_titre }}</small></p>
         <div class="menu-sub" id="mg-{{ g.id }}"{% unless forloop.first %} hidden{% endunless %}>
           {%- assign _lvl = "" -%}
           {%- for c in g.classes -%}
             {%- if c.niveau and c.niveau != _lvl %}<p class="menu-level">{{ c.niveau }}</p>{% assign _lvl = c.niveau %}{% endif %}
-          <a class="menu-link" href="{{ c.url }}"{% if page.url == c.url %} aria-current="page"{% elsif _cls and _cls.url == c.url %} aria-current="true"{% endif %}><span>{% if c.niveau %}{{ c.court }}{% else %}{{ c.nom }}{% endif %}</span><span class="arrow" aria-hidden="true">›</span></a>
+          <a class="menu-link" href="{{ c.url }}"{% if page.url == c.url %} aria-current="page"{% elsif _cls and _cls.url == c.url %} aria-current="true"{% endif %}><span>{% if c.niveau or g.id == "postbac" %}{{ c.court }}{% else %}{{ c.nom }}{% endif %}{% if g.id == "postbac" %}<span class="sr-only"> — {{ c.nom | split: " — " | last }}</span>{% endif %}</span><span class="arrow" aria-hidden="true">{% include icone.html n="chevron-droite" c="s-ico--p" %}</span></a>
           {%- endfor %}
         </div>
       </section>
       {%- endfor %}
-      <section class="menu-group">
+      <section class="menu-group menu-group--arcade">
         <button class="menu-group-btn" type="button" aria-expanded="false" aria-controls="mg-arcade">
-          <span>Sigma Arcade<small>Jeux par niveau</small></span>{% include icon.html n="chev" %}
+          <span>Sigma Arcade<small>Jeux par niveau</small></span>{% include icone.html n="chevron-bas" %}
         </button>
         <p class="menu-group-title">Sigma Arcade<small>Jeux par niveau</small></p>
         <div class="menu-sub" id="mg-arcade" hidden>
-          <a class="menu-link" href="/sigma-arcade/"><span>Tous les jeux</span><span class="arrow" aria-hidden="true">›</span></a>
+          <a class="menu-link" href="/sigma-arcade/"><span>Tous les jeux</span><span class="arrow" aria-hidden="true">{% include icone.html n="chevron-droite" c="s-ico--p" %}</span></a>
           {%- include arcade-niveaux.html %}{%- for _e in _arcade_niv %}{% assign _f = _e | split: "|" %}{% assign _nj = _f[2] | plus: 0 %}{% if _nj > 0 %}
           <a class="menu-link" href="/sigma-arcade/{{ _f[3] }}#{{ _f[0] }}"><span>{{ _f[1] }}</span><span class="ext">{{ _nj }} jeu{% if _nj > 1 %}x{% endif %}</span></a>{% endif %}{% endfor %}
         </div>
       </section>
       <section class="menu-group">
         <button class="menu-group-btn" type="button" aria-expanded="false" aria-controls="mg-outils">
-          <span>Ressources et outils<small>Sites recommandés, PRONOTE, GeoGebra, Python</small></span>{% include icon.html n="chev" %}
+          <span>Ressources et outils<small>Sites recommandés, PRONOTE, GeoGebra, Python</small></span>{% include icone.html n="chevron-bas" %}
         </button>
         <p class="menu-group-title">Ressources et outils<small>Sites externes, nouvel onglet</small></p>
         <div class="menu-sub" id="mg-outils" hidden>
-          <a class="menu-link" href="/ressources/"><span>Toutes les ressources</span><span class="arrow" aria-hidden="true">›</span></a>
-          <a class="menu-link" href="https://9760127j.index-education.net/pronote/?login=true" target="_blank" rel="noopener"><span>PRONOTE</span><span class="ext">↗</span></a>
-          <a class="menu-link" href="https://maclasseti.fr/calculatrice" target="_blank" rel="noopener"><span>Calculatrice</span><span class="ext">↗</span></a>
-          <a class="menu-link" href="https://www.geogebra.org/suite" target="_blank" rel="noopener"><span>GeoGebra</span><span class="ext">↗</span></a>
-          <a class="menu-link" href="https://console.basthon.fr/" target="_blank" rel="noopener"><span>Python — Basthon</span><span class="ext">↗</span></a>
+          <a class="menu-link" href="/ressources/"><span>Toutes les ressources</span><span class="arrow" aria-hidden="true">{% include icone.html n="chevron-droite" c="s-ico--p" %}</span></a>
+          <a class="menu-link" href="https://9760127j.index-education.net/pronote/?login=true" target="_blank" rel="noopener"><span>PRONOTE<span class="sr-only"> (nouvel onglet)</span></span><span class="ext" aria-hidden="true">{% include icone.html n="ouvrir" c="s-ico--p" %}</span></a>
+          <a class="menu-link" href="https://maclasseti.fr/calculatrice" target="_blank" rel="noopener"><span>Calculatrice<span class="sr-only"> (nouvel onglet)</span></span><span class="ext" aria-hidden="true">{% include icone.html n="ouvrir" c="s-ico--p" %}</span></a>
+          <a class="menu-link" href="https://www.geogebra.org/suite" target="_blank" rel="noopener"><span>GeoGebra<span class="sr-only"> (nouvel onglet)</span></span><span class="ext" aria-hidden="true">{% include icone.html n="ouvrir" c="s-ico--p" %}</span></a>
+          <a class="menu-link" href="https://console.basthon.fr/" target="_blank" rel="noopener"><span>Python — Basthon<span class="sr-only"> (nouvel onglet)</span></span><span class="ext" aria-hidden="true">{% include icone.html n="ouvrir" c="s-ico--p" %}</span></a>
         </div>
       </section>
       <section class="menu-group">
         <button class="menu-group-btn" type="button" aria-expanded="false" aria-controls="mg-site">
-          <span>Le site<small>Classes, contact, mentions légales</small></span>{% include icon.html n="chev" %}
+          <span>Le site<small>Révisions, classes, contact, mentions légales</small></span>{% include icone.html n="chevron-bas" %}
         </button>
-        <p class="menu-group-title">Le site<small>Classes, contact, mentions légales</small></p>
+        <p class="menu-group-title">Le site<small>Révisions, classes, contact, mentions légales</small></p>
         <div class="menu-sub" id="mg-site" hidden>
-          <a class="menu-link" href="/classes/"><span>Toutes les classes</span><span class="arrow" aria-hidden="true">›</span></a>
-          <a class="menu-link" href="/contact/"><span>Contact</span><span class="arrow" aria-hidden="true">›</span></a>
-          <a class="menu-link" href="/mentions-legales/"><span>Mentions légales</span><span class="arrow" aria-hidden="true">›</span></a>
+          <a class="menu-link" href="/reviser/"{% if page.url == "/reviser/" %} aria-current="page"{% endif %}><span>Mes révisions du jour</span><span class="arrow" aria-hidden="true">{% include icone.html n="chevron-droite" c="s-ico--p" %}</span></a>
+          <a class="menu-link" href="/classes/"><span>Toutes les classes</span><span class="arrow" aria-hidden="true">{% include icone.html n="chevron-droite" c="s-ico--p" %}</span></a>
+          <a class="menu-link" href="/contact/"><span>Contact</span><span class="arrow" aria-hidden="true">{% include icone.html n="chevron-droite" c="s-ico--p" %}</span></a>
+          <a class="menu-link" href="/mentions-legales/"><span>Mentions légales</span><span class="arrow" aria-hidden="true">{% include icone.html n="chevron-droite" c="s-ico--p" %}</span></a>
+          <a class="menu-link" href="/confidentialite/"><span>Confidentialité</span><span class="arrow" aria-hidden="true">{% include icone.html n="chevron-droite" c="s-ico--p" %}</span></a>
         </div>
       </section>
     </div>

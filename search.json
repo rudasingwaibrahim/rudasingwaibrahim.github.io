@@ -7,6 +7,8 @@ sitemap: false
 {%- comment -%}
   Index de la recherche : t = titre, u = adresse, k = type (Classe, Chapitre, Cours, Exercices, Évaluation, Jeu, Page), c = contexte.
   Seuls les documents réellement présents dans le dépôt sont indexés.
+  Lot F5 : chaque entrée garde t, u, k, c. Ajouts rétrocompatibles : les thèmes de SNT (page.themes) sont indexés comme les chapitres ;
+  un chapitre porte en plus i = « dossier:numéro ». L'index des notions, plus compact, est /assets/data/recherche.json.
 {%- endcomment -%}
 [
 {%- for g in site.data.classes -%}{%- for c in g.classes %}
@@ -27,13 +29,18 @@ sitemap: false
 {%- comment -%} ATELIER:FIN {%- endcomment -%}
 {"t":"Toutes les classes","u":"/classes/","k":"Page","c":"Seconde, voie générale, voie technologique, BTS"},
 {%- for cp in site.pages -%}
-  {%- unless cp.classe and cp.chapitres -%}{%- continue -%}{%- endunless -%}
+  {%- unless cp.classe -%}{%- continue -%}{%- endunless -%}
+  {%- assign _chs = cp.chapitres | default: cp.themes -%}
+  {%- unless _chs -%}{%- continue -%}{%- endunless -%}
   {%- if cp.canonical_url -%}{%- continue -%}{%- endif -%}
   {%- assign _cname = cp.title -%}
-  {%- for ch in cp.chapitres -%}
+  {%- assign _dir = "" -%}
+  {%- for _q in site.data.quiz.classes -%}{%- if _q.url == cp.url -%}{%- assign _dir = _q.dossier -%}{%- endif -%}{%- endfor -%}
+  {%- for ch in _chs -%}
+    {%- unless ch.url -%}{%- continue -%}{%- endunless -%}
     {%- assign p = site.pages | where: "url", ch.url | first -%}
-    {%- capture _chlabel -%}Chapitre {{ ch.num }} — {{ ch.titre }}{%- endcapture %}
-{"t":{{ _chlabel | jsonify }},"u":{{ ch.url | jsonify }},"k":"Chapitre","c":{{ _cname | jsonify }}},
+    {%- capture _chlabel -%}{% if cp.themes %}Thème{% else %}Chapitre{% endif %} {{ ch.num }} — {{ ch.titre }}{%- endcapture %}
+{"t":{{ _chlabel | jsonify }},"u":{{ ch.url | jsonify }},"k":"Chapitre","c":{{ _cname | jsonify }}{% if _dir != "" %},"i":"{{ _dir }}:{{ ch.num }}"{% endif %}},
     {%- unless p -%}{%- continue -%}{%- endunless -%}
     {%- for _k in _doc_keys -%}
       {%- assign _lst = p[_k] -%}

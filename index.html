@@ -2,126 +2,266 @@
 title: Accueil
 layout: default
 hero_title: "Sigma"
-hero_subtitle: "Cours • Exercices • Jeux • Devoirs corrigés"
+hero_subtitle: "Cours • Exercices • Jeux • Devoirs"
+description: "Σ Sigma, le site de mathématiques de M. Ibrahim Rudasingwa, professeur de mathématiques : cours, exercices, devoirs et jeux, de la Seconde au BTS. Choisis ta classe et avance à ton rythme."
+# Six jeux mis en avant sur l'accueil : un par niveau de _data/arcade.yml (identifiants « slug »).
+jeux_vedettes: [ascenseur-relatifs, balance-equations, planche-rasante, aire-libre, le-metreur, paquets-express]
 ---
-{%- include init.html -%}
-<section class="section resume" id="reprendre" aria-labelledby="t-reprendre" hidden>
-  <div class="resume-card">
-    <div>
-      <span class="eyebrow">Ma progression</span>
-      <h2 id="t-reprendre">Reprendre là où tu t'es arrêté</h2>
-      <p class="resume-title" id="resume-title"></p>
-      <div class="prog-track" role="progressbar" aria-labelledby="resume-title" aria-valuemin="0" aria-valuemax="3" aria-valuenow="0"><span id="resume-bar"></span></div>
+{%- comment -%}
+  Accueil (lot D2) : « Voûte céleste ». Système de design D0 (classes s-), mise en page propre à la page (classes ac-,
+  /assets/css/accueil.css), décor dans /assets/js/accueil-ciel.js. Aucun attribut style. Classes et jeux lus dans _data.
+{%- endcomment -%}
+<link rel="stylesheet" href="/assets/css/accueil.css?v=1">
+<div class="s-page ac" id="accueil">
+
+<div class="ac-hero">
+  <canvas class="ac-hero__ciel" id="ac-ciel" aria-hidden="true"></canvas>
+  <canvas class="ac-hero__figures" id="ac-figures" aria-hidden="true"></canvas>
+  <div class="s-conteneur ac-hero__corps">
+    <div class="ac-hero__texte">
+      <h1 class="ac-accroche" data-abri>Tout ton programme de maths, <em>enfin clair.</em></h1>
+      <p class="ac-promesse" data-abri>Des cours pour comprendre, des exercices pour t'entraîner, des jeux pour retenir. Tu avances seul, à ton rythme.</p>
     </div>
-    <a class="btn" id="resume-link" href="/classes/">Reprendre</a>
-  </div>
-</section>
 
-<section class="home-intro" aria-labelledby="t-bienvenue">
-  <h2 id="t-bienvenue" class="sr-only">Bienvenue sur Σ Sigma</h2>
-  <p><strong>Σ Sigma</strong> est le site de mathématiques de M. Ibrahim Rudasingwa, professeur de mathématiques. Tu y trouves, classe par classe, les cours, les planches d'exercices, les devoirs maison, les DS blancs et leurs corrigés, ainsi que les jeux de Sigma Arcade pour reprendre les bases du collège. Seconde, Première, Terminale, voie technologique et BTS&nbsp;: choisis ta classe et avance à ton rythme. Pour la Seconde, le site propose aussi, en complément, des ressources de SES et de SNT.</p>
-</section>
+    <form class="ac-cherche" id="ac-cherche" role="search" action="/" method="get">
+      {% include icone.html n="recherche" %}
+      <label class="s-sr" for="ac-q">Rechercher un chapitre, une notion ou un jeu</label>
+      <input id="ac-q" type="search" name="q" placeholder="Un chapitre, une notion, un jeu…" autocomplete="off" autocapitalize="none" spellcheck="false" enterkeyhint="search">
+      <kbd class="s-touche" aria-hidden="true">/</kbd>
+      <button class="ac-cherche__ok" id="ac-q-ok" type="submit" aria-label="Lancer la recherche">{% include icone.html n="fleche-droite" %}</button>
+    </form>
 
+    <a class="s-carte s-carte--relief s-carte--lien ac-reprise" id="ac-reprise" href="/classes/" hidden>
+      <svg class="ac-anneau" viewBox="0 0 44 44" width="44" height="44" aria-hidden="true" focusable="false"><circle cx="22" cy="22" r="18" pathLength="100" stroke-dashoffset="-3.25"/><circle cx="22" cy="22" r="18" pathLength="100" stroke-dashoffset="-36.58"/><circle cx="22" cy="22" r="18" pathLength="100" stroke-dashoffset="-69.92"/></svg>
+      <span class="ac-reprise__texte"><span class="s-surtitre">Reprendre</span><span class="ac-reprise__titre" id="ac-reprise-titre"></span><span class="ac-reprise__meta" id="ac-reprise-meta"></span></span>
+      <span class="ac-reprise__suite" aria-hidden="true">{% include icone.html n="fleche-droite" %}</span>
+    </a>
 
-
-<section class="section" id="classe" aria-labelledby="t-classe">
-  <div class="section-head">
-    <div><span class="eyebrow">Ta classe</span><h2 id="t-classe">Je suis en…</h2><p>Choisis ta classe&nbsp;: tous les chapitres s'ouvrent ensuite en un geste.</p></div>
-    <a class="btn btn--ghost btn--sm" href="/classes/">Toutes les classes</a>
-  </div>
-  <div class="picker">
-    {%- for g in site.data.classes %}
-      {%- if g.id == "seconde" %}
-    <div class="pick pick--seconde">
-      <h3><span class="pk-ico" aria-hidden="true">2<sup>de</sup></span>Seconde</h3>
-      <p>Mathématiques, avec des compléments de SES et de SNT.</p>
-      <div class="pick-links">
-        {%- for c in g.classes %}<a href="{{ c.url }}"{% if c.matiere != "Mathématiques" %} class="is-extra"{% endif %}>{{ c.nom | replace: " — Seconde", "" }}</a>{% endfor %}
+    <section class="ac-classes" id="classe" aria-labelledby="t-classe">
+      <h2 class="ac-classes__titre" id="t-classe" data-abri>Je suis en…</h2>
+      <div class="ac-niveaux" id="ac-niveaux" hidden>
+        <div class="s-onglets" role="tablist" aria-labelledby="t-classe">
+          {%- assign _i = 0 -%}
+          {%- for g in site.data.classes -%}
+            {%- if g.id == "seconde" %}
+          <button class="s-onglet" role="tab" type="button" id="ac-n{{ _i }}" aria-controls="ac-p{{ _i }}" aria-selected="false" tabindex="-1">{{ g.titre }}</button>
+              {%- assign _i = _i | plus: 1 -%}
+            {%- else -%}
+              {%- assign _levels = g.classes | map: "niveau" | uniq -%}
+              {%- for lv in _levels %}
+          <button class="s-onglet" role="tab" type="button" id="ac-n{{ _i }}" aria-controls="ac-p{{ _i }}" aria-selected="false" tabindex="-1">{% if lv %}{{ lv }}{% elsif g.id == "postbac" %}BTS{% else %}{{ g.titre }}{% endif %}</button>
+                {%- assign _i = _i | plus: 1 -%}
+              {%- endfor -%}
+            {%- endif -%}
+          {%- endfor %}
+        </div>
       </div>
-    </div>
-      {%- else %}
-        {%- assign _levels = g.classes | map: "niveau" | uniq -%}
-        {%- for lv in _levels %}
-    <div class="pick">
-      <h3><span class="pk-ico" aria-hidden="true">{% case lv %}{% when "Première" %}1<sup>re</sup>{% when "Terminale" %}T<sup>le</sup>{% when "Première techno" %}1<sup>re</sup>{% when "Terminale techno" %}T<sup>le</sup>{% else %}BTS{% endcase %}</span>{% if lv %}{{ lv }}{% else %}{{ g.titre }}{% endif %}</h3>
-      <p>{% if lv %}{{ g.titre }}{% else %}{{ g.sous_titre }}{% endif %}</p>
-      <div class="pick-links">
-        {%- for c in g.classes %}{% if c.niveau == lv %}<a href="{{ c.url }}">{{ c.court }}</a>{% endif %}{% endfor %}
+      {%- assign _i = 0 -%}
+      {%- for g in site.data.classes -%}
+        {%- if g.id == "seconde" -%}{%- assign _levels = "seconde" | split: "," -%}{%- else -%}{%- assign _levels = g.classes | map: "niveau" | uniq -%}{%- endif -%}
+        {%- for lv in _levels -%}
+          {%- if g.id == "seconde" -%}{%- assign _nom = g.titre -%}{%- elsif lv -%}{%- assign _nom = lv -%}{%- elsif g.id == "postbac" -%}{%- assign _nom = "BTS" -%}{%- else -%}{%- assign _nom = g.titre -%}{%- endif %}
+      <div class="ac-panneau" role="tabpanel" id="ac-p{{ _i }}" aria-labelledby="ac-n{{ _i }}">
+        <h3 class="ac-panneau__nom">{{ _nom }}</h3>
+        <ul class="ac-portes">
+          {%- for c in g.classes -%}
+            {%- if g.id == "seconde" or c.niveau == lv -%}
+              {%- if g.id == "seconde" -%}{%- assign _porte = c.nom | replace: " — Seconde", "" -%}
+              {%- elsif c.niveau -%}{%- assign _porte = c.court -%}
+              {%- else -%}{%- assign _porte = c.nom | split: " — " | last -%}{%- endif %}
+          <li><a class="s-carte s-carte--lien ac-porte" href="{{ c.url }}"><span class="ac-porte__nom">{{ _porte }}{% unless _porte contains _nom %}<span class="s-sr"> — {{ _nom }}</span>{% endunless %}</span>{% include icone.html n="chevron-droite" %}</a></li>
+            {%- endif -%}
+          {%- endfor %}
+        </ul>
       </div>
-    </div>
-        {%- endfor %}
-      {%- endif %}
-    {%- endfor %}
-  </div>
-</section>
+          {%- assign _i = _i | plus: 1 -%}
+        {%- endfor -%}
+      {%- endfor %}
+    </section>
 
-<section class="section" aria-labelledby="t-methode">
-  <div class="section-head">
-    <div><span class="eyebrow">Travailler seul</span><h2 id="t-methode">Chaque chapitre, quatre étapes</h2><p>Dans chaque chapitre, suis le parcours dans l'ordre&nbsp;: c'est la méthode qui fait progresser.</p></div>
+    <a class="s-btn s-btn--or ac-hero__arcade" href="/sigma-arcade/">{% include icone.html n="manette" %} Jouer à Sigma Arcade</a>
   </div>
-  <ol class="steps">
-    <li class="step-card"><span class="n" aria-hidden="true">1</span><h3>Comprendre</h3><p>Lis le cours (version élève), refais les exemples, repère les définitions et les méthodes.</p></li>
-    <li class="step-card"><span class="n" aria-hidden="true">2</span><h3>S'entraîner</h3><p>Cherche les planches d'exercices et les devoirs maison, puis compare avec le corrigé.</p></li>
-    <li class="step-card"><span class="n" aria-hidden="true">3</span><h3>Jouer</h3><p>Rejoue la notion avec Sigma Arcade, du Bronze jusqu'à la médaille d'Or.</p></li>
-    <li class="step-card"><span class="n" aria-hidden="true">4</span><h3>Vérifier</h3><p>Fais un DS blanc en temps limité, sans le cours, puis corrige-toi.</p></li>
+</div>
+<script>
+/* Accueil : carte « Reprendre », onglets de niveaux, recherche. Exécuté pendant la lecture de la page, avant le premier
+   affichage, pour qu'aucun bloc ne se déplace ensuite. Rien n'est écrit dans le navigateur : lecture seule. */
+(function () {
+  'use strict';
+  var d = document, w = window, $ = function (i) { return d.getElementById(i); };
+
+  /* ── Onglets de niveaux. Sans script, tous les niveaux restent affichés, chacun sous son intitulé. ── */
+  var boite = $('classe'), bande = $('ac-niveaux'), tabs = [].slice.call(bande.querySelectorAll('[role="tab"]')), choisi = false;
+  function panneau(t) { return $(t.getAttribute('aria-controls')); }
+  function choisir(t, o) {
+    o = o || {};
+    tabs.forEach(function (x) {
+      var on = x === t; x.setAttribute('aria-selected', on ? 'true' : 'false'); x.tabIndex = on ? 0 : -1;
+      panneau(x).hidden = !on; panneau(x).classList.toggle('est-ouvert', on && !!o.anime);
+    });
+    var r = t.parentNode; r.scrollLeft = Math.max(0, t.offsetLeft - (r.clientWidth - t.offsetWidth) / 2);
+    if (o.focus) t.focus();
+  }
+  tabs.forEach(function (t, i) {
+    t.addEventListener('click', function () { choisi = true; choisir(t, { anime: true }); });
+    t.addEventListener('keydown', function (e) {
+      var k = e.key, n = tabs.length, j = k === 'ArrowRight' ? (i + 1) % n : k === 'ArrowLeft' ? (i + n - 1) % n : k === 'Home' ? 0 : k === 'End' ? n - 1 : -1;
+      if (j >= 0) { e.preventDefault(); choisi = true; choisir(tabs[j], { anime: true, focus: true }); }
+    });
+  });
+  var rail = bande.firstElementChild;
+  function bords() { bande.classList.toggle('a-suite', rail.scrollLeft + rail.clientWidth < rail.scrollWidth - 4); bande.classList.toggle('a-debut', rail.scrollLeft > 4); }
+  rail.addEventListener('scroll', bords, { passive: true }); w.addEventListener('resize', bords);
+  bande.hidden = false; boite.classList.add('est-pret'); choisir(tabs[0]);
+
+  /* ── « Reprendre » : dernier chapitre ouvert et étapes cochées. Source : sigma-memoire.js (lot F1) s'il est chargé,
+        sinon la clé historique « sigma-progression-v1 » { ch: { url: { title, classe, t, c, e, v } }, last }. ── */
+  var carte = $('ac-reprise'), ETAPES = [['c', 'Comprendre'], ['e', 'S’entraîner'], ['v', 'Vérifier']];
+  function lire() {
+    var M = w.SigmaMemoire, P = null, t = -1;
+    if (M && M.chapitres) { try { return M.chapitres.lire(); } catch (e) {} }
+    ['localStorage', 'sessionStorage'].forEach(function (n) {
+      try {
+        var q = JSON.parse(w[n].getItem('sigma-progression-v1')), r = q && q.ch && q.last && q.ch[q.last];
+        if (r && (r.t || 0) > t) { P = q; t = r.t || 0; }
+      } catch (e) {}
+    });
+    return P;
+  }
+  function reprendre() {
+    var P = lire(), u = P && P.last, r = u && P.ch && P.ch[u], M = w.SigmaMemoire, portes = [].slice.call(boite.querySelectorAll('.ac-porte'));
+    portes.forEach(function (a) { a.classList.remove('est-ma-classe'); });
+    if (!r || typeof u !== 'string' || !/^\/[^\/\\]/.test(u)) { carte.hidden = true; bords(); return; }
+    var titre = '', faits = 0, suite = '';
+    /* Titre : celui du chapitre s'il est connu ; sinon (progression restaurée par un code) le libellé du registre de F1. */
+    if (r.title) titre = String(r.title);
+    else { try { if (M && M.chapitres && M.chapitres.libelle) titre = M.chapitres.libelle(u); } catch (e) {} }
+    ETAPES.forEach(function (e, i) {
+      var ok = !!r[e[0]]; if (ok) faits++; else if (!suite) suite = e[1];
+      carte.querySelectorAll('circle')[i].setAttribute('class', ok ? 'est-fait' : '');
+    });
+    titre = String(titre || 'Ton dernier chapitre');
+    $('ac-reprise-titre').textContent = titre;
+    $('ac-reprise-meta').textContent = [r.classe && String(titre).indexOf(r.classe) < 0 ? String(r.classe) : '', faits + (faits > 1 ? ' étapes' : ' étape') + ' sur 3', suite ? 'à suivre : ' + suite : 'chapitre bouclé, bravo !'].filter(Boolean).join(' · ');
+    carte.href = u; carte.hidden = false;
+    /* L'élève retrouve d'emblée son niveau : onglet de la classe du dernier chapitre ouvert. */
+    var mienne = portes.filter(function (a) { return u.indexOf(a.getAttribute('href')) === 0; })[0];
+    if (mienne) {
+      mienne.classList.add('est-ma-classe');
+      if (!choisi) tabs.forEach(function (t) { if (panneau(t).contains(mienne)) choisir(t); });
+    }
+    bords();
+  }
+  reprendre();
+  d.addEventListener('DOMContentLoaded', reprendre);
+  w.addEventListener('sigma-memoire', reprendre);
+  w.addEventListener('storage', reprendre);
+  w.addEventListener('pageshow', function (e) { if (e.persisted) reprendre(); });
+
+  /* ── Recherche : le champ de l'accueil passe la main, dès la première lettre, à la recherche du site (sigma.js),
+        qui interroge l'index réel /search.json. Sans script, l'envoi du formulaire ouvre /?q=…, que sigma.js lit aussi. ── */
+  var form = $('ac-cherche'), q = $('ac-q'), compose = false, depuisAccueil = false;
+  function passer() {
+    var v = q.value, fen = $('search'), champ = $('search-input'), b = d.querySelector('[data-search-open]');
+    if (!v.trim()) { q.focus(); return true; }
+    if (!fen || !champ || !b) return false;
+    champ.value = v; depuisAccueil = true; b.click();
+    if (fen.hidden) { depuisAccueil = false; return false; }
+    try { champ.setSelectionRange(v.length, v.length); } catch (e) {}
+    return true;
+  }
+  q.addEventListener('compositionstart', function () { compose = true; });
+  q.addEventListener('compositionend', function () { compose = false; if (q.value.trim()) passer(); });
+  q.addEventListener('input', function (e) { if (!compose && !e.isComposing && q.value.trim()) passer(); });
+  form.addEventListener('submit', function (e) { if (passer()) e.preventDefault(); });
+  d.addEventListener('DOMContentLoaded', function () {
+    var fen = $('search'); if (!fen || !w.MutationObserver) return;
+    new MutationObserver(function () {
+      if (!fen.hidden || !depuisAccueil) return;
+      depuisAccueil = false; q.value = '';
+      (w.matchMedia && w.matchMedia('(hover: hover) and (pointer: fine)').matches ? q : $('ac-q-ok')).focus();
+    }).observe(fen, { attributes: true, attributeFilter: ['hidden'] });
+  });
+})();
+</script>
+
+<div class="s-conteneur ac-suite">
+
+<section class="ac-section" aria-labelledby="t-methode">
+  <div class="ac-section__tete">
+    <p class="s-surtitre">Comment ça marche</p>
+    <h2 class="s-h2" id="t-methode">Chaque chapitre, quatre étapes</h2>
+    <p class="s-corps">Toujours dans le même ordre&nbsp;: c'est la méthode qui fait progresser.</p>
+  </div>
+  <ol class="ac-methode">
+    <li class="s-carte"><span class="s-num" aria-hidden="true">1</span><h3 class="s-h3">Comprendre</h3><p class="s-petit s-t2">Le cours, les exemples refaits pas à pas, les définitions et les méthodes à retenir.</p></li>
+    <li class="s-carte"><span class="s-num s-num--2" aria-hidden="true">2</span><h3 class="s-h3">S'entraîner</h3><p class="s-petit s-t2">Des planches d'exercices progressives et des devoirs maison pour pratiquer.</p></li>
+    <li class="s-carte"><span class="s-num s-num--3" aria-hidden="true">3</span><h3 class="s-h3">Jouer</h3><p class="s-petit s-t2">Un jeu Sigma Arcade pour rejouer la notion, du Bronze à la médaille d'Or.</p></li>
+    <li class="s-carte"><span class="s-num s-num--4" aria-hidden="true">4</span><h3 class="s-h3">Vérifier</h3><p class="s-petit s-t2">Un DS blanc en temps limité, sans le cours, pour savoir où tu en es.</p></li>
   </ol>
 </section>
 
-<section class="section" aria-labelledby="t-arcade">
-  <div class="arcade-banner">
-    <div>
-      <span class="eyebrow">Sigma Arcade · {{ site.data.arcade.jeux | size }} jeux</span>
-      <h2 id="t-arcade">Apprendre en jouant, par niveau et par thème</h2>
-      <p>Nombres relatifs, calcul littéral, équations, fonctions, arithmétique&nbsp;: on manipule, on se trompe sans risque, on recommence. Chaque jeu se termine par trois épreuves, Bronze, Argent et Or.</p>
-      <div class="arcade-levels" aria-label="Jeux par niveau">
-        {%- include arcade-niveaux.html %}{%- for _e in _arcade_niv %}{% assign _f = _e | split: "|" %}{% assign _nj = _f[2] | plus: 0 %}
-        {%- if _nj > 0 %}<a href="/sigma-arcade/{{ _f[3] }}#{{ _f[0] }}">{{ _f[1] }} · {{ _nj }}</a>{% else %}<span>{{ _f[1] }} · bientôt</span>{% endif %}
-        {%- endfor %}
-      </div>
-    </div>
-    <a class="btn btn--gold" href="/sigma-arcade/">Ouvrir Sigma Arcade</a>
+<section class="s-carte s-carte--relief ac-section ac-arcade" id="arcade" aria-labelledby="t-arcade">
+  <div class="ac-section__tete">
+    <p class="s-surtitre">Sigma Arcade · {{ site.data.arcade.jeux | size }} jeux</p>
+    <h2 class="s-h2" id="t-arcade">Apprendre en jouant</h2>
+    <p class="s-corps">Six jeux pour commencer, un par niveau. Chacun se termine par trois épreuves&nbsp;: Bronze, Argent, Or.</p>
   </div>
-  <div class="games">
-    {%- for j in site.data.arcade.jeux %}
-    <a class="game" href="/sigma-arcade/{{ j.slug }}/"><span class="game-sym{% if j.symbole.size < 3 %} game-sym--big{% endif %}" style="--gc:{{ j.couleur }}" aria-hidden="true">{{ j.symbole }}</span><span><b>{{ j.titre }}</b><small>{{ j.notion }}</small><span class="lvl">{{ j.tag }}</span></span></a>
+  <ul class="ac-jeux">
+    {%- for _slug in page.jeux_vedettes -%}
+      {%- assign j = site.data.arcade.jeux | where: "slug", _slug | first -%}
+      {%- if j %}
+    <li class="s-carte s-carte--lien s-carte-jeu s-carte-jeu--ligne">
+      <div class="s-carte-jeu__scene" aria-hidden="true"><svg viewBox="0 0 72 72" focusable="false">
+        {%- case j.slug -%}
+        {%- when "ascenseur-relatifs" -%}<path class="s-trace" d="M26 10v52M20 16h12M20 26h12M20 46h12M20 56h12"/><path class="s-trace s-trace--action" d="M14 36h24M42 22h16v18H42zM50 46v12M45 53l5 5 5-5"/><circle class="s-astre s-astre--or" cx="26" cy="36" r="4.5"/>
+        {%- when "balance-equations" -%}<path class="s-trace s-trace--action" d="M36 18v36M24 54h24M18 28l36-6M18 28l-6 14h12zM54 22l-6 14h12z"/><circle class="s-astre s-astre--or" cx="36" cy="18" r="4.5"/>
+        {%- when "planche-rasante" -%}<path class="s-trace" d="M10 60h52"/><path class="s-trace s-trace--action" d="M10 56c16-2 30-14 50-44M22 58l36-34"/><circle class="s-astre s-astre--or" cx="40" cy="41" r="4.5"/>
+        {%- when "aire-libre" -%}<path class="s-trace" d="M26 56V32M34 56V25M42 56V25M50 56V29"/><path class="s-trace s-trace--action" d="M10 56h52M18 56V40c10-22 24-26 36-8v24"/><circle class="s-astre s-astre--or" cx="37" cy="22.5" r="4.5"/>
+        {%- when "le-metreur" -%}<path class="s-trace" d="M12 62h44M12 59v6M56 59v6"/><path class="s-trace s-trace--action" d="M12 16h44v36H12zM12 36h20v16M44 16v14"/><circle class="s-astre s-astre--or" cx="56" cy="16" r="4.5"/>
+        {%- when "paquets-express" -%}<path class="s-trace" d="M34 18v36M56 26v20"/><path class="s-trace s-trace--action" d="M14 36l20-18 22 8M14 36l20 18 22-8"/><circle class="s-astre s-astre--action" cx="34" cy="18" r="2.5"/><circle class="s-astre s-astre--action" cx="34" cy="54" r="2.5"/><circle class="s-astre s-astre--action" cx="56" cy="26" r="2.5"/><circle class="s-astre s-astre--action" cx="56" cy="46" r="2.5"/><circle class="s-astre s-astre--or" cx="14" cy="36" r="4.5"/>
+        {%- else -%}<path class="s-trace s-trace--action" d="M14 52l14-22 12 12 18-26"/><circle class="s-astre s-astre--or" cx="58" cy="16" r="4.5"/>
+        {%- endcase -%}
+        <circle class="s-astre" cx="8" cy="10" r="1.2"/><circle class="s-astre" cx="64" cy="64" r="1.2"/></svg></div>
+      <div class="s-carte-jeu__corps"><h3 class="s-carte-jeu__titre"><a class="s-carte__lien" href="/sigma-arcade/{{ j.slug }}/">{{ j.court | default: j.titre }}</a></h3><p class="s-carte-jeu__notion">{{ j.tag }}</p></div>
+    </li>
+      {%- endif -%}
     {%- endfor %}
-  </div>
+  </ul>
+  <a class="s-btn s-btn--or ac-arcade__tous" href="/sigma-arcade/">{% include icone.html n="manette" %} Voir les {{ site.data.arcade.jeux | size }} jeux</a>
 </section>
 
-<section class="section" aria-labelledby="t-outils">
-  <div class="section-head"><div><span class="eyebrow">Ressources et outils</span><h2 id="t-outils">Calculer, tracer, programmer</h2></div></div>
-  <div class="tools">
-    <a class="tool" href="https://9760127j.index-education.net/pronote/?login=true" target="_blank" rel="noopener"><span class="t-ico" aria-hidden="true">🗓️</span><span><b>PRONOTE</b><small>Notes et cahier de textes</small></span></a>
-    <a class="tool" href="https://maclasseti.fr/calculatrice" target="_blank" rel="noopener"><span class="t-ico" aria-hidden="true">🧮</span><span><b>Calculatrice</b><small>Calculatrice en ligne</small></span></a>
-    <a class="tool" href="https://www.geogebra.org/suite" target="_blank" rel="noopener"><span class="t-ico" aria-hidden="true">📐</span><span><b>GeoGebra</b><small>Courbes et figures</small></span></a>
-    <a class="tool" href="https://console.basthon.fr/" target="_blank" rel="noopener"><span class="t-ico" aria-hidden="true">🐍</span><span><b>Python — Basthon</b><small>Programmer sans installation</small></span></a>
-    <a class="tool" href="/ressources/"><span class="t-ico" aria-hidden="true">🔗</span><span><b>Toutes les ressources</b><small>Sites recommandés par le professeur</small></span></a>
+<section class="ac-section" id="atelier" aria-labelledby="t-atelier">
+  <div class="ac-section__tete">
+    <p class="s-surtitre">Atelier</p>
+    <h2 class="s-h2" id="t-atelier">Programmer, pas à pas</h2>
   </div>
-</section>
-
-<section class="section" aria-labelledby="t-math" data-nosnippet>
-  <div class="section-head"><div><span class="eyebrow">Culture mathématique</span><h2 id="t-math">Mathématicien de la semaine</h2></div></div>
-  <div class="math-spotlight" id="math-spotlight">
-    <div class="math-card">
-      <figure class="math-figure"><img id="math-image" class="math-image" src="/assets/images/matheux/thales.jpg" alt="" width="260" height="325" loading="lazy" decoding="async"></figure>
-      <div class="math-body">
-        <h3 id="math-name">Mathématicien de la semaine</h3>
-        <p id="math-dates" class="math-dates"></p>
-        <p id="math-resume" class="math-resume"></p>
-        <div class="math-box"><strong>Apport essentiel</strong><p id="math-apport"></p></div>
-        <p id="math-citation" class="math-citation"></p>
-        <div class="math-controls">
-          <button class="btn btn--ghost btn--sm" type="button" id="math-prev">◀ Précédent</button>
-          <button class="btn btn--sm" type="button" id="math-next">Suivant ▶</button>
-        </div>
-      </div>
+  <div class="s-carte ac-atelier">
+    <div class="ac-atelier__texte">
+      <ul class="ac-atelier__outils"><li class="s-pastille s-pastille--action">Python</li><li class="s-pastille s-pastille--violet">HTML et CSS</li><li class="s-pastille s-pastille--info">Données</li></ul>
+      <p class="s-corps s-t2">Des carnets où l'on lit la consigne, où l'on écrit son code et où l'on vérifie chaque étape, directement dans le navigateur. Sans compte, sans installation.</p>
+      <a class="s-btn" href="/atelier/">{% include icone.html n="code" %} Ouvrir l'Atelier</a>
     </div>
+    <figure class="ac-carnet" aria-hidden="true">
+      <div class="ac-carnet__barre"><span>Cellule 3 · Python</span><span class="s-pastille s-pastille--reussite">Étape réussie</span></div>
+<pre class="s-code s-code--bloc"><span class="ac-k">def</span> moyenne(notes):
+    <span class="ac-c"># complète la ligne suivante</span>
+    <span class="ac-k">return</span> sum(notes) / len(notes)
+
+moyenne([<span class="ac-n">12</span>, <span class="ac-n">15</span>, <span class="ac-n">9</span>])   <span class="ac-c"># 12.0</span></pre>
+    </figure>
   </div>
-  <script>
-  window.mathData = [
-  {%- for m in site.data.mathematiciens %}
-    {nom: {{ m.nom | jsonify }}, dates: {{ m.dates | jsonify }}, image: {{ m.image | jsonify }}, resume: {{ m.resume | jsonify }}, apport: {{ m.apport | jsonify }}, citation: {{ m.citation | jsonify }}}{% unless forloop.last %},{% endunless %}
-  {%- endfor %}
-  ];
-  </script>
 </section>
+
+<section class="ac-signature" aria-labelledby="t-signature">
+  <h2 class="ac-signature__nom" id="t-signature"><span class="ac-signature__par">Conçu par</span> <span class="ac-signature__qui">M. Ibrahim Rudasingwa</span> <span class="ac-signature__role">professeur de mathématiques</span></h2>
+  <p class="ac-signature__mot">Chaque cours, chaque exercice et chaque jeu de ce site a été écrit pour qu'un élève puisse avancer seul, se tromper sans crainte et vérifier ce qu'il sait.</p>
+  <div class="ac-signature__liens">
+    <a class="s-btn s-btn--secondaire" href="/contact/">{% include icone.html n="courriel" %} Écrire au professeur</a>
+    <a class="s-btn s-btn--secondaire" href="/ressources/">{% include icone.html n="lien" %} Ressources et outils</a>
+    <a class="s-btn s-btn--secondaire" href="https://9760127j.index-education.net/pronote/?login=true" target="_blank" rel="noopener">{% include icone.html n="calendrier" %} PRONOTE<span class="s-sr"> (nouvel onglet)</span> {% include icone.html n="ouvrir" c="s-ico--p" %}</a>
+  </div>
+</section>
+
+</div>
+</div>
+<script src="/assets/js/accueil-ciel.js?v=1" defer></script>

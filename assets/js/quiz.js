@@ -73,6 +73,23 @@
     return encP;
   }
   function E() { return window.SigmaEncourage || null; }
+  /* Répétition espacée (lot F2) : chaque question flash vue rejoint « Mes révisions du jour » (/reviser/). */
+  var revP = null;
+  function needRev() {
+    if (window.SigmaRevision) return Promise.resolve(window.SigmaRevision);
+    if (revP) return revP;
+    revP = new Promise(function (res) {
+      var s = doc.createElement('script'); s.src = '/assets/js/sigma-revision.js?v=1'; s.async = true;
+      s.onload = function () { res(window.SigmaRevision || null); }; s.onerror = function () { res(null); };
+      doc.head.appendChild(s);
+    });
+    return revP;
+  }
+  function noteRev(q, ok) {
+    var ch = +(q.chap || CH);
+    if (q._i == null || !ch) return;
+    needRev().then(function (R) { if (R) R.noter(DIR, ch, q._i, !!ok, q.q); });
+  }
   var ACT = {
     flash: { nom: 'Questions flash', court: 'flash' },
     qcm_inter: { nom: 'QCM intermédiaire', court: 'QCM' },
@@ -309,6 +326,8 @@
   function sload() { try { var d = JSON.parse(localStorage.getItem(SKEY)); return d && d.s ? d : { v: 1, s: {} }; } catch (e) { return { v: 1, s: {} }; } }
   function ssave(d) { try { localStorage.setItem(SKEY, JSON.stringify(d)); } catch (e) {} }
   function record(act, score, total) {
+    var SM = window.SigmaMemoire;
+    if (SM && SM.quiz) { var res = SM.quiz.enregistrer(SID, act, score, total); paintBest(); return res.record; }
     var d = sload(), c = d.s[SID] || (d.s[SID] = {}), r = c[act], better = !r || score / total > r.b / r.t;
     if (better) c[act] = { b: score, t: total, d: today(), n: (r ? r.n : 0) + 1 };
     else { r.n = (r.n || 0) + 1; }
@@ -316,7 +335,7 @@
     return better && !!r;
   }
   function paintBest() {
-    var c = sload().s[SID] || {};
+    var SM = window.SigmaMemoire, c = (SM && SM.quiz ? SM.quiz.lire() : sload()).s[SID] || {};
     root.querySelectorAll('[data-qz-best]').forEach(function (b) {
       var r = c[b.getAttribute('data-qz-best')];
       b.textContent = r ? 'Meilleur' + NB + ': ' + r.b + '/' + r.t + ' · ' + frDate(r.d) : 'Pas encore fait';
@@ -345,14 +364,18 @@
       var qs = [];
       all.forEach(function (d) {
         if (!d || !d.flash || !d.flash.questions) return;
-        d.flash.questions.forEach(function (q) {
+        d.flash.questions.forEach(function (q, qi) {
           var c = {}; for (var k in q) c[k] = q[k];
-          c.chap = d.chapitre; qs.push(c);
+          c.chap = d.chapitre; c._i = qi; qs.push(c);
         });
       });
       if (!qs.length) throw new Error('vide');
       return { flash: { duree: 300, servir: 10, questions: qs } };
-    }) : get(SRC);
+    }) : get(SRC).then(function (d) {
+      /* rang de chaque question flash dans le fichier : identifiant de la question pour les révisions espacées */
+      if (d && d.flash && d.flash.questions) d.flash.questions.forEach(function (q, qi) { q._i = qi; });
+      return d;
+    });
     dataP = p.then(function (d) { DATA = d; return d; })
       .catch(function (e) { dataP = null; throw e; });
     return dataP;
@@ -481,6 +504,7 @@
     var qs = draw(act, d.questions, d.servir || (act === 'approfondissement' ? 6 : 10)), i = 0, answers = [], t0 = Date.now(), dureeMax = d.duree || 0,
         doneInTime = null, chosen = null, isFinal = act === 'qcm_final', isFlash = act === 'flash';
     run = { act: act };
+    if (isFlash) needRev();
     if (isFlash && dureeMax) {
       $timer.hidden = false; $timer.classList.remove('is-over');
       var tick = function () {
@@ -568,6 +592,7 @@
     function finishQ(ok, rep, fb, inp) {
       var q = qs[i];
       answers.push({ q: q, ok: ok, rep: rep });
+      if (isFlash) noteRev(q, ok);
       if (inp) { inp.disabled = true; inp.classList.add(ok ? 'is-ok' : 'is-ko'); var pd = $body.querySelector('.qz-pad'); if (pd) pd.hidden = true; }
       var good = q.type === 'saisie' ? (q.aff || q.rep[0]) : q.choix[q.bonne];
       fb.hidden = false; fb.className = 'qz-fb ' + (ok ? 'qz-fb--ok' : 'qz-fb--ko');
@@ -705,6 +730,7 @@
       (extra ? '<p class="qz-score-x">' + esc(extra) + '</p>' : '') +
       (passMsg ? '<p class="qz-score-x qz-pass">' + esc(passMsg) + '</p>' : '') + '</div>');
     $body.appendChild(head);
+    if (act === 'flash') head.querySelector('div').appendChild(el('p', 'qz-score-x', 'Ces questions reviendront au bon moment dans <a href="/reviser/">Mes révisions du jour</a>.'));
     var enc = E(), eb = enc ? enc.bilan({ key: 'quiz/' + SID + '/' + act, score: score, total: n, into: head.querySelector('div'), announce: false, noHead: true }) : null;
     if (review.length) {
       $body.appendChild(el('h3', 'qz-rev-t', isFinal ? 'Correction détaillée' : (act === 'trous' ? 'Textes à revoir' : 'Tes erreurs, corrigées')));

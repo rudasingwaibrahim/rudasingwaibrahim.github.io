@@ -3,26 +3,75 @@ title: Toutes les classes
 permalink: /classes/
 hero_title: Toutes les classes
 hero_subtitle: Seconde, voie générale, voie technologique et BTS
-description: "Toutes les classes de M. Rudasingwa : Seconde 219 et 220, SES, SNT, Première et Terminale générales et technologiques, BTS MEC."
+description: "Toutes les classes de M. Ibrahim Rudasingwa : Seconde, SES, SNT, Première et Terminale générales et technologiques, BTS MEC."
 ---
-<div class="all-classes">
+{%- comment -%}
+  Page « Toutes les classes » (lot D4) : une carte par classe de _data/classes.yml, même famille que la carte de chapitre.
+  Le nombre de chapitres est lu dans la page de la classe. La mention « n chapitres commencés » est ajoutée par
+  assets/js/sigma-classe.js à partir de la mémoire locale (attribut data-sc-resume : adresse de la classe, puis
+  celles des anciennes classes fusionnées, champ anciens_ids de _data/classes.yml).
+{%- endcomment -%}
+<div class="cl cl-liste">
   {%- for g in site.data.classes %}
-  <section class="all-group" aria-labelledby="g-{{ g.id }}">
-    <h2 id="g-{{ g.id }}">{{ g.titre }}</h2>
-    <p>{{ g.sous_titre }}</p>
-    <ul class="all-list">
+  <section class="cl-groupe" aria-labelledby="g-{{ g.id }}">
+    <div class="cl-groupe__tete">
+      <h2 id="g-{{ g.id }}">{{ g.titre }}</h2>
+      <p>{{ g.sous_titre }}</p>
+    </div>
+    <ul class="s-grille cl-grille">
       {%- for c in g.classes %}
-      <li><a href="{{ c.url }}"><b>{{ c.nom }}</b><small>{{ c.matiere }} · {{ c.resume }}</small></a></li>
+      {%- assign _cp = site.pages | where: "url", c.url | first -%}
+      {%- assign _chs = _cp.chapitres | default: _cp.themes -%}
+      {%- assign _nch = _chs | size -%}
+      {%- assign _un = "chapitre" -%}{%- if _cp.themes -%}{%- assign _un = "thème" -%}{%- endif -%}{%- if _cp.unite -%}{%- assign _un = _cp.unite | downcase -%}{%- endif -%}
+      {%- assign _res = c.url -%}
+      {%- for _a in c.anciens_ids -%}{%- assign _res = _res | append: " /classes/" | append: _a | append: "/" -%}{%- endfor %}
+      <li>
+        <article class="s-carte s-carte--lien cl-classe" data-sc-resume="{{ _res }}">
+          <span class="cl-classe__sigle" aria-hidden="true"><span>
+            {%- if c.matiere != "Mathématiques" -%}{{ c.court }}
+            {%- elsif g.id == "seconde" -%}2<sup>de</sup>
+            {%- elsif c.niveau contains "Première" -%}1<sup>re</sup>
+            {%- elsif c.niveau contains "Terminale" -%}T<sup>le</sup>
+            {%- else -%}BTS
+            {%- endif -%}
+          </span></span>
+          <div class="cl-classe__corps">
+            <h3 class="cl-classe__titre"><a class="s-carte__lien" href="{{ c.url }}">{{ c.nom }}</a></h3>
+            <p class="cl-classe__resume">{{ c.resume }}</p>
+            <p class="cl-classe__meta">
+              <span>{{ c.matiere }}</span>
+              {%- if _nch > 0 %}
+              <span>{{ _nch }}&nbsp;{{ _un }}{% if _nch > 1 %}s{% endif %}</span>
+              {%- endif %}
+              <span class="s-pastille s-pastille--action" data-sc-resume-txt hidden></span>
+            </p>
+          </div>
+          <span class="s-carte-chapitre__suite" aria-hidden="true">{% include icone.html n="chevron-droite" %}</span>
+        </article>
+      </li>
       {%- endfor %}
     </ul>
   </section>
   {%- endfor %}
-  <section class="all-group" aria-labelledby="g-arcade">
-    <h2 id="g-arcade">Sigma Arcade</h2>
-    <p>Les jeux par niveau&nbsp;: bases du collège, Seconde, Première et Terminale (par voie), BTS, SNT et SES.</p>
-    <ul class="all-list">
+  <section class="cl-groupe" aria-labelledby="g-arcade">
+    <div class="cl-groupe__tete">
+      <h2 id="g-arcade">Sigma Arcade</h2>
+      <p>Les jeux par niveau&nbsp;: bases du collège, Seconde, Première et Terminale (par voie), BTS, SNT et SES.</p>
+    </div>
+    <ul class="s-grille cl-grille">
       {%- include arcade-niveaux.html %}{%- for _e in _arcade_niv %}{% assign _f = _e | split: "|" %}{% assign _nj = _f[2] | plus: 0 %}{% if _nj > 0 %}
-      <li><a href="/sigma-arcade/{{ _f[3] }}#{{ _f[0] }}"><b>Jeux — {{ _f[1] }}</b><small>{{ _nj }} jeu{% if _nj > 1 %}x{% endif %}</small></a></li>{% endif %}{% endfor %}
+      <li>
+        <article class="s-carte s-carte--lien cl-classe cl-classe--jeu">
+          <span class="cl-classe__sigle" aria-hidden="true">{% include icone.html n="manette" %}</span>
+          <div class="cl-classe__corps">
+            <h3 class="cl-classe__titre"><a class="s-carte__lien" href="/sigma-arcade/{{ _f[3] }}#{{ _f[0] }}">Jeux — {{ _f[1] }}</a></h3>
+            <p class="cl-classe__meta"><span>{{ _nj }}&nbsp;jeu{% if _nj > 1 %}x{% endif %}</span></p>
+          </div>
+          <span class="s-carte-chapitre__suite" aria-hidden="true">{% include icone.html n="chevron-droite" %}</span>
+        </article>
+      </li>{% endif %}{% endfor %}
     </ul>
   </section>
 </div>
+<script src="/assets/js/sigma-classe.js?v=1" defer></script>

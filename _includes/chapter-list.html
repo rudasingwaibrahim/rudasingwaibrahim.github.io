@@ -1,31 +1,73 @@
 {%- comment -%}
-  _includes/chapter-list.html — page d'une classe.
-  Front matter : chapitres (num, titre, url, statut facultatif « a-venir », partie facultative), programme (facultatif).
-  Chaque chapitre affiche le nombre de documents réellement en ligne et les jeux Sigma Arcade associés.
+  _includes/chapter-list.html — page d'une classe (lot D4 du plan « hall of fame »).
+  Un seul modèle de carte pour toutes les classes, SES et SNT compris : la carte de chapitre du système de design
+  (assets/css/composants.css, lot D0), complétée par assets/css/classe.css et animée par assets/js/sigma-classe.js.
+
+  Front matter de la page de classe :
+    chapitres (ou themes, pour la SNT : l'unité s'appelle alors « Thème ») : liste d'unités
+      num      numéro affiché ;
+      titre    titre ;
+      url      adresse de la page du chapitre (absente : la carte ouvre le document « en cours de construction ») ;
+      partie   (facultatif) intertitre de regroupement ;
+      desc     (facultatif) résumé d'une à deux phrases, affiché sous le titre ;
+      libelle  (facultatif) remplace « Chapitre N » (exemple : « Transversal ») ;
+      outil    (facultatif) { nom, url, aide } : lien externe secondaire de la carte (nouvel onglet) ;
+      statut   (facultatif, « a-venir ») : sans effet sur l'affichage, l'état se déduit des documents en ligne.
+    complements       (facultatif) unités sans page de chapitre, affichées à la suite avec la même carte (mêmes champs) ;
+    programme         (facultatif) phrase d'introduction ;
+    unite             (facultatif) nom de l'unité, s'il faut autre chose que « Chapitre » ou « Thème » ;
+    titre_chapitres   (facultatif) titre de la section, « Les chapitres » par défaut ;
+    anciens_ids       (facultatif) identifiants d'anciennes classes dont la progression enregistrée sur l'appareil
+                      doit rester comptée (exemple : seconde220, seconde219 pour la classe « Seconde »).
+
+  Anneau de progression : un segment par étape réellement proposée dans le chapitre.
+    c  Comprendre  (case « J'ai compris le cours »)        e  S'entraîner (case « Je me suis entraîné »)
+    j  Jouer       (un jeu Sigma Arcade du chapitre joué)   v  Vérifier    (case « J'ai vérifié mes acquis »)
+  Le segment « Jouer » n'existe que si le chapitre a au moins un jeu : aucune étape absente n'est comptée.
+  Un chapitre sans document en ligne est une carte « en cours de construction » : contour en pointillé, pastille, pas d'anneau.
+  Les attributs data-sc-* sont lus par sigma-classe.js (mémoire locale : assets/js/sigma-memoire.js, lot F1).
 {%- endcomment -%}
 {%- include init.html -%}
 {%- include context.html -%}
 {%- assign _is_seconde = false -%}
-{%- if page.url == "/classes/seconde220/" or page.url == "/classes/seconde219/" -%}{%- assign _is_seconde = true -%}{%- endif -%}
+{%- if page.url == "/classes/seconde/" or page.url == "/classes/seconde220/" or page.url == "/classes/seconde219/" -%}{%- assign _is_seconde = true -%}{%- endif -%}
+{%- assign _ck = page.url | remove: "/classes/" | remove: "/" -%}
+{%- assign _unite = "Chapitre" -%}{%- if page.themes -%}{%- assign _unite = "Thème" -%}{%- endif -%}{%- if page.unite -%}{%- assign _unite = page.unite -%}{%- endif -%}
+{%- assign _etapes3 = false -%}{%- if page.classe == "ses" -%}{%- assign _etapes3 = true -%}{%- endif -%}
+{%- assign _unites = page.chapitres | default: page.themes -%}
+{%- if page.complements -%}{%- assign _unites = _unites | concat: page.complements -%}{%- endif -%}
+{%- assign _a_parties = false -%}
+{%- for ch in _unites -%}{%- if ch.partie -%}{%- assign _a_parties = true -%}{%- endif -%}{%- endfor -%}
+{%- assign _ht = "h3" -%}{%- if _a_parties -%}{%- assign _ht = "h4" -%}{%- endif -%}
 
-{%- if page.classe == "ses" %}
-<ol class="howto howto--3" aria-label="Comment travailler un chapitre">
-  <li><span class="n" aria-hidden="true">1</span><span><b>Comprendre</b> les dossiers</span></li>
-  <li><span class="n" aria-hidden="true">2</span><span><b>S'entraîner</b> sur les exercices</span></li>
-  <li><span class="n" aria-hidden="true">3</span><span><b>Vérifier</b> ses acquis</span></li>
-</ol>
-{%- else %}
-<ol class="howto" aria-label="Comment travailler un chapitre">
-  <li><span class="n" aria-hidden="true">1</span><span><b>Comprendre</b> le cours</span></li>
-  <li><span class="n" aria-hidden="true">2</span><span><b>S'entraîner</b> sur les planches</span></li>
-  <li><span class="n" aria-hidden="true">3</span><span><b>Jouer</b> avec Sigma Arcade</span></li>
-  <li><span class="n" aria-hidden="true">4</span><span><b>Vérifier</b> avec les DS blancs</span></li>
-</ol>
-{%- endif %}
+{%- comment -%} Dossier des quiz de la classe (table _data/quiz.yml). {%- endcomment -%}
+{%- assign _qdir = nil -%}
+{%- for _qc in site.data.quiz.classes -%}{%- if _qc.url == page.url -%}{%- assign _qdir = _qc.dossier -%}{%- endif -%}{%- endfor -%}
+{%- if _is_seconde and _qdir == nil -%}{%- assign _qdir = "seconde" -%}{%- endif %}
+
+<div class="cl" data-sc-classe="{{ page.url }}">
 
 {%- if page.programme %}
-<p class="lead">{{ page.programme }}</p>
+<p class="cl-programme">{{ page.programme }}</p>
 {%- endif %}
+
+<ol class="cl-methode{% if _etapes3 %} cl-methode--3{% endif %}" aria-label="Comment travailler un chapitre">
+  {%- if _etapes3 %}
+  <li class="cl-methode__etape cl-methode__etape--c"><span class="cl-methode__n" aria-hidden="true">1</span><span><b>Comprendre</b> les dossiers</span></li>
+  <li class="cl-methode__etape cl-methode__etape--e"><span class="cl-methode__n" aria-hidden="true">2</span><span><b>S'entraîner</b> sur les exercices</span></li>
+  <li class="cl-methode__etape cl-methode__etape--v"><span class="cl-methode__n" aria-hidden="true">3</span><span><b>Vérifier</b> ses acquis</span></li>
+  {%- elsif page.classe == "snt" %}
+  <li class="cl-methode__etape cl-methode__etape--c"><span class="cl-methode__n" aria-hidden="true">1</span><span><b>Comprendre</b> le cours</span></li>
+  <li class="cl-methode__etape cl-methode__etape--e"><span class="cl-methode__n" aria-hidden="true">2</span><span><b>S'entraîner</b> avec les activités</span></li>
+  <li class="cl-methode__etape cl-methode__etape--j"><span class="cl-methode__n" aria-hidden="true">3</span><span><b>Jouer</b> avec Sigma Arcade</span></li>
+  <li class="cl-methode__etape cl-methode__etape--v"><span class="cl-methode__n" aria-hidden="true">4</span><span><b>Vérifier</b> ses acquis</span></li>
+  {%- else %}
+  <li class="cl-methode__etape cl-methode__etape--c"><span class="cl-methode__n" aria-hidden="true">1</span><span><b>Comprendre</b> le cours</span></li>
+  <li class="cl-methode__etape cl-methode__etape--e"><span class="cl-methode__n" aria-hidden="true">2</span><span><b>S'entraîner</b> sur les planches</span></li>
+  <li class="cl-methode__etape cl-methode__etape--j"><span class="cl-methode__n" aria-hidden="true">3</span><span><b>Jouer</b> avec Sigma Arcade</span></li>
+  <li class="cl-methode__etape cl-methode__etape--v"><span class="cl-methode__n" aria-hidden="true">4</span><span><b>Vérifier</b> avec les DS blancs</span></li>
+  {%- endif %}
+</ol>
 
 {%- if _is_seconde %}
 <section class="revoir" aria-labelledby="t-revoir">
@@ -40,8 +82,6 @@
 {%- endif %}
 
 {%- comment -%} Flash révisions : classes de la table _data/quiz.yml dont au moins un chN.json existe. {%- endcomment -%}
-{%- assign _qdir = nil -%}
-{%- for _qc in site.data.quiz.classes -%}{%- if _qc.url == page.url -%}{%- assign _qdir = _qc.dossier -%}{%- endif -%}{%- endfor -%}
 {%- if _qdir %}
 {%- assign _qlist = "" | split: "" -%}
 {%- for _n in (1..30) -%}
@@ -57,48 +97,102 @@
   </div>
   <button class="btn btn--gold" type="button" data-qz-open="flash">Lancer les questions flash</button>
 </section>
-<script src="/assets/js/quiz.js?v=9" defer></script>
+<script src="/assets/js/quiz.js?v=10" defer></script>
 {%- endif %}
 {%- endif %}
 
-<section aria-labelledby="t-chapitres">
-  <h2 id="t-chapitres">Les chapitres</h2>
-  <div class="class-prog" id="class-prog" hidden>
-    <div class="class-prog-head"><b>Ma progression</b><span id="class-prog-txt"></span></div>
-    <div class="prog-track" role="progressbar" aria-labelledby="class-prog-txt" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="class-prog-bar"></span></div>
-    <p class="class-prog-note">Enregistrée sur cet appareil uniquement. Coche les étapes en bas de chaque partie d'un chapitre.</p>
+<section class="cl-chapitres" aria-labelledby="t-chapitres">
+  <h2 id="t-chapitres">{{ page.titre_chapitres | default: "Les chapitres" }}</h2>
+
+  {%- comment %} Bloc « Ma progression » affiché dès le premier rendu (place réservée : aucun décalage quand sigma-classe.js
+     le remplit) ; masqué sans JavaScript. {% endcomment %}
+  <noscript><style>.cl-bilan { display: none !important; }</style></noscript>
+  <div class="cl-bilan s-carte" data-sc-bilan>
+    <svg class="s-anneau cl-bilan__anneau" viewBox="0 0 44 44" aria-hidden="true" focusable="false"><circle class="cl-bilan__piste" cx="22" cy="22" r="18" pathLength="100"/><circle class="cl-bilan__arc" cx="22" cy="22" r="18" pathLength="100" data-sc-bilan-arc/></svg>
+    <div class="cl-bilan__corps">
+      <p class="cl-bilan__titre"><b>Ma progression</b> <span class="s-chiffres" id="cl-bilan-txt" data-sc-bilan-txt>· à toi de jouer&nbsp;: coche ta première étape</span></p>
+      <div class="s-barre s-barre--reussite cl-bilan__barre" role="progressbar" aria-labelledby="cl-bilan-txt" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span data-sc-bilan-barre></span></div>
+      <p class="cl-bilan__note">Enregistrée sur cet appareil uniquement, sans compte. Coche les étapes en bas de chaque partie d'un chapitre.</p>
+    </div>
+    <a class="s-btn cl-bilan__suite est-reserve" href="#t-chapitres" data-sc-bilan-suite tabindex="-1" aria-hidden="true">Commencer</a>
   </div>
+
   {%- assign _part = "" %}
-  {%- for ch in page.chapitres %}
+  {%- for ch in _unites %}
     {%- if ch.partie and ch.partie != _part %}
-      {%- unless forloop.first %}</ul>{% endunless %}
-  <p class="part-title">{{ ch.partie }}</p>
-  <ul class="ch-grid">
+      {%- unless forloop.first %}
+  </ul>
+      {%- endunless %}
+  <h3 class="cl-partie">{{ ch.partie }}</h3>
+  <ul class="s-grille cl-grille">
       {%- assign _part = ch.partie -%}
     {%- elsif forloop.first %}
-  <ul class="ch-grid">
+  <ul class="s-grille cl-grille">
     {%- endif %}
-    {%- assign _p = site.pages | where: "url", ch.url | first -%}
+
+    {%- comment -%} Documents réellement en ligne, jeux et quiz du chapitre. {%- endcomment -%}
     {%- assign _doc_count = 0 -%}
+    {%- assign _p = nil -%}
+    {%- if ch.url -%}{%- assign _p = site.pages | where: "url", ch.url | first -%}{%- endif -%}
     {%- if _p -%}{%- include doc-count.html p=_p -%}{%- endif -%}
-    {%- assign _ng = 0 -%}
-    {%- if _is_seconde -%}{%- for j in site.data.arcade.jeux -%}{%- if j.chapitres contains ch.num -%}{%- assign _ng = _ng | plus: 1 -%}{%- endif -%}{%- endfor -%}
-    {%- else -%}{%- assign _ck = page.url | remove: "/classes/" | remove: "/" -%}{%- for j in site.data.arcade.jeux -%}{%- if j.chapitres_classes -%}{%- assign _jc = j.chapitres_classes[_ck] -%}{%- if _jc contains ch.num -%}{%- assign _ng = _ng | plus: 1 -%}{%- endif -%}{%- endif -%}{%- endfor -%}{%- endif %}
+    {%- assign _ng = 0 -%}{%- assign _gs = "" -%}
+    {%- for j in site.data.arcade.jeux -%}
+      {%- assign _in = false -%}
+      {%- if _p.jeux -%}{%- if _p.jeux contains j.slug -%}{%- assign _in = true -%}{%- endif -%}
+      {%- elsif _is_seconde -%}{%- if j.chapitres contains ch.num -%}{%- assign _in = true -%}{%- endif -%}
+      {%- elsif j.chapitres_classes -%}{%- assign _jc = j.chapitres_classes[_ck] -%}{%- if _jc contains ch.num -%}{%- assign _in = true -%}{%- endif -%}
+      {%- endif -%}
+      {%- if _in -%}{%- assign _ng = _ng | plus: 1 -%}{%- assign _gs = _gs | append: " " | append: j.slug -%}{%- endif -%}
+    {%- endfor -%}
+    {%- if _p.sans_jeu -%}{%- assign _ng = 0 -%}{%- assign _gs = "" -%}{%- endif -%}
+    {%- assign _chantier = false -%}{%- if _doc_count == 0 -%}{%- assign _chantier = true -%}{%- endif -%}
+    {%- assign _et = "c e v" -%}{%- if _ng > 0 -%}{%- assign _et = "c e j v" -%}{%- endif -%}
+    {%- capture _lib -%}{% if ch.libelle %}{{ ch.libelle }}{% else %}{{ _unite }} {{ ch.num }}{% endif %}{%- endcapture -%}
+    {%- assign _alias = "" -%}
+    {%- if ch.url -%}{%- for _a in page.anciens_ids -%}{%- assign _alias = _alias | append: " /classes/" | append: _a | append: "/chapitre" | append: ch.num | append: "/" -%}{%- endfor -%}{%- endif -%}
+    {%- assign _alias = _alias | strip -%}
+    {%- assign _href = ch.url | default: "/assets/pdf/en-cours-de-construction.pdf" %}
     <li>
-      <a class="ch-card{% if _doc_count == 0 %} is-empty{% endif %}" href="{{ ch.url }}">
-        <span class="ch-num"><span><small>Ch.</small>{{ ch.num }}</span></span>
-        <span>
-          <span class="ch-title">{{ ch.titre }}</span>
-          <span class="ch-meta" data-prog-url="{{ ch.url }}">
-            {%- if _doc_count > 0 %}<span class="chip">{{ _doc_count }} document{% if _doc_count > 1 %}s{% endif %}</span>{% else %}<span class="chip chip--off">En cours de construction</span>{% endif %}
-            {%- if _ng > 0 %}<span class="chip chip--gold">{{ _ng }} jeu{% if _ng > 1 %}x{% endif %}</span>{% endif %}
-          </span>
-        </span>
-        <span class="ch-go" aria-hidden="true">→</span>
-      </a>
+      <article class="s-carte s-carte--lien s-carte-chapitre cl-carte{% if _chantier %} est-chantier{% endif %}"{% unless _chantier %} data-sc-url="{{ ch.url }}" data-sc-etapes="{{ _et }}"{% if _alias != "" %} data-sc-alias="{{ _alias }}"{% endif %}{% if _ng > 0 %} data-sc-jeux="{{ _gs | strip }}"{% endif %}{% endunless %}>
+        <span class="s-carte-chapitre__num{% if ch.libelle %} cl-carte__num--ico{% endif %}" aria-hidden="true">{% if ch.libelle %}{% include icone.html n="code" %}{% else %}{{ ch.num }}{% endif %}</span>
+        <div class="s-carte-chapitre__corps">
+          <{{ _ht }} class="s-carte-chapitre__titre"><a class="s-carte__lien" href="{{ _href }}"{% unless ch.url %} target="_blank" rel="noopener"{% endunless %}><span class="s-sr">{{ _lib }}{% if _chantier %}, en cours de construction{% endif %}&nbsp;: </span>{{ ch.titre }}{% unless _chantier %}<span class="s-sr" data-sc-dit></span>{% endunless %}{% unless ch.url %}<span class="s-sr"> (PDF, nouvel onglet)</span>{% endunless %}</a></{{ _ht }}>
+          {%- if ch.desc %}
+          <p class="cl-carte__desc">{{ ch.desc }}</p>
+          {%- endif %}
+          <p class="s-carte-chapitre__meta">
+            <span class="cl-carte__lib">{{ _lib }}</span>
+            {%- if _chantier %}
+            <span class="s-pastille s-pastille--chantier">{% include icone.html n="chantier" %} En cours de construction</span>
+            {%- else %}
+            <span>{{ _doc_count }}&nbsp;document{% if _doc_count > 1 %}s{% endif %}</span>
+            {%- if _ng > 0 %}
+            <span class="s-pastille s-pastille--or">{% include icone.html n="manette" %} {{ _ng }}&nbsp;jeu{% if _ng > 1 %}x{% endif %}</span>
+            {%- endif %}
+            <span class="cl-carte__etat" data-sc-etat hidden></span>
+            {%- endif %}
+          </p>
+          {%- if ch.outil %}
+          <p class="cl-carte__outil"><a class="s-lien" href="{{ ch.outil.url }}" target="_blank" rel="noopener">{{ ch.outil.nom }}{% include icone.html n="ouvrir" c="s-ico--p" %}<span class="s-sr"> ({% if ch.outil.aide %}{{ ch.outil.aide }}, {% endif %}nouvel onglet)</span></a></p>
+          {%- endif %}
+        </div>
+        {%- unless _chantier %}
+        <svg class="s-anneau cl-anneau" viewBox="0 0 44 44" aria-hidden="true" focusable="false" data-sc-anneau>
+          {%- if _ng > 0 -%}
+          <circle class="cl-seg cl-seg--c" data-sc-seg="c" cx="22" cy="22" r="18" pathLength="100" stroke-dashoffset="-3.25"/><circle class="cl-seg cl-seg--e" data-sc-seg="e" cx="22" cy="22" r="18" pathLength="100" stroke-dashoffset="-28.25"/><circle class="cl-seg cl-seg--j" data-sc-seg="j" cx="22" cy="22" r="18" pathLength="100" stroke-dashoffset="-53.25"/><circle class="cl-seg cl-seg--v" data-sc-seg="v" cx="22" cy="22" r="18" pathLength="100" stroke-dashoffset="-78.25"/>
+          {%- else -%}
+          <circle class="cl-seg cl-seg--3 cl-seg--c" data-sc-seg="c" cx="22" cy="22" r="18" pathLength="100" stroke-dashoffset="-3.25"/><circle class="cl-seg cl-seg--3 cl-seg--e" data-sc-seg="e" cx="22" cy="22" r="18" pathLength="100" stroke-dashoffset="-36.58"/><circle class="cl-seg cl-seg--3 cl-seg--v" data-sc-seg="v" cx="22" cy="22" r="18" pathLength="100" stroke-dashoffset="-69.92"/>
+          {%- endif -%}
+        </svg>
+        {%- endunless %}
+      </article>
     </li>
     {%- if forloop.last %}
   </ul>
     {%- endif %}
   {%- endfor %}
 </section>
+
+<template id="cl-gabarit-coche">{% include icone.html n="coche" %}</template>
+</div>
+<script src="/assets/js/sigma-classe.js?v=1" defer></script>

@@ -18,8 +18,12 @@ const PDFS = 'sigma-pdf-v2';
 const PAGES_MAX = 150;
 const PDF_MAX_FILES = 40;
 const PDF_MAX_BYTES = 8 * 1024 * 1024;   // un PDF plus lourd n'est pas gardé
-// Versions ?v= identiques à celles de _layouts/default.html (à modifier ensemble).
-const PRECACHE = ['/', '/offline/', '/assets/css/style.css?v=7', '/assets/css/fonts.css?v=1', '/assets/js/sigma.js?v=5',
+// Versions ?v= identiques à celles de _layouts/default.html et des gabarits de chapitre et de classe (à modifier ensemble).
+const PRECACHE = ['/', '/offline/', '/assets/css/fonts.css?v=1', '/assets/css/jetons.css?v=1', '/assets/css/style.css?v=8',
+  '/assets/css/composants.css?v=1', '/assets/js/sigma-memoire.js?v=1', '/assets/js/sigma.js?v=6', '/assets/js/sigma-recherche.js?v=1',
+  '/assets/css/chapitre.css?v=1', '/assets/js/sigma-parcours.js?v=1', '/assets/css/classe.css?v=1', '/assets/js/sigma-classe.js?v=1',
+  '/assets/css/accueil.css?v=1', '/assets/js/accueil-ciel.js?v=1', '/assets/js/quiz.js?v=10',
+  '/reviser/', '/assets/js/sigma-revision.js?v=1', '/assets/js/sigma-qr.js?v=1',
   '/assets/fonts/outfit/outfit-latin-400-normal.woff2', '/assets/fonts/outfit/outfit-latin-500-normal.woff2',
   '/assets/fonts/outfit/outfit-latin-600-normal.woff2', '/assets/fonts/outfit/outfit-latin-700-normal.woff2',
   '/assets/fonts/outfit/outfit-latin-800-normal.woff2',

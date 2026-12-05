@@ -1,11 +1,14 @@
 /* ═══════════════════════════════════════════════════════════════════
-   Σ Sigma — scripts du site (menu, recherche, constellation, parcours)
+   Σ Sigma — scripts du gabarit (menu, recherche, thème, progression, installation)
    Aucun service externe ; tout fonctionne sans compte et sans cookie.
+   Modules associés : assets/js/sigma-memoire.js (lot F1, chargé avant ce fichier : mémoire locale
+   unifiée) et assets/js/sigma-recherche.js (lot F5 : moteur de recherche, demandé à l'ouverture
+   de la recherche seulement). Sans eux (page ancienne gardée hors connexion), le fichier se replie
+   sur la clé historique « sigma-progression-v1 » et signale que la recherche est indisponible.
    ═══════════════════════════════════════════════════════════════════ */
 (function () {
   'use strict';
   var doc = document, body = doc.body;
-  var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var desktop = window.matchMedia('(min-width: 1100px)');
 
   /* ── Menu ─────────────────────────────────────────────────────────── */
@@ -84,85 +87,47 @@
     try { gc.count({ path: path, title: title || path, event: true }); } catch (err) {}
   });
 
-  /* ── Recherche ────────────────────────────────────────────────────── */
+  /* ── Recherche ────────────────────────────────────────────────────────
+     Fenêtre, clavier et focus sont gérés ici ; le moteur (index des notions, tolérance aux fautes,
+     regroupement et rendu des résultats) est window.SigmaRecherche, dans assets/js/sigma-recherche.js. */
   var dlg = doc.getElementById('search');
   var input = doc.getElementById('search-input');
   var list = doc.getElementById('search-results');
   var status = doc.getElementById('search-status');
   var filterBtns = dlg ? Array.prototype.slice.call(dlg.querySelectorAll('.search-filters button')) : [];
-  var index = null, loading = null, kind = '', sel = -1, opener = null;
+  var loading = null, kind = '', sel = -1, opener = null, srKo = false;
+  var SR_URL = (doc.currentScript && doc.currentScript.getAttribute('data-recherche')) || '/assets/js/sigma-recherche.js?v=1';
 
-  function norm(s) {
-    return (s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
-      .replace(/[’'`]/g, ' ').replace(/œ/g, 'oe').replace(/æ/g, 'ae');
-  }
-  function esc(s) { return (s || '').replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  /* Charge le moteur (une seule fois), puis son index. Appelé à l'intention (survol, focus) et à l'ouverture. */
   function load() {
-    if (index) return Promise.resolve(index);
     if (loading) return loading;
-    loading = fetch('/search.json', { credentials: 'same-origin' }).then(function (r) { return r.json(); }).then(function (d) {
-      var seen = {};
-      index = d.filter(function (x) {
-        if (!x || !x.u) return false;
-        var key = x.u + '|' + x.c; if (seen[key]) return false; seen[key] = 1; return true;
-      }).map(function (x) { x.nt = norm(x.t); x.nc = norm(x.c); return x; });
-      return index;
-    }).catch(function () { index = []; return index; });
+    loading = new Promise(function (ok) {
+      if (window.SigmaRecherche) return ok();
+      var sc = doc.createElement('script');
+      sc.src = SR_URL; sc.async = true;
+      sc.onload = function () { ok(); };
+      sc.onerror = function () { srKo = true; ok(); };
+      doc.head.appendChild(sc);
+    }).then(function () {
+      var SR = window.SigmaRecherche;
+      if (!SR) { srKo = true; return null; }
+      return SR.charger();
+    }).catch(function () { srKo = true; return null; });
     return loading;
   }
-  var KW = { 'Classe': 9, 'Chapitre': 7, 'Jeu': 6, 'Cours': 4, 'Exercices': 3, 'Évaluation': 2, 'Page': 1 };
-  function search(q) {
-    var nq = norm(q).trim();
-    var toks = nq.split(/\s+/).filter(Boolean);
-    var res = [];
-    if (!index) return res;
-    index.forEach(function (x) {
-      if (kind && x.k !== kind) return;
-      if (!toks.length) { if (x.k === 'Classe' || x.k === 'Jeu') res.push({ x: x, s: KW[x.k] }); return; }
-      var hay = x.nt + ' ' + x.nc, s = KW[x.k] || 0;
-      for (var i = 0; i < toks.length; i++) {
-        if (hay.indexOf(toks[i]) < 0) return;
-        if (x.nt.indexOf(toks[i]) >= 0) s += 10;
-        if ((' ' + x.nt).indexOf(' ' + toks[i]) >= 0) s += 4;
-      }
-      if (x.nt.indexOf(nq) === 0) s += 40; else if (x.nt.indexOf(nq) >= 0) s += 20;
-      res.push({ x: x, s: s });
-    });
-    res.sort(function (a, b) { return b.s - a.s || a.x.t.length - b.x.t.length; });
-    return res.slice(0, 40).map(function (r) { return r.x; });
-  }
-  function mark(t, q) {
-    var toks = norm(q).trim().split(/\s+/).filter(function (w) { return w.length > 1; });
-    if (!toks.length) return esc(t);
-    var nt = norm(t), marks = new Array(t.length + 1).join('0').split('');
-    toks.forEach(function (w) { var i = nt.indexOf(w); while (i >= 0) { for (var k = i; k < i + w.length; k++) marks[k] = '1'; i = nt.indexOf(w, i + w.length); } });
-    var out = '', on = false;
-    for (var i = 0; i < t.length; i++) {
-      if (marks[i] === '1' && !on) { out += '<mark>'; on = true; }
-      if (marks[i] !== '1' && on) { out += '</mark>'; on = false; }
-      out += esc(t[i]);
-    }
-    return out + (on ? '</mark>' : '');
-  }
   function render() {
-    var q = input.value;
-    var r = search(q);
-    sel = -1;
-    if (!r.length) {
-      list.innerHTML = '<li class="search-empty" role="presentation">' + (index ? 'Aucun résultat pour <b>' + esc(q) + '</b>. Essaie un autre mot (« fonction », « vecteurs », « DS blanc »…).' : 'Chargement…') + '</li>';
+    var SR = window.SigmaRecherche;
+    sel = -1; input.removeAttribute('aria-activedescendant');
+    if (!SR) {
+      list.innerHTML = '<li class="search-empty" role="presentation">' + (srKo ? 'La recherche n\'est pas disponible hors connexion pour le moment. Elle reviendra dès que la connexion sera rétablie.' : 'Chargement…') + '</li>';
       input.setAttribute('aria-expanded', 'false');
-      if (status) status.textContent = index ? 'Aucun résultat' : '';
+      if (status) status.textContent = srKo ? 'Recherche indisponible hors connexion' : '';
       return;
     }
-    var head = q.trim() ? '' : '<li class="search-empty" role="presentation">Accès rapide&nbsp;: <b>classes</b> et <b>jeux</b>. Tape un mot pour chercher partout.</li>';
-    list.innerHTML = head + r.map(function (x, i) {
-      var pdf = /\.pdf$/i.test(x.u);
-      return '<li role="option" id="sr-' + i + '" aria-selected="false"><a href="' + esc(x.u) + '"' + (pdf ? ' target="_blank" rel="noopener"' : '') + ' tabindex="-1">' +
-        '<span class="sr-type" data-k="' + esc(x.k) + '">' + esc(x.k) + '</span>' +
-        '<span><span class="sr-title">' + mark(x.t, q) + '</span><span class="sr-ctx">' + esc(x.c) + (pdf ? ' · PDF' : '') + '</span></span></a></li>';
-    }).join('');
-    input.setAttribute('aria-expanded', 'true');
-    if (status) status.textContent = r.length + (r.length > 1 ? ' résultats' : ' résultat');
+    var r = SR.rendre(SR.chercher(input.value, { type: kind, classe: SR.classeDe(location.pathname) }));
+    list.innerHTML = r.html;
+    input.setAttribute('aria-expanded', r.options ? 'true' : 'false');
+    if (status) status.textContent = r.statut;
   }
   function move(d) {
     var opts = list.querySelectorAll('[role="option"]');
@@ -182,6 +147,7 @@
     body.style.overflow = 'hidden';
     if (typeof q === 'string') input.value = q;
     input.focus();
+    if (srKo) { srKo = false; loading = null; }   /* nouvel essai après un échec (connexion revenue) */
     render();
     load().then(render);
   }
@@ -203,6 +169,8 @@
   if (dlg) {
     doc.querySelectorAll('[data-search-open]').forEach(function (b) {
       b.addEventListener('click', function (e) { e.stopPropagation(); openSearch(undefined, b); });
+      b.addEventListener('pointerenter', load, { once: true });
+      b.addEventListener('focus', load, { once: true });
     });
     dlg.querySelector('[data-search-close]').addEventListener('click', closeSearch);
     dlg.addEventListener('click', function (e) { if (e.target === dlg) closeSearch(); });
@@ -211,7 +179,7 @@
       if (e.key === 'ArrowDown') { e.preventDefault(); move(1); }
       else if (e.key === 'ArrowUp') { e.preventDefault(); move(-1); }
       else if (e.key === 'Enter') {
-        var opts = list.querySelectorAll('[role="option"] a');
+        var opts = list.querySelectorAll('a[role="option"]');
         var a = opts[sel >= 0 ? sel : 0];
         if (a) { e.preventDefault(); a.click(); if (a.target === '_blank') closeSearch(); }
       }
@@ -238,7 +206,11 @@
     doc.addEventListener('focusin', function (e) {
       if (!dlg.hidden && !dlg.contains(e.target)) input.focus();
     });
-    list.addEventListener('click', function (e) { var a = e.target.closest('a'); if (a && a.target === '_blank') closeSearch(); });
+    list.addEventListener('click', function (e) {
+      var g = e.target.closest('[data-suggestion]');
+      if (g) { input.value = g.getAttribute('data-suggestion'); render(); input.focus(); return; }
+      var a = e.target.closest('a'); if (a && a.target === '_blank') closeSearch();
+    });
     doc.addEventListener('keydown', function (e) {
       var t = e.target, typing = t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable);
       if ((e.key === '/' && !typing) || ((e.ctrlKey || e.metaKey) && (e.key === 'k' || e.key === 'K'))) {
@@ -264,7 +236,7 @@
     Object.keys(links).forEach(function (k) { var s = doc.getElementById(k); if (s) io.observe(s); });
   }
 
-  /* ── Mathématicien de la semaine ──────────────────────────────────── */
+  /* ── Mathématicien de la semaine (ancien accueil gardé hors connexion) ── */
   (function () {
     var data = window.mathData || [];
     var img = doc.getElementById('math-image');
@@ -291,9 +263,15 @@
   })();
 
 
-  /* ── Ma progression (sur cet appareil, sans compte) ─────────────────── */
+  /* ── Ma progression (sur cet appareil, sans compte) ───────────────────
+     Lecture et écriture passent par window.SigmaMemoire (lot F1), qui respecte le choix
+     « Mon téléphone / Ordinateur du lycée ». Sans ce module, repli sur la clé historique. */
   var PKEY = 'sigma-progression-v1';
-  function pload() { try { return JSON.parse(localStorage.getItem(PKEY)) || { ch: {} }; } catch (e) { return { ch: {} }; } }
+  var Mem = window.SigmaMemoire && window.SigmaMemoire.chapitres ? window.SigmaMemoire.chapitres : null;
+  function pload() {
+    if (Mem) { try { var d = Mem.lire(); if (d && d.ch) return d; } catch (e) {} return { ch: {} }; }
+    try { return JSON.parse(localStorage.getItem(PKEY)) || { ch: {} }; } catch (e) { return { ch: {} }; }
+  }
   function psave(d) { try { localStorage.setItem(PKEY, JSON.stringify(d)); } catch (e) {} }
   function pcount(r) { return r ? (r.c ? 1 : 0) + (r.e ? 1 : 0) + (r.v ? 1 : 0) : 0; }
   (function () {
@@ -301,25 +279,34 @@
     var P = pload();
     if (chap) {
       var url = chap.getAttribute('data-chap-url');
-      var rec = P.ch[url] || {};
-      rec.title = chap.getAttribute('data-chap-title'); rec.classe = chap.getAttribute('data-chap-classe'); rec.t = Date.now();
-      P.ch[url] = rec; P.last = url; psave(P);
+      var titre = chap.getAttribute('data-chap-title'), classe = chap.getAttribute('data-chap-classe');
+      var rec;
+      if (Mem) { try { rec = Mem.visiter(url, { titre: titre, classe: classe }); } catch (e) {} rec = rec || {}; }
+      else { rec = P.ch[url] || {}; rec.title = titre; rec.classe = classe; rec.t = Date.now(); P.ch[url] = rec; P.last = url; psave(P); }
       var map = { c: '1', e: '2', v: '4' };
-      function paint() {
+      var paint = function () {
         chap.querySelectorAll('.prog-btn').forEach(function (b) { b.setAttribute('aria-pressed', rec[b.getAttribute('data-prog')] ? 'true' : 'false'); });
         Object.keys(map).forEach(function (k) {
           var a = doc.querySelector('.parcours-nav a[data-step="' + map[k] + '"]'); if (a) a.classList.toggle('is-done', !!rec[k]);
         });
-      }
+      };
       chap.querySelectorAll('.prog-btn').forEach(function (b) {
         b.addEventListener('click', function () {
-          var k = b.getAttribute('data-prog'); rec[k] = rec[k] ? 0 : 1; rec.t = Date.now();
-          P = pload(); P.ch[url] = rec; P.last = url; psave(P); paint();
+          var k = b.getAttribute('data-prog');
+          if (Mem) { try { rec = Mem.etape(url, k) || rec; } catch (e) {} }
+          else { rec[k] = rec[k] ? 0 : 1; rec.t = Date.now(); P = pload(); P.ch[url] = rec; P.last = url; psave(P); }
+          paint();
         });
+      });
+      /* Une étape cochée ailleurs (quiz réussi, code de progression restauré, changement d'élève) se reflète ici. */
+      if (Mem) window.addEventListener('sigma-memoire', function (e) {
+        if (e.detail && e.detail.domaine && e.detail.domaine !== 'chapitres') return;
+        try { rec = Mem.etat(url) || {}; } catch (err) {}
+        paint();
       });
       paint();
     }
-    // page de classe : points de progression + barre globale
+    // ancienne page de classe gardée hors connexion : points de progression + barre globale
     var metas = doc.querySelectorAll('[data-prog-url]');
     if (metas.length) {
       var done = 0, total = metas.length * 3, any = false;
@@ -339,11 +326,13 @@
         box.querySelector('[role="progressbar"]').setAttribute('aria-valuenow', pc);
       }
     }
-    // accueil : reprendre
+    // ancien accueil gardé hors connexion : reprendre
     var res = doc.getElementById('reprendre');
     if (res && P.last && P.ch[P.last]) {
-      var r = P.ch[P.last], n = pcount(r);
-      doc.getElementById('resume-title').textContent = (r.classe ? r.classe + ' · ' : '') + (r.title || '') + ' — ' + n + ' étape' + (n > 1 ? 's' : '') + ' sur 3';
+      var r = P.ch[P.last], n = pcount(r), lib = '';
+      if (Mem) { try { lib = Mem.libelle(P.last); } catch (e) {} }
+      if (!lib) lib = (r.classe ? r.classe + ' · ' : '') + (r.title || '');
+      doc.getElementById('resume-title').textContent = lib + ' — ' + n + ' étape' + (n > 1 ? 's' : '') + ' sur 3';
       doc.getElementById('resume-bar').style.width = Math.round(100 * n / 3) + '%';
       res.querySelector('[role="progressbar"]').setAttribute('aria-valuenow', n);
       doc.getElementById('resume-link').href = P.last;
@@ -360,7 +349,9 @@
       var light = cur() === 'light';
       btn.setAttribute('aria-pressed', light ? 'true' : 'false');
       btn.setAttribute('aria-label', light ? 'Passer en thème sombre' : 'Passer en thème clair');
-      var m = doc.querySelector('meta[name="theme-color"]'); if (m) m.content = light ? '#f5f7fc' : '#060d1a';
+      var m = doc.querySelector('meta[name="theme-color"]'), fond = '';
+      try { fond = getComputedStyle(doc.documentElement).getPropertyValue('--s-fond').trim(); } catch (e) {}
+      if (m && fond) m.content = fond;
     }
     btn.addEventListener('click', function () {
       var next = cur() === 'light' ? 'dark' : 'light';
@@ -425,150 +416,5 @@
       guide.addEventListener('keydown', function (e) { if (e.key === 'Escape') guide.hidden = true; });
     }
     window.addEventListener('appinstalled', function () { btns.forEach(function (x) { x.hidden = true; }); });
-  })();
-
-  /* ── Constellation de l'accueil ───────────────────────────────────────
-     Des symboles mathématiques dérivent comme des étoiles et se relient ;
-     régulièrement, quelques étoiles se rangent en figure (polygone régulier,
-     parabole, sinusoïde) tracée en or. Pause hors écran ; image fixe si
-     l'utilisateur préfère réduire les animations. */
-  (function () {
-    var cv = doc.getElementById('constellation');
-    if (!cv || !cv.getContext) return;
-    var ctx = cv.getContext('2d');
-    var W = 0, H = 0, dpr = 1, nodes = [], D = 140, running = false, visible = true, last = 0;
-    var GLYPHS = ['π', 'Σ', '∫', '√', '∞', 'Δ', 'θ', 'φ', '≈', '±', 'x²', 'ƒ', '∈', 'e', 'i', '∂', '÷', '≤', '%', 'α'];
-    var FIGS = [
-      { n: 3, name: 'triangle équilatéral' }, { n: 4, name: 'carré' }, { n: 5, name: 'pentagone régulier' },
-      { n: 6, name: 'hexagone régulier' }, { n: 5, name: 'y = x²', kind: 'para' }, { n: 7, name: 'y = sin x', kind: 'sin' }
-    ];
-    var fig = null, figT = 0, figIdx = Math.floor(Math.random() * FIGS.length), nextFig = 1.6;
-    function rnd(a, b) { return a + Math.random() * (b - a); }
-    function size() {
-      var r = cv.getBoundingClientRect();
-      W = Math.max(1, r.width); H = Math.max(1, r.height);
-      dpr = Math.min(window.devicePixelRatio || 1, 2);
-      cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      D = Math.max(90, Math.min(160, W * 0.16));
-      var target = Math.round(Math.max(26, Math.min(78, W * H / 15000)));
-      while (nodes.length < target) nodes.push(mk());
-      if (nodes.length > target) nodes.length = target;
-      nodes.forEach(function (n) { if (n.x > W) n.x = rnd(0, W); if (n.y > H) n.y = rnd(0, H); });
-    }
-    function mk() {
-      var g = Math.random() < 0.38;
-      var a = rnd(0, Math.PI * 2), v = rnd(5, 14);
-      return { x: rnd(0, W), y: rnd(0, H), vx: Math.cos(a) * v, vy: Math.sin(a) * v, g: g ? GLYPHS[Math.floor(Math.random() * GLYPHS.length)] : null,
-               s: g ? rnd(13, 22) : rnd(1, 2.2), ph: rnd(0, 6.28), tx: null, ty: null };
-    }
-    function startFigure() {
-      var f = FIGS[figIdx++ % FIGS.length];
-      var right = W > 760;
-      var cx = right ? rnd(W * 0.6, W * 0.84) : rnd(W * 0.25, W * 0.75);
-      var cy = right ? rnd(H * 0.25, H * 0.6) : rnd(H * 0.12, H * 0.32);
-      var R = Math.min(W, H) * (right ? 0.17 : 0.14);
-      var pts = [];
-      for (var i = 0; i < f.n; i++) {
-        if (f.kind === 'para') { var u = -1 + 2 * i / (f.n - 1); pts.push([cx + u * R * 1.2, cy + R * 0.9 - u * u * R * 1.6]); }
-        else if (f.kind === 'sin') { var u2 = i / (f.n - 1); pts.push([cx - R * 1.4 + u2 * R * 2.8, cy - Math.sin(u2 * Math.PI * 2) * R * 0.6]); }
-        else { var a = -Math.PI / 2 + i * 2 * Math.PI / f.n; pts.push([cx + Math.cos(a) * R, cy + Math.sin(a) * R]); }
-      }
-      var free = nodes.slice().sort(function (a, b) { return (Math.hypot(a.x - cx, a.y - cy)) - (Math.hypot(b.x - cx, b.y - cy)); });
-      var members = free.slice(0, f.n);
-      members.forEach(function (m, i) { m.tx = pts[i][0]; m.ty = pts[i][1]; });
-      fig = { f: f, m: members, closed: !f.kind, cx: cx, cy: cy, R: R }; figT = 0;
-    }
-    function endFigure() { if (fig) fig.m.forEach(function (m) { m.tx = m.ty = null; }); fig = null; nextFig = 2.2; }
-    function step(dt) {
-      if (fig) { figT += dt; if (figT > 6.2) endFigure(); }
-      else { nextFig -= dt; if (nextFig <= 0) startFigure(); }
-      for (var i = 0; i < nodes.length; i++) {
-        var n = nodes[i];
-        if (n.tx !== null) { var k = Math.min(1, dt * 2.2); n.x += (n.tx - n.x) * k; n.y += (n.ty - n.y) * k; }
-        else {
-          n.x += n.vx * dt; n.y += n.vy * dt;
-          if (n.x < -30) n.x = W + 30; else if (n.x > W + 30) n.x = -30;
-          if (n.y < -30) n.y = H + 30; else if (n.y > H + 30) n.y = -30;
-        }
-        n.ph += dt * 1.4;
-      }
-    }
-    function draw() {
-      ctx.clearRect(0, 0, W, H);
-      ctx.lineWidth = 1;
-      for (var i = 0; i < nodes.length; i++) {
-        var a = nodes[i];
-        for (var j = i + 1; j < nodes.length; j++) {
-          var b = nodes[j], dx = a.x - b.x, dy = a.y - b.y, d2 = dx * dx + dy * dy;
-          if (d2 < D * D) {
-            var al = (1 - Math.sqrt(d2) / D) * 0.32;
-            ctx.strokeStyle = 'rgba(126,154,255,' + al.toFixed(3) + ')';
-            ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
-          }
-        }
-      }
-      if (fig) {
-        var t = figT, alpha = t < 1.2 ? t / 1.2 : t > 5.2 ? Math.max(0, (6.2 - t)) : 1;
-        ctx.strokeStyle = 'rgba(232,199,102,' + (0.85 * alpha).toFixed(3) + ')';
-        ctx.lineWidth = 1.6;
-        ctx.shadowColor = 'rgba(232,199,102,.6)'; ctx.shadowBlur = 12;
-        ctx.beginPath();
-        if (fig.f.kind) {
-          /* Courbe exacte (y = x² ou y = sin x) tracée finement : les points de la constellation se posent dessus. */
-          for (var s = 0; s <= 60; s++) {
-            var u = s / 60, px, py;
-            if (fig.f.kind === 'para') { var v = -1 + 2 * u; px = fig.cx + v * fig.R * 1.2; py = fig.cy + fig.R * 0.9 - v * v * fig.R * 1.6; }
-            else { px = fig.cx - fig.R * 1.4 + u * fig.R * 2.8; py = fig.cy - Math.sin(u * Math.PI * 2) * fig.R * 0.6; }
-            if (s) ctx.lineTo(px, py); else ctx.moveTo(px, py);
-          }
-        } else {
-          fig.m.forEach(function (m, i) { if (i) ctx.lineTo(m.x, m.y); else ctx.moveTo(m.x, m.y); });
-          if (fig.closed) ctx.closePath();
-        }
-        ctx.stroke();
-        ctx.shadowBlur = 0;
-        ctx.fillStyle = 'rgba(232,199,102,' + (0.9 * alpha).toFixed(3) + ')';
-        ctx.font = '600 14px Outfit, system-ui, sans-serif';
-        ctx.textAlign = 'center';
-        ctx.fillText(fig.f.name, fig.cx, fig.cy + fig.R * (fig.f.kind ? 1.25 : 1.35) + 8);
-      }
-      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      for (var k = 0; k < nodes.length; k++) {
-        var n = nodes[k], tw = 0.65 + 0.35 * Math.sin(n.ph);
-        var inFig = n.tx !== null;
-        if (n.g) {
-          ctx.fillStyle = inFig ? 'rgba(245,222,150,' + (0.95 * tw).toFixed(3) + ')' : 'rgba(190,205,255,' + (0.5 * tw).toFixed(3) + ')';
-          ctx.font = '500 ' + n.s.toFixed(0) + 'px Outfit, system-ui, sans-serif';
-          ctx.fillText(n.g, n.x, n.y);
-        } else {
-          ctx.fillStyle = inFig ? 'rgba(245,222,150,.95)' : 'rgba(235,240,255,' + (0.75 * tw).toFixed(3) + ')';
-          ctx.beginPath(); ctx.arc(n.x, n.y, inFig ? 2.6 : n.s, 0, 6.2832); ctx.fill();
-        }
-      }
-      ctx.textBaseline = 'alphabetic';
-    }
-    function loop(ts) {
-      if (!running) return;
-      var dt = last ? Math.min(0.05, (ts - last) / 1000) : 0.016;
-      last = ts;
-      step(dt); draw();
-      requestAnimationFrame(loop);
-    }
-    function play() { if (running || reduceMotion || !visible || doc.hidden) return; running = true; last = 0; requestAnimationFrame(loop); }
-    function pause() { running = false; }
-    size();
-    if (reduceMotion) {
-      // image fixe : une figure déjà formée
-      startFigure(); fig.m.forEach(function (m) { m.x = m.tx; m.y = m.ty; }); figT = 2; draw();
-      window.addEventListener('resize', function () { size(); draw(); });
-      return;
-    }
-    var rt; window.addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(size, 150); });
-    if ('IntersectionObserver' in window) {
-      new IntersectionObserver(function (e) { visible = e[0].isIntersecting; visible ? play() : pause(); }).observe(cv);
-    }
-    doc.addEventListener('visibilitychange', function () { doc.hidden ? pause() : play(); });
-    play();
   })();
 })();
