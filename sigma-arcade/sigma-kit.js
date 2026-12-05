@@ -35,7 +35,15 @@
    Sans braces (comportement historique, inchangé) : tout « {n} » est un trou et
    « { », « } » isolés restent tels quels ; ℝ∖{0} s'écrit alors ℝ∖&#123;0&#125;.
 
-   Épreuve Platine (facultative, après Or, ouverte à tous, sans verrou) :
+   Déblocage (v2, 29/11) : chaque épreuve s'ouvre si et seulement si la précédente est validée
+   (Argent après Bronze, Or après Argent, Platine après Or). La première épreuve (Bronze) s'ouvre
+   quand TOUS les niveaux ont été travaillés avec au moins 70 % de réussite chacun (réglage central
+   seuilNiveau de /sigma-arcade/sigma-progression.js) ; l'écran des épreuves dit ce qui manque.
+   Code professeur (sigmaprof) : ouvre tout pour la session. Grande médaille plein écran et
+   fanfare de médaille : SigmaProg.celebrate (sigma-progression.js, réglages centraux).
+   Appareil (téléphone / ordinateur du lycée) et code de progression : sigma-progression.js.
+
+   Épreuve Platine (facultative, après Or) :
    SigmaKit.addFinal('platine', () => [questions…], {n:12})   (ou finals.platine dans init)
    Un jeu sans épreuve Platine s'affiche exactement comme avant. Accès direct : ?epreuve=platine.
    Champs facultatifs (Platine) : tag, title, consigne. Types supplémentaires :
@@ -180,6 +188,12 @@
     '.sk-sub{font-weight:700;margin:12px 0 4px!important}.sk-sol{margin:4px 0 8px;padding-left:1.4em}.sk-sol li{margin:4px 0}',
     '.sk-eq{font:700 clamp(20px,2.4vw,26px)/1.4 var(--sg-font,Outfit,system-ui,sans-serif);margin:10px 0}',
     '.sk-ln:focus-visible,.sk-mv:focus-visible,.sk-sel:focus-visible{outline:3px solid var(--sk-or);outline-offset:2px}',
+    '.sk-gate{margin:10px 0 0;padding:10px 12px;border-radius:12px;background:rgba(108,142,255,.1);border:1px solid var(--sk-line);font-size:16px}.sk-gate.ok{background:rgba(95,210,124,.14);border-color:rgba(95,210,124,.5)}',
+    '.sk-miss{margin:6px 0 0;padding-left:1.1em;color:var(--sk-mut);font-size:14px;line-height:1.45}.sk-miss li{margin:2px 0}.sk-ti-t .sk-miss b{display:inline;font-size:inherit;color:var(--sk-ink);font-weight:600}',
+    '.sk-ti.locked{opacity:1}.sk-ti.locked>svg,.sk-ti.locked>.sk-btn{opacity:.55}',
+    '.sk-ti-st.lock{color:#ffd9a0!important}',
+    '.sk-pbar{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;margin-top:16px;padding:12px;border-radius:14px;border:1px dashed var(--sk-line);font-size:15px;color:var(--sk-mut)}.sk-pbar span{flex:1 1 220px}',
+    '.sk-lyc{position:absolute;left:max(12px,env(safe-area-inset-left));top:62px;z-index:9000}.sk-lyc[hidden]{display:none!important}',
     '@media (max-width:560px){.sk-it{grid-template-columns:28px minmax(0,1fr)}.sk-mvs{grid-column:2;justify-self:end}.sk-chs.pl.row{grid-template-columns:minmax(0,1fr)}.sk-pq{font-size:17px}.sk-l0,.sk-ln{font-size:17px}}'
   ].join('');
   var st = document.createElement('style'); st.textContent = CSS; document.head.appendChild(st);
@@ -265,8 +279,13 @@
 
   /* ---------------- fin de niveau ---------------- */
   function levelComplete(o) {
-    var p = load(), g = gameRec(p, cfg.game), n = starsFor(o.score, o.total), prev = g.levels[o.level] || 0;
-    g.title = cfg.title; if (n > prev) g.levels[o.level] = n; save(p);
+    var p = load(), g = gameRec(p, cfg.game), n = starsFor(o.score, o.total), prev = g.levels[o.level] || 0, wasOpen = gate().ok;
+    var ratio = o.total > 0 ? Math.max(0, Math.min(1, o.score / o.total)) : 0;
+    g.title = cfg.title; if (n > prev) g.levels[o.level] = n;
+    g.pct = g.pct || {}; if (!(g.pct[o.level] >= ratio)) g.pct[o.level] = Math.round(ratio * 1000) / 1000; save(p);
+    var gt = gate(), seuil = Math.round(seuilN() * 100), lvOK = levelOK(g, o.level);
+    var gateMsg = !Object.keys(finalsOf()).length || prof() ? '' : gt.ok ? (wasOpen ? '' : '<p class="sk-gate ok">Tous les niveaux sont travaillés&nbsp;: l’épreuve finale ' + tierOf(firstTier()).name + ' est ouverte&nbsp;!</p>')
+      : '<p class="sk-gate">' + (lvOK ? '' : 'Ce niveau comptera pour l’épreuve finale à partir de ' + seuil + '&nbsp;% de réussite&nbsp;: rejoue-le quand tu veux. ') + gateText(gt) + '</p>';
     fanfare('level');
     var name = cfg.levelNames && cfg.levelNames[o.level - 1] ? ' · ' + cfg.levelNames[o.level - 1] : '';
     var last = o.level >= cfg.levels;
@@ -274,7 +293,7 @@
     return new Promise(function (res) {
       var m = modal('<div class="sk-head">' + maki(n === 3 ? 'bravo' : 'joie') + '<div><h2>Niveau ' + o.level + ' réussi&nbsp;!</h2><p>' + cfg.title + name + '</p></div></div>' +
         '<div class="sk-body sk-big"><div>' + stars(n) + '</div><p style="margin:10px 0 0;font-size:18px"><b>' + o.score + ' / ' + o.total + '</b> du premier coup. ' + msg + '</p>' +
-        (n < prev ? '<p style="margin:4px 0 0;color:var(--sk-mut)">Ton record reste ' + prev + ' étoile' + (prev > 1 ? 's' : '') + '.</p>' : '') +
+        (n < prev ? '<p style="margin:4px 0 0;color:var(--sk-mut)">Ton record reste ' + prev + ' étoile' + (prev > 1 ? 's' : '') + '.</p>' : '') + gateMsg +
         '<div class="sk-row">' +
         (last ? '<button class="sk-btn or" data-v="final" data-auto>Passer les épreuves finales</button>' : '<button class="sk-btn or" data-v="next" data-auto>Niveau suivant →</button>') +
         '<button class="sk-btn gh" data-v="replay">Rejouer ce niveau</button>' +
@@ -321,13 +340,40 @@
   }
   var PROF_KEY = 'sigma-prof';
   function prof() { try { return sessionStorage.getItem(PROF_KEY) === '1'; } catch (e) { return false; } }
+  function seuilN() { return window.SigmaProg ? SigmaProg.config.seuilNiveau : 0.7; }
+  function levelOK(g, n) {
+    if (window.SigmaProg) return SigmaProg.levelOK(g, n);
+    var pc = g && g.pct && g.pct[n]; return (typeof pc === 'number' && pc >= 0.7 - 1e-9) || ((g && g.levels[n]) || 0) >= 2;
+  }
+  function present() { var F = finalsOf(); return TIERS.filter(function (t) { return F[t.id]; }).map(function (t) { return t.id; }); }
+  function firstTier() { return present()[0] || 'bronze'; }
+  function prevTier(id) { var a = present(), k = a.indexOf(id); return k > 0 ? a[k - 1] : null; }
+  /* niveaux qui manquent pour ouvrir la première épreuve (au moins seuilNiveau sur CHAQUE niveau) */
+  function gate() {
+    if (!cfg) return { ok: true, missing: [] };
+    var g = load().games[cfg.game] || { levels: {} }, miss = [], N = +cfg.levels || 0;
+    for (var n = 1; n <= N; n++) if (!levelOK(g, n)) miss.push({ n: n, name: cfg.levelNames && cfg.levelNames[n - 1] || '', pct: g.pct && typeof g.pct[n] === 'number' ? g.pct[n] : null, played: !!(g.levels && g.levels[n]) });
+    return { ok: !miss.length, missing: miss };
+  }
+  function gateText(gt) {
+    var k = gt.missing.length; if (!k) return '';
+    return k === 1 ? 'Encore 1 niveau à travailler pour ouvrir l’épreuve finale.' : 'Encore ' + k + ' niveaux à travailler pour ouvrir l’épreuve finale.';
+  }
+  function gateList(gt) {
+    var s = Math.round(seuilN() * 100);
+    return '<ul class="sk-miss">' + gt.missing.map(function (m) {
+      return '<li><b>Niveau ' + m.n + (m.name ? ' · ' + m.name : '') + '</b>&nbsp;: ' + (m.played ? (m.pct === null ? 'à rejouer pour atteindre ' + s + '&nbsp;%' : 'meilleur score ' + Math.round(m.pct * 100) + '&nbsp;%, il faut ' + s + '&nbsp;%') : 'pas encore joué') + '</li>'; }).join('') + '</ul>' + chHint();
+  }
+  /* jeu ouvert avec un filtre de chapitre (?ch=N) : les autres niveaux ne sont pas affichés ; on indique où les trouver */
+  function chHint() {
+    var f = false; try { f = new URLSearchParams(location.search).has('ch'); } catch (e) {}
+    return f ? '<span class="sk-ti-st lock">Ce lien n’affiche qu’un chapitre&nbsp;: <a href="./" style="color:inherit;text-decoration:underline">ouvre le jeu complet</a> pour travailler les autres niveaux.</span>' : '';
+  }
   function unlocked(id) {
     var F = finalsOf(); if (!F[id]) return false; if (prof()) return true;
-    var p = load(), f = rec(gameRec(p, cfg.game));
-    if (id === 'bronze' || id === 'platine') return true;
-    if (id === 'argent') return !F.bronze || !!(f.bronze && f.bronze.acquis) || !!(f.argent);
-    if (id === 'or') return !!(f.argent && f.argent.acquis) || !!(f.or);
-    return false;
+    var f = rec(gameRec(load(), cfg.game)), pv = prevTier(id);
+    if (!pv) return gate().ok;                        // première épreuve : tous les niveaux travaillés
+    return !!(f[pv] && f[pv].acquis);                 // les suivantes : si et seulement si la précédente est validée
   }
   function nextTier(id) { var F = finalsOf(), k = TIERS.map(function (t) { return t.id; }).indexOf(id); for (var j = k + 1; j < TIERS.length; j++) if (F[TIERS[j].id]) return TIERS[j].id; return null; }
 
@@ -337,26 +383,38 @@
     if (!unlocked(tier)) return chooser();
     runFinal(tier);
   }
+  var DE = { bronze: 'de Bronze', argent: 'd’Argent', or: 'd’Or', platine: 'de Platine' };
+  function progBar() {
+    if (!window.SigmaProg) return '';
+    var md = SigmaProg.mode();
+    return '<div class="sk-pbar"><span>' + (md === 'lycee' ? 'Ordinateur du lycée&nbsp;: progression effacée à la fermeture du navigateur.' : 'Progression enregistrée sur cet appareil.') + '</span>' +
+      '<button type="button" class="sk-btn gh" data-code>Mon code de progression</button><button type="button" class="sk-btn gh" data-dev>Changer d’appareil</button></div>';
+  }
   function chooser() {
     var F = finalsOf(), p = load(), f = rec(gameRec(p, cfg.game));
     var cards = TIERS.filter(function (t) { return F[t.id]; }).map(function (t) {
       var r = f[t.id], open = unlocked(t.id), got = !!(r && r.acquis), nq = t.id === 'platine' && extraMeta.platine && extraMeta.platine.n;
-      var st = got ? '<span class="sk-ti-st ok">Médaille obtenue · record ' + r.best + ' / ' + r.total + '</span>'
-        : r ? '<span class="sk-ti-st">Record\u00a0: ' + r.best + ' / ' + r.total + ' · il faut ' + Math.ceil(.8 * r.total) + '</span>'
-        : open ? '<span class="sk-ti-st">À tenter' + (nq ? ' · ' + nq + ' questions, ' + Math.ceil(.8 * nq) + ' bonnes réponses pour la médaille' : '') + '</span>'
-        : '<span class="sk-ti-st lock">🔒 Obtiens d’abord la médaille ' + (t.id === 'or' ? 'd’Argent' : 'de Bronze') + '</span>';
+      var pv = prevTier(t.id), gt = pv ? null : gate();
+      var lockTxt = pv ? '🔒 Obtiens d’abord la médaille ' + DE[pv] + '.' : '🔒 ' + gateText(gt);
+      var st = got ? '<span class="sk-ti-st ok">Médaille obtenue' + (r.best !== null && r.best !== undefined ? ' · record ' + r.best + ' / ' + r.total : ' · restaurée par code') + '</span>' + (open ? '' : '<span class="sk-ti-st lock">' + lockTxt + '</span>')
+        : !open ? '<span class="sk-ti-st lock">' + lockTxt + '</span>' + (gt ? gateList(gt) : '')
+        : r && r.best !== null && r.best !== undefined ? '<span class="sk-ti-st">Record\u00a0: ' + r.best + ' / ' + r.total + ' · il faut ' + Math.ceil(.8 * r.total) + '</span>'
+        : '<span class="sk-ti-st">À tenter' + (nq ? ' · ' + nq + ' questions, ' + Math.ceil(.8 * nq) + ' bonnes réponses pour la médaille' : '') + '</span>';
       return '<div class="sk-ti' + (open ? '' : ' locked') + (got ? ' got' : '') + (t.id === 'platine' ? ' pt' : '') + '">' + medal(t.id, got) +
         '<div class="sk-ti-t"><b>' + t.name + ' · ' + t.sub + '</b><span>' + t.desc + '</span>' + st + '</div>' +
-        '<button class="sk-btn ' + (open ? 'or' : 'gh') + '" data-t="' + t.id + '"' + (open ? '' : ' disabled') + '>' + (r ? 'Rejouer' : 'Commencer') + '</button></div>';
+        '<button class="sk-btn ' + (open ? 'or' : 'gh') + '" data-t="' + t.id + '"' + (open ? '' : ' disabled aria-label="' + t.name + '\u00a0: verrouillée"') + '>' + (r ? 'Rejouer' : 'Commencer') + '</button></div>';
     }).join('');
-    var m = modal('<div class="sk-head">' + maki('pense') + '<div><h2>Épreuves finales</h2><p>' + cfg.title + (F.platine ? ' · Bronze, Argent, Or\u00a0: 10 questions sans aide, 8 bonnes réponses pour la médaille. Platine\u00a0: un défi de raisonnement, ouvert à tous.' : ' · 10 questions sans aide, 8 bonnes réponses pour la médaille.') + '</p></div></div>' +
+    var m = modal('<div class="sk-head">' + maki('pense') + '<div><h2>Épreuves finales</h2><p>' + cfg.title + (F.platine ? ' · Bronze, Argent, Or\u00a0: 10 questions sans aide, 8 bonnes réponses pour la médaille. Platine\u00a0: un défi de raisonnement, après l’Or.' : ' · 10 questions sans aide, 8 bonnes réponses pour la médaille.') + ' Chaque médaille ouvre la suivante.' + '</p></div></div>' +
       '<div class="sk-body"><div class="sk-tis">' + cards + '</div>' +
+      progBar() +
       '<details class="sk-prof"><summary>Professeur\u00a0: débloquer les épreuves</summary>' +
       '<form class="sk-prof-f"><input class="sk-in" style="width:9em" placeholder="code" aria-label="Code professeur" autocomplete="off"><button class="sk-btn gh" type="submit">Débloquer</button><span class="sk-prof-m"></span></form></details>' +
       '<div class="sk-row"><button class="sk-btn gh" data-x="1">Fermer</button></div></div>');
     m.el.addEventListener('click', function (e) {
       var b = e.target.closest('[data-t]'); if (b && !b.disabled) { m.close(); setTimeout(function () { runFinal(b.dataset.t); }, 60); }
       if (e.target.closest('[data-x]')) m.close();
+      if (e.target.closest('[data-code]')) { m.close(); setTimeout(function () { SigmaProg.openCode(function () { setTimeout(chooser, 60); }); }, 60); }
+      if (e.target.closest('[data-dev]')) { m.close(); setTimeout(function () { SigmaProg.askDevice(true); }, 60); }
     });
     var pf = m.el.querySelector('.sk-prof-f');
     pf.onsubmit = function (e) {
@@ -497,7 +555,9 @@
       var old = f[tier], first = v === 'a' && !(old && old.acquis);
       f[tier] = { best: old ? Math.max(old.best, score) : score, last: score, total: tot, acquis: !!(old && old.acquis) || v === 'a', date: new Date().toISOString().slice(0, 10) };
       if (f.argent) g.final = f.argent;                 // compatibilité avec l'ancien Passeport
-      save(p); fanfare(v === 'a' ? 'trophy' : 'level');
+      save(p);
+      var celeb = first && window.SigmaProg;
+      if (!celeb) fanfare(v === 'a' ? 'trophy' : 'level');
       var weak = {}; Q.forEach(function (q, k) { if (!res[k] && q.level) weak[q.level] = true; });
       var wl = Object.keys(weak).sort(function (a, b) { return a - b; });
       var advice = wl.length ? '<p style="margin:14px 0 4px"><b>À revoir&nbsp;:</b></p><ul class="sk-list">' + wl.map(function (l) {
@@ -518,6 +578,8 @@
       box.querySelector('#sk-again').onclick = function () { m.close(); setTimeout(function () { runFinal(tier); }, 60); };
       box.querySelector('#sk-close').onclick = function () { m.close(); };
       if (E()) E().bilan({ key: 'arcade/' + cfg.game + '/' + tier, score: score, total: tot, after: box.querySelector('.sk-verdict'), sound: false, noHead: true });
+      var fb = box.querySelector('#sk-next') || box.querySelector('#sk-again'); if (fb) try { fb.focus(); } catch (e) {}
+      if (celeb) SigmaProg.celebrate(tier, { title: cfg.title, sub: nx ? (nx === 'platine' ? 'L’épreuve Platine est ouverte.' : 'L’épreuve ' + tierOf(nx).name + ' est ouverte.') : 'Toutes les médailles de ce jeu sont à toi.' });
     }
     show();
   }
@@ -530,9 +592,21 @@
     var hdr = document.querySelector('header');
     if (hdr) { b.classList.remove('sk-launch'); b.style.margin = '8px 0 0'; hdr.appendChild(b); }
     else document.body.appendChild(b);
+    refreshButton();
+    if (window.SigmaProg && !document.querySelector('.sk-lyc')) {           // mode lycée : « Changer d'élève » toujours visible
+      var w = document.createElement('div'); w.className = 'sk-lyc'; if (hdr) w.style.margin = '8px 0 0 8px';
+      if (hdr) { w.style.display = 'inline-block'; w.style.position = 'static'; w.style.verticalAlign = 'top'; b.insertAdjacentElement('afterend', w); } else document.body.appendChild(w);
+      var bd = SigmaProg.mountBadge(w); w.hidden = bd.hidden;
+      new MutationObserver(function () { w.hidden = bd.hidden; }).observe(bd, { attributes: true, attributeFilter: ['hidden'] });
+    }
   }
 
-  function refreshButton() { var b = document.querySelector('.sk-final-btn'); if (b && cfg) b.title = 'Épreuves finales\u00a0: Bronze, Argent, Or' + (finalsOf().platine ? ', Platine' : ''); }
+  function refreshButton() {
+    var b = document.querySelector('.sk-final-btn'); if (!b || !cfg) return;
+    var t = 'Épreuves finales\u00a0: Bronze, Argent, Or' + (finalsOf().platine ? ', Platine' : ''), gt = gate();
+    if (!gt.ok && !prof() && window.SigmaProg) t += ' · ' + gateText(gt);
+    b.title = t;
+  }
   function direct() {                                 // accès direct : ?epreuve=bronze|argent|or|platine
     var t = ''; try { t = (new URLSearchParams(location.search).get('epreuve') || '').toLowerCase().trim(); } catch (e) {}
     if (!t) return; var go = function () { setTimeout(function () { if (finalsOf()[t] && !document.querySelector('.sk-ov')) openFinal(t); }, 80); };
