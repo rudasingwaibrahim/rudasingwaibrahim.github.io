@@ -66,7 +66,7 @@
   function shuffle(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
   function el(tag, cls, html) { var e = doc.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; }
   function tex(t, disp) {
-    if (window.katex) { try { return window.katex.renderToString(t, { throwOnError: false, displayMode: !!disp }); } catch (e) {} }
+    if (window.katex) { try { return window.katex.renderToString(t, { throwOnError: false, displayMode: !!disp, macros: { '\\vv': '\\overrightarrow{#1}' } }); } catch (e) {} }
     return '<span class="qz-tex">' + esc(t) + '</span>';
   }
   /* Texte avec formules $…$ : rendu KaTeX des formules, texte échappé. */

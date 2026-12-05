@@ -56,6 +56,7 @@
     try {
       window.renderMathInElement(doc.querySelector('main') || body, {
         delimiters: [{ left: '$', right: '$', display: false }],
+        macros: { '\\vv': '\\overrightarrow{#1}' },
         throwOnError: false, ignoredTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code', 'input']
       });
     } catch (e) {}
