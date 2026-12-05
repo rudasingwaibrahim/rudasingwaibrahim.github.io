@@ -5,7 +5,6 @@ hero_title: Thème 7
 hero_subtitle: "Informatique embarquée et objets connectés"
 description: "SNT, thème 7 — Informatique embarquée et objets connectés : cours, activités en 4 séances (papier et salle), robot simulé piloté par une table de correspondance, Python capteur-actionneur, IHM d'une pièce connectée simulée, quiz et mini-évaluation d'entraînement."
 dossier_pdf: snt
-sans_jeu: true
 sections: [cours, ds_blancs, ds, erreurs]
 titre_activites: "Activités en séances"
 activites_note: "4 séances · papier et salle informatique"

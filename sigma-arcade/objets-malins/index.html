@@ -1,0 +1,769 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<script src="/sigma-arcade/sigma-progression.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Objets Malins · Sigma Arcade</title>
+<meta name="description" content="SNT, informatique embarquée et objets connectés : capteurs, actionneurs et IHM, chaîne d&#x27;information, conditions et boucles d&#x27;un programme de commande, table de correspondance, temps réel, sûreté et sécurité.">
+<link rel="icon" href="/assets/images/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/assets/images/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="stylesheet" href="/assets/css/fonts.css">
+<link rel="stylesheet" href="/sigma-arcade/sigma-theme.css">
+<style>
+/* ===== Moteur commun des jeux SNT de Sigma Arcade (inliné dans chaque jeu) ===== */
+:root{
+--ink:var(--sg-text);--mut:var(--sg-muted);--line:var(--sg-border-strong);--soft:var(--sg-border);
+--ac:var(--sg-accent);--acsoft:var(--sg-accent-soft);--on:var(--sg-on-accent);--ok:var(--sg-ok);--ko:var(--sg-coral);
+--gold:var(--sg-gold);--gold2:var(--sg-gold-bright);--solid:var(--sg-panel-solid);--raise:var(--sg-raise)}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{overflow-x:clip}
+body{margin:0;color:var(--ink);font:17px/1.55 var(--sg-font)}
+header{max-width:1240px;margin:auto;padding:18px max(3vw,16px) 4px}
+.kicker{margin:0;font-size:13px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--gold2)}
+h1{font-size:clamp(30px,4vw,46px);font-weight:800;letter-spacing:-.01em;line-height:1.08;margin:2px 0 6px;text-wrap:balance}
+header p.intro{margin:0;color:var(--mut);max-width:74ch}
+.back{display:inline-flex;align-items:center;min-height:44px;margin:0 0 2px;font-weight:600;text-decoration:none;border-bottom:2px solid var(--ac);color:var(--ink)}
+button{font-family:var(--sg-font)}
+button:focus-visible,input:focus-visible,[data-pick]:focus-visible,select:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
+main{max-width:1240px;margin:auto;padding:8px max(3vw,16px) 48px}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 12px}
+.tabs button{min-height:44px;padding:0 18px;border-radius:999px;border:1.5px solid var(--line);background:transparent;color:var(--ink);font:600 15px var(--sg-font);cursor:pointer;transition:background .15s,border-color .15s}
+.tabs button:hover{background:var(--sg-hover);border-color:var(--ac)}
+.tabs button[aria-selected=true]{background:var(--ac);color:var(--on);border-color:var(--ac);box-shadow:0 6px 20px -10px var(--sg-glow)}
+.tabs .snd{margin-left:auto;border-style:dashed}.tabs .snd[aria-pressed=true]{border-color:var(--ac);background:var(--acsoft);color:var(--ink);box-shadow:none}
+.tab{background:var(--sg-panel);border:1px solid var(--soft);box-shadow:var(--sg-shadow-card);border-radius:16px;padding:20px clamp(14px,2.4vw,28px)}
+.tab h2{font-size:24px;line-height:1.2;margin:0 0 4px}
+.hint{color:var(--mut);margin:0 0 14px}
+.btn{min-height:48px;padding:0 20px;border-radius:12px;border:1.5px solid var(--line);background:var(--raise);color:var(--ink);font:600 16px var(--sg-font);cursor:pointer;transition:background .15s,border-color .15s,transform .1s}
+.btn:hover:not(:disabled){border-color:var(--ac);background:#18305a}.btn:active:not(:disabled){transform:translateY(1px)}
+.btn.or{background:var(--ac);border-color:var(--ac);color:var(--on);box-shadow:0 6px 20px -10px var(--sg-glow)}
+.btn.or:hover:not(:disabled){background:#829eff}
+.btn.gh{background:transparent}
+.btn.sm{min-height:44px;padding:0 14px;font-size:15px}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px}
+/* ----- découverte ----- */
+.xgrid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(300px,1fr);gap:clamp(16px,2.4vw,30px);align-items:start}
+.xbox{border:1px solid var(--soft);border-radius:14px;background:rgba(255,255,255,.025);padding:14px 16px}
+.xbox h3{margin:0 0 6px;font-size:18px}
+.ideas{margin:10px 0 0;padding-left:1.2em}.ideas li{margin:6px 0}
+.field{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:10px 0}
+.field>span{min-width:7em;color:var(--mut);font-weight:600}
+.txt{min-height:48px;padding:0 12px;border-radius:12px;border:1.5px solid var(--line);border-bottom:3px solid var(--ac);background:var(--solid);color:var(--ink);font:600 18px var(--sg-font);width:min(100%,22em)}
+input[type=range]{width:min(100%,260px);accent-color:var(--ac);min-height:44px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.chip{min-height:44px;padding:0 14px;border-radius:999px;border:1.5px solid var(--line);background:transparent;color:var(--ink);font:600 15px var(--sg-font);cursor:pointer}
+.chip:hover{border-color:var(--ac)}.chip[aria-pressed=true]{background:var(--acsoft);border-color:var(--ac)}
+/* ----- niveaux ----- */
+.lvls{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:12px}
+.lvc{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;min-height:118px;padding:14px 16px;border-radius:16px;border:1.5px solid var(--line);background:rgba(255,255,255,.03);color:var(--ink);cursor:pointer;font:inherit;transition:border-color .15s,transform .15s,background .15s}
+.lvc:hover{border-color:var(--ac);background:var(--sg-hover);transform:translateY(-2px)}
+.lvc .n{font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#aebfff}
+.lvc b{font-size:19px;line-height:1.2}
+.lvc small{color:var(--mut);font-size:14.5px;line-height:1.4}
+.lvc .st{margin-top:auto;display:flex;align-items:center;gap:8px;font-size:14px;color:var(--mut);font-variant-numeric:tabular-nums}
+.lvc .st svg{width:18px;height:18px}
+.lvc.done{border-color:rgba(200,168,75,.5)}
+.runtop{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:0 0 10px}
+.runtop .ttl{font-weight:700;font-size:19px}
+.runtop .cnt{color:var(--mut);font-variant-numeric:tabular-nums;margin-left:auto}
+.dots{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 12px}
+.dot{width:14px;height:14px;border-radius:50%;background:var(--line)}
+.dot.c{background:var(--ac);box-shadow:0 0 0 3px rgba(108,142,255,.22)}.dot.g{background:var(--ok)}.dot.r{background:var(--ko)}
+.qgrid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(300px,1fr);gap:clamp(14px,2.2vw,28px);align-items:start}
+.qgrid.solo{grid-template-columns:minmax(0,1fr)}
+.qgrid.solo .scene{display:none}
+.scene{border-radius:16px;border:1px solid var(--soft);background:linear-gradient(160deg,#0b1a33,#060e1d 75%);padding:12px;box-shadow:var(--sg-shadow-card);overflow:hidden}
+.scene svg{display:block;width:100%;height:auto}
+.scene svg text{font-family:var(--sg-font)}
+.consigne{margin:0 0 6px;font-size:14px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#aebfff}
+.stmt{font-size:clamp(18px,2.2vw,21px);font-weight:600;line-height:1.45;margin:0 0 14px}
+.stmt .m,.fb .m,.ex .m{white-space:nowrap}
+.code{font-family:var(--sg-mono);font-size:15px;font-weight:500;line-height:1.55;background:#050b17;border:1px solid var(--soft);border-radius:10px;padding:10px 12px;margin:8px 0;white-space:pre-wrap;overflow-wrap:anywhere;color:#dfe7ff}
+code,.mono{font-family:var(--sg-mono);font-size:.92em;overflow-wrap:anywhere}
+.chs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:10px}
+.ch{min-height:54px;padding:10px 14px;border-radius:14px;border:1.5px solid var(--line);background:var(--solid);color:var(--ink);font:600 17px/1.35 var(--sg-font);text-align:left;cursor:pointer;overflow-wrap:anywhere}
+.ch:hover:not(:disabled){border-color:var(--ac);background:rgba(108,142,255,.1)}
+.ch.ok{border-color:var(--ok);background:rgba(95,210,124,.14)}.ch.ko{border-color:var(--ko);background:rgba(255,107,107,.12)}
+.ch:disabled{cursor:default}
+.ch .sw{display:inline-block;width:1.3em;height:1.3em;border-radius:6px;vertical-align:-4px;margin-right:8px;border:1px solid rgba(255,255,255,.35)}
+.inrow{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.inp{width:9em;min-height:52px;padding:0 10px;font:700 21px var(--sg-font);text-align:center;border:1.5px solid var(--line);border-bottom:3px solid var(--ac);border-radius:12px;background:var(--solid);color:var(--ink)}
+.inp.wide{width:min(100%,14em)}
+.inp.ok{border-color:var(--ok);color:var(--ok)}.inp.ko{border-color:var(--ko);color:var(--ko)}
+.unit{font-weight:600;color:var(--mut)}
+.pickhint{color:var(--mut);font-size:15px;margin:0 0 10px}
+[data-pick]{cursor:pointer}
+.scene [data-pick]:hover>.pk,.stmt [data-pick]:hover{filter:brightness(1.25)}
+.sel>.pk{stroke:var(--gold2)!important;stroke-width:4!important}
+.fb{margin-top:14px;padding:12px 14px;border-radius:12px;line-height:1.5}
+.fb.ok{background:rgba(95,210,124,.14)}.fb.ko{background:rgba(200,168,75,.13)}
+.fb>b:first-child{display:block;font-size:18px;margin-bottom:2px}
+.fb .ph{display:block;color:var(--mut);font-size:15px;margin-top:4px}
+/* tables de données */
+.tbl{border-collapse:collapse;width:100%;font-size:15px;font-variant-numeric:tabular-nums}
+.tbl th,.tbl td{border:1px solid var(--soft);padding:6px 8px;text-align:left}
+.tbl th{color:#aebfff;font-weight:700;background:rgba(108,142,255,.08)}
+.tblw{overflow-x:auto;max-width:100%}
+.tbl tr[data-pick]:hover td{background:rgba(108,142,255,.12)}
+.tbl tr.sel td{background:rgba(232,199,102,.16)}
+.tbl tr.okrow td{background:rgba(95,210,124,.16)}
+.tbl tr.korow td{background:rgba(255,107,107,.12)}
+.tbl td.hl,.tbl th.hl{outline:2px solid var(--gold2);outline-offset:-2px}
+@media(max-width:860px){.xgrid,.qgrid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:560px){
+  body{font-size:16px}
+  .tabs .snd{margin-left:0}
+  .stmt{font-size:18px}
+  .tab{padding:16px 12px}
+  .scene{padding:8px}
+  .tbl{font-size:13.5px}.tbl th,.tbl td{padding:5px 5px}
+  .code{font-size:13.5px}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* tuiles à toucher (composants, mesures, messages) */
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr));gap:8px;margin:10px 0 2px}
+.tiles.t5{grid-template-columns:repeat(auto-fill,minmax(min(100%,108px),1fr))}
+.tiles.t6{grid-template-columns:repeat(auto-fill,minmax(min(100%,118px),1fr))}
+.tile{display:flex;flex-direction:column;justify-content:center;gap:2px;min-height:54px;padding:8px 10px;border-radius:12px;border:1.5px solid var(--line);background:#0f2142;color:#f0f4ff;font:700 15.5px/1.3 var(--sg-font);text-align:center;cursor:pointer;overflow-wrap:anywhere}
+.tile .tt{font-size:12px;font-weight:600;color:#aebfff;letter-spacing:.02em}
+.tile code{font-size:15px;color:#f0f4ff}
+.tile:hover{border-color:var(--ac);background:#16305c}
+.tile.sel{border-color:var(--gold2);background:rgba(232,199,102,.16)}
+.tile.good{border-color:var(--ok);background:rgba(95,210,124,.18)}
+.cbox.hl rect{stroke:var(--ok)!important;stroke-width:4!important}
+.scene [data-pick].cbox:hover rect{filter:brightness(1.3)}
+.scene .code{margin:0 0 8px}
+.icon-row{display:flex;justify-content:center;margin-top:4px}
+.ico{width:120px;height:auto}
+.ico.lamp{width:170px}
+.tbl.mes td,.tbl.mes th{text-align:center;padding:6px 4px}
+/* téléphone (IHM simulée) */
+.phone{max-width:300px;margin:4px auto;border-radius:24px;border:2px solid rgba(200,215,255,.35);background:#0a1426;padding:14px 12px 16px}
+.ph-top{text-align:center;font-weight:800;font-size:16px;margin-bottom:8px}
+.ph-state{text-align:center;font-size:14.5px;background:rgba(108,142,255,.12);border-radius:10px;padding:6px 8px;margin-bottom:10px}
+.ph-btns{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.ph-b{min-height:44px;border-radius:12px;border:1.5px solid var(--line);background:#16284a;color:#f0f4ff;font:700 14.5px var(--sg-font);cursor:pointer;padding:4px}
+.ph-b:hover{border-color:var(--ac)}
+.ph-z{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:44px;padding:6px 12px;margin-bottom:8px;border-radius:12px;background:#10203d;border:1.5px solid rgba(160,185,255,.25);font-size:15px}
+.ph-z b{font-size:17px}
+.ph-z[data-pick]{cursor:pointer}.ph-z[data-pick]:hover{border-color:var(--ac)}
+.phone .good{border-color:var(--ok)!important;background:rgba(95,210,124,.2)!important}
+/* découverte */
+.opsel{min-height:44px;padding:0 10px;border-radius:10px;border:1.5px solid var(--line);background:var(--solid);color:var(--ink);font:700 17px var(--sg-mono)}
+.ru-out{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.ru-out .code{flex:1 1 200px}
+.lampgrid{display:grid;grid-template-columns:minmax(0,170px) minmax(0,1fr);gap:12px;align-items:center}
+.journal{margin:6px 0 0;padding-left:1.3em;font-size:15px;color:var(--mut)}
+.journal li{margin:3px 0}
+.chainx{max-width:520px;margin:0 auto}
+@media(max-width:560px){.lampgrid{grid-template-columns:minmax(0,1fr)}.ico.lamp{width:150px;margin:auto;display:block}.tile{font-size:14.5px}}
+.scene svg.ico{width:130px;margin:0 auto}
+.scene svg.ico.lamp{width:170px}
+
+</style>
+</head>
+<body>
+<!-- Jeu SNT de Sigma Arcade, construit par /home/claude/conf/out/arcade-snt7/src/build.py à partir de src/objets-malins/game.js : ne pas éditer ce fichier, modifier la source puis reconstruire. -->
+<header>
+<a class="back" href="/sigma-arcade/#snt">← Sigma Arcade</a>
+<p class="kicker">SNT · Thème 7 · Informatique embarquée et objets connectés</p>
+<h1>Objets Malins</h1>
+<p class="intro">Une veilleuse, une montre, un pot de plante, une trottinette&nbsp;: chacun cache un petit ordinateur qui mesure, décide et agit. Ici, on démonte ces objets du quotidien, on écrit leurs règles et on pilote une lampe connectée par messages.</p>
+</header>
+<main>
+<div class="tabs" role="tablist">
+<button type="button" role="tab" data-tab="decouvrir" aria-selected="true">Découvrir</button>
+<button type="button" role="tab" data-tab="niveaux" aria-selected="false">Niveaux</button>
+<button type="button" class="snd" id="snd" aria-pressed="true">♪ Bruitages : oui</button>
+</div>
+<section class="tab" id="t-decouvrir">
+<h2>L’atelier</h2>
+<p class="hint">Écris la règle d’un objet et fais varier son capteur, puis pilote la lampe connectée par ses boutons ou par tes propres messages. Ensuite, passe aux niveaux.</p>
+<div id="explore"></div>
+</section>
+<section class="tab" id="t-niveaux" hidden>
+<div id="v-lvl">
+<h2>Les niveaux</h2>
+<p class="hint">Chaque niveau est une série de 8 questions corrigées. Quand tous les niveaux sont réussis à 70&nbsp;% au moins, l’épreuve Bronze s’ouvre (bouton «&nbsp;Épreuves&nbsp;»).</p>
+<div class="lvls" id="lvls"></div>
+</div>
+<div id="v-run" hidden>
+<div class="runtop"><button type="button" class="btn gh sm" id="quit">← Niveaux</button><span class="ttl" id="run-t"></span><span class="cnt" id="run-n"></span></div>
+<div class="dots" id="dots"></div>
+<div class="qgrid" id="qgrid">
+<div class="scene" id="scene" aria-live="polite"></div>
+<div class="qpanel">
+<p class="consigne" id="consigne"></p>
+<div class="stmt" id="stmt"></div>
+<div id="ans"></div>
+<div class="fb" id="fb" role="status" hidden></div>
+<div class="row"><button type="button" class="btn or" id="next" hidden>Question suivante →</button></div>
+</div>
+</div>
+</div>
+</section>
+</main>
+<script>
+/* ===== Moteur commun des jeux SNT de Sigma Arcade (inliné dans chaque jeu) =====
+   window.SNT : outils (hasard, mise en forme française, fabriques de questions d'épreuve).
+   Le jeu définit window.SNT_GAME = { slug, title, levels:[{name, sub, gen}], nq, explore(el), finals, platine }.
+   Une question de niveau :
+     { type:'choix', consigne, stmt, scene, choices:[html], answer:index, explain, v }
+     { type:'saisie', consigne, stmt, scene, answers:[texte accepté…], num:true|false, unit, size, explain, v }
+     { type:'pick', consigne, stmt, scene (éléments [data-pick=clé]), answer:clé, explain, v }
+     { type:'multi', … answer:[clés], explain, v }   (sélection multiple puis « Valider »)
+   Les sons ne sont joués que pour une bonne réponse (aucun son négatif). */
+(function(){'use strict';
+const NB=' ',NN=' ';
+const ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const range=(a,b)=>{const o=[];for(let i=a;i<=b;i++)o.push(i);return o};
+const uniq=a=>[...new Set(a)];
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+/* nombre à la française : espace fine insécable entre les milliers, virgule décimale */
+function fr(x,dec){if(typeof x!=='number')return String(x);let s=dec===undefined?String(Math.round(x*1e9)/1e9):x.toFixed(dec);
+  let neg=s[0]==='-';if(neg)s=s.slice(1);let [i,d]=s.split('.');i=i.replace(/\B(?=(\d{3})+(?!\d))/g,NN);return(neg?'−':'')+i+(d?','+d:'')}
+/* écritures acceptées pour un nombre : 1234,5 / 1234.5 / 1 234,5 */
+function nforms(x){const s=String(Math.round(x*1e9)/1e9);return uniq([s,s.replace('.',','),fr(x),fr(x).replace(/ /g,' ')])}
+/* QCM d'épreuve : bonne réponse + leurres distincts (3 ou 4 choix) */
+function QC(level,prompt,right,wrongs,explain,v){const seen=new Set([String(right)]),w=[];
+  for(const x of wrongs){if(x==null)continue;const k=String(x);if(!seen.has(k)){seen.add(k);w.push(k)}}
+  if(w.length<2)return null;const ch=shuf([String(right)].concat(w.slice(0,3)));
+  return{type:'qcm',level,prompt,choices:ch,answer:ch.indexOf(String(right)),explain,v}}
+const TR=(level,prompt,answers,explain,v,size)=>({type:'trous',level,prompt,blanks:[{answers:uniq(answers.map(String).flatMap(a=>[a,a.normalize('NFD').replace(/[\u0300-\u036f]/g,'')])),size:size||6}],explain,v});
+/* épreuve : 6 QCM + 4 textes à trous, niveaux donnés (10 valeurs), sans doublon d'énoncé */
+function assemble(GEN,lv,diff){const ty=shuf(['qcm','qcm','qcm','qcm','qcm','qcm','trous','trous','trous','trous']),out=[],seen=new Set(),pool=uniq(lv);lv=shuf(lv);
+  const fresh=q=>q&&!seen.has(q.prompt);
+  for(let i=0;i<10;i++){let q,g=0;do{q=GEN[lv[i]](ty[i],diff)}while(!fresh(q)&&g++<60);
+    if(!fresh(q))for(const l of shuf(pool)){let t=0;do{q=GEN[l](ty[i],diff)}while(!fresh(q)&&t++<40);if(fresh(q))break}   // même type, autre niveau du tirage
+    seen.add(q.prompt);out.push(q)}return out}
+/* question « choix » de niveau à partir d'une bonne réponse et de leurres */
+function CH(right,wrongs,o){const seen=new Set([String(right)]),w=[];for(const x of wrongs){if(x==null)continue;const k=String(x);if(!seen.has(k)){seen.add(k);w.push(k)}}
+  const ch=o&&o.fixed?[String(right)].concat(w.slice(0,(o.n||4)-1)):shuf([String(right)].concat(w.slice(0,(o&&o.n||4)-1)));
+  if(o&&o.order)ch.sort((a,b)=>o.order.indexOf(a)-o.order.indexOf(b));
+  return Object.assign({type:'choix',choices:ch,answer:ch.indexOf(String(right))},o||{})}
+/* phrases d'encouragement (neutres, sans adjectif genré, propres à la SNT) */
+const OKP=['Bien vu'+NB+'!','Exact'+NB+': tu as lu attentivement.','C’est juste'+NB+': ta méthode est la bonne.','Bravo, tu avances bien.','Oui'+NB+'! Tu maîtrises ce point.',
+  'Très bien'+NB+': tu as trouvé l’information utile.','Juste'+NB+'! Garde cette méthode.','Belle réponse, continue comme ça.','Excellent réflexe.','Bonne réponse'+NB+': tu comprends ce que tu fais.'];
+const KOP=['Pas grave'+NB+': lis la correction, elle te servira à la prochaine question.','On apprend aussi en se trompant'+NB+': regarde l’explication.','Presque'+NB+': la correction montre où regarder.','Prends le temps de relire la correction, puis continue.'];
+const de=x=>/^[aeiouyhéèêëàâîïôöûüœ]/i.test(x)?'d’'+x:'de '+x;
+window.SNT={de,NB,NN,ri,pick,shuf,range,uniq,esc,fr,nforms,QC,TR,CH,assemble,OKP,KOP};
+})();
+
+</script>
+<script>
+/* ===== OBJETS MALINS — Sigma Arcade · SNT, thème 7 « Informatique embarquée et objets connectés » =====
+   Programme (BO spécial n° 1 du 22/01/2019) : identifier des algorithmes de contrôle des comportements physiques à travers
+   les données des capteurs, l'IHM et les actions des actionneurs ; réaliser une IHM simple d'un objet connecté ;
+   écrire des programmes simples d'acquisition de données ou de commande d'un actionneur (variables, conditions, boucles
+   bornées et non bornées, fonctions).
+   Conventions du cours de la classe : capteur = mesure, actionneur = agit, IHM = ordres et informations,
+   programme = lire, décider, agir, en boucle ; table de correspondance (messages reçus -> commandes, messages invalides
+   ignorés) ; temps réel (délai imposé), sûreté (pas d'erreur dangereuse), sécurité (résister aux attaques) ;
+   1 s = 1 000 ms ; km/h ÷ 3,6 = m/s. Tous les objets, valeurs et messages sont fictifs et écrits pour ce jeu. */
+(function(){'use strict';
+const {NB,ri,pick,shuf,range,uniq,esc,fr,nforms,QC,TR,CH,assemble}=window.SNT;
+const C=s=>`<code>${esc(s)}</code>`;
+const CODE=lines=>`<div class="code">${esc(lines.join('\n'))}</div>`;
+const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
+const dl=s=>s.replace(/^le /,'du ').replace(/^les /,'des ').replace(/^la /,'de la ').replace(/^l’/,'de l’');
+const al=s=>s.replace(/^le /,'au ').replace(/^les /,'aux ').replace(/^la /,'à la ').replace(/^l’/,'à l’');
+const low=s=>s.charAt(0).toLowerCase()+s.slice(1);
+const ROLE={capteur:'un capteur',actionneur:'un actionneur',IHM:'un élément de l’IHM'};
+/* ===================== LES OBJETS DU QUOTIDIEN ===================== */
+/* composant : [nom, rôle, grandeur mesurée (capteurs)] */
+const OBJS={
+ veilleuse:{nom:'la veilleuse automatique',c:[['le capteur de luminosité','capteur','la lumière de la pièce'],['la LED qui éclaire la chambre','actionneur'],['le bouton tactile du dessus','IHM']]},
+ montre:{nom:'la montre connectée',c:[['le capteur de rythme cardiaque','capteur','le rythme cardiaque'],['l’accéléromètre','capteur','les mouvements du poignet'],['le moteur vibreur','actionneur'],['l’écran tactile','IHM']]},
+ manette:{nom:'la manette de console',c:[['le gyroscope','capteur','la rotation de la manette'],['le moteur de vibration','actionneur'],['le joystick','IHM']]},
+ telephone:{nom:'le téléphone',c:[['le capteur de proximité','capteur','la présence d’un objet tout près de l’écran'],['le capteur de luminosité ambiante','capteur','la lumière autour du téléphone'],['le moteur vibreur','actionneur'],['l’écran tactile','IHM']]},
+ plante:{nom:'le pot de plante connecté',c:[['le capteur d’humidité du sol','capteur','l’humidité de la terre'],['la pompe à eau','actionneur'],['l’application du téléphone','IHM']]},
+ aspirateur:{nom:'l’aspirateur robot',c:[['le capteur de choc du pare-chocs','capteur','les chocs contre un obstacle'],['le moteur des roues','actionneur'],['le bouton de démarrage','IHM']]},
+ trottinette:{nom:'la trottinette électrique',c:[['le capteur de vitesse de la roue','capteur','la vitesse'],['le moteur de la roue','actionneur'],['le feu avant','actionneur'],['l’écran du guidon','IHM']]},
+ brosse:{nom:'la brosse à dents électrique',c:[['le capteur de pression','capteur','la force d’appui sur les dents'],['le moteur','actionneur'],['le voyant d’appui trop fort','IHM']]},
+ savon:{nom:'le distributeur de savon automatique',c:[['le capteur de présence infrarouge','capteur','la présence d’une main'],['la pompe à savon','actionneur']]},
+ ventilo:{nom:'le ventilateur de bureau',c:[['le capteur de température','capteur','la température'],['le moteur des pales','actionneur'],['la molette de réglage','IHM']]},
+ enceinte:{nom:'l’enceinte connectée',c:[['le haut-parleur','actionneur'],['le bouton de volume','IHM'],['le voyant de connexion Bluetooth','IHM']]}};
+const OK=Object.keys(OBJS);
+const FULL=OK.filter(k=>['capteur','actionneur','IHM'].every(r=>OBJS[k].c.some(x=>x[1]===r)));
+const ALLC=OK.flatMap(k=>OBJS[k].c.map(x=>({o:k,on:OBJS[k].nom,n:x[0],r:x[1],g:x[2]})));
+const GRAND=uniq(ALLC.filter(x=>x.g).map(x=>x.g));
+/* règles de commande : un capteur numérique, un seuil, un actionneur */
+const RULES=[
+ {id:'veilleuse',obj:'la veilleuse automatique',v:'lum',gr:'la luminosité',u:'%',fn:'led',on:'allumée',off:'éteinte',sub:'la LED',sOn:'La LED est allumée',sOff:'La LED est éteinte',dir:'<',S:[20,25,30,35],lo:0,hi:100,pg:'elle',ps:'elle',act:'s’allumer',verbOn:'allume la LED',verbOff:'éteint la LED'},
+ {id:'ventilo',obj:'le ventilateur de bureau',v:'temp',gr:'la température',u:'°C',fn:'moteur',on:'marche',off:'arrêt',sub:'le moteur',sOn:'Le moteur est en marche',sOff:'Le moteur est arrêté',dir:'>',S:[24,25,26,27,28],lo:15,hi:35,pg:'elle',ps:'il',act:'se mettre en marche',verbOn:'met le moteur en marche',verbOff:'arrête le moteur'},
+ {id:'plante',obj:'le pot de plante connecté',v:'humi',gr:'l’humidité du sol',u:'%',fn:'pompe',on:'marche',off:'arrêt',sub:'la pompe',sOn:'La pompe est en marche',sOff:'La pompe est arrêtée',dir:'<',S:[30,35,40,45],lo:5,hi:80,pg:'elle',ps:'elle',act:'arroser',verbOn:'met la pompe en marche',verbOff:'arrête la pompe'},
+ {id:'trottinette',obj:'la trottinette électrique',v:'lum',gr:'la luminosité',u:'%',fn:'feu',on:'allumé',off:'éteint',sub:'le feu avant',sOn:'Le feu avant est allumé',sOff:'Le feu avant est éteint',dir:'<',S:[30,40,50],lo:0,hi:100,pg:'elle',ps:'il',act:'allumer son feu avant',verbOn:'allume le feu avant',verbOff:'éteint le feu avant'},
+ {id:'montre',obj:'la montre connectée',v:'rythme',gr:'le rythme cardiaque',u:'battements par minute',fn:'vibreur',on:'marche',off:'arrêt',sub:'le moteur vibreur',sOn:'Le moteur vibreur est en marche',sOff:'Le moteur vibreur est arrêté',dir:'>',S:[150,160,170,180],lo:60,hi:200,pg:'il',ps:'il',act:'vibrer',verbOn:'met le moteur vibreur en marche',verbOff:'arrête le moteur vibreur'}];
+const U=(R,x)=>R.u==='%'?x+NB+'%':R.u==='°C'?x+NB+'°C':x+' '+R.u;
+const test=(x,op,s)=>op==='<'?x<s:op==='<='?x<=s:op==='>'?x>s:x>=s;
+const NEG={'<':'>=','<=':'>','>':'<=','>=':'<'};
+const OPW={'<':'strictement inférieure à','<=':'inférieure ou égale à','>':'strictement supérieure à','>=':'supérieure ou égale à'};
+const OPG=(R,op)=>R.pg==='il'?OPW[op].replace(/eure/g,'eur').replace('égale','égal'):OPW[op];// accord avec la grandeur (le rythme cardiaque)
+const opOf=R=>R.dir==='<'?pick(['<','<=']):pick(['>','>=']);
+function val(R,S,mode){// mode : 'on', 'off', 'edge' (égal au seuil)
+  if(mode==='edge')return S;const span=R.hi-R.lo;let x;
+  do{x=ri(R.lo,R.hi)}while(x===S||(mode==='on')!==test(x,R.dir,S)||Math.abs(x-S)>span*.6);return x}
+const ifCode=(R,op,S)=>[`if ${R.v} ${op} ${S}:`,`    ${R.fn}("${R.on}")`,'else:',`    ${R.fn}("${R.off}")`];
+/* ===================== SCÈNES ===================== */
+function tiles(list,o){o=o||{};return `<div class="tiles${o.cls?' '+o.cls:''}" role="group">`+list.map((t,i)=>`<button type="button" class="tile" data-pick="${t.k!==undefined?t.k:i}" data-label="${esc(t.lab||'')}">${t.top?`<span class="tt">${t.top}</span>`:''}<span class="tb">${t.html}</span></button>`).join('')+'</div>'}
+function markTiles(el,good){el.querySelectorAll('.tile').forEach(t=>{if(good.includes(String(t.dataset.pick)))t.classList.add('good')})}
+const ROLEBOX={capteur:'Capteur',programme:'Programme',actionneur:'Actionneur',IHM:'IHM'};
+function chain(o){o=o||{};// o.names : {capteur, actionneur, IHM, programme} ; o.miss : rôle caché ; o.pick : cases à toucher ; o.hl : case en évidence
+  const box=(r,x,y,w)=>{const nm=o.names?o.names[r]:'',hid=o.miss===r,cls=o.hl===r?' hl':'';
+    return `<g${o.pick?` data-pick="${r}" data-label="${ROLEBOX[r]}"`:''} class="cbox${cls}"><rect class="pk" x="${x}" y="${y}" width="${w}" height="86" rx="12" fill="${r==='programme'?'#1b2c55':'#0f2142'}" stroke="${hid?'#e8c766':'rgba(160,185,255,.6)'}" stroke-width="2"${hid?' stroke-dasharray="7 5"':''}/>`+
+    `<text x="${x+w/2}" y="${y+24}" text-anchor="middle" fill="#aebfff" font-size="15" font-weight="800" letter-spacing=".05em">${ROLEBOX[r].toUpperCase()}</text>`+
+    (hid?`<text x="${x+w/2}" y="${y+62}" text-anchor="middle" fill="#e8c766" font-size="28" font-weight="800">?</text>`:nm?wrapT(nm,x+w/2,y+46,w-10):'')+'</g>'};
+  return `<svg viewBox="0 0 480 232" role="img" aria-label="Chaîne d’information : capteur, programme, actionneur, IHM">`+
+    `<path d="M126 173H167M306 173H347M225 102V122M255 129V110" stroke="#e8c766" stroke-width="3"/><path d="M174 173l-8-5v10zM354 173l-8-5v10zM225 129l-5-8h10zM255 102l-5 8h10z" fill="#e8c766"/>`+
+    `<text x="150" y="196" text-anchor="middle" fill="rgba(200,215,255,.8)" font-size="11">donnée</text><text x="330" y="196" text-anchor="middle" fill="rgba(200,215,255,.8)" font-size="11">ordre</text>`+
+    box('IHM',170,16,140)+box('capteur',4,130,122)+box('programme',174,130,132)+box('actionneur',354,130,122)+'</svg>'}
+function wrapT(s,cx,y,w){const words=s.split(' '),max=Math.max(8,Math.floor(w/8)),L=[];let cur='';
+  for(const x of words){if((cur+' '+x).trim().length>max&&cur){L.push(cur);cur=x}else cur=(cur+' '+x).trim()}if(cur)L.push(cur);
+  return L.slice(0,3).map((l,i)=>`<text x="${cx}" y="${y+i*15}" text-anchor="middle" fill="#f0f4ff" font-size="13.5" font-weight="700">${esc(l)}</text>`).join('')}
+/* pictogramme d'un objet, éteint ou en marche */
+function icon(id,on){const g=on?'#e8c766':'rgba(200,215,255,.35)';let s=`<svg viewBox="0 0 120 120" class="ico" role="img" aria-label="${on?'en marche':'à l’arrêt'}">`;
+  if(id==='veilleuse')s+=(on?'<circle cx="60" cy="58" r="44" fill="rgba(232,199,102,.18)"/>':'')+`<path d="M30 74a30 30 0 0 1 60 0z" fill="${on?'#ffe08a':'#33415f'}" stroke="${g}" stroke-width="3"/><rect x="34" y="74" width="52" height="16" rx="5" fill="#1b2c55" stroke="${g}" stroke-width="2"/>`;
+  else if(id==='ventilo')s+=`<circle cx="60" cy="54" r="38" fill="none" stroke="${g}" stroke-width="3"/>`+[0,120,240].map(a=>`<ellipse cx="60" cy="36" rx="9" ry="17" fill="${on?'#6c8eff':'#33415f'}" transform="rotate(${a+(on?25:0)} 60 54)"/>`).join('')+`<circle cx="60" cy="54" r="6" fill="#dfe7ff"/><rect x="56" y="92" width="8" height="14" fill="${g}"/><rect x="40" y="104" width="40" height="7" rx="3" fill="${g}"/>`+(on?'<path d="M14 40q-6 14 0 28M106 40q6 14 0 28" stroke="#e8c766" stroke-width="3" fill="none"/>':'');
+  else if(id==='plante')s+=`<path d="M60 70V40M60 52q-18-4-22-20q18 0 22 20M60 46q16-6 22-22q-18 2-22 22" stroke="#5fd27c" stroke-width="3" fill="rgba(95,210,124,.3)"/><path d="M36 70h48l-6 36H42z" fill="#8a5a3c" stroke="${g}" stroke-width="2"/>`+(on?'<path d="M92 20q4 8 0 12q-4-4 0-12M100 36q4 8 0 12q-4-4 0-12M88 44q4 8 0 12q-4-4 0-12" fill="#6cc6ff"/>':'');
+  else if(id==='trottinette')s+=`<circle cx="28" cy="94" r="11" fill="none" stroke="${g}" stroke-width="4"/><circle cx="94" cy="94" r="11" fill="none" stroke="${g}" stroke-width="4"/><path d="M28 94H84L92 30M84 30h16" stroke="#dfe7ff" stroke-width="5" fill="none" stroke-linecap="round"/><circle cx="94" cy="40" r="5" fill="${on?'#ffe08a':'#33415f'}"/>`+(on?'<path d="M99 36l18-8v24l-18-8z" fill="rgba(255,224,138,.5)"/>':'');
+  else if(id==='montre')s+=`<rect x="44" y="12" width="32" height="22" rx="6" fill="#33415f"/><rect x="44" y="86" width="32" height="22" rx="6" fill="#33415f"/><rect x="34" y="30" width="52" height="60" rx="14" fill="#0b1a33" stroke="${g}" stroke-width="3"/><path d="M42 62h10l5-12 6 22 5-10h10" stroke="#ff7a8a" stroke-width="3" fill="none"/>`+(on?'<path d="M22 46q-6 14 0 28M98 46q6 14 0 28M14 40q-9 20 0 40M106 40q9 20 0 40" stroke="#e8c766" stroke-width="3" fill="none"/>':'');
+  return s+'</svg>'}
+/* tableau des mesures données par une fonction capteur */
+function mesTable(R,vals){return `<div class="tblw"><table class="tbl mes"><tr><th>${esc('t')}</th>${vals.map((_,t)=>`<th>${t}</th>`).join('')}</tr><tr><td><code>${R.v}(t)</code></td>${vals.map(x=>`<td>${x}</td>`).join('')}</tr></table></div>`}
+/* ===================== LA LAMPE CONNECTÉE (table de correspondance) ===================== */
+const COULS={ROUGE:'rouge',VERT:'vert',BLEU:'bleu',BLANC:'blanc'};
+const START={on:false,lum:50,c:'BLANC'};
+function parse(m){// renvoie l'action reconnue ou null (message ignoré)
+  if(m==='ON')return{t:'on'};if(m==='OFF')return{t:'off'};
+  let r=/^LUM (\d{1,3})$/.exec(m);if(r){const n=+r[1];return n>=1&&n<=100&&String(n)===r[1]?{t:'lum',n}:null}
+  r=/^COUL ([A-Z]+)$/.exec(m);if(r&&COULS[r[1]])return{t:'coul',c:r[1]};return null}
+function apply(st,m){const a=parse(m);st=Object.assign({},st);if(!a)return st;if(a.t==='on')st.on=true;else if(a.t==='off')st.on=false;else if(a.t==='lum')st.lum=a.n;else st.c=a.c;return st}
+const runMsgs=(st,L)=>L.reduce(apply,st);
+const stTxt=st=>`${st.on?'allumée':'éteinte'}, ${st.lum}${NB}%, ${COULS[st.c]}`;
+function actTxt(m){const a=parse(m);if(!a)return'ignore le message';return a.t==='on'?'s’allume':a.t==='off'?'s’éteint':a.t==='lum'?`règle sa luminosité à ${a.n}${NB}%`:`passe au ${COULS[a.c]}`}
+const TABLE=`<div class="tblw"><table class="tbl"><tr><th>Message reçu</th><th>Action de la lampe</th></tr><tr><td><code>ON</code></td><td>s’allume</td></tr><tr><td><code>OFF</code></td><td>s’éteint</td></tr>`+
+  `<tr><td><code>LUM n</code> (n entier de 1 à 100)</td><td>règle la luminosité à n${NB}%</td></tr><tr><td><code>COUL c</code> (c&nbsp;: ROUGE, VERT, BLEU ou BLANC)</td><td>change de couleur</td></tr><tr><td colspan="2">Tout autre message est <b>ignoré</b>.</td></tr></table></div>`;
+function badMsg(){return pick([()=>'LUM '+pick([0,101,150,200,250]),()=>'COUL '+pick(['ROSE','JAUNE','NOIR','ORANGE']),()=>pick(['ALLUME','STOP','LUM','COUL','ON OFF','LUMIERE 50','VERT']),()=>'LUM '+pick(['-20','7,5','12.5'])])()}
+function goodMsg(){return pick([()=>pick(['ON','OFF']),()=>'LUM '+pick([5,10,20,25,30,40,60,75,80,90,100]),()=>'COUL '+pick(Object.keys(COULS))])()}
+function lampSvg(st){const col={ROUGE:'255,90,90',VERT:'90,220,120',BLEU:'110,150,255',BLANC:'255,244,214'}[st.c],a=st.on?(.25+.75*st.lum/100).toFixed(2):0;
+  return `<svg viewBox="0 0 160 150" class="ico lamp" role="img" aria-label="Lampe ${stTxt(st)}">${st.on?`<circle cx="80" cy="62" r="${30+st.lum/3}" fill="rgba(${col},${(a*.35).toFixed(2)})"/>`:''}<circle cx="80" cy="62" r="34" fill="${st.on?`rgba(${col},${a})`:'#2a3654'}" stroke="rgba(200,215,255,.5)" stroke-width="3"/><rect x="62" y="96" width="36" height="12" rx="4" fill="#1b2c55" stroke="rgba(200,215,255,.5)"/><rect x="50" y="110" width="60" height="14" rx="6" fill="#1b2c55" stroke="rgba(200,215,255,.5)"/><text x="80" y="144" text-anchor="middle" fill="#dfe7ff" font-size="13" font-weight="700">${esc(stTxt(st))}</text></svg>`}
+/* application de téléphone de la lampe : boutons -> messages */
+const BTN=[['Allumer','ON'],['Éteindre','OFF'],['25 %','LUM 25'],['50 %','LUM 50'],['100 %','LUM 100'],['Rouge','COUL ROUGE'],['Vert','COUL VERT'],['Bleu','COUL BLEU'],['Blanc','COUL BLANC']];
+function appLamp(st,pickable){return `<div class="phone"><div class="ph-top">Lampe d’ambiance</div><div class="ph-state">État${NB}: <b>${esc(stTxt(st))}</b></div><div class="ph-btns">`+
+  BTN.map(b=>`<button type="button" class="ph-b"${pickable?` data-pick="${esc(b[1])}" data-label="Bouton ${esc(b[0])}"`:` data-m="${esc(b[1])}"`}>${esc(b[0])}</button>`).join('')+'</div></div>'}
+/* application du pot de plante : affichages et boutons */
+function appPlant(h,r,pumpOn,pickable){const P=k=>pickable?` data-pick="${k}"`:'';
+  return `<div class="phone"><div class="ph-top">Mon pot de plante</div>`+
+  `<div class="ph-z"${P('humi')} data-label="Zone humidité"><span>Humidité du sol</span><b>${h}${NB}%</b></div><div class="ph-z"${P('res')} data-label="Zone réservoir"><span>Réservoir d’eau</span><b>${r}${NB}%</b></div>`+
+  `<div class="ph-z"${P('etat')} data-label="Zone état de la pompe"><span>Pompe</span><b>${pumpOn?'en marche':'arrêtée'}</b></div>`+
+  `<div class="ph-btns"><button type="button" class="ph-b"${P('arroser')} data-label="Bouton Arroser">Arroser</button><button type="button" class="ph-b"${P('stop')} data-label="Bouton Arrêter">Arrêter</button><button type="button" class="ph-b"${P('aide')} data-label="Bouton Aide">Aide</button></div></div>`}
+/* ===================== NIVEAU 1 : capteur, actionneur ou IHM ===================== */
+const ROLES3=['capteur','actionneur','IHM'];
+function L1(i){const k=i%4;
+  if(k===0){const x=pick(ALLC);
+    return Object.assign(CH(ROLE[x.r],ROLES3.map(r=>ROLE[r]),{fixed:true,n:3,order:ROLES3.map(r=>ROLE[r])}),{consigne:'Capteur, actionneur ou IHM',
+      stmt:`Dans ${x.on}, ${x.n} est…`,scene:'',explain:explRole(x),v:{k:'role',o:x.o,n:x.n,ans:x.r}})}
+  if(k===1){let o,r,c;do{o=pick(FULL);r=pick(ROLES3);c=OBJS[o].c.filter(x=>x[1]===r)}while(c.length!==1);const L=shuf(OBJS[o].c),ans=L.findIndex(x=>x[1]===r);
+    const word={capteur:'le capteur',actionneur:'l’actionneur',IHM:'l’élément de l’IHM'}[r];
+    return{type:'pick',consigne:'Capteur, actionneur ou IHM',stmt:`Voici les composants ${dl(OBJS[o].nom)}. Touche ${word}.`,scene:tiles(L.map(x=>({html:esc(cap(x[0])),lab:x[0]}))),answer:ans,rightText:L[ans][0],
+      reveal:el=>markTiles(el,[String(ans)]),explain:L.map(x=>`${cap(x[0])}${NB}: ${ROLE[x[1]]}`).join(' ; ')+'.',v:{k:'pickrole',o,list:L.map(x=>x[0]),r,ans}}}
+  if(k===2){const r=pick(ROLES3);let L;do{L=shuf(ALLC).slice(0,6)}while(uniq(L.map(x=>x.n)).length<6||!L.some(x=>x.r===r)||L.every(x=>x.r===r)||L.filter(x=>x.r===r).length>3);
+    const A=L.map((x,j)=>x.r===r?String(j):null).filter(x=>x!==null),word={capteur:'tous les capteurs',actionneur:'tous les actionneurs',IHM:'tous les éléments d’IHM'}[r];
+    return{type:'multi',consigne:'Capteur, actionneur ou IHM',stmt:`Touche ${word}, puis valide.`,scene:tiles(L.map(x=>({top:esc(cap(x.on)),html:esc(cap(x.n)),lab:x.n+', '+x.on}))),answer:A,
+      rightText:A.map(j=>L[+j].n).join(' ; '),reveal:el=>markTiles(el,A),explain:L.map(x=>`${cap(x.n)} (${x.on})${NB}: ${ROLE[x.r]}`).join(' ; ')+'.',v:{k:'multirole',list:L.map(x=>[x.o,x.n]),r,ans:A.map(Number)}}}
+  const x=pick(ALLC.filter(y=>y.g)),fam=g=>/lumière/.test(g)?1:/présence/.test(g)?2:0,wr=shuf(GRAND.filter(g=>g!==x.g&&!(fam(g)&&fam(g)===fam(x.g)))).slice(0,3);// pas de leurre de la même famille (deux lumières, deux présences)
+  return Object.assign(CH(x.g,wr),{consigne:'Ce que mesure un capteur',stmt:`Dans ${x.on}, que mesure ${x.n}${NB}?`,scene:'',explain:`Un capteur mesure une grandeur physique et la transforme en donnée${NB}: ici, ${x.g}.`,v:{k:'grandeur',o:x.o,n:x.n,ans:x.g}})}
+function explRole(x){return x.r==='capteur'?`${cap(x.n)} mesure ${x.g}${NB}: c’est un capteur.`:x.r==='actionneur'?`${cap(x.n)} agit sur le monde physique, sur ordre du programme${NB}: c’est un actionneur.`:`${cap(x.n)} sert à l’utilisateur pour donner des ordres ou recevoir des informations${NB}: c’est un élément de l’IHM.`}
+/* ===================== NIVEAU 2 : la chaîne d'information ===================== */
+function names3(o){const n={};ROLES3.forEach(r=>{n[r]=pick(OBJS[o].c.filter(x=>x[1]===r))[0]});n.programme='';return n}
+const CONCEPTS=[
+ ['acq','Lire la valeur mesurée par un capteur, dans un programme, s’appelle…','l’acquisition',['la commande','l’affichage','la compilation']],
+ ['cmd','Envoyer un ordre à un actionneur, dans un programme, s’appelle…','la commande',['l’acquisition','la mesure','la connexion']],
+ ['ordre3','Le programme d’un objet répète sans fin trois étapes. Dans quel ordre${NB}?','lire, décider, agir',['agir, lire, décider','décider, agir, lire','lire, agir, décider']],
+ ['decide','Dans un système embarqué, qui décide de mettre en marche un actionneur${NB}?','le programme',['le capteur','l’actionneur lui-même','le câble d’alimentation']],
+ ['circ','Qu’est-ce qui circule du capteur vers le programme${NB}?','une donnée (la mesure)',['un ordre de mise en marche','de l’énergie pour l’actionneur','un message de l’utilisateur']],
+ ['connecte','Un objet connecté se distingue d’un simple système embarqué parce qu’il…','échange des données par un réseau',['contient un microprocesseur','possède un capteur','fonctionne sur pile']]];
+function L2(i){const k=i%4;
+  if(k===0){const o=pick(FULL),n=names3(o),miss=pick(ROLES3),right=n[miss],wr=ROLES3.filter(r=>r!==miss).map(r=>n[r]).concat(['le programme']);
+    return Object.assign(CH(right,wr),{consigne:'La chaîne d’information',stmt:`Voici la chaîne d’information ${dl(OBJS[o].nom)}. Que faut-il écrire à la place du point d’interrogation${NB}?`,
+      scene:chain({names:n,miss}),reveal:el=>{el.innerHTML=chain({names:n,hl:miss})},explain:`La case ${ROLEBOX[miss].toUpperCase()} reçoit ${right}, qui est ${ROLE[miss]}.`,v:{k:'chainmiss',o,names:n,miss,ans:right}})}
+  if(k===1){const t=pick(['comp','comp','dec','ihm']);let stmt,ans,v,ex;
+    if(t==='comp'){const x=pick(ALLC);ans=x.r;stmt=`Dans ${x.on}, dans quelle case de la chaîne place-t-on ${x.n}${NB}? Touche-la.`;v={k:'chainpick',o:x.o,n:x.n,ans};ex=explRole(x)}
+    else if(t==='dec'){ans='programme';stmt='Dans quelle case se prend la décision (comparer la mesure à un seuil)'+NB+'? Touche-la.';v={k:'fixe',id:'casedec',ans};ex='C’est le programme (l’algorithme de contrôle) qui compare et décide.'}
+    else{ans='IHM';stmt='Par quelle case l’utilisateur donne-t-il ses ordres à l’objet'+NB+'? Touche-la.';v={k:'fixe',id:'caseihm',ans};ex='L’IHM (boutons, écran tactile, application) reçoit les ordres de l’utilisateur et lui montre des informations.'}
+    return{type:'pick',consigne:'La chaîne d’information',stmt,scene:chain({pick:true}),answer:ans,rightText:'la case '+ROLEBOX[ans].toUpperCase(),reveal:el=>{el.innerHTML=chain({hl:ans})},explain:ex,v}}
+  if(k===2){const c=pick(CONCEPTS);return Object.assign(CH(c[2],c[3]),{consigne:'Le vocabulaire',stmt:c[1].replace('${NB}',NB),scene:chain({}),explain:explC(c[0]),v:{k:'fixe',id:c[0],ans:c[2]}})}
+  const R=pick(RULES),op=opOf(R),S=pick(R.S),si=p=>p==='il'?'s’il':'si elle';
+  const right=`Il lit ${R.gr}${NB}; ${si(R.pg)} est ${OPG(R,op)} ${U(R,S)}, il ${R.verbOn}, sinon il ${R.verbOff}.`;
+  const rev=`Il lit ${R.gr}${NB}; ${si(R.pg)} est ${OPG(R,NEG[op])} ${U(R,S)}, il ${R.verbOn}, sinon il ${R.verbOff}.`;
+  const bad1=`${cap(R.sub)} mesure ${R.gr}${NB}; ${si(R.pg)} est ${OPG(R,op)} ${U(R,S)}, ${R.ps} commande le capteur.`;
+  const bad2=`Le capteur décide seul${NB}: dès que ${R.gr} change, il ${R.verbOn}.`;
+  return Object.assign(CH(right,[rev,bad1,bad2]),{consigne:'L’algorithme de contrôle',stmt:`${cap(R.obj)} doit ${R.act} quand ${R.gr} est ${OPG(R,op)} ${U(R,S)}. Que fait son programme, en boucle${NB}?`,scene:icon(R.id,true),
+    explain:`Le capteur mesure, le programme décide en comparant à ${U(R,S)}, l’actionneur agit${NB}: «${NB}${R.v} ${op} ${S}${NB}» déclenche ${R.sub}.`,v:{k:'algo',r:R.id,op,S,ans:right}})}
+function explC(id){return{acq:'Acquisition : le programme lit la donnée du capteur. Commande : il envoie un ordre à un actionneur.',cmd:'Commande : le programme envoie un ordre à un actionneur. Acquisition : il lit un capteur.',
+  ordre3:'Lire les capteurs et l’IHM, décider, agir sur les actionneurs, puis recommencer : c’est la boucle principale.',decide:'Le capteur mesure, l’actionneur agit, le programme décide.',
+  circ:'Le capteur transforme une grandeur physique en donnée, que le programme lit. Du programme vers l’actionneur circule un ordre.',connecte:'Un objet connecté échange des données par un réseau (Wi-Fi, Bluetooth, réseau mobile…). Tout système embarqué contient déjà un processeur.'}[id]}
+/* ===================== NIVEAU 3 : décider (conditions) ===================== */
+function COMBO(){return pick([
+ {r:'veilleuse',code:S=>[`if presence and lum < ${S}:`,'    led("allumée")','else:','    led("éteinte")'],vars:S=>{const p=Math.random()<.5,l=pick([ri(0,S-1),S,ri(S+1,90)]);return{presence:p,lum:l}},on:(x,S)=>x.presence&&x.lum<S,op:'and',S:[25,30,35],
+   cond:S=>[['presence','is',true],['lum','<',S]],desc:'presence vaut True si le capteur de présence détecte quelqu’un',sOn:'La LED est allumée',sOff:'La LED est éteinte'},
+ {r:'trottinette',code:S=>[`if lum < ${S} or bouton:`,'    feu("allumé")','else:','    feu("éteint")'],vars:S=>{const b=Math.random()<.5,l=pick([ri(0,S-1),S,ri(S+1,95)]);return{bouton:b,lum:l}},on:(x,S)=>x.lum<S||x.bouton,op:'or',S:[30,40,50],
+   cond:S=>[['lum','<',S],['bouton','is',true]],desc:'bouton vaut True quand on appuie sur le bouton du feu',sOn:'Le feu avant est allumé',sOff:'Le feu avant est éteint'},
+ {r:'plante',code:S=>[`if humi < ${S} and reservoir > 10:`,'    pompe("marche")','else:','    pompe("arrêt")'],vars:S=>({humi:pick([ri(5,S-1),S,ri(S+1,80)]),reservoir:pick([ri(0,9),10,ri(11,100)])}),on:(x,S)=>x.humi<S&&x.reservoir>10,op:'and',S:[30,35,40],
+   cond:S=>[['humi','<',S],['reservoir','>',10]],desc:'reservoir est le niveau d’eau du réservoir, en %',sOn:'La pompe est en marche',sOff:'La pompe est arrêtée'},
+ {r:'ventilo',code:S=>[`if temp >= ${S} or bouton:`,'    moteur("marche")','else:','    moteur("arrêt")'],vars:S=>({bouton:Math.random()<.5,temp:pick([ri(15,S-1),S,ri(S+1,35)])}),on:(x,S)=>x.temp>=S||x.bouton,op:'or',S:[25,26,27],
+   cond:S=>[['temp','>=',S],['bouton','is',true]],desc:'bouton vaut True quand on appuie sur la touche « marche forcée »',sOn:'Le moteur est en marche',sOff:'Le moteur est arrêté'}])}
+const pyv=x=>x===true?'True':x===false?'False':String(x);
+const PHR={'<':[['moins de','<']],'<=':[['au plus','<=']],'>':[['plus de','>'],['dépasse','>']],'>=':[['au moins','>='],['atteint','>=']]};
+function L3(i){const k=i%4,R=pick(RULES),op=opOf(R),S=pick(R.S);
+  if(k===0){const mode=pick(['on','off','edge']),x=val(R,S,mode),on=test(x,op,S);
+    return Object.assign(CH(on?R.sOn:R.sOff,[on?R.sOff:R.sOn],{fixed:true,n:2,order:[R.sOn,R.sOff]}),{consigne:'Décider',stmt:`Le programme ${dl(R.obj)} lit ${C(R.v+' = '+x)}. Après ce test, quel est l’état de l’actionneur${NB}?`,
+      scene:CODE(ifCode(R,op,S))+`<div class="icon-row">${icon(R.id,false)}</div>`,reveal:el=>{const r=el.querySelector('.icon-row');if(r)r.innerHTML=icon(R.id,on)},
+      explain:`${x} ${op} ${S} est ${on?'vrai':'faux'}${x===S?` (${x} est égal au seuil${NB}: ${op.length===2?'le symbole '+op+' inclut l’égalité':'le symbole '+op+' exclut l’égalité'})`:''}${NB}: ${on?'on exécute le bloc du if':'on exécute le bloc du else'}.`,v:{k:'if1',op,S,x,ans:on?'on':'off',sOn:R.sOn}})}
+  if(k===1){let L,c;do{L=range(0,4).map(()=>val(R,S,pick(['on','off','off','edge'])));c=L.filter(x=>test(x,op,S)).length}while(c!==1||uniq(L).length<5);const ans=L.findIndex(x=>test(x,op,S));
+    return{type:'pick',consigne:'Décider',stmt:`Avec ce test, une seule de ces mesures ${R.fn==='led'||R.fn==='feu'?'allume '+R.sub:'met '+R.sub+' en marche'}. Touche-la.`,
+      scene:CODE(ifCode(R,op,S))+tiles(L.map(x=>({html:`${R.v} = ${x}`,lab:R.v+' = '+x})),{cls:'t5'}),answer:ans,rightText:`${R.v} = ${L[ans]}`,reveal:el=>markTiles(el,[String(ans)]),
+      explain:L.map(x=>`${x} ${op} ${S}${NB}: ${test(x,op,S)?'vrai':'faux'}`).join(' ; ')+'.',v:{k:'if1pick',op,S,list:L,ans}}}
+  if(k===2){const want=R.dir==='<'?pick(['<','<=']):pick(['>','>=']),ph=pick(PHR[want]),ch=['<','<=','>','>='].map(o=>`${R.v} ${o} ${S}`);
+    const phrase=ph[0]==='dépasse'||ph[0]==='atteint'?`dès que ${R.gr} ${ph[0]} ${U(R,S)}`:`quand ${R.gr} vaut ${ph[0]} ${U(R,S)}`;
+    return Object.assign(CH(`${R.v} ${want} ${S}`,ch.filter(c=>c!==`${R.v} ${want} ${S}`),{fixed:true,n:4,order:ch}),{consigne:'Traduire une consigne',stmt:`${cap(R.obj)} doit ${R.act} ${phrase}. Quelle condition faut-il écrire après ${C('if')}${NB}?`,scene:'',
+      explain:`«${NB}${ph[0]} ${S}${NB}» ${want.length===2?'inclut':'exclut'} la valeur ${S} elle-même${NB}: ${R.v} ${want} ${S}.`,v:{k:'phrase',ph:ph[0],S,v:R.v,ans:`${R.v} ${want} ${S}`}})}
+  const X=COMBO(),S2=pick(X.S),vars=X.vars(S2),on=X.on(vars,S2),RR=RULES.find(r=>r.id===X.r);
+  return Object.assign(CH(on?X.sOn:X.sOff,[on?X.sOff:X.sOn],{fixed:true,n:2,order:[X.sOn,X.sOff]}),{consigne:'Deux conditions',
+    stmt:`Programme ${dl(RR.obj)} (${X.desc}). On a ${Object.keys(vars).map(n=>C(n+' = '+pyv(vars[n]))).join(' et ')}. Quel est l’état de l’actionneur${NB}?`,scene:CODE(X.code(S2))+`<div class="icon-row">${icon(X.r,false)}</div>`,
+    reveal:el=>{const r=el.querySelector('.icon-row');if(r)r.innerHTML=icon(X.r,on)},
+    explain:X.cond(S2).map(c=>c[1]==='is'?`${c[0]} vaut ${pyv(vars[c[0]])}`:`${vars[c[0]]} ${c[1]} ${c[2]} est ${test(vars[c[0]],c[1],c[2])?'vrai':'faux'}`).join(' ; ')+`${NB}: avec ${C(X.op)}, ${X.op==='and'?'il faut les deux conditions vraies':'une seule condition vraie suffit'}. Résultat${NB}: ${on?'bloc du if':'bloc du else'}.`,
+    v:{k:'combo',cond:X.cond(S2),op:X.op,vars,ans:on?'on':'off',sOn:X.sOn}})}
+/* ===================== NIVEAU 4 : boucles et acquisition ===================== */
+function series(R,op,S,n,minOn,maxOn){let L,c;do{L=range(1,n).map(()=>val(R,S,pick(['on','off','off','edge'])));c=L.filter(x=>test(x,op,S)).length}while(c<minOn||c>maxOn);return L}
+const LOOPQ=[
+ ['for10','Le programme doit lire exactement 10 mesures, une par seconde. Quelle instruction convient${NB}?','une boucle for (bornée)'],
+ ['attente','Le programme doit attendre que la luminosité baisse avant d’allumer la veilleuse. Quelle instruction convient${NB}?','une boucle while (non bornée)'],
+ ['sansfin','La boucle principale d’un objet répète sans fin «${NB}lire, décider, agir${NB}». Quelle instruction convient${NB}?','une boucle while (non bornée)'],
+ ['clign','La LED doit clignoter exactement 5 fois. Quelle instruction convient${NB}?','une boucle for (bornée)'],
+ ['unefois','Au démarrage, le programme allume la LED une seule fois si la luminosité est faible. Quelle instruction convient${NB}?','une instruction if, sans boucle']];
+const LOOPC=['une boucle for (bornée)','une boucle while (non bornée)','une instruction if, sans boucle'];
+function L4(i){const k=i%4,R=pick(RULES),op=opOf(R),S=pick(R.S);
+  if(k===0){const n=pick([5,6,7]),L=series(R,op,S,n,1,n-1),cnt=L.filter(x=>test(x,op,S)).length,code=['nb = 0',`for t in range(${n}):`,`    if ${R.v}(t) ${op} ${S}:`,'        nb = nb + 1','print(nb)'];
+    return{type:'saisie',consigne:'Une boucle for',num:true,stmt:`La fonction ${C(R.v+'(t)')} imite le capteur ${dl(R.obj)}${NB}: elle donne la mesure de la minute t (tableau). Qu’affiche ce programme${NB}?`,answers:[String(cnt)],
+      scene:mesTable(R,L)+CODE(code),explain:`La boucle teste les minutes 0 à ${n-1}${NB}: `+L.map((x,t)=>`${x} ${op} ${S} ${test(x,op,S)?'vrai':'faux'}`).join(' ; ')+`. nb vaut ${cnt}.`,v:{k:'count',op,S,list:L,n,ans:cnt}}}
+  if(k===1){const n=8,first=ri(1,6),edgeOn=test(S,op,S);let L;
+    do{L=range(0,n-1).map(t=>t<first?val(R,S,!edgeOn&&Math.random()<.3?'edge':'off'):t===first?val(R,S,edgeOn&&Math.random()<.4?'edge':'on'):val(R,S,pick(['on','off'])))}while(L.slice(0,first).some(x=>test(x,op,S))||!test(L[first],op,S));
+    const code=['t = 0',`while ${R.v}(t) ${NEG[op]} ${S}:`,'    t = t + 1',`${R.fn}("${R.on}")`,'print(t)'];
+    return{type:'saisie',consigne:'Une boucle while',num:true,stmt:`La fonction ${C(R.v+'(t)')} imite le capteur ${dl(R.obj)} (tableau). Le programme attend le bon moment pour commander ${R.sub}. Qu’affiche-t-il${NB}?`,answers:[String(first)],
+      scene:mesTable(R,L)+CODE(code),explain:`On répète tant que ${R.v}(t) ${NEG[op]} ${S}${NB}: `+L.slice(0,first+1).map((x,t)=>`t = ${t}${NB}: ${x} ${NEG[op]} ${S} ${test(x,NEG[op],S)?'vrai':'faux'}`).join(' ; ')+`. La boucle s’arrête à t = ${first}.`,v:{k:'while',op:NEG[op],S,list:L,ans:first}}}
+  if(k===2){const n=6,L=series(R,op,S,n,1,4),A=L.map((x,t)=>test(x,op,S)?String(t):null).filter(x=>x!==null),code=[`for t in range(${n}):`,`    if ${R.v}(t) ${op} ${S}:`,`        ${R.fn}("${R.on}")`,'    else:',`        ${R.fn}("${R.off}")`];
+    return{type:'multi',consigne:'Commander un actionneur',stmt:`La fonction ${C(R.v+'(t)')} donne la mesure de la minute t. Touche les minutes où ce programme commande ${C(R.fn+'("'+R.on+'")')}, puis valide.`,
+      scene:CODE(code)+tiles(L.map((x,t)=>({top:'minute '+t,html:`${R.v}(${t}) = ${x}`,lab:'minute '+t+', '+x})),{cls:'t6'}),answer:A,rightText:'les minutes '+A.join(', '),reveal:el=>markTiles(el,A),
+      explain:L.map((x,t)=>`minute ${t}${NB}: ${x} ${op} ${S} ${test(x,op,S)?'vrai':'faux'}`).join(' ; ')+'.',v:{k:'multiloop',op,S,list:L,ans:A.map(Number)}}}
+  const q=pick(LOOPQ);return Object.assign(CH(q[2],LOOPC,{fixed:true,n:3,order:LOOPC}),{consigne:'For, while ou if',stmt:q[1].split('${NB}').join(NB),scene:'',
+    explain:q[2].includes('for')?'On connaît le nombre de répétitions à l’avance : boucle bornée for.':q[2].includes('while')?'On ne sait pas combien de tours il faudra : boucle non bornée while.':'Une seule décision, sans répétition : un if suffit.',v:{k:'fixe',id:q[0],ans:q[2]}})}
+/* ===================== NIVEAU 5 : la table de correspondance ===================== */
+function L5(i){const k=i%4;
+  if(k===0){const m=Math.random()<.4?badMsg():goodMsg(),right=actTxt(m),pool=['s’allume','s’éteint','ignore le message','règle sa luminosité à '+(parseInt(m.replace(/\D/g,''))||50)+NB+'%','passe au '+pick(['rouge','vert','bleu','blanc']),'règle sa luminosité à 100'+NB+'%'];
+    return Object.assign(CH(right,shuf(pool.filter(x=>x!==right))),{consigne:'Table de correspondance',stmt:`La lampe d’ambiance reçoit le message ${C(m)}. Que fait-elle${NB}?`,scene:TABLE,
+      explain:parse(m)?`${C(m)} figure dans la table${NB}: la lampe ${right}.`:`${C(m)} ne correspond à aucune ligne valide de la table (valeur impossible ou mot inconnu)${NB}: il est ignoré, par sûreté.`,v:{k:'msg',m,ans:right}})}
+  if(k===1){const t=pick(['lum','lum','coul','on','off']);let goal,ans;
+    if(t==='lum'){const n=pick([5,15,20,35,45,60,65,70,75,85,95,100]);goal=`régler la luminosité à ${n}${NB}%`;ans='LUM '+n}
+    else if(t==='coul'){const c=pick(Object.keys(COULS));goal=`passer au ${COULS[c]}`;ans='COUL '+c}else if(t==='on'){goal='allumer la lampe';ans='ON'}else{goal='éteindre la lampe';ans='OFF'}
+    return{type:'saisie',consigne:'Écrire un message',wide:true,stmt:`Quel message faut-il envoyer à la lampe pour ${goal}${NB}?`,answers:[ans],shown:ans,scene:TABLE,explain:`D’après la table${NB}: ${C(ans)}.`,v:{k:'goal',goal,ans}}}
+  if(k===2){let L,st,ans;do{L=range(1,ri(3,4)).map(()=>Math.random()<.3?badMsg():goodMsg());st=runMsgs(START,L);ans=stTxt(st)}while(L.every(m=>parse(m))&&Math.random()<.5);
+    const w=[stTxt(runMsgs(START,L.slice(0,-1))),stTxt(Object.assign({},st,{on:!st.on})),stTxt(naive(START,L)),stTxt(Object.assign({},st,{lum:st.lum===50?100:50})),stTxt(Object.assign({},st,{c:st.c==='BLANC'?'BLEU':'BLANC'}))];
+    return Object.assign(CH(ans,w),{consigne:'Une suite de messages',stmt:`Au départ, la lampe est ${stTxt(START)}. Elle reçoit, dans l’ordre, ${L.map(C).join(', puis ')}. Dans quel état est-elle ensuite${NB}?`,scene:TABLE,
+      explain:L.map(m=>`${C(m)}${NB}: ${actTxt(m)}`).join(' ; ')+`. État final${NB}: ${stTxt(st)}.`,v:{k:'seq',msgs:L,ans}})}
+  let L;do{L=range(1,5).map(()=>Math.random()<.45?badMsg():goodMsg())}while(uniq(L).length<5||L.every(m=>parse(m))||L.every(m=>!parse(m)));const A=L.map((m,j)=>parse(m)?null:String(j)).filter(x=>x!==null);
+  return{type:'multi',consigne:'Messages invalides',stmt:'Touche tous les messages que la lampe ignore, puis valide.',scene:TABLE+tiles(L.map(m=>({html:`<code>${esc(m)}</code>`,lab:'message '+m})),{cls:'t5'}),answer:A,
+    rightText:A.map(j=>L[+j]).join(' ; '),reveal:el=>markTiles(el,A),explain:L.map(m=>`${C(m)}${NB}: ${actTxt(m)}`).join(' ; ')+'.',v:{k:'ignore',msgs:L,ans:A.map(Number)}}}
+function naive(st,L){// erreur typique : appliquer aussi les messages invalides
+  return L.reduce((s,m)=>{s=Object.assign({},s);let r=/^LUM (-?[\d.,]+)$/.exec(m);if(r){s.lum=Math.max(0,Math.min(100,Math.round(parseFloat(r[1].replace(',','.')))));return s}
+    r=/^COUL ([A-Z]+)$/.exec(m);if(r)return COULS[r[1]]?Object.assign(s,{c:r[1]}):s;return apply(s,m)},st)}
+/* ===================== NIVEAU 6 : l'IHM ===================== */
+const IHMQ=[
+ ['etat','Que doit toujours montrer une bonne IHM d’objet connecté${NB}?','l’état de l’objet',['le code du programme','la liste des capteurs du fabricant','l’heure de fabrication']],
+ ['bouton','Dans l’IHM d’un objet connecté, à quoi sert un bouton${NB}?','à envoyer une commande à l’objet',['à mesurer une grandeur physique','à afficher une mesure','à alimenter l’actionneur']],
+ ['zone','Dans l’IHM d’un objet connecté, à quoi sert une zone d’affichage${NB}?','à montrer une donnée ou un état',['à envoyer un ordre à l’actionneur','à remplacer le capteur','à stocker le programme']],
+ ['tel','Aujourd’hui, l’IHM d’un objet connecté est souvent…','une application ou une page sur le téléphone',['un câble branché sur le capteur','l’actionneur lui-même','le microprocesseur de l’objet']],
+ ['simple','Quelle règle rend une IHM simple à utiliser${NB}?','un bouton par action, avec un texte clair',['un seul bouton pour toutes les actions','des boutons sans texte','cacher l’état de l’objet']]];
+function L6(i){const k=i%4;
+  if(k===0){const b=pick(BTN);return{type:'pick',consigne:'L’IHM de la lampe',stmt:`Touche le bouton de l’application qui envoie le message ${C(b[1])} à la lampe (voir la table de correspondance).`,
+    scene:appLamp(START,true),answer:b[1],rightText:'le bouton «'+NB+b[0]+NB+'»',reveal:el=>{const e=el.querySelector(`[data-pick="${b[1]}"]`);if(e)e.classList.add('good')},
+    explain:`D’après la table, à la réception de ${C(b[1])}, la lampe ${actTxt(b[1])}${NB}: c’est le bouton «${NB}${b[0]}${NB}».`,v:{k:'btn',m:b[1],lab:b[0],ans:b[1]}}}
+  if(k===1){const h=ri(8,75),r=ri(10,95),pon=Math.random()<.5,t=pick(['humi','res','etat','arroser','stop']);
+    const Q={humi:'la zone qui affiche la mesure du capteur d’humidité du sol',res:'la zone qui affiche le niveau d’eau mesuré dans le réservoir',etat:'la zone qui montre l’état de l’actionneur',arroser:'le bouton qui met la pompe en marche',stop:'le bouton qui arrête la pompe'}[t];
+    return{type:'pick',consigne:'Lire une IHM',stmt:`Voici l’application du pot de plante connecté. Touche ${Q}.`,scene:appPlant(h,r,pon,true),answer:t,rightText:{humi:'la zone «'+NB+'Humidité du sol'+NB+'»',res:'la zone «'+NB+'Réservoir d’eau'+NB+'»',etat:'la zone «'+NB+'Pompe'+NB+'»',arroser:'le bouton «'+NB+'Arroser'+NB+'»',stop:'le bouton «'+NB+'Arrêter'+NB+'»'}[t],
+      reveal:el=>{const e=el.querySelector(`[data-pick="${t}"]`);if(e)e.classList.add('good')},explain:'Les zones d’affichage montrent les données des capteurs et l’état de l’objet ; les boutons envoient des commandes aux actionneurs.',v:{k:'fixe',id:'plant-'+t,ans:t}}}
+  if(k===2){const st0={on:Math.random()<.5,lum:pick([25,50,100]),c:pick(Object.keys(COULS))};let b1,b2,st;do{b1=pick(BTN);b2=pick(BTN);st=runMsgs(st0,[b1[1],b2[1]])}while(b1===b2||stTxt(st)===stTxt(st0));
+    const w=[stTxt(st0),stTxt(runMsgs(st0,[b1[1]])),stTxt(runMsgs(st0,[b2[1]])),stTxt(Object.assign({},st,{on:!st.on}))];
+    return Object.assign(CH(stTxt(st),w),{consigne:'L’IHM de la lampe',stmt:`L’application affiche l’état ci-contre. On touche «${NB}${b1[0]}${NB}» puis «${NB}${b2[0]}${NB}». Que montre ensuite la zone d’état${NB}?`,scene:appLamp(st0,false),
+      explain:`«${NB}${b1[0]}${NB}» envoie ${C(b1[1])} et «${NB}${b2[0]}${NB}» envoie ${C(b2[1])}${NB}: la lampe est alors ${stTxt(st)}, et l’IHM affiche cet état.`,v:{k:'ihmseq',st0,msgs:[b1[1],b2[1]],ans:stTxt(st)}})}
+  const q=pick(IHMQ);return Object.assign(CH(q[2],q[3]),{consigne:'Une bonne IHM',stmt:q[1].split('${NB}').join(NB),scene:appLamp(START,false),explain:'Une bonne IHM est simple : un bouton par action, un texte clair, l’état de l’objet toujours visible. Les boutons commandent, les zones affichent.',v:{k:'fixe',id:'ihm-'+q[0],ans:q[2]}})}
+/* ===================== NIVEAU 7 : temps réel, sûreté, sécurité ===================== */
+const PER=[1,2,4,5,8,10,20,25,40,50,100,125,200,250,500];
+const MOB=[['la trottinette électrique',18],['la trottinette électrique',18],['la voiture',36],['la voiture',54],['la voiture',72],['la voiture',90],['la voiture',108]];
+const SSQ=[
+ ['mdp','Une caméra connectée garde son mot de passe d’usine${NB}: n’importe qui peut en prendre le contrôle.','sécurité'],
+ ['bt','Quelqu’un tente d’envoyer des commandes à une enceinte connectée sans y être autorisé.','sécurité'],
+ ['maj','Le fabricant d’une serrure connectée corrige une faille qui permettait d’ouvrir la porte à distance.','sécurité'],
+ ['imposs','Le capteur d’un four indique soudain −200${NB}°C${NB}: le programme ignore cette valeur impossible au lieu de chauffer à fond.','sûreté'],
+ ['lum150','La lampe reçoit «${NB}LUM 150${NB}» et l’ignore, au lieu de griller ses LED.','sûreté'],
+ ['bloque','Si le capteur de choc d’un aspirateur robot ne répond plus, le programme arrête les moteurs des roues.','sûreté'],
+ ['airbag','Le programme d’un airbag doit déclencher le gonflage en quelques millisecondes après le choc.','temps réel'],
+ ['frein','Le système de freinage lit les capteurs de roue toutes les 5${NB}ms et doit réagir avant la lecture suivante.','temps réel']];
+const SSC=['temps réel','sûreté','sécurité'];
+const PLAUS=[
+ {g:'la température d’une chambre',u:'°C',ok:[16,18,19,20,21,22,23,24,25,26],bad:[-200,150,480,999]},
+ {g:'l’humidité du sol d’un pot de plante',u:'%',ok:[8,15,22,30,37,45,52,60,71],bad:[-40,140,250,999]},
+ {g:'le rythme cardiaque mesuré par une montre',u:'battements par minute',ok:[58,64,72,80,95,110,130,150],bad:[-60,900,2500]},
+ {g:'la vitesse d’une trottinette électrique',u:'km/h',ok:[0,6,10,14,18,20,23,25],bad:[-30,310,999,1200]}];
+function L7(i){const k=i%4;
+  if(k===0){const p=pick(PER),obj=pick(['le système de freinage','l’airbag','le drone de loisir','la manette de console','la montre connectée']);
+    return{type:'saisie',consigne:'Temps réel',num:true,stmt:`Le programme ${dl(obj)} lit son capteur toutes les ${p}${NB}ms. Combien de lectures fait-il en une seconde${NB}?`,answers:[String(1000/p)],shown:fr(1000/p),scene:'',
+      explain:`1${NB}s = 1${NB}000${NB}ms, donc 1${NB}000 ÷ ${p} = ${fr(1000/p)} lectures par seconde.`,v:{k:'lect',p,ans:1000/p}}}
+  if(k===1){const [o,v]=pick(MOB),t=pick([10,20,50,100,200,500]),ms=v/3.6,d=ms*t/1000;
+    return{type:'saisie',consigne:'Temps réel',num:true,unit:'m',stmt:`${cap(o)} roule à ${v}${NB}km/h. Quelle distance parcourt-elle pendant les ${t}${NB}ms que met le programme à réagir${NB}? (en mètres)`,answers:nforms(d),shown:fr(d),scene:'',
+      explain:`${v}${NB}km/h ÷ 3,6 = ${fr(ms)}${NB}m/s ; ${t}${NB}ms = ${fr(t/1000)}${NB}s ; ${fr(ms)} × ${fr(t/1000)} = ${fr(d)}${NB}m.`,v:{k:'dist',v,t,ans:d}}}
+  if(k===2){const q=pick(SSQ);return Object.assign(CH(q[2],SSC,{fixed:true,n:3,order:SSC}),{consigne:'Temps réel, sûreté ou sécurité',stmt:q[1].split('${NB}').join(NB)+' De quoi s’agit-il surtout'+NB+'?',scene:'',
+    explain:'Temps réel : répondre dans un délai imposé. Sûreté : ne pas faire d’erreur dangereuse. Sécurité : résister aux attaques.',v:{k:'fixe',id:'ss-'+q[0],ans:q[2]}})}
+  const P=pick(PLAUS),b=pick(P.bad),L=shuf(shuf(P.ok).slice(0,4).concat([b])),ans=L.indexOf(b);
+  return{type:'pick',consigne:'Sûreté',stmt:`Un programme lit ${P.g} (en ${P.u}). Une seule de ces valeurs est impossible${NB}: le programme doit l’ignorer. Touche-la.`,scene:tiles(L.map(x=>({html:String(x).replace('-','−'),lab:String(x)})),{cls:'t5'}),answer:ans,rightText:String(b).replace('-','−'),
+    reveal:el=>markTiles(el,[String(ans)]),explain:`${String(b).replace('-','−')} ${P.u} est impossible pour ${P.g}${NB}: un capteur en panne ou un message corrompu ne doit pas déclencher une action dangereuse (sûreté).`,v:{k:'plaus',g:P.g,list:L,ans}}}
+/* ===================== ÉPREUVES (sans aide visuelle) ===================== */
+const G={
+1:(ty,d)=>{const x=pick(d===1?ALLC.filter(y=>!/accéléromètre|gyroscope|proximité/.test(y.n)):ALLC);
+  if(ty==='qcm')return QC(1,`Dans ${x.on}, ${x.n} est…`,ROLE[x.r],ROLES3.filter(r=>r!==x.r).map(r=>ROLE[r]).concat(['le programme']),explRole(x),{k:'role',o:x.o,n:x.n,ans:x.r});
+  return TR(1,`Dans ${x.on}, ${x.n} a pour rôle${NB}: {0} (capteur, actionneur ou IHM).`,[x.r],explRole(x),{k:'role',o:x.o,n:x.n,ans:x.r},8)},
+2:(ty,d)=>{if(ty==='qcm'){if(d===1){const c=pick(CONCEPTS);return QC(2,c[1].split('${NB}').join(NB),c[2],c[3],explC(c[0]),{k:'fixe',id:c[0],ans:c[2]})}
+    const o=pick(FULL),n=names3(o),miss=pick(['capteur','actionneur']),other=miss==='capteur'?'actionneur':'capteur';
+    return QC(2,miss==='actionneur'?`Dans ${OBJS[o].nom}, le programme lit ${n.capteur}, décide, puis commande…`:`Dans ${OBJS[o].nom}, quel composant fournit au programme la mesure qui décide de la commande ${dl(n.actionneur)}${NB}?`,n[miss],[n[other],n.IHM,'le programme lui-même'],`${cap(n[miss])} est ${ROLE[miss]}.`,{k:'chainmiss',o,names:n,miss,ans:n[miss]})}
+  const t=pick(d===1?['decider','acq']:['decider','acq','cmd']);
+  if(t==='decider')return TR(2,'La boucle principale d’un objet répète sans fin : lire, {0}, agir.',['décider','decider'],'Lire les capteurs, décider, agir sur les actionneurs.',{k:'fixe',id:'tr-decider',ans:'décider'},8);
+  if(t==='acq')return TR(2,'Lire la valeur d’un capteur dans un programme s’appelle l’{0}.',['acquisition'],'Acquisition : lire un capteur. Commande : envoyer un ordre à un actionneur.',{k:'fixe',id:'tr-acq',ans:'acquisition'},10);
+  return TR(2,'Envoyer un ordre à un actionneur dans un programme s’appelle la {0}.',['commande'],'Commande : envoyer un ordre à un actionneur.',{k:'fixe',id:'tr-cmd',ans:'commande'},9)},
+3:(ty,d)=>{const R=pick(RULES),op=opOf(R),S=pick(R.S);
+  if(ty==='qcm'){if(d===3){const X=COMBO(),S2=pick(X.S),vars=X.vars(S2),on=X.on(vars,S2);
+      return QC(3,`Avec ${C(X.code(S2)[0])} et ${Object.keys(vars).map(n=>C(n+' = '+pyv(vars[n]))).join(', ')}, le programme exécute…`,on?'le bloc du if':'le bloc du else',[on?'le bloc du else':'le bloc du if','les deux blocs','aucun des deux blocs'],
+        `Avec ${C(X.op)}, ${X.op==='and'?'il faut les deux conditions vraies':'une seule condition vraie suffit'}.`,{k:'combo',cond:X.cond(S2),op:X.op,vars,ans:on?'on':'off',sOn:'le bloc du if'})}
+    const x=val(R,S,d===1?pick(['on','off']):pick(['on','off','edge','edge'])),on=test(x,op,S);
+    return QC(3,`Avec le test ${C(`if ${R.v} ${op} ${S}:`)} et ${C(R.v+' = '+x)}, le programme exécute…`,on?'le bloc du if':'le bloc du else',[on?'le bloc du else':'le bloc du if','les deux blocs','aucun des deux blocs'],`${x} ${op} ${S} est ${on?'vrai':'faux'}.`,{k:'if1',op,S,x,ans:on?'on':'off',sOn:'le bloc du if'})}
+  const ext=R.dir==='<'?'la plus grande':'la plus petite',ans=op==='<'?S-1:op==='<='?S:op==='>'?S+1:S;
+  return TR(3,`Les mesures sont des nombres entiers. Avec le test ${C(`if ${R.v} ${op} ${S}:`)}, ${ext} valeur possible pour ${R.v} qui exécute le bloc du if est {0}.`,[String(ans)],
+    `${op.length===2?'Le symbole '+op+' inclut '+S:'Le symbole '+op+' exclut '+S}${NB}: ${ext} valeur est ${ans}.`,{k:'bord',op,S,ans},4)},
+4:(ty,d)=>{const R=pick(RULES),op=opOf(R),S=pick(R.S);
+  if(ty==='qcm'){if(d===1){const q=pick(LOOPQ);return QC(4,q[1].split('${NB}').join(NB),q[2],LOOPC.filter(x=>x!==q[2]).concat(['aucune instruction']),'Nombre de tours connu : for ; inconnu : while ; une seule décision : if.',{k:'fixe',id:q[0],ans:q[2]})}
+    const n=pick([4,5]),L=series(R,op,S,n,1,n-1),cnt=L.filter(x=>test(x,op,S)).length;
+    return QC(4,`Les mesures ${R.v}(0) à ${R.v}(${n-1}) valent ${L.join(' ; ')}. Ce programme affiche…`+CODE(['nb = 0',`for t in range(${n}):`,`    if ${R.v}(t) ${op} ${S}:`,'        nb = nb + 1','print(nb)']),String(cnt),[String(n-cnt),String(n),String(cnt+1),String(Math.max(0,cnt-1))],
+      L.map(x=>`${x} ${op} ${S} ${test(x,op,S)?'vrai':'faux'}`).join(' ; ')+'.',{k:'count',op,S,list:L,n,ans:cnt})}
+  if(d===1){const n=pick([3,4,5,6,8,10,12]);return TR(4,`La boucle ${C(`for t in range(${n}):`)} lit le capteur {0} fois.`,[String(n)],`range(${n}) donne t = 0, 1, …, ${n-1}${NB}: ${n} tours.`,{k:'range',n,ans:n},3)}
+  const first=ri(1,4);let L;do{L=range(0,5).map(t=>t<first?val(R,S,'off'):t===first?val(R,S,'on'):val(R,S,pick(['on','off'])))}while(L.slice(0,first).some(x=>test(x,op,S))||!test(L[first],op,S));
+  return TR(4,`Les mesures ${R.v}(0) à ${R.v}(5) valent ${L.join(' ; ')}. Après ${C('t = 0')} puis ${C(`while ${R.v}(t) ${NEG[op]} ${S}: t = t + 1`)}, t vaut {0}.`,[String(first)],
+    `On avance tant que ${R.v}(t) ${NEG[op]} ${S}${NB}: la boucle s’arrête à t = ${first}.`,{k:'while',op:NEG[op],S,list:L,ans:first},3)},
+5:(ty,d)=>{if(ty==='qcm'){if(d===3){let L,st;do{L=range(1,4).map(()=>Math.random()<.35?badMsg():goodMsg());st=runMsgs(START,L)}while(L.every(m=>parse(m)));
+      return QC(5,`Lampe d’ambiance (table${NB}: ON, OFF, LUM n avec n entier de 1 à 100, COUL ROUGE/VERT/BLEU/BLANC ; tout autre message est ignoré). Au départ, elle est ${stTxt(START)}. Après ${L.map(C).join(', ')}, elle est…`,stTxt(st),
+        [stTxt(naive(START,L)),stTxt(runMsgs(START,L.slice(0,-1))),stTxt(Object.assign({},st,{on:!st.on})),stTxt(Object.assign({},st,{lum:st.lum===50?100:50}))],L.map(m=>`${C(m)}${NB}: ${actTxt(m)}`).join(' ; ')+'.',{k:'seq',msgs:L,ans:stTxt(st),start:START})}
+    const m=d===1?goodMsg():(Math.random()<.5?badMsg():goodMsg()),right=actTxt(m);
+    return QC(5,`La lampe d’ambiance (table${NB}: ON, OFF, LUM n avec n entier de 1 à 100, COUL ROUGE/VERT/BLEU/BLANC ; tout autre message est ignoré) reçoit ${C(m)}. Elle…`,right,
+      shuf(['s’allume','s’éteint','ignore le message','règle sa luminosité à 100'+NB+'%','passe au bleu','règle sa luminosité à '+(parseInt(m.replace(/\D/g,''))||50)+NB+'%']),parse(m)?'Ce message figure dans la table.':'Valeur impossible ou mot inconnu : le message est ignoré.',{k:'msg',m,ans:right})}
+  const n=pick([10,20,30,40,55,60,80,90]);return TR(5,`Pour régler la luminosité de la lampe à ${n}${NB}%, on envoie le message LUM {0}.`,[String(n)],`LUM n règle la luminosité à n${NB}%.`,{k:'goaln',n,ans:n},4)},
+6:(ty,d)=>{if(ty==='qcm'){if(d>=2){const st0={on:Math.random()<.5,lum:pick([25,50,100]),c:pick(Object.keys(COULS))};let b1,b2,st;do{b1=pick(BTN);b2=pick(BTN);st=runMsgs(st0,[b1[1],b2[1]])}while(b1===b2||stTxt(st)===stTxt(st0));
+      return QC(6,`L’application de la lampe affiche «${NB}${stTxt(st0)}${NB}». Le bouton «${NB}${b1[0]}${NB}» envoie ${C(b1[1])}, le bouton «${NB}${b2[0]}${NB}» envoie ${C(b2[1])}. Après ces deux boutons, elle affiche…`,stTxt(st),
+        [stTxt(st0),stTxt(runMsgs(st0,[b1[1]])),stTxt(runMsgs(st0,[b2[1]])),stTxt(Object.assign({},st,{on:!st.on}))],'L’IHM affiche toujours l’état réel de la lampe.',{k:'ihmseq',st0,msgs:[b1[1],b2[1]],ans:stTxt(st)})}
+    const q=pick(IHMQ);return QC(6,q[1].split('${NB}').join(NB),q[2],q[3],'Les boutons commandent ; les zones affichent les données et l’état.',{k:'fixe',id:'ihm-'+q[0],ans:q[2]})}
+  const b=pick(BTN.filter(x=>x[1].startsWith(d===1?'LUM':'')));
+  if(b[1].startsWith('LUM'))return TR(6,`Dans l’application de la lampe, le bouton «${NB}${b[0]}${NB}» envoie le message LUM {0}.`,[b[1].slice(4)],`«${NB}${b[0]}${NB}» règle la luminosité${NB}: ${C(b[1])}.`,{k:'btnn',lab:b[0],ans:b[1]},4);
+  if(b[1].startsWith('COUL'))return TR(6,`Dans l’application de la lampe, le bouton «${NB}${b[0]}${NB}» envoie le message COUL {0}.`,[b[1].slice(5)],`${C(b[1])}.`,{k:'btnc',lab:b[0],ans:b[1]},6);
+  return TR(6,`Dans l’application de la lampe, le bouton «${NB}${b[0]}${NB}» envoie le message {0}.`,[b[1]],`${C(b[1])}.`,{k:'btno',lab:b[0],ans:b[1]},4)},
+7:(ty,d)=>{if(ty==='qcm'){if(d===1){const q=pick(SSQ);return QC(7,q[1].split('${NB}').join(NB)+' Il s’agit surtout de…',q[2],SSC.filter(x=>x!==q[2]).concat(['économie d’énergie']),'Temps réel : délai imposé. Sûreté : pas d’erreur dangereuse. Sécurité : résister aux attaques.',{k:'fixe',id:'ss-'+q[0],ans:q[2]})}
+    const [o,v]=pick(MOB),t=pick([20,50,100,200]),d2=v/3.6*t/1000;
+    return QC(7,`${cap(o)} roule à ${v}${NB}km/h. Pendant ${t}${NB}ms de réaction du programme, elle parcourt…`,fr(d2)+NB+'m',[fr(v*t/1000)+NB+'m',fr(d2*10)+NB+'m',fr(v*3.6*t/1000)+NB+'m'],`${v} ÷ 3,6 = ${fr(v/3.6)}${NB}m/s ; × ${fr(t/1000)}${NB}s = ${fr(d2)}${NB}m.`,{k:'dist',v,t,ans:d2})}
+  const p=pick(d===1?[2,5,10,100]:PER);return TR(7,`Un capteur lu toutes les ${p}${NB}ms donne {0} lectures par seconde.`,[String(1000/p)],`1${NB}000 ÷ ${p} = ${fr(1000/p)}.`,{k:'lect',p,ans:1000/p},5)}};
+const bronze=()=>assemble(G,[1,1,2,2,3,4,5,6,7,7],1);
+const argent=()=>assemble(G,[1,2,3,4,5,6,7,3,4,5],2);
+const or=()=>assemble(G,[2,3,4,5,6,7,3,4,5,7],3);
+/* ===================== PLATINE (raisonnement) ===================== */
+const TPJ=['Toujours','Parfois','Jamais'];
+const tpj=(prompt,ans,explain,v)=>({type:'qcm',fixed:true,tag:'Toujours, parfois ou jamais',title:'Toujours, parfois ou jamais'+NB+'?',prompt,choices:TPJ,answer:TPJ.indexOf(ans),explain,v});
+const PB={
+ordre1:()=>{const R=pick(RULES);return{type:'ordre',tag:'Étapes à remettre dans l’ordre',title:'Un tour de boucle',prompt:`Remets dans l’ordre un tour de la boucle principale ${dl(R.obj)}.`,
+  steps:[`Le capteur mesure ${R.gr} et ${R.pg==='il'?'le':'la'} transforme en donnée.`,`Le programme lit cette donnée (acquisition).`,`Le programme compare la donnée au seuil et décide.`,`Le programme envoie l’ordre ${al(R.sub)} (commande).`,`${cap(R.sub)} agit sur le monde physique, puis la boucle recommence.`],
+  explain:'Mesurer, lire, décider, commander, agir : puis tout recommence, sans fin.',v:{k:'fixe',id:'ordre1'}}},
+ordre2:()=>({type:'ordre',tag:'Étapes à remettre dans l’ordre',title:'Du bouton à la lumière',prompt:'Remets dans l’ordre ce qui se passe quand on touche «'+NB+'Allumer'+NB+'» dans l’application de la lampe.',
+  steps:['L’utilisateur touche le bouton «'+NB+'Allumer'+NB+'» de l’IHM.','L’application envoie le message «'+NB+'ON'+NB+'» par Bluetooth.','Le programme de la lampe cherche ce message dans sa table de correspondance.','Le programme commande l’allumage des LED.','L’application affiche le nouvel état'+NB+': allumée.'],
+  explain:'IHM, message, table de correspondance, commande de l’actionneur, puis retour d’état dans l’IHM.',v:{k:'fixe',id:'ordre2'}}),
+faute1:()=>{const p=pick([2,4,5,8,10,20,25,40,50]),bad=pick(['ms','div']);
+  const L=[`Un capteur est lu toutes les ${p}${NB}ms. Combien de lectures par seconde${NB}?`,bad==='ms'?`1${NB}s = 100${NB}ms.`:`1${NB}s = 1${NB}000${NB}ms.`,bad==='ms'?`Nombre de lectures${NB}: 100 ÷ ${p} = ${fr(100/p)}.`:`Nombre de lectures${NB}: 1${NB}000 × ${p} = ${fr(1000*p)}.`];
+  return{type:'faute',tag:'Trouver l’étape fausse',title:'Des lectures par seconde',prompt:'Une seule ligne est fausse'+(bad==='ms'?' (la suivante en découle)':'')+'. Laquelle, et pourquoi'+NB+'?',lines:L,wrong:1+(bad==='div'?1:0),
+    reasons:bad==='ms'?['Une seconde vaut 1 000 ms, pas 100 ms.','Il faut multiplier par la période.','La période doit être en secondes, pas en millisecondes.']:['Il faut diviser 1 000 par la période, pas multiplier.','Une seconde vaut 100 ms.','Il faut ajouter la période à 1 000.'],
+    explain:`1${NB}000 ÷ ${p} = ${fr(1000/p)} lectures par seconde.`,v:{k:'faute_lect',p,bad}}},
+faute2:()=>{const [o,v]=pick(MOB.slice(1)),t=pick([20,50,100,200]),ms=v/3.6,bad=pick(['conv','ms']);
+  const L=[`${cap(o)} roule à ${v}${NB}km/h. Distance parcourue pendant ${t}${NB}ms${NB}?`,bad==='conv'?`${v}${NB}km/h = ${v} × 3,6 = ${fr(v*3.6)}${NB}m/s.`:`${v}${NB}km/h = ${v} ÷ 3,6 = ${fr(ms)}${NB}m/s.`,
+    bad==='ms'?`${t}${NB}ms = ${fr(t/100)}${NB}s.`:`${t}${NB}ms = ${fr(t/1000)}${NB}s.`,bad==='conv'?`Distance${NB}: ${fr(v*3.6)} × ${fr(t/1000)} = ${fr(v*3.6*t/1000)}${NB}m.`:`Distance${NB}: ${fr(ms)} × ${fr(t/100)} = ${fr(ms*t/100)}${NB}m.`];
+  return{type:'faute',tag:'Trouver l’étape fausse',title:'La distance de réaction',prompt:'Une seule ligne est fausse (la dernière en découle). Laquelle, et pourquoi'+NB+'?',lines:L,wrong:bad==='conv'?1:2,
+    reasons:bad==='conv'?['Pour passer des km/h aux m/s, on divise par 3,6.','Il faut d’abord convertir les ms en minutes.','Une seconde vaut 100 ms.']:['1 s = 1 000 ms : on divise par 1 000, pas par 100.','Pour passer des km/h aux m/s, on multiplie par 3,6.','La vitesse doit rester en km/h.'],
+    explain:`${fr(ms)}${NB}m/s × ${fr(t/1000)}${NB}s = ${fr(ms*t/1000)}${NB}m.`,v:{k:'faute_dist',v,t,bad}}},
+faute3:()=>{const R=pick(RULES),op=opOf(R),S=pick(R.S);let L;do{L=range(1,4).map(()=>val(R,S,pick(['on','off','edge'])))}while(uniq(L).length<4);const w=ri(0,3);
+  const lines=[`Test ${esc(`${R.v} ${op} ${S}`)} pour quatre mesures (${R.v} entier).`].concat(L.map((x,j)=>{const t=test(x,op,S),sh=j===w?!t:t;return `${R.v} = ${x}${NB}: ${esc(`${x} ${op} ${S}`)} est ${sh?'vrai':'faux'}, donc ${low(sh?R.sOn:R.sOff)}.`}));
+  const x=L[w],t=test(x,op,S);
+  return{type:'faute',tag:'Trouver l’étape fausse',title:'Suivre un programme',prompt:'Une seule ligne est fausse. Laquelle, et pourquoi'+NB+'?',lines,wrong:w+1,
+    reasons:[`${esc(`${x} ${op} ${S}`)} est ${t?'vrai':'faux'}${x===S?(op.length===2?' : le symbole '+esc(op)+' inclut l’égalité.':' : le symbole '+esc(op)+' exclut l’égalité.'):'.'}`,'Le programme doit exécuter les deux blocs.','Le test ne s’applique qu’à la première mesure.'],
+    explain:L.map(y=>`${esc(`${y} ${op} ${S}`)} ${test(y,op,S)?'vrai':'faux'}`).join(' ; ')+'.',v:{k:'faute_if',op,S,list:L,w}}},
+demo1:()=>({type:'demo',tag:'Démonstration à compléter',title:'Pourquoi une boucle while'+NB+'?',prompt:'La veilleuse doit attendre que la luminosité baisse. On ne sait pas à l’avance combien de mesures il faudra : le nombre de tours n’est pas {0}. Une boucle for ne convient donc pas ; on écrit une boucle {1}, qui s’arrête quand sa condition devient {2}.',
+  blanks:[{ok:'connu à l’avance',bad:['un nombre pair','égal à zéro']},{ok:'while',bad:['for','if']},{ok:'fausse',bad:['vraie','égale au seuil']}],explain:'while répète tant que sa condition est vraie : on l’utilise quand le nombre de tours est inconnu.',v:{k:'fixe',id:'demo1'}}),
+demo2:()=>{const R=pick(RULES.filter(r=>r.dir==='>')),S=pick(R.S);return{type:'demo',tag:'Démonstration à compléter',title:'Le seuil compte-t-il'+NB+'?',prompt:`${cap(R.obj)} doit ${R.act} à partir de ${U(R,S)}. Avec le test ${R.v} > ${S}, pour ${R.v} = ${S} le test est {0}${NB}: l’objet ne réagit pas. Il faut donc écrire {1}.`,
+  blanks:[{ok:'faux',bad:['vrai','impossible']},{ok:`${R.v} >= ${S}`,bad:[`${R.v} < ${S}`,`${R.v} > ${S+1}`]}],explain:`«${NB}À partir de ${S}${NB}» inclut ${S}${NB}: ${R.v} >= ${S}.`,v:{k:'demo_seuil',S,v:R.v}}},
+demo3:()=>{const p=pick([4,5,8,10,20,25,40,50]);return{type:'demo',tag:'Démonstration à compléter',title:'Lectures par seconde',prompt:`Un capteur est lu toutes les ${p} ms. Une seconde vaut {0} ms, donc le programme fait 1${NB}000 ÷ ${p} = {1} lectures par seconde.`,
+  blanks:[{ok:fr(1000),bad:['100','60']},{ok:fr(1000/p),bad:[fr(100/p),fr(1000*p)]}],explain:`1${NB}000 ÷ ${p} = ${1000/p}.`,v:{k:'demo_lect',p}}},
+tpj1:()=>tpj('Avec le test '+C('if presence and lum < 30:')+', la LED s’allume quand la luminosité vaut 10.','Parfois','Il faut aussi que presence vaille True : la LED s’allume seulement si quelqu’un est détecté.',{k:'fixe',id:'tpj1'}),
+tpj2:()=>tpj('Une boucle '+C('for t in range(6):')+' lit le capteur 6 fois.','Toujours','range(6) donne t = 0, 1, 2, 3, 4, 5 : six tours, quelles que soient les mesures.',{k:'fixe',id:'tpj2'}),
+tpj3:()=>tpj('Un objet connecté bien programmé exécute un message absent de sa table de correspondance.','Jamais','Un message inconnu ou une valeur impossible est ignoré : c’est une question de sûreté.',{k:'fixe',id:'tpj3'}),
+tpj4:()=>tpj('Un capteur agit sur le monde physique.','Jamais','Un capteur mesure ; c’est l’actionneur qui agit.',{k:'fixe',id:'tpj4'}),
+tpj5:()=>tpj('Avec le test '+C('if lum < 40 or bouton:')+', le feu s’allume quand bouton vaut True.','Toujours','Avec or, une seule condition vraie suffit : bouton vaut True, donc le test est vrai.',{k:'fixe',id:'tpj5'}),
+vf1:()=>({type:'qcm',tag:'Vrai ou faux',title:'Vrai ou faux'+NB+'?',prompt:'«'+NB+'Une caméra connectée qui garde son mot de passe d’usine pose un problème de sûreté.'+NB+'»',
+  choices:['Faux : c’est un problème de sécurité, car l’objet ne résiste pas aux attaques.','Vrai : la caméra risque de faire une erreur de mesure.','Vrai : un mot de passe d’usine ralentit le programme.'],answer:0,explain:'Sécurité : résister aux attaques. Sûreté : ne pas faire d’erreur dangereuse.',v:{k:'fixe',id:'vf1'}}),
+vf2:()=>{const p=pick([5,10,20,50]);return{type:'qcm',tag:'Vrai ou faux',title:'Vrai ou faux'+NB+'?',prompt:`«${NB}Lire un capteur toutes les ${p}${NB}ms plutôt que toutes les ${2*p}${NB}ms double le nombre de lectures par seconde.${NB}»`,
+  choices:[`Vrai : 1${NB}000 ÷ ${p} = ${1000/p} lectures contre 1${NB}000 ÷ ${2*p} = ${1000/(2*p)}.`,'Faux : le nombre de lectures est divisé par deux.','Faux : le nombre de lectures ne dépend pas de la période.'],answer:0,explain:`${1000/p} = 2 × ${1000/(2*p)}.`,v:{k:'vf_lect',p}}}};
+const PAT=[['ordre1','ordre2'],['faute1','faute2'],['faute2','faute3'],['demo1','demo2','demo3'],['demo1','demo2','demo3'],['tpj1','tpj2'],['tpj3','tpj4','tpj5'],['vf1','vf2'],['faute1','faute2','faute3'],['ordre1','ordre2']];
+function platine(){const used=new Set(),out=[];for(const g of PAT){const c=g.filter(x=>!used.has(x));const id=pick(c.length?c:g);used.add(id);out.push(Object.assign(PB[id](),{pid:id}))}return shuf(out)}
+/* ===================== DÉCOUVRIR ===================== */
+function explore(el){
+  el.innerHTML=`<div class="xgrid"><div class="xbox"><h3>L’atelier des règles</h3><p class="hint">Choisis un objet, écris sa règle, puis fais varier la mesure du capteur.</p>
+<div class="chips" id="ru-o">${RULES.map((R,j)=>`<button type="button" class="chip" data-r="${j}" aria-pressed="${j===0}">${esc(cap(R.obj.replace(/^(la|le|l’) /,'')))}</button>`).join('')}</div>
+<div class="field"><span>Condition</span><code id="ru-v" class="mono"></code><select class="opsel" id="ru-op" aria-label="Comparaison"><option>&lt;</option><option>&lt;=</option><option>&gt;</option><option>&gt;=</option></select><input class="txt" style="width:5.5em" id="ru-s" inputmode="numeric" aria-label="Seuil"></div>
+<label class="field"><span>Mesure</span><input type="range" id="ru-x"><output id="ru-xo"></output></label>
+<div class="ru-out"><div id="ru-ic"></div><div id="ru-code"></div></div><p id="ru-txt" style="margin:6px 0 0;min-height:3em"></p></div>
+<div class="xbox"><h3>La lampe connectée</h3><p class="hint">Touche les boutons de l’application ou écris un message toi-même. La lampe suit sa table de correspondance.</p>
+<div class="lampgrid"><div id="lp-svg"></div><div id="lp-app"></div></div>
+<form class="field" id="lp-f"><input class="txt" id="lp-m" style="width:12em" autocomplete="off" spellcheck="false" autocapitalize="characters" aria-label="Message à envoyer" placeholder="LUM 40"><button class="btn or" type="submit">Envoyer</button><button class="btn gh" type="button" id="lp-r">Recommencer</button></form>
+<ol class="journal" id="lp-j"></ol></div></div>
+<div class="xbox" style="margin-top:16px"><h3>La chaîne d’information</h3><div class="chainx">${chain({names:{capteur:'mesure',programme:'lit, décide, commande',actionneur:'agit',IHM:'ordres et informations'}})}</div>
+<ul class="ideas"><li>Un <b>capteur</b> mesure une grandeur physique et la transforme en donnée ; un <b>actionneur</b> agit sur le monde physique ; l’<b>IHM</b> (interface homme-machine) reçoit les ordres de l’utilisateur et lui montre l’état de l’objet.</li>
+<li>Le <b>programme</b> lit (acquisition), décide (${C('if')}), agit (commande), puis recommence : sa boucle principale est une boucle ${C('while')}. On utilise ${C('for')} quand on connaît le nombre de tours.</li>
+<li>Un objet connecté traduit les messages reçus grâce à une <b>table de correspondance</b> et ignore les messages invalides (<b>sûreté</b>). Il doit résister aux attaques (<b>sécurité</b>) et répondre à temps (<b>temps réel</b>).</li></ul>${TABLE}</div>`;
+  const $=id=>document.getElementById(id);let R=RULES[0];
+  function setObj(j){R=RULES[j];$('ru-o').querySelectorAll('[data-r]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.r===j?'true':'false'));
+    $('ru-v').textContent=R.v;$('ru-op').value=R.dir;$('ru-s').value=R.S[1]||R.S[0];const x=$('ru-x');x.min=R.lo;x.max=R.hi;x.step=1;x.value=Math.round((R.lo+R.hi)/2);ru()}
+  function ru(){const op=$('ru-op').value,s=parseInt($('ru-s').value,10),x=+$('ru-x').value;$('ru-xo').textContent=U(R,x);
+    if(!Number.isFinite(s)){$('ru-txt').textContent='Écris un seuil entier.';return}
+    const on=test(x,op,s);$('ru-ic').innerHTML=icon(R.id,on);$('ru-code').innerHTML=CODE([`${R.v} = ${x}`].concat(ifCode(R,op,s)));
+    $('ru-txt').innerHTML=`${x} ${esc(op)} ${s} est <b>${on?'vrai':'faux'}</b>${NB}: ${low(on?R.sOn:R.sOff)}.${x===s?` La mesure est égale au seuil${NB}: ${op.length===2?'le symbole '+esc(op)+' inclut l’égalité.':'le symbole '+esc(op)+' exclut l’égalité.'}`:''}`}
+  $('ru-o').addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(b)setObj(+b.dataset.r)});
+  ['ru-op','ru-s','ru-x'].forEach(id=>$(id).addEventListener('input',ru));$('ru-op').addEventListener('change',ru);setObj(0);
+  let st=Object.assign({},START);
+  function lp(){$('lp-svg').innerHTML=lampSvg(st);$('lp-app').innerHTML=appLamp(st,false)}
+  function send(m){m=String(m).trim().replace(/\s+/g,' ');if(!m)return;const ok=!!parse(m);st=apply(st,m);lp();
+    const li=document.createElement('li');li.innerHTML=`<code>${esc(m)}</code> → ${ok?actTxt(m):'<b>ignoré</b> (absent de la table)'}`;const J=$('lp-j');J.prepend(li);while(J.children.length>5)J.lastChild.remove()}
+  $('lp-app').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(b)send(b.dataset.m)});
+  $('lp-f').addEventListener('submit',e=>{e.preventDefault();send($('lp-m').value);$('lp-m').value=''});
+  $('lp-r').addEventListener('click',()=>{st=Object.assign({},START);$('lp-j').innerHTML='';lp()});lp()}
+window.SNT_GAME={slug:'objets-malins',title:'Objets Malins',nq:8,music:'aventure',explore,
+  levels:[{name:'Capteur, actionneur ou IHM',sub:'Qui mesure, qui agit, qui dialogue.',gen:L1},{name:'La chaîne d’information',sub:'Lire, décider, agir.',gen:L2},
+    {name:'Décider',sub:'Conditions, seuils et and / or.',gen:L3},{name:'Boucles et capteurs',sub:'for, while et mesures successives.',gen:L4},
+    {name:'La table de correspondance',sub:'Messages reçus et commandes.',gen:L5},{name:'L’IHM',sub:'Boutons, affichages et état de l’objet.',gen:L6},
+    {name:'Temps réel et sûreté',sub:'Délais, valeurs impossibles, attaques.',gen:L7}],
+  finals:{bronze,argent,or},platine,_gen:G,_pb:PB};
+})();
+
+</script>
+<script>window.SIGMA_MUSIC_STYLE='aventure'</script>
+<script src="/sigma-arcade/sigma-music.js"></script>
+<script src="/sigma-arcade/sigma-kit.js"></script>
+<script>
+/* ===== Moteur commun SNT : onglets, niveaux, déroulé d'une série, épreuves (après sigma-kit.js) ===== */
+(function(){'use strict';
+const G=window.SNT_GAME,S=window.SNT;if(!G||!S)return;
+const $=id=>document.getElementById(id);
+const NQ=G.nq||8;
+/* ---------- son : interrupteur « Bruitages » (clé partagée sigma-fanfare) ---------- */
+function soundOn(){try{return localStorage.getItem('sigma-fanfare')!=='0'}catch(e){return true}}
+function paintSnd(){const b=$('snd');if(!b)return;const on=soundOn();b.setAttribute('aria-pressed',on?'true':'false');b.textContent='♪ Bruitages'+S.NB+': '+(on?'oui':'non')}
+$('snd').addEventListener('click',()=>{try{localStorage.setItem('sigma-fanfare',soundOn()?'0':'1')}catch(e){}paintSnd()});
+paintSnd();
+function okSound(){if(window.SigmaKit&&soundOn())SigmaKit.fanfare('ok')}
+/* ---------- onglets ---------- */
+const tabs=[...document.querySelectorAll('.tabs [data-tab]')];
+function showTab(id){tabs.forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===id?'true':'false'));
+  document.querySelectorAll('.tab').forEach(t=>t.hidden=t.id!=='t-'+id);if(id==='niveaux'&&!run)renderLevels()}
+tabs.forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.tab)));
+/* ---------- découverte ---------- */
+try{G.explore($('explore'))}catch(e){console.error(e)}
+/* ---------- choix du niveau ---------- */
+const STAR='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3 6.1 20.6l1.3-6.6L2.5 9.4l6.6-.8z" fill="#e8c766" stroke="#a8862c" stroke-width="1.5"/></svg>';
+const STAR0='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3 6.1 20.6l1.3-6.6L2.5 9.4l6.6-.8z" fill="none" stroke="rgba(200,215,255,.4)" stroke-width="1.5"/></svg>';
+function rec(){try{const p=window.SigmaKit?SigmaKit.passport():null;return p&&p.games&&p.games[G.slug]||{levels:{}}}catch(e){return{levels:{}}}}
+function renderLevels(){const r=rec();
+  $('lvls').innerHTML=G.levels.map((L,i)=>{const n=i+1,st=(r.levels||{})[n]||0,pc=r.pct&&typeof r.pct[n]==='number'?Math.round(r.pct[n]*100):null;
+    return `<button type="button" class="lvc${st?' done':''}" data-l="${n}"><span class="n">Niveau ${n}</span><b>${L.name}</b><small>${L.sub}</small>`+
+      `<span class="st">${[1,2,3].map(k=>k<=st?STAR:STAR0).join('')}${pc!==null?' meilleur score '+pc+S.NB+'%':' pas encore joué'}</span></button>`}).join('')}
+$('lvls').addEventListener('click',e=>{const b=e.target.closest('[data-l]');if(b)start(+b.dataset.l)});
+/* ---------- une série de questions ---------- */
+let run=null;
+function start(n){const L=G.levels[n-1],Q=[],seen=new Set();
+  for(let i=0;i<NQ;i++){let q,g=0;do{q=L.gen(i)}while((!q||seen.has(q.stmt+'|'+(q.scene||'')))&&g++<60);seen.add(q.stmt+'|'+(q.scene||''));Q.push(q)}
+  run={n,Q,i:0,score:0,res:[]};$('v-lvl').hidden=true;$('v-run').hidden=false;$('run-t').textContent='Niveau '+n+' · '+L.name;show();
+  window.scrollTo({top:$('t-niveaux').getBoundingClientRect().top+scrollY-12,behavior:'auto'})}
+function stopRun(){run=null;$('v-run').hidden=true;$('v-lvl').hidden=false;renderLevels()}
+$('quit').addEventListener('click',stopRun);
+function dots(){$('dots').innerHTML=run.Q.map((_,k)=>`<span class="dot ${k<run.res.length?(run.res[k]?'g':'r'):k===run.i?'c':''}"></span>`).join('');
+  $('run-n').textContent='Question '+(run.i+1)+' sur '+run.Q.length}
+let busy=false;
+function show(){const q=run.Q[run.i];busy=false;dots();
+  $('consigne').textContent=q.consigne||'';$('stmt').innerHTML=q.stmt||'';
+  const sc=$('scene');sc.innerHTML=q.scene||'';$('qgrid').classList.toggle('solo',!q.scene);
+  $('fb').hidden=true;$('fb').className='fb';$('next').hidden=true;
+  const A=$('ans');A.innerHTML='';
+  if(q.type==='choix'){A.innerHTML='<div class="chs">'+q.choices.map((c,k)=>`<button type="button" class="ch" data-i="${k}">${c}</button>`).join('')+'</div>';
+    A.querySelectorAll('.ch').forEach(b=>b.addEventListener('click',()=>answer(+b.dataset.i===q.answer,b)))}
+  else if(q.type==='saisie'){A.innerHTML=`<form class="inrow" id="fsai"><input class="inp${q.wide?' wide':''}" id="inp" autocomplete="off" spellcheck="false" aria-label="Ta réponse"${q.num?' inputmode="decimal"':''}>${q.unit?'<span class="unit">'+q.unit+'</span>':''}<button class="btn or" type="submit">Valider</button></form>`;
+    $('fsai').addEventListener('submit',e=>{e.preventDefault();const v=$('inp').value;if(!v.trim())return;answer(check(q,v),$('inp'))});setTimeout(()=>{try{$('inp').focus({preventScroll:true})}catch(e){}},30)}
+  else if(q.type==='pick'||q.type==='multi'){
+    A.innerHTML='<p class="pickhint">'+(q.type==='pick'?(q.pickHint||'Touche la bonne réponse sur le schéma.'):(q.pickHint||'Touche toutes les bonnes réponses, puis valide.'))+'</p>'+(q.type==='multi'?'<div class="row"><button class="btn or" id="mval" type="button">Valider</button></div>':'');
+    const sel=new Set();
+    document.querySelectorAll('#scene [data-pick],#stmt [data-pick]').forEach(el=>{el.setAttribute('tabindex','0');el.setAttribute('role','button');
+      if(el.dataset.label)el.setAttribute('aria-label',el.dataset.label);
+      const act=()=>{if(busy)return;const k=el.dataset.pick;if(q.type==='pick'){answer(String(k)===String(q.answer),el)}else{if(sel.has(k)){sel.delete(k);el.classList.remove('sel')}else{sel.add(k);el.classList.add('sel')}el.setAttribute('aria-pressed',sel.has(k)?'true':'false')}};
+      el.addEventListener('click',act);el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();act()}})});
+    if(q.type==='multi')$('mval').addEventListener('click',()=>{const want=new Set(q.answer.map(String));answer(sel.size===want.size&&[...sel].every(k=>want.has(k)),null,sel)})}
+}
+function normT(s){return String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[\s  ]+/g,'').replace(/[−–—]/g,'-').replace(/[«»"']/g,'')}
+function numOf(s){s=String(s).trim().replace(/[\s  ]/g,'').replace(/[−–]/g,'-').replace(',','.');return /^-?\d+(\.\d+)?$/.test(s)?parseFloat(s):NaN}
+function check(q,v){if(q.num){const x=numOf(v);return q.answers.some(a=>Math.abs(numOf(a)-x)<1e-9)}return q.answers.some(a=>normT(a)===normT(v))}
+function rightText(q){return q.type==='choix'?q.choices[q.answer]:q.type==='saisie'?(q.shown||q.answers[0])+(q.unit?' '+q.unit:''):q.rightText||''}
+function answer(ok,el,sel){if(busy)return;busy=true;const q=run.Q[run.i];
+  run.res.push(ok);if(ok)run.score++;
+  if(q.type==='choix'){$('ans').querySelectorAll('.ch').forEach(b=>{b.disabled=true;if(+b.dataset.i===q.answer)b.classList.add('ok');else if(b===el)b.classList.add('ko')})}
+  if(q.type==='saisie'){$('inp').classList.add(ok?'ok':'ko');$('inp').readOnly=true;$('ans').querySelector('button').disabled=true}
+  if(q.type==='pick'||q.type==='multi'){document.querySelectorAll('#scene [data-pick],#stmt [data-pick]').forEach(e=>{e.removeAttribute('tabindex');e.style.cursor='default'});const mv=$('mval');if(mv)mv.disabled=true}
+  if(q.reveal)try{q.reveal($('scene'),ok)}catch(e){console.error(e)}
+  if(ok)okSound();
+  const fb=$('fb');fb.hidden=false;fb.className='fb '+(ok?'ok':'ko');
+  fb.innerHTML=(ok?'<b>Bonne réponse'+S.NB+'!</b>':'<b>Pas tout à fait.</b>'+(q.type==='choix'?'':'<span>La bonne réponse'+S.NB+': <strong>'+rightText(q)+'</strong></span><br>'))+
+    '<span class="ex">'+(q.explain||'')+'</span><span class="ph">'+S.pick(ok?S.OKP:S.KOP)+'</span>';
+  dots();const nx=$('next');nx.hidden=false;nx.textContent=run.i+1<run.Q.length?'Question suivante →':'Voir mon résultat';
+  setTimeout(()=>{try{nx.focus({preventScroll:true})}catch(e){}},40)}
+$('next').addEventListener('click',()=>{if(!run)return;if(run.i+1<run.Q.length){run.i++;show();return}
+  const n=run.n,sc=run.score,tot=run.Q.length;
+  if(window.SigmaKit)SigmaKit.levelComplete({level:n,score:sc,total:tot}).then(v=>{if(v==='next'&&n<G.levels.length)start(n+1);else if(v==='replay')start(n);else stopRun()});else stopRun()});
+/* ---------- crochet de test : lecture seule de la question en cours ---------- */
+window.__snt={get q(){return run?run.Q[run.i]:null},get run(){return run},start,G};
+/* ---------- kit : niveaux, épreuves Bronze, Argent, Or, Platine ---------- */
+if(window.SigmaKit){SigmaKit.init({game:G.slug,title:G.title,levels:G.levels.length,levelNames:G.levels.map(l=>l.name),music:G.music||'aventure',encourage:false,finals:G.finals});
+  if(G.platine)SigmaKit.addFinal('platine',G.platine,{n:10})}
+/* ---------- typographie française (hors code) ---------- */
+(function(){const RX=/(^|[^\s  (])[ \t]([!?:;»])/g,LQ=/«[ \t]/g,SKIP={SCRIPT:1,STYLE:1,TEXTAREA:1,CODE:1,PRE:1};
+  function skip(n){for(let p=n.parentNode;p&&p.nodeType===1;p=p.parentNode){if(SKIP[p.nodeName]||(p.classList&&(p.classList.contains('code')||p.classList.contains('mono'))))return true}return false}
+  function fix(root){if(!root||root.nodeType!==1)return;const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let n;
+    while((n=w.nextNode())){if(skip(n))continue;const v=n.nodeValue,t=v.replace(RX,'$1 $2').replace(LQ,'« ');if(t!==v)n.nodeValue=t}}
+  fix(document.body);new MutationObserver(ms=>{for(const m of ms){if(m.type==='characterData')fix(m.target.parentNode);else m.addedNodes.forEach(a=>fix(a.nodeType===3?a.parentNode:a))}})
+    .observe(document.body,{childList:true,subtree:true,characterData:true})})();
+renderLevels();
+if(/[?&]niveaux\b/.test(location.search))showTab('niveaux');
+})();
+
+</script>
+</body>
+</html>

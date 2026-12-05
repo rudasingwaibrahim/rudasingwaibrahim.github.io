@@ -219,7 +219,8 @@
     'la-traceuse', 'les-ecluses', 'les-haubans', 'carrefour-des-parcours', 'zero-defaut', 'cellule-suspecte', 'sans-faux-pas', 'le-grand-arbre',
     'le-sonar', 'sourire-ou-moue', 'aire-libre', 'le-courant', 'la-grande-roue', 'le-tunnel', 'le-miroir', 'cube-de-verre', 'pas-a-pas',
     'le-metreur', 'le-palonnier', 'zero-malfacon',
-    'paquets-express', 'inspecteur-web', 'la-playlist', 'decodeur-gps', 'labo-pixel', 'le-petit-monde'];   // jeux SNT (05/12/2026)
+    'paquets-express', 'inspecteur-web', 'la-playlist', 'decodeur-gps', 'labo-pixel', 'le-petit-monde',   // jeux SNT (05/12/2026)
+    'objets-malins'];   // SNT, thème 7 (05/12/2026) : toujours ajouter en fin de registre
   var ALPHA = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ';      // 32 signes : ni 0, ni O, ni 1, ni I
   var SALT = 'sigma-arcade|code|v1';
   function h15(bits) {                                   // somme de contrôle (FNV-1a 32 bits repliée sur 15 bits)

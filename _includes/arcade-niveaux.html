@@ -1,0 +1,77 @@
+{%- comment -%}
+  Niveaux de Sigma Arcade, séparés par voie, selon la règle unique des passeports de sigma-arcade/index.html
+  (les filtres de la page appliquent la même règle). Produit la variable _arcade_niv : liste d'entrées
+  « ancre|nom|nombre de jeux|requête » (inclure ce fichier, puis parcourir _arcade_niv et découper chaque entrée sur « | »).
+  Le lien d'une entrée est /sigma-arcade/ suivi de la requête (vide, sauf pour SES : « ?theme=ses ») puis de « # » et de l'ancre.
+  Utilisé par le menu du site, l'accueil et la page des classes.
+  Règle : un jeu appartient à un niveau si ce niveau figure dans « niveaux », ou s'il est proposé dans un chapitre
+  d'une classe de ce niveau (« chapitres » non vide pour la Seconde ; clé non vide de « chapitres_classes » dont le
+  préfixe donne le niveau : seconde, premiere, terminale ou tale, bts, ses, snt). En Première et en Terminale, la voie
+  se déduit des classes non vides de chapitres_classes de ce niveau (technologique : premiere-techno-*, tale-techno-*,
+  terminale-techno-* ; générale : les autres) ; sans classe de ce niveau, le jeu est dans la voie générale ; un jeu des
+  deux voies compte dans les deux. Une voie technologique sans jeu n'est pas listée (bouton masqué sur la page).
+  Le passeport SES n'est pas un niveau de arcade.yml : il est listé en dernier, comme sur la page, s'il a au moins un jeu
+  (thème « ses », niveau « ses » ou chapitre d'une classe ses*), avec le lien /sigma-arcade/?theme=ses#ses, qui ouvre le
+  filtre par thème « SES » et le passeport SES.
+  Ancres : #premiere-generale, #premiere-techno, #terminale-generale, #terminale-techno ; les anciennes ancres
+  #premiere et #terminale restent gérées par la page.
+{%- endcomment -%}
+{%- assign _an_out = "" -%}
+{%- for n in site.data.arcade.niveaux -%}
+  {%- assign _an_g = 0 -%}{%- assign _an_t = 0 -%}{%- assign _an_n = 0 -%}
+  {%- for j in site.data.arcade.jeux -%}
+    {%- assign _an_in = false -%}{%- assign _an_vg = false -%}{%- assign _an_vt = false -%}
+    {%- if j.niveaux contains n.id -%}{%- assign _an_in = true -%}{%- endif -%}
+    {%- if n.id == "seconde" and j.chapitres.size > 0 -%}{%- assign _an_in = true -%}{%- endif -%}
+    {%- if j.chapitres_classes -%}{%- for _kv in j.chapitres_classes -%}{%- if _kv[1].size > 0 -%}
+      {%- assign _k = _kv[0] | append: "" -%}
+      {%- assign _k3 = _k | slice: 0, 3 -%}{%- assign _k4 = _k | slice: 0, 4 -%}{%- assign _k7 = _k | slice: 0, 7 -%}
+      {%- assign _k8 = _k | slice: 0, 8 -%}{%- assign _k9 = _k | slice: 0, 9 -%}{%- assign _k11 = _k | slice: 0, 11 -%}
+      {%- assign _k15 = _k | slice: 0, 15 -%}{%- assign _k16 = _k | slice: 0, 16 -%}
+      {%- assign _an_lv = "" -%}
+      {%- if _k7 == "seconde" -%}{%- assign _an_lv = "seconde" -%}
+      {%- elsif _k8 == "premiere" -%}{%- assign _an_lv = "premiere" -%}
+      {%- elsif _k9 == "terminale" -%}{%- assign _an_lv = "terminale" -%}
+      {%- elsif _k4 == "tale" -%}{%- assign _an_lv = "terminale" -%}
+      {%- elsif _k3 == "bts" -%}{%- assign _an_lv = "bts" -%}
+      {%- elsif _k3 == "ses" -%}{%- assign _an_lv = "ses" -%}
+      {%- elsif _k3 == "snt" -%}{%- assign _an_lv = "snt" -%}
+      {%- endif -%}
+      {%- if _an_lv == n.id -%}
+        {%- assign _an_in = true -%}
+        {%- assign _an_tc = false -%}
+        {%- if _k15 == "premiere-techno" -%}{%- assign _an_tc = true -%}{%- endif -%}
+        {%- if _k11 == "tale-techno" -%}{%- assign _an_tc = true -%}{%- endif -%}
+        {%- if _k16 == "terminale-techno" -%}{%- assign _an_tc = true -%}{%- endif -%}
+        {%- if _an_tc -%}{%- assign _an_vt = true -%}{%- else -%}{%- assign _an_vg = true -%}{%- endif -%}
+      {%- endif -%}
+    {%- endif -%}{%- endfor -%}{%- endif -%}
+    {%- if _an_in -%}
+      {%- assign _an_n = _an_n | plus: 1 -%}
+      {%- unless _an_vg or _an_vt -%}{%- assign _an_vg = true -%}{%- endunless -%}
+      {%- if _an_vg -%}{%- assign _an_g = _an_g | plus: 1 -%}{%- endif -%}
+      {%- if _an_vt -%}{%- assign _an_t = _an_t | plus: 1 -%}{%- endif -%}
+    {%- endif -%}
+  {%- endfor -%}
+  {%- if n.id == "premiere" or n.id == "terminale" -%}
+    {%- assign _an_out = _an_out | append: n.id | append: "-generale|" | append: n.nom | append: " générale|" | append: _an_g | append: "§" -%}
+    {%- if _an_t > 0 -%}{%- assign _an_out = _an_out | append: n.id | append: "-techno|" | append: n.nom | append: " techno|" | append: _an_t | append: "§" -%}{%- endif -%}
+  {%- else -%}
+    {%- assign _an_out = _an_out | append: n.id | append: "|" | append: n.nom | append: "|" | append: _an_n | append: "§" -%}
+  {%- endif -%}
+{%- endfor -%}
+{%- assign _an_s = 0 -%}{%- assign _an_niv_ses = false -%}
+{%- for n in site.data.arcade.niveaux -%}{%- if n.id == "ses" -%}{%- assign _an_niv_ses = true -%}{%- endif -%}{%- endfor -%}
+{%- unless _an_niv_ses -%}
+  {%- for j in site.data.arcade.jeux -%}
+    {%- assign _an_in = false -%}
+    {%- if j.niveaux contains "ses" or j.themes contains "ses" -%}{%- assign _an_in = true -%}{%- endif -%}
+    {%- if j.chapitres_classes -%}{%- for _kv in j.chapitres_classes -%}{%- if _kv[1].size > 0 -%}
+      {%- assign _k3 = _kv[0] | append: "" | slice: 0, 3 -%}
+      {%- if _k3 == "ses" -%}{%- assign _an_in = true -%}{%- endif -%}
+    {%- endif -%}{%- endfor -%}{%- endif -%}
+    {%- if _an_in -%}{%- assign _an_s = _an_s | plus: 1 -%}{%- endif -%}
+  {%- endfor -%}
+  {%- if _an_s > 0 -%}{%- assign _an_out = _an_out | append: "ses|SES|" | append: _an_s | append: "|?theme=ses§" -%}{%- endif -%}
+{%- endunless -%}
+{%- assign _arcade_niv = _an_out | split: "§" -%}
