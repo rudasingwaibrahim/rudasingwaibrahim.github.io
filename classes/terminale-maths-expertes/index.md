@@ -25,19 +25,19 @@ chapitres:
   titre: Nombres complexes 3/4
   url: /classes/terminale-maths-expertes/chapitre6/
 - num: 7
-  titre: PGCD et nombres premiers
+  titre: "PGCD, théorèmes de Bézout et de Gauss"
   url: /classes/terminale-maths-expertes/chapitre7/
 - num: 8
-  titre: Nombres complexes 4/4
+  titre: "Complexes et géométrie, racines n-ièmes de l’unité"
   url: /classes/terminale-maths-expertes/chapitre8/
 - num: 9
-  titre: Graphes 1/2
+  titre: "Nombres premiers, petit théorème de Fermat"
   url: /classes/terminale-maths-expertes/chapitre9/
 - num: 10
-  titre: Equations polynomiales
+  titre: "Équations polynomiales"
   url: /classes/terminale-maths-expertes/chapitre10/
 - num: 11
-  titre: Graphes 2/2
+  titre: "Graphes 2/2 : chaînes de Markov et suites de matrices"
   url: /classes/terminale-maths-expertes/chapitre11/
 ---
 

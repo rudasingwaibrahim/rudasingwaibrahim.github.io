@@ -3015,3 +3015,161 @@ chapitres:
       source: Activité originale rédigée pour ce chapitre.
       blocs:
       - {type: python, titre: Python — méthode d'Euler, lignes: 13, code: "def f(t):\n    return 1/(1+t**2)\n\ndef euler(t0, y0, h, n):\n    t, y = t0, y0\n    print(t, y)\n    for k in range(n):\n        y = y + h*f(t)\n        t = t + h\n        print(round(t, 3), round(y, 4))\n\neuler(0, 0, 0.5, 4)", aide: '<p>Chaque passage dans la boucle avance d''un pas : <code>y = y + h*f(t)</code> suit la tangente, puis <code>t = t + h</code>. Pour la question 2, remplace la dernière ligne par <code>euler(0, 0, 0.1, 20)</code>. Avec 200 étapes, l''affichage est long : c''est la dernière ligne qui compte.</p>'}
+
+  terminale-expertes-ch11:
+    activites:
+      - n: 3
+        titre: Simuler une chaîne de Markov à deux états
+        outils: Python
+        consigne: |-
+          <p>Chaque jour, un appareil est soit en marche (état 1), soit en panne (état 2). En marche, il tombe en panne le lendemain avec la probabilité $p=0{,}1$ ; en panne, il est réparé le lendemain avec la probabilité $q=0{,}6$. Le jour $0$, il est en marche.</p>
+          <p><b>1.</b> (Sur la fiche.) Donner la matrice de transition $P$ et tracer le graphe probabiliste.</p>
+          <p><b>2.</b> Expliquer le rôle de la ligne <code>if random() &lt; 0.1</code> et ce que renvoie <code>trajectoire(n)</code>.</p>
+          <p><b>3.</b> Comparer <code>frequence(3, 10000)</code> à la probabilité exacte $P(X_3=1)$, calculée avec $\pi_3=\pi_0P^3$ (la fonction <code>pi_n</code> la calcule).</p>
+          <p><b>4.</b> Calculer la distribution invariante. Comparer avec <code>frequence(50, 10000)</code> et avec la proportion de jours en marche sur une seule trajectoire de $10\,000$ jours.</p>
+        source: "Activité originale (site Σ Sigma), licence CC BY-SA 3.0 FR."
+        blocs:
+          - type: python
+            lignes: 28
+            code: |-
+              from random import random
+
+              def trajectoire(n):
+                  etat, L = 1, [1]
+                  for k in range(n):
+                      if etat == 1:
+                          if random() < 0.1: etat = 2
+                      else:
+                          if random() < 0.6: etat = 1
+                      L.append(etat)
+                  return L
+
+              def frequence(n, N):
+                  c = 0
+                  for i in range(N):
+                      if trajectoire(n)[-1] == 1:
+                          c = c + 1
+                  return c / N
+
+              def pi_n(n):
+                  a, b = 1, 0
+                  for k in range(n):
+                      a, b = 0.9*a + 0.6*b, 0.1*a + 0.4*b
+                  return a, b
+
+              print(trajectoire(20))
+              print(frequence(3, 10000), pi_n(3))
+              L = trajectoire(10000)
+              print(L.count(1) / len(L))
+            aide: |-
+              <p>Clique sur « Exécuter » plusieurs fois : la trajectoire change à chaque exécution, mais les fréquences restent proches des probabilités calculées. Remplace <code>3</code> par <code>50</code> dans la deuxième ligne <code>print</code> pour la question 4.</p>
+
+  terminale-expertes-ch7:
+    activites:
+      - n: 2
+        titre: Déterminer le PGCD par divisions successives
+        outils: Python
+        consigne: |-
+          <p>Soit $d$ un diviseur commun à $147$ et $105$.</p>
+          <p><b>1.</b> a) Vérifier que le reste dans la division euclidienne de $147$ par $105$ est $42$. b) Pourquoi si $d$ divise $147$ et $105$, $d$ divise $105$ et $42$ ?</p>
+          <p><b>2.</b> a) Vérifier que le reste dans la division euclidienne de $105$ par $42$ est $21$. b) Pourquoi si $d$ divise $105$ et $42$, $d$ divise $21$ ?</p>
+          <p><b>3.</b> Donner l'ensemble de tous les diviseurs positifs communs à $147$ et $105$. Quel est son plus grand élément ?</p>
+          <p><b>4.</b> Appliquer cette méthode pour trouver le plus grand diviseur commun à $5\,726$ et $2\,045$.</p>
+          <p>En ligne, la console Python calcule les restes : <code>a % b</code> est le reste de la division euclidienne de <code>a</code> par <code>b</code>, <code>a // b</code> le quotient. Les justifications se rédigent sur la fiche.</p>
+        source: "D'après Sésamath, manuel Maths Terminale expertes (Magnard, 2020), activité 2 p. 106 (erreur du manuel rectifiée) — licence CC BY-SA 3.0 FR."
+        blocs:
+          - type: python
+            titre: Console Python
+            console: "147 % 105"
+            aide: |-
+              <p><code>147 % 105</code> est déjà écrit : valide avec la touche Entrée. Continue avec <code>105 % 42</code>, puis, pour la question 4, divise le diviseur par le reste tant que le reste n'est pas nul : <code>5726 % 2045</code>, puis <code>2045 % …</code> Le dernier reste non nul est le PGCD.</p>
+      - n: 3
+        titre: Découvrir le chiffrement affine
+        outils: Python
+        consigne: |-
+          <p>On associe à chaque lettre un entier : A $\to 0$, B $\to 1$, …, Z $\to 25$. Le chiffrement affine $f(x)=11x+8$ code la lettre d'entier $x$ par la lettre d'entier $y$, reste de la division de $11x+8$ par $26$ (exemple : G $\to 6\to 74\equiv 22\ [26]\to$ W).</p>
+          <p><b>A. 1.</b> Coder la lettre W. <b>2.</b> Montrer que $11x\equiv z\ [26]\iff x\equiv 19z\ [26]$, puis que la fonction de décodage est $f^{-1}(y)=19y+4$ (reste modulo $26$).</p>
+          <p><b>B.</b> Le message « FMEYSEPGCB » a été codé par $f(x)=ax+b$ ; on sait que E est codé en E et que J est codé en N. On montre sur la fiche que $f(x)=7x+2$ et que le décodage est $f^{-1}(y)=15y+22$. <b>e)</b> Décoder le message.</p>
+          <p>En ligne : le programme code une lettre ou un mot ; complète la fonction de décodage pour contrôler tes réponses.</p>
+        source: "D'après Sésamath, manuel Maths Terminale expertes (Magnard, 2020), activité 3 p. 107 (erreur du manuel rectifiée) — licence CC BY-SA 3.0 FR."
+        blocs:
+          - type: python
+            lignes: 18
+            code: |-
+              alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
+
+              def code(mot, a, b):
+                  resultat = ""
+                  for lettre in mot:
+                      x = alphabet.index(lettre)
+                      y = (a*x + b) % 26
+                      resultat = resultat + alphabet[y]
+                  return resultat
+
+              print(code("G", 11, 8))   # doit afficher W
+              print(code("W", 11, 8))   # partie A, question 1
+
+              # Partie B : décodage par y -> 15y + 22 (modulo 26)
+              def decode(mot):
+                  return ...
+
+              print(decode("FMEYSEPGCB"))
+            aide: |-
+              <p>Le décodage est lui-même un chiffrement affine : on peut réutiliser la fonction <code>code</code> avec les bons coefficients. Remplace <code>...</code> par <code>code(mot, 15, 22)</code> et exécute.</p>
+
+  terminale-expertes-ch8:
+    activites:
+      - n: 2
+        titre: Racines n-ièmes de l'unité et polygones réguliers
+        outils: GeoGebra
+        consigne: |-
+          <p>Pour un entier $n\geqslant2$, les racines $n$-ièmes de l'unité sont les nombres complexes $z$ tels que $z^n=1$.</p>
+          <p><b>1.</b> (Sur la fiche.) Montrer que si $z^n=1$, alors $|z|=1$, puis que $z=\mathrm e^{\mathrm i\theta}$ avec $\theta=\frac{2k\pi}{n}$, $k\in\mathbb Z$.</p>
+          <p><b>2.</b> La figure contient un curseur $n$, le cercle trigonométrique et la liste <code>L</code> des points d'affixes $\mathrm e^{\frac{2\mathrm ik\pi}{n}}$ pour $k$ allant de $0$ à $n-1$, reliés par un polygone. a) Faire varier $n$ de $2$ à $12$ : quelle figure obtient-on ? b) Combien de points distincts obtient-on ?</p>
+          <p><b>3.</b> Cas $n=3$ : on note $j=\mathrm e^{\frac{2\mathrm i\pi}3}$. a) Donner la forme algébrique de $1$, $j$, $j^2$. b) Calculer $1+j+j^2$ ; vérifier avec la commande <code>Somme(L)</code>.</p>
+          <p><b>4.</b> Cas $n=6$ : mesurer la longueur d'un côté de l'hexagone et démontrer le résultat sur la fiche.</p>
+        source: "Activité originale (site Σ Sigma), licence CC BY-SA 3.0 FR."
+        blocs:
+          - type: geogebra
+            app: classic
+            perspective: AG
+            fenetre: [-2, -1.5, 2, 1.5]
+            commandes: ['n=Slider(2,12,1)', 'c=Circle((0,0),1)', 'L=Sequence((cos(2k*pi/n), sin(2k*pi/n)), k, 0, n-1)', 'P=Polygon(L)']
+            aide: |-
+              <p>Fais glisser le curseur $n$. Dans « Saisie », tape <code>Somme(L)</code> pour obtenir le point dont l'affixe est la somme des affixes des sommets, et <code>Distance(Élément(L,1),Élément(L,2))</code> pour la longueur d'un côté.</p>
+            commandes_aide:
+              - "Somme(L)"
+              - "Distance(Élément(L,1),Élément(L,2))"
+
+  terminale-expertes-ch9:
+    activites:
+      - n: 2
+        titre: Généraliser le crible d'Ératosthène par un algorithme
+        outils: Python
+        consigne: |-
+          <p>On automatise le crible de l'activité 1 par une fonction Python <code>crible(n)</code> : au lieu de rayer les nombres, on leur affecte la valeur $0$, puis on les supprime de la liste <code>L</code>.</p>
+          <p><b>1.</b> Que fait-on à la ligne 3 ? <b>2.</b> Ligne 4 : expliquer la borne supérieure du compteur <code>i</code> ; pourquoi applique-t-on <code>int</code> ? <b>3.</b> Expliquer les lignes 5 à 7. <b>4.</b> Que font les lignes 9 à 11 ? <b>5.</b> Expliquer les affectations des lignes 8 et 13. <b>6.</b> Que renvoie la fonction ?</p>
+          <p><b>7.</b> Exécuter ce programme et retrouver le résultat pour $n=150$ de l'activité 1 (35 nombres premiers). Les réponses aux questions 1 à 6 se rédigent sur la fiche.</p>
+        source: "D'après Sésamath, manuel Maths Terminale expertes (Magnard, 2020), activité 2 p. 135 (parenthèse en trop de la dernière ligne corrigée) — licence CC BY-SA 3.0 FR."
+        blocs:
+          - type: python
+            lignes: 16
+            code: |-
+              from math import *
+              def crible(n):
+                  L = [i for i in range(0, n+1)]
+                  for i in range(2, int(floor(sqrt(n)))+1):
+                      if L[i] >= 1:
+                          for k in range(2, int(floor(n/i))+1):
+                              L[i*k] = 0
+                  i = 0
+                  while i < len(L):
+                      if L[i] == 0 or L[i] == 1:
+                          L.remove(L[i])
+                      else:
+                          i += 1
+                  return L, len(L)
+
+              print(crible(150))
+            aide: |-
+              <p>Clique sur « Exécuter » : le programme affiche la liste des nombres premiers inférieurs ou égaux à $150$ et leur nombre. Essaie ensuite <code>crible(1000)</code> : combien y a-t-il de nombres premiers inférieurs à $1\,000$ ?</p>
