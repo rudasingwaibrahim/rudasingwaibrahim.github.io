@@ -28,7 +28,7 @@ chapitres:
   titre: Suites 2/2 — Suites récurrentes et arithmético-géométriques
   url: /classes/terminale-maths-complementaires/chapitre7/
 - num: 8
-  titre: Convexité
+  titre: Convexité — Dérivée seconde et point d'inflexion
   url: /classes/terminale-maths-complementaires/chapitre8/
 - num: 9
   titre: Fonction logarithme népérien
