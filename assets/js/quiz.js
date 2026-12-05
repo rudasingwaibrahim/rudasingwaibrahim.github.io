@@ -23,8 +23,29 @@
     }
   })();
   var KEYS = [['−', '-'], [',', ','], ['x', 'x'], ['²', '²'], ['√', '√'], ['π', 'π'], ['/', '/'], ['(', '('], [')', ')']];
+  /* Vocabulaire de la lecture des formules (speak), avant le retour anticipé : utilisé aussi hors des pages à quiz. */
+  var SAY = {
+    infty: "l'infini", pi: 'pi', times: 'fois', cdot: 'fois', div: 'divisé par', pm: 'plus ou moins', mp: 'moins ou plus',
+    leqslant: 'inférieur ou égal à', leq: 'inférieur ou égal à', le: 'inférieur ou égal à',
+    geqslant: 'supérieur ou égal à', geq: 'supérieur ou égal à', ge: 'supérieur ou égal à',
+    lt: 'inférieur à', gt: 'supérieur à', neq: 'différent de', ne: 'différent de', approx: 'environ égal à', simeq: 'environ égal à',
+    sim: 'équivalent à', equiv: 'congru à', in: 'appartient à', notin: "n'appartient pas à", subset: 'inclus dans', subseteq: 'inclus dans',
+    cup: 'union', cap: 'inter', setminus: 'privé de', varnothing: "l'ensemble vide", emptyset: "l'ensemble vide",
+    mapsto: 'associe', to: 'vers', rightarrow: 'vers', iff: 'équivaut à', Leftrightarrow: 'équivaut à', Rightarrow: 'implique', implies: 'implique',
+    perp: 'orthogonal à', parallel: 'parallèle à', wedge: 'vectoriel', vee: 'ou', dots: 'points de suspension', ldots: 'points de suspension', cdots: 'points de suspension',
+    ln: 'logarithme népérien de', log: 'logarithme de', exp: 'exponentielle de', cos: 'cosinus', sin: 'sinus', tan: 'tangente',
+    det: 'déterminant', arg: 'argument de', R: 'R', N: 'N', Z: 'Z', Q: 'Q', C: 'C',
+    alpha: 'alpha', beta: 'bêta', gamma: 'gamma', delta: 'delta', Delta: 'delta', epsilon: 'epsilon', varepsilon: 'epsilon', theta: 'thêta',
+    lambda: 'lambda', mu: 'mu', rho: 'rhô', sigma: 'sigma', Sigma: 'sigma', tau: 'tau', varphi: 'phi', phi: 'phi', omega: 'oméga', Omega: 'oméga',
+    ell: 'l', imath: 'i', jmath: 'j', circ: 'rond', '%': 'pour cent', '_': 'tiret bas', '|': 'norme', '{': 'accolade ouvrante', '}': 'accolade fermante',
+    '\\': ',', ',': ' ', ';': ' ', ':': ' ', '!': ' ', ' ': ' ', quad: ' ', qquad: ' '
+  };
+  var CHR = { '+': 'plus', '-': 'moins', '−': 'moins', '=': 'égale', '<': 'inférieur à', '>': 'supérieur à', '/': 'sur', '*': 'fois', '×': 'fois',
+    '!': 'factorielle', "'": 'prime', '[': 'crochet ouvrant', ']': 'crochet fermant', '(': 'parenthèse', ')': 'fin de parenthèse',
+    ';': 'point-virgule', ',': 'virgule', '|': 'barre', '&': ',', '~': ' ', ':': ',', '∞': "l'infini", '≤': 'inférieur ou égal à', '≥': 'supérieur ou égal à' };
+  var SKIP = { left: 1, right: 1, big: 1, bigl: 1, bigr: 1, Big: 1, Bigl: 1, Bigr: 1, displaystyle: 1, limits: 1, nolimits: 1, mathrm: 2, mathbf: 2, mathit: 2, mathcal: 2, mathbb: 2, boldsymbol: 2, mathbin: 2 };
   /* Fonctions exportées pour les autres modules (devoirs en ligne) : saisie tolérante, clavier mathématique, rendu KaTeX. */
-  window.SigmaQuiz = { norm: norm, evaluate: evaluate, accept: accept, sameValue: sameValue, md: md, tex: tex, esc: esc, mathPad: mathPad, needKatex: needKatex };
+  window.SigmaQuiz = { norm: norm, evaluate: evaluate, accept: accept, sameValue: sameValue, md: md, tex: tex, esc: esc, mathPad: mathPad, needKatex: needKatex, speak: speak };
   var root = doc.querySelector('[data-quiz]');
   if (!root) return;
   var SRC = root.getAttribute('data-quiz');
@@ -82,6 +103,98 @@
       } else out += esc(parts[i]).replace(/\n/g, '<br>');
     }
     return out;
+  }
+  /* ── Lecture à voix haute d'une formule (nom accessible des réponses) ──
+     Une réponse faite d'une seule formule n'a pas de nom calculable par tous les navigateurs
+     (le MathML de KaTeX n'est pas toujours pris en compte) : on lui donne une transcription en français. */
+  function speakTex(src) {
+    var t = [], i = 0, s = String(src == null ? '' : src), m;
+    while (i < s.length) {
+      m = /^\\(?:text(?:tt|rm|bf|it)?|operatorname|mbox)\{((?:[^{}]|\{[^{}]*\})*)\}/.exec(s.slice(i));
+      if (m) { t.push('\u0001' + m[1].replace(/\{([.,])\}/g, '$1').replace(/\\([ _%&#{}])/g, '$1').replace(/\\,/g, ' ')); i += m[0].length; continue; }
+      if (s[i] === '\\') { m = /^\\([a-zA-Z]+|.)/.exec(s.slice(i)); t.push(m[0]); i += m[0].length; }
+      else if (/\d/.test(s[i])) { m = /^\d+(\{,\}\d+|\.\d+)?/.exec(s.slice(i)); t.push(m[0]); i += m[0].length; }
+      else if (/\s/.test(s[i])) i++;
+      else t.push(s[i++]);
+    }
+    var p = 0;
+    function arg() { /* un argument : groupe {…} ou un seul élément */
+      if (t[p] === '{') { p++; var out = seq('}'); p++; return out; }
+      if (/^\d\d/.test(t[p] || '')) { var x = t[p]; t[p] = x.slice(1); return x.charAt(0); } /* \dfrac12 : un chiffre par argument */
+      return seq(null, 1);
+    }
+    function raw() { /* texte brut d'un groupe (\text, \operatorname, \begin) */
+      if (t[p] !== '{') return t[p++] || '';
+      var d = 0, out = ''; p++;
+      while (p < t.length && !(t[p] === '}' && d === 0)) { if (t[p] === '{') d++; if (t[p] === '}') d--; out += t[p++].replace(/^\\/, ''); }
+      p++; return out;
+    }
+    function simple(x) { return !/\s/.test(x.trim()) || /^-?\d+( virgule \d+)?$/.test(x.trim()); }
+    /* Groupe sans opérateur (« 2 x », « moins x », « x au carré ») : lu tel quel. Sinon sa fin est dite (« fin d'exposant »,
+       « fin d'indice »…), pour ne pas confondre e^{x+5} et e^x + 5, u_{n+1} et u_n + 1, f(x+1) et f(x) + 1. */
+    function atom(x) {
+      x = x.trim(); if (simple(x)) return true;
+      var y = x.replace(/^moins /, '');
+      return y.split(' ').length <= 3 && !/,|(^| )(plus|moins|sur|fois|égale|divisé|inférieur|supérieur|différent|environ|point-virgule|parenthèse|fraction|racine|puissance|indice|vers)( |$)/.test(y);
+    }
+    function seq(stop, one, lim) {
+      var out = [], fun = false, depth = 0;
+      while (p < t.length && (t[p] !== stop || depth)) {
+        var k = t[p++], c = k.charAt(0) === '\\' ? k.slice(1) : null, w = '';
+        if (stop === null && k === '}') { p--; break; }
+        if (k.charAt(0) === '\u0001') w = k.slice(1);
+        else if (k === '{') { w = seq('}'); p++; }
+        else if (/^\d/.test(k)) w = k.replace(/\{,\}|\./, ' virgule ');
+        else if (c !== null) {
+          if (SKIP[c] === 1) continue;
+          if (SKIP[c] === 2) w = arg();
+          else if (c === 'frac' || c === 'dfrac' || c === 'tfrac') { var a = arg(), b = arg(); w = simple(a) && simple(b) ? a + ' sur ' + b + ',' : 'fraction de numérateur ' + a + ' et de dénominateur ' + b + (atom(b) ? ',' : ', fin de fraction,'); }
+          else if (c === 'binom' || c === 'dbinom' || c === 'tbinom') { var n0 = arg(), k0 = arg(); w = k0 + ' parmi ' + n0; }
+          else if (c === 'sqrt') {
+            var nth = ''; if (t[p] === '[') { p++; nth = seq(']'); p++; }
+            var r = arg(); w = (nth === '3' ? 'racine cubique de ' : nth ? 'racine ' + nth + '-ième de ' : simple(r) ? 'racine de ' : 'racine carrée de ') + r + (simple(r) ? '' : atom(r) ? ',' : ', fin de racine,');
+          }
+          else if (c === 'vec' || c === 'overrightarrow' || c === 'vv') w = 'vecteur ' + arg();
+          else if (c === 'overline' || c === 'bar') w = arg() + ' barre';
+          else if (c === 'widehat' || c === 'hat') w = 'angle ' + arg();
+          else if (c === 'begin' || c === 'end') { if (/array|tabular/.test(raw()) && c === 'begin' && t[p] === '{') raw(); w = ','; }
+          else if (c === 'lim') { w = 'limite'; while (SKIP[(t[p] || '').slice(1)] === 1) p++; if (t[p] === '_') { p++; w += ', quand ' + subLim() + ', de'; } }
+          else if (c === 'int' || c === 'sum' || c === 'prod') {
+            w = { int: 'intégrale', sum: 'somme', prod: 'produit' }[c];
+            while (SKIP[(t[p] || '').slice(1)] === 1) p++;
+            var lo = '', hi = '';
+            for (var r2 = 0; r2 < 2; r2++) { if (t[p] === '_') { p++; lo = arg(); } else if (t[p] === '^') { p++; hi = arg(); } }
+            if (lo || hi) w += (c === 'int' ? ' de ' : ' pour ') + lo + (hi ? (c === 'int' ? ' à ' : " jusqu'à ") + hi : '') + ',';
+            if (c === 'int') w += ' de';
+          }
+          else if (c === 'to' && lim) w = 'tend vers';
+          else if (c in SAY) w = SAY[c];
+          else w = c;
+        }
+        else if (k === '^') {
+          if (t[p] === '\\circ') { p++; w = 'degrés'; }
+          else if (t[p] === '+' || t[p] === '-') { w = t[p++] === '+' ? 'plus' : 'moins'; }
+          else if (t[p] === '*') { p++; w = 'étoile'; }
+          else { var e = arg(); w = e === '2' ? 'au carré' : e === '3' ? 'au cube' : simple(e) ? 'puissance ' + e : 'puissance ' + e + (atom(e) ? ',' : ", fin d'exposant,"); }
+        }
+        else if (k === '_') { var sub = arg(); w = 'indice ' + sub + (atom(sub) ? '' : ", fin d'indice,"); }
+        else if (k === '(' && fun) {
+          var inner = seq(')'); p++; w = atom(inner) ? 'de ' + inner + (simple(inner) ? '' : ',') : 'de parenthèse ' + inner + ' fin de parenthèse';
+        }
+        else { if (stop === ')' && k === '(') depth++; if (stop === ')' && k === ')') depth--; w = CHR[k] != null ? CHR[k] : k; }
+        out.push(w); fun = /^[fghkuvPCFG]$/.test(k) || (fun && k === "'");
+        if (one) break;
+      }
+      return out.join(' ').replace(/\s+/g, ' ').replace(/ ,/g, ',').replace(/,+/g, ',').replace(/^,|,$/g, '').trim();
+    }
+    function subLim() { if (t[p] === '{') { p++; var o = seq('}', 0, 1); p++; return o; } return seq(null, 1, 1); }
+    return seq(null);
+  }
+  /* Texte avec formules $…$ → texte à lire (formules transcrites). */
+  function speak(s) {
+    var parts = String(s == null ? '' : s).split('$'), out = [];
+    for (var i = 0; i < parts.length; i++) out.push(i % 2 ? speakTex(parts[i]) : parts[i]);
+    return out.join(' ').replace(/\s+/g, ' ').replace(/ ([,.;:!?])/g, '$1').replace(/,([.;:!?])/g, '$1').trim();
   }
   function fmtTime(s) { s = Math.max(0, Math.round(s)); return Math.floor(s / 60) + ':' + ('0' + (s % 60)).slice(-2); }
   function dur(s) { s = Math.round(s); var m = Math.floor(s / 60), r = s % 60; return (m ? m + NB + 'min' + (r ? ' ' : '') : '') + (r || !m ? r + NB + 's' : ''); }
@@ -310,14 +423,14 @@
     dlg.hidden = false; body.classList.add('qz-open');
     $title.textContent = ACT[act].nom;
     $timer.hidden = true; $prog.hidden = true;
-    $body.innerHTML = '<p class="qz-loading">Chargement…</p>'; $foot.innerHTML = '';
+    $body.innerHTML = '<p class="qz-loading" role="status">' + (LIST.length ? 'Je rassemble les questions de tes chapitres…' : 'Je prépare tes questions…') + '</p>'; $foot.innerHTML = '';
     dlg.querySelector('.qz-close').focus();
     gcount(act);
     Promise.all([loadData(), needKatex(), needEnc()]).then(function () {
       if (dlg.hidden) return;
       start(act);
     }).catch(function () {
-      $body.innerHTML = '<p class="qz-msg qz-msg--ko">Impossible de charger l\'entraînement. Vérifie ta connexion, puis réessaie.</p>';
+      $body.innerHTML = '<p class="qz-msg qz-msg--ko" role="status">Les questions ne sont pas encore arrivées. Vérifie ta connexion, puis réessaie.</p>';
       $foot.innerHTML = '';
       var b = btn('Réessayer', 'btn btn--sm', function () { open(act, opener); }); $foot.appendChild(b);
     });
@@ -356,7 +469,7 @@
 
   /* ── Démarrage d'une activité ───────────────────────────────────── */
   function start(act) {
-    stopTimer();
+    stopTimer(); $body.tabIndex = -1;
     var d = DATA[act];
     if (!d) { $body.innerHTML = '<p class="qz-msg">Cette activité n\'est pas encore prête.</p>'; return; }
     if (E()) E().reset();
@@ -386,12 +499,15 @@
       $body.innerHTML = ''; $foot.innerHTML = '';
       var qn = el('div', 'qz-q', (q.chap ? '<span class="qz-chap">Chapitre ' + esc(q.chap) + '</span>' : '') + md(q.q)); qn.id = 'qz-q';
       $body.appendChild(qn);
+      /* Énoncé avec formule : nom accessible transcrit en français (sinon, l'énoncé visible sert de nom). */
+      var qLabel = /\$/.test(q.q) ? (q.chap ? 'Chapitre ' + q.chap + '. ' : '') + speak(q.q) : null;
+      function labelBy(n) { if (qLabel) n.setAttribute('aria-label', qLabel); else n.setAttribute('aria-labelledby', 'qz-q'); }
       var fb = el('div', 'qz-fb'); fb.hidden = true;
       if (q.type === 'saisie') {
         var wrap = el('div', 'qz-field');
         var inp = el('input', 'qz-input'); inp.type = 'text'; inp.autocomplete = 'off'; inp.spellcheck = false;
         inp.setAttribute('autocapitalize', 'off'); inp.setAttribute('autocorrect', 'off');
-        inp.setAttribute('aria-labelledby', 'qz-q'); inp.setAttribute('enterkeyhint', 'done');
+        labelBy(inp); inp.setAttribute('enterkeyhint', 'done');
         inp.inputMode = numericOnly(q) ? 'decimal' : 'text';
         inp.placeholder = 'Ta réponse';
         wrap.appendChild(mathPad(function () { return inp; }));
@@ -408,10 +524,13 @@
         $foot.appendChild(btn('Valider', 'btn btn--sm qz-main', validate));
         setTimeout(function () { inp.focus({ preventScroll: true }); }, 30);
       } else {
-        var list = el('div', 'qz-choices'); list.setAttribute('role', 'group'); list.setAttribute('aria-labelledby', 'qz-q');
+        var list = el('div', 'qz-choices'); list.setAttribute('role', 'group'); labelBy(list);
         var ch = shuffledChoices(q);
         ch.forEach(function (c, k) {
-          var b = el('button', 'qz-choice', '<span class="qz-letter" aria-hidden="true">' + 'ABCDEF'[k] + '</span><span class="qz-ct">' + md(c.t) + '</span>');
+          /* Nom accessible explicite : lettre + réponse, formules transcrites en français (texte masqué visuellement) ;
+             le rendu visuel (lettre, KaTeX) est caché des aides techniques pour ne pas être lu deux fois. */
+          var b = el('button', 'qz-choice', '<span class="sr-only">' + 'ABCDEF'[k] + NB + ': ' + esc(speak(c.t)) + '</span>' +
+            '<span class="qz-letter" aria-hidden="true">' + 'ABCDEF'[k] + '</span><span class="qz-ct" aria-hidden="true">' + md(c.t) + '</span>');
           b.type = 'button';
           if (isFinal) b.setAttribute('aria-pressed', 'false');
           b.addEventListener('click', function () {
@@ -455,7 +574,7 @@
       fb.innerHTML = '<p class="qz-fb-t">' + (ok ? 'Bonne réponse' + NB + '!' : (rep ? 'Pas tout à fait.' : 'Voici la réponse.') + ' Réponse attendue' + NB + ': ' + md(good)) + '</p>' +
         (q.expl ? '<p class="qz-fb-e">' + md(q.expl) + '</p>' : '');
       var enc = E(), ph = enc ? (ok ? enc.ok({ into: fb, announce: false }) : enc.ko({ into: fb, hint: 'correction', announce: false })) : '';
-      say((ok ? 'Bonne réponse.' : 'Réponse incorrecte.') + (ph ? ' ' + ph : ''));
+      say((ok ? 'Bonne réponse' + NB + '!' : (rep ? 'Pas tout à fait.' : 'Voici la réponse.') + ' Réponse attendue' + NB + ': ' + speak(good) + '.') + (ph ? ' ' + ph : ''));
       $foot.innerHTML = '';
       var last = i === qs.length - 1;
       var nx = btn(last ? 'Voir le bilan' : 'Question suivante', 'btn btn--sm qz-main', function () { i++; if (i < qs.length) { show(); scrollTop(); } else end(); });
@@ -545,8 +664,7 @@
           inp.disabled = true; inp.classList.add(r ? 'is-ok' : 'is-ko');
           if (r) ok++;
           else {
-            var s = el('span', 'qz-sol', h.math ? tex(h.rep[0]) : esc(h.rep[0]));
-            s.setAttribute('aria-label', 'Réponse attendue : ' + h.rep[0]);
+            var s = el('span', 'qz-sol', '<span class="sr-only">Réponse attendue' + NB + ': ' + esc(h.math ? speakTex(h.rep[0]) : h.rep[0]) + '</span><span aria-hidden="true">' + (h.math ? tex(h.rep[0]) : esc(h.rep[0])) + '</span>');
             inp.parentNode.appendChild(s);
           }
         });
@@ -580,6 +698,7 @@
     var msg = r >= .9 ? 'Excellent' + NB + '! Tu maîtrises ces notions.' : r >= .7 ? 'Très bien' + NB + '! Encore un petit effort pour tout réussir.' :
       r >= .5 ? 'C\'est en bonne voie. Regarde les corrections et recommence.' : 'Courage' + NB + ': relis le cours, puis recommence. Chaque essai te fait progresser.';
     $body.innerHTML = ''; $foot.innerHTML = '';
+    $body.tabIndex = 0; /* bilan parfois long : zone défilable atteignable au clavier (flèches) */
     var head = el('div', 'qz-score' + (isFinal ? (passed ? ' is-pass' : ' is-fail') : ''),
       '<p class="qz-score-n"><b>' + score + '</b><span>/' + n + '</span></p><div><p class="qz-score-m">' + esc(msg) + '</p>' +
       (record ? '<p class="qz-record">Nouveau meilleur score' + NB + '!</p>' : '') +
@@ -617,11 +736,18 @@
   }
 
   /* ── Branchement des cartes ─────────────────────────────────────── */
+  /* Page de classe (révisions) : rien n'est téléchargé à l'ouverture de la page. Les quiz des chapitres et KaTeX
+     sont demandés dès que l'élève s'approche du bouton (survol, focus, toucher), sinon au clic. */
+  function warm() { loadData().catch(function () {}); needKatex(); }
   doc.querySelectorAll('[data-qz-open]').forEach(function (b) {
     b.addEventListener('click', function (e) { e.preventDefault(); open(b.getAttribute('data-qz-open'), b); });
+    if (LIST.length) ['pointerenter', 'pointerdown', 'focus'].forEach(function (ev) { b.addEventListener(ev, warm, { once: true, passive: true }); });
   });
   paintBest();
-  /* KaTeX : chargé dès maintenant s'il manque, pour que la première activité s'ouvre sans attente. */
+  window.addEventListener('storage', function (e) { if (e.key === SKEY) paintBest(); });
+  /* Les cartes de la page de classe ne citent que des fichiers existants (liste construite par le site) : pas de vérification préalable. */
+  if (LIST.length) return;
+  /* Chapitre : KaTeX chargé dès maintenant s'il manque, pour que la première activité s'ouvre sans attente. */
   if ('requestIdleCallback' in window) window.requestIdleCallback(needKatex); else setTimeout(needKatex, 300);
   /* N'affiche que les activités présentes dans le fichier (les autres cartes sont masquées). */
   loadData().then(function (d) {
@@ -632,10 +758,5 @@
       item.hidden = !ok; if (ok) any = true;
     });
     doc.querySelectorAll('[data-qz-block]').forEach(function (x) { x.hidden = !any; });
-    if (LIST.length) {
-      var n = doc.querySelector('[data-qz-nb]');
-      if (n) n.textContent = d.flash.questions.length + ' questions';
-    }
   }).catch(function () {});
-  window.addEventListener('storage', function (e) { if (e.key === SKEY) paintBest(); });
 })();

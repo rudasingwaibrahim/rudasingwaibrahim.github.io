@@ -149,12 +149,12 @@
     var r = search(q);
     sel = -1;
     if (!r.length) {
-      list.innerHTML = '<li class="search-empty" role="presentation">' + (index ? 'Aucun résultat pour <b>' + esc(q) + '</b>. Essayez un autre mot (« fonction », « vecteurs », « DS blanc »…).' : 'Chargement…') + '</li>';
+      list.innerHTML = '<li class="search-empty" role="presentation">' + (index ? 'Aucun résultat pour <b>' + esc(q) + '</b>. Essaie un autre mot (« fonction », « vecteurs », « DS blanc »…).' : 'Chargement…') + '</li>';
       input.setAttribute('aria-expanded', 'false');
       if (status) status.textContent = index ? 'Aucun résultat' : '';
       return;
     }
-    var head = q.trim() ? '' : '<li class="search-empty" role="presentation">Accès rapide&nbsp;: <b>classes</b> et <b>jeux</b>. Tapez un mot pour chercher partout.</li>';
+    var head = q.trim() ? '' : '<li class="search-empty" role="presentation">Accès rapide&nbsp;: <b>classes</b> et <b>jeux</b>. Tape un mot pour chercher partout.</li>';
     list.innerHTML = head + r.map(function (x, i) {
       var pdf = /\.pdf$/i.test(x.u);
       return '<li role="option" id="sr-' + i + '" aria-selected="false"><a href="' + esc(x.u) + '"' + (pdf ? ' target="_blank" rel="noopener"' : '') + ' tabindex="-1">' +
@@ -191,7 +191,14 @@
     body.classList.remove('search-open');
     body.style.overflow = '';
     input.removeAttribute('aria-activedescendant');
-    if (opener && opener.focus) opener.focus();
+    var o = opener; opener = null;
+    if (o && o !== body && o.focus && doc.contains(o)) o.focus();
+  }
+  /* Éléments atteignables à la tabulation dans la fenêtre (les résultats se parcourent aux flèches). */
+  function tabbables() {
+    return Array.prototype.slice.call(dlg.querySelectorAll('input, button, a[href], [tabindex]')).filter(function (n) {
+      return !n.disabled && n.getAttribute('tabindex') !== '-1' && n.getClientRects().length > 0;
+    });
   }
   if (dlg) {
     doc.querySelectorAll('[data-search-open]').forEach(function (b) {
@@ -216,14 +223,20 @@
         render(); input.focus();
       });
     });
-    dlg.addEventListener('keydown', function (e) {
-      if (e.key === 'Escape') { e.preventDefault(); closeSearch(); return; }
+    /* Fenêtre modale : Échap la ferme où que soit le focus ; la tabulation boucle à l'intérieur. */
+    doc.addEventListener('keydown', function (e) {
+      if (dlg.hidden) return;
+      if (e.key === 'Escape' || e.key === 'Esc') { e.preventDefault(); e.stopPropagation(); closeSearch(); return; }
       if (e.key === 'Tab') {
-        var f = Array.prototype.slice.call(dlg.querySelectorAll('input, button, [role="option"] a')).filter(function (n) { return n.offsetParent !== null; });
-        var first = f[0], last = f[f.length - 1];
-        if (e.shiftKey && doc.activeElement === first) { e.preventDefault(); last.focus(); }
-        else if (!e.shiftKey && doc.activeElement === last) { e.preventDefault(); first.focus(); }
+        var f = tabbables(); if (!f.length) return;
+        var first = f[0], last = f[f.length - 1], i = f.indexOf(doc.activeElement);
+        if (i < 0) { e.preventDefault(); (e.shiftKey ? last : first).focus(); }
+        else if (e.shiftKey && i === 0) { e.preventDefault(); last.focus(); }
+        else if (!e.shiftKey && i === f.length - 1) { e.preventDefault(); first.focus(); }
       }
+    }, true);
+    doc.addEventListener('focusin', function (e) {
+      if (!dlg.hidden && !dlg.contains(e.target)) input.focus();
     });
     list.addEventListener('click', function (e) { var a = e.target.closest('a'); if (a && a.target === '_blank') closeSearch(); });
     doc.addEventListener('keydown', function (e) {
@@ -351,10 +364,21 @@
     }
     btn.addEventListener('click', function () {
       var next = cur() === 'light' ? 'dark' : 'light';
-      doc.documentElement.setAttribute('data-theme', next);
+      if (next === 'light') doc.documentElement.setAttribute('data-theme', 'light');
+      else doc.documentElement.removeAttribute('data-theme');
       try { localStorage.setItem('sigma-theme', next); } catch (e) {}
       sync();
     });
+    /* Sans choix enregistré, le thème suit le réglage clair ou sombre de l'appareil (le choix de l'élève reste prioritaire). */
+    var sys = window.matchMedia && window.matchMedia('(prefers-color-scheme: light)');
+    function chosen() { try { var t = localStorage.getItem('sigma-theme'); return t === 'light' || t === 'dark'; } catch (e) { return false; } }
+    function follow() {
+      if (chosen()) return;
+      if (sys.matches) doc.documentElement.setAttribute('data-theme', 'light');
+      else doc.documentElement.removeAttribute('data-theme');
+      sync();
+    }
+    if (sys) { if (sys.addEventListener) sys.addEventListener('change', follow); else if (sys.addListener) sys.addListener(follow); }
     sync();
   })();
 

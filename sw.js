@@ -18,7 +18,8 @@ const PDFS = 'sigma-pdf-v2';
 const PAGES_MAX = 150;
 const PDF_MAX_FILES = 40;
 const PDF_MAX_BYTES = 8 * 1024 * 1024;   // un PDF plus lourd n'est pas gardé
-const PRECACHE = ['/', '/offline/', '/assets/css/style.css?v=6', '/assets/css/fonts.css?v=1', '/assets/js/sigma.js?v=3',
+// Versions ?v= identiques à celles de _layouts/default.html (à modifier ensemble).
+const PRECACHE = ['/', '/offline/', '/assets/css/style.css?v=7', '/assets/css/fonts.css?v=1', '/assets/js/sigma.js?v=5',
   '/assets/fonts/outfit/outfit-latin-400-normal.woff2', '/assets/fonts/outfit/outfit-latin-500-normal.woff2',
   '/assets/fonts/outfit/outfit-latin-600-normal.woff2', '/assets/fonts/outfit/outfit-latin-700-normal.woff2',
   '/assets/fonts/outfit/outfit-latin-800-normal.woff2',
@@ -84,7 +85,8 @@ async function swr(e) {
   const hit = await c.match(req);
   const net = fetch(req).then((res) => { if (res && res.ok && res.status === 200) c.put(req, res.clone()).catch(() => {}); return res; }).catch(() => null);
   if (hit) { e.waitUntil(net); return hit; }
-  return (await net) || Response.error();
+  // Hors connexion, une page gardée d'une version précédente demande encore ses anciens ?v= : on sert la copie courante du même fichier.
+  return (await net) || (await c.match(req, { ignoreSearch: true })) || Response.error();
 }
 
 self.addEventListener('fetch', (e) => {

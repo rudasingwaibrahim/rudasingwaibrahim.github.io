@@ -53,6 +53,7 @@ chapitres:
 .mec-tablist{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 1.5rem;border-bottom:1px solid var(--line)}
 .mec-tablist [role=tab]{font:inherit;font-weight:700;padding:12px 18px;min-height:48px;border:1px solid var(--line);border-bottom:0;border-radius:var(--radius-sm) var(--radius-sm) 0 0;background:transparent;color:inherit;cursor:pointer}
 .mec-tablist [role=tab][aria-selected=true]{background:var(--gold-bright);color:#1a1405;border-color:var(--gold-bright)}
+[data-theme="light"] .mec-tablist [role=tab][aria-selected=true]{background:#e8c766;color:#1a1405;border-color:#8a6a12}
 .mec-tablist [role=tab]:focus-visible{outline:3px solid var(--gold-bright);outline-offset:2px}
 .mec-panel:focus-visible{outline:2px dashed var(--gold);outline-offset:6px}
 .mec-seances{padding-left:1.4rem;line-height:1.6}
