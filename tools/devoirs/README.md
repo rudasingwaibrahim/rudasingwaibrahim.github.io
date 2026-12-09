@@ -20,6 +20,10 @@ Ce guide s'adresse au professeur. Aucune connaissance en informatique n'est néc
 4. Cliquez sur l'icône **disquette** (Enregistrer) en haut. En haut à gauche, renommez le projet « Projet sans titre » en **Sigma devoirs**.
 5. Icône **engrenage** (Paramètres du projet), à gauche : vérifiez que le **fuseau horaire** est aussi « (GMT+03:00) Mayotte ».
 
+**Fichiers supplémentaires (même projet, même adresse) :** dans l'éditeur, bouton **+** à côté de « Fichiers » › **Script**, puis :
+- nommez-le **Atelier** et collez `tools/atelier/Atelier.gs` (rendus de l'Atelier de code) ;
+- nommez-le **Rally** et collez `tools/rally/Rally.gs` (classement en ligne du jeu Rally : seuls un pseudo et un score sont reçus, quand l'élève a coché « Publier mon pseudo et mon score » ; un onglet « Rally — scores » se crée au premier score ; pour retirer un pseudo, supprimez ses lignes).
+
 ## Étape 3 — Lancer l'installation (2 min)
 
 1. Revenez à l'éditeur (icône **< >** à gauche). Dans la barre du haut, à droite de « Exécuter », une liste déroulante indique une fonction : choisissez **installer**, puis cliquez sur **▷ Exécuter**.

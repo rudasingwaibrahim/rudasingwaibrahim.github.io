@@ -48,6 +48,9 @@ function doGet(e) {
   try {
     var action = (e && e.parameter && e.parameter.action) || 'liste';
     if (action === 'ping') return sortie({ ok: true, version: SIGMA.VERSION });
+    /* RALLY:DÉBUT — classement du jeu Rally (fichier Rally.gs du même projet) */
+    if (action === 'rally-top' && typeof rallyTop_ === 'function') return rallyTop_(e);
+    /* RALLY:FIN */
     if (action === 'liste') return sortie(actionListe());
     return sortie(erreur('REQUETE', 'Action inconnue.'));
   } catch (err) {
@@ -62,6 +65,9 @@ function doPost(e) {
     /* Atelier de code : rendus des carnets (fichier Atelier.gs du même projet ; taille propre, contrôlée là-bas). */
     if (typeof atelierDoPost_ === 'function' && /^\s*\{\s*"action"\s*:\s*"atelier-rendre"/.test(brut)) return atelierDoPost_(brut);
     /* ATELIER:FIN */
+    /* RALLY:DÉBUT */
+    if (typeof rallyDoPost_ === 'function' && /^\s*\{\s*"action"\s*:\s*"rally-score"/.test(brut)) return rallyDoPost_(brut);
+    /* RALLY:FIN */
     if (brut.length > SIGMA.TAILLE_MAX) return sortie(erreur('TAILLE', 'Envoi trop volumineux.'));
     var d;
     try { d = JSON.parse(brut); } catch (x) { return sortie(erreur('REQUETE', 'Requête illisible.')); }
