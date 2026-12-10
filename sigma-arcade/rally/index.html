@@ -5,6 +5,8 @@ layout: null
 <html lang="fr">
 <head>
 <meta charset="utf-8">
+<script src="/assets/js/sigma-memoire.js?v=1"></script>
+<script src="/sigma-arcade/sigma-progression.js?v=2"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Rally : la course aux tables</title>
 <meta name="description" content="Rally, la course aux tables : un jeu de course en 3D pour mémoriser les tables de multiplication sans s'en apercevoir. Sans compte ; ton pseudo et ton score ne sont envoyés que si tu le choisis.">
@@ -229,6 +231,7 @@ const $=id=>document.getElementById(id);
 let ST=null;try{ST=localStorage.getItem('sigma-appareil')==='lycee'?sessionStorage:localStorage}catch(e){}
 let PIL0='';try{PIL0=JSON.parse(ST.getItem('cat-pilot')||'""')}catch(e){}
 let pilot=PIL0;const P=k=>'p:'+(pilot||'_')+':'+k;
+addEventListener('sigma-appareil',e=>{try{ST=e.detail==='lycee'?sessionStorage:localStorage}catch(x){}});
 const S={get(k,d){try{const v=ST.getItem('cat-'+k);return v===null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{ST.setItem('cat-'+k,JSON.stringify(v))}catch(e){}}};
 const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
 let box=S.get(P('box'),{}),seen=S.get(P('seen'),{}),tables=S.get(P('tables'),[2,3,4,5,6,7,8,9]),rec=0,streak=S.get(P('streak'),{d:'',n:0}),ghostRec=null,carSel=S.get('car',0),daily=S.get(P('daily'),{d:'',best:0}),tuto=S.get(P('tuto'),0);
@@ -239,10 +242,11 @@ let cfg=S.get(P('car2'),{m:0,c:0}),LB=S.get('lb',[]);
 const clean=t=>String(t||'').replace(/[^\p{L}\p{N} _\-']/gu,'').trim().slice(0,14);
 const pkey=()=>pilot||'_';
 const MED=n=>n<=3?`<span class="med m${n}" title="${['Médaille d’or','Médaille d’argent','Médaille de bronze'][n-1]}">${n}</span>`:n;
-function lbHtml(mode,hl){const td=dayStr();const rows=LB.filter(r=>mode==='defi'?(r.m==='defi'&&r.d===td):r.m===mode).sort((a,b)=>b.s-a.s).slice(0,10);
+function lbHtml(mode,hl){const td=dayStr();const rows=LB.filter(r=>mode==='defi'?(r.m==='defi'&&r.d===td):r.m===mode).sort((a,b)=>b.s-a.s).filter((r,i,t)=>!r.p||t.findIndex(x=>(x.p||'').toLowerCase()===r.p.toLowerCase())===i).slice(0,10);
+  const same=r=>r===hl||(hl&&r.p&&hl.p&&r.p.toLowerCase()===hl.p.toLowerCase());
   if(!rows.length)return '<p>Aucune course enregistrée pour l\u2019instant.</p>';
   const esc=t=>t.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-  return `<table class="lbt"><tbody>${rows.map((r,i)=>`<tr class="${r===hl?'me':''}"><td class="r">${MED(i+1)}</td><td>${esc(r.p||'Pilote anonyme')}</td><td class="n">${r.s}</td></tr>`).join('')}</tbody></table>`}
+  return `<table class="lbt"><tbody>${rows.map((r,i)=>`<tr class="${same(r)?'me':''}"><td class="r">${MED(i+1)}</td><td>${esc(r.p||'Pilote anonyme')}</td><td class="n">${r.s}</td></tr>`).join('')}</tbody></table>`}
 const key=(a,b)=>Math.min(a,b)+'x'+Math.max(a,b);
 const dayStr=(o=0)=>{const d=new Date();d.setDate(d.getDate()+o);return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
 let rnd=Math.random;
@@ -258,6 +262,27 @@ function makeQ(a,b,form){const p=a*b;
   const c=new Set();for(const x of shuffle([a*(b+1),a*(b-1),(a+1)*b,(a-1)*b,p+10,p-10,p+1,p-1,+String(p).split('').reverse().join('')]))if(x>0&&x!==p&&!c.has(x)&&c.size<2)c.add(x);
   const v=shuffle([p,...c]);return{txt:`${a} × ${b}`,v:v.map(String),ok:v.indexOf(p),show:`${a} × ${b} = ${p}`}}
 function learn(a,b,ok,ms){const k=key(a,b);seen[k]=1;box[k]=ok?(ms<4500?Math.min(4,(box[k]||0)+1):Math.max(1,box[k]||0)):0}
+// ---------- passeport Sigma Arcade (clé sigma-passeport-v1, jeu « rally ») ----------
+// Niveau n (1 à 9) = table n+1 (2 à 10) : pct = part des 9 produits de la table réussis à la dernière question,
+// étoiles 1 (table jouée), 2 (au moins 8 produits maîtrisés), 3 (les 9). Médailles : Grand Prix avec au moins
+// les tables 2 à 9, Bronze 16 portes, Argent 26, Or 36 ; Platine : Or et carte des tables entièrement maîtrisée.
+// Écriture par SigmaMemoire (ou SigmaProg) quand la page du site les charge ; sinon même règle de stockage.
+const SG_JEU='rally',SG_TITRE='Rally, la course aux tables',SG_TABLES=[2,3,4,5,6,7,8,9],SG_PAL=[['bronze',16],['argent',26],['or',36]];
+function sgStore(){let m=null;try{m=localStorage.getItem('sigma-appareil')}catch(e){}try{return m==='perso'?localStorage:sessionStorage}catch(e){return null}}
+function sgLoad(){const M=window.SigmaMemoire,SP=window.SigmaProg;try{if(M&&M.medailles)return M.medailles.lire();if(SP)return SP.load()}catch(e){}
+  try{const p=JSON.parse(sgStore().getItem('sigma-passeport-v1'));if(p&&p.games&&typeof p.games==='object')return p}catch(e){}return{games:{}}}
+function sgSave(p){const M=window.SigmaMemoire,SP=window.SigmaProg;try{if(M&&M.medailles){M.medailles.ecrire(p);return}if(SP){SP.save(p);return}}catch(e){}
+  try{sgStore().setItem('sigma-passeport-v1',JSON.stringify(p))}catch(e){}}
+function sgTablesOK(){return SG_TABLES.every(t=>useTables.includes(t))}
+function sigmaSync(gp){const p=sgLoad(),g=p.games[SG_JEU]=p.games[SG_JEU]||{levels:{},final:null,title:''},nv=[],d=new Date().toISOString().slice(0,10);
+  g.title=SG_TITRE;g.levels=g.levels||{};g.pct=g.pct||{};
+  for(let t=2;t<=10;t++){let vu=0,ok=0,mt=0;for(let b=2;b<=10;b++){const k=key(t,b);if(seen[k]){vu++;if((box[k]||0)>=1)ok++;if((box[k]||0)>=4)mt++}}
+    if(!vu)continue;const n=t-1,st=mt>=9?3:mt>=8?2:1,pc=Math.round(ok/9*1000)/1000;if(st>(g.levels[n]||0))g.levels[n]=st;if(!(g.pct[n]>=pc))g.pct[n]=pc}
+  const F=g.finals=g.finals||(g.final?{argent:g.final}:{});
+  const put=(t,v,tot,ok)=>{const o=F[t];if(!o&&!ok)return;const was=!!(o&&o.acquis);F[t]={best:Math.max(o&&o.best||0,v),last:v,total:tot,acquis:was||ok,date:was?o.date:ok?d:(o&&o.date)||null};if(ok&&!was)nv.push(t)};
+  if(gp!=null&&sgTablesOK())for(const [t,s] of SG_PAL)put(t,gp,s,gp>=s);
+  if(F.or&&F.or.acquis&&mastered()>=81&&!(F.platine&&F.platine.acquis))put('platine',81,81,true);
+  if(F.argent)g.final=F.argent;if(!Object.keys(F).length)delete g.finals;sgSave(p);return nv}
 // ---------- son ----------
 let ac=null,eng=null,engG=null,BUF={};
 function audio(){if(!opt.son)return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume();
@@ -606,9 +631,11 @@ function finish(){
   let nr=false;if(mode==='libre'){if(score>rec){rec=score;nr=true;const R0=S.get('recs',{}),G0=S.get('ghosts',{});R0[rk()]=rec;G0[rk()]={tr:trace};S.set('recs',R0);S.set('ghosts',G0);ghostRec={tr:trace}}}
   else if(mode==='defi'){if(daily.d!==td)daily={d:td,best:0};if(score>daily.best){daily.best=score;nr=true}S.set(P('daily'),daily)}
   else if(mode==='gp'){const G=S.get(P('gpbest'),0);if(score>G){nr=true;S.set(P('gpbest'),score)}}
+  let sgNv=[];try{sgNv=sigmaSync(mode==='gp'?score:null)}catch(e){}
   const entry={p:pilot,s:score,m:mode,d:dayStr()};LB.push(entry);LB=LB.filter(r=>r.m!=='defi'||r.d===dayStr()).sort((a,b)=>b.s-a.s).slice(0,60);S.set('lb',LB);$('lb2').innerHTML=lbHtml(mode,entry);
   if(mode==='gp'){const c=score>=36?'or':score>=26?'argent':score>=16?'bronze':'';$('cup').innerHTML=c?cup(c):'';$('eh').textContent=c?`Coupe ${c==='or'?'d’or':c==='argent'?'d’argent':'de bronze'} !`:'Grand Prix terminé\u00a0!';
-    $('ep').textContent=c==='or'?`${score} portes sur les trois manches : victoire au Grand Prix !`:`${score} ${score>1?'portes':'porte'} sur les trois manches. Prochain palier : ${c==='argent'?36:c==='bronze'?26:16} portes.`}
+    $('ep').textContent=c==='or'?`${score} portes sur les trois manches : victoire au Grand Prix !`:`${score} ${score>1?'portes':'porte'} sur les trois manches. Prochain palier : ${c==='argent'?36:c==='bronze'?26:16} portes.`;
+    if(c&&!sgTablesOK())$('ep').textContent+=' Pour gagner la médaille du passeport Sigma Arcade, cours le Grand Prix avec au moins les tables de 2 à 9.'}
   else if(mode==='ami'){const gs=amiGhost?amiGhost.reduce((a,b)=>a+b,0):null;$('eh').textContent=gs==null?'Défi créé !':score>gs?'Tu as gagné le défi !':score===gs?'Égalité parfaite !':'Belle course !';
     $('ep').textContent=gs==null?'Envoie ton code à un ami : il courra contre ta voiture, avec les mêmes calculs.':score>gs?`${score} ${score>1?'portes':'porte'} contre ${gs} : à ton tour, envoie ton code pour la revanche !`:score===gs?`${score} ${score>1?'portes':'porte'} chacun. Envoie ton code pour la belle !`:`${score} ${score>1?'portes':'porte'} contre ${gs}. Retente le même code, ou envoie le tien.`}
   else{$('eh').textContent=nr?(mode==='defi'?'Meilleur score du jour !':'Nouveau record !'):score>=20?'Belle course !':'Bien joué !';
@@ -616,7 +643,8 @@ function finish(){
   $('es').textContent=score;$('eb').textContent=best;$('er').textContent=mode==='defi'?daily.best:mode==='gp'?S.get(P('gpbest'),score):rec;
   const n=mastered(),u=[...MODELS,...COLORS,...THEMES].filter(c=>c.need&&before<c.need&&n>=c.need);$('unl').hidden=!u.length;$('unl').textContent=u.length?`Débloqué : ${u.map(c=>c.n).join(', ')} !`:'';
   const m=Object.values(missed);$('rl').hidden=!m.length;$('rv').innerHTML=m.map(([a,b])=>`<span>${a} × ${b} = ${a*b}</span>`).join('');
-  $('end').hidden=false;$('again').focus()}
+  $('end').hidden=false;$('again').focus();
+  if(sgNv.length&&window.SigmaProg&&SigmaProg.celebrate){const t=sgNv[sgNv.length-1];try{SigmaProg.celebrate(t,{title:SG_TITRE,sub:t==='platine'?'Coupe d’or et carte des tables entièrement maîtrisée.':'Médaille ajoutée à ton passeport Sigma Arcade.'})}catch(e){}}}
 function home(){if(document.activeElement!==$('pil'))$('pil').value=pilot;{const L0=S.get('pilots',[]);const esc=t=>t.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));$('pls').innerHTML=L0.length?L0.map(p=>`<button data-p="${esc(p)}" aria-pressed="${p===pilot}">${esc(p)}</button>`).join(''):''}loadPilot();$('lb').innerHTML='<p class="lab">Course libre</p>'+lbHtml('libre')+'<p class="lab">Défi du jour</p>'+lbHtml('defi')+'<p class="lab">Grand Prix</p>'+lbHtml('gp');let h='<span class="h"></span>'+Array.from({length:9},(_,i)=>`<span class="h">${i+2}</span>`).join('');
   for(let a=2;a<=10;a++){h+=`<span class="h">${a}</span>`;for(let b=2;b<=10;b++){const k=key(a,b),lv=box[k]||0;const c=!seen[k]?'var(--line)':lv===0?'var(--ambre)':lv>=4?'var(--ok)':'var(--bleu)';h+=`<span style="background:${c};color:${seen[k]?'#071030':'var(--mute)'}">${a*b}</span>`}}
   $('map').innerHTML=h;const n=mastered();$('rec').textContent=rec;$('mast').textContent=n;$('days').textContent=(streak.d===dayStr()||streak.d===dayStr(-1))?streak.n:0;

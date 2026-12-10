@@ -108,7 +108,7 @@
   var CLE_MODE = 'sigma-appareil';
   var K_CH = 'sigma-progression-v1', K_QZ = 'sigma-quiz-v1', K_PP = 'sigma-passeport-v1', K_MEM = 'sigma-memoire-v1';
   /* Données d'élève (à cloisonner, à effacer au changement d'élève). */
-  var ELEVE = /^(sigma-progression-v1$|sigma-quiz-v1$|sigma-passeport-v1$|sigma-memoire-v|sigma-encouragements-v1$|sigma-celebrees$|sigma-revision-|sigma-examen-|gt-best-|asl-best-|asc-best-|de-prog-|sigma-atelier-v1:|sigma-atelier-ident$|sigma-devoir-v1:|sigma-devoirs-ident$|sigma-snt-html-)/;
+  var ELEVE = /^(sigma-progression-v1$|sigma-quiz-v1$|sigma-passeport-v1$|sigma-memoire-v|sigma-encouragements-v1$|sigma-celebrees$|sigma-revision-|sigma-examen-|gt-best-|asl-best-|asc-best-|de-prog-|sigma-atelier-v1:|sigma-atelier-ident$|sigma-devoir-v1:|sigma-devoirs-ident$|sigma-snt-html-|cat-)/;
   /* Réglages de l'appareil (jamais effacés par défaut, jamais dans le code). */
   var REGLAGE = /^(sigma-appareil$|sigma-theme$|sigma-fanfare$|asc-son$|sigma-musique$|sigma-musique-style-)/;
   var REGLAGE_SON = /^(sigma-fanfare$|asc-son$|sigma-musique$|sigma-musique-style-)/;
@@ -330,7 +330,8 @@
     'le-sonar', 'sourire-ou-moue', 'aire-libre', 'le-courant', 'la-grande-roue', 'le-tunnel', 'le-miroir', 'cube-de-verre', 'pas-a-pas',
     'le-metreur', 'le-palonnier', 'zero-malfacon',
     'paquets-express', 'inspecteur-web', 'la-playlist', 'decodeur-gps', 'labo-pixel', 'le-petit-monde',
-    'objets-malins'];
+    'objets-malins',
+    'rally'];
   function jeux() {
     var r = window.SigmaProg && window.SigmaProg.registry;
     if (r && r.length > JEUX.length) { for (var i = 0; i < JEUX.length; i++) if (r[i] !== JEUX[i]) return JEUX; return r.slice(); }
