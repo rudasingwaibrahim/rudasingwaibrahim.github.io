@@ -36,7 +36,7 @@ const PRECACHE = ['/', '/offline/', '/assets/css/fonts.css?v=2', '/assets/css/je
   '/assets/css/composants.css?v=1', '/assets/js/sigma-memoire.js?v=1', '/assets/js/sigma.js?v=7', '/assets/js/sigma-recherche.js?v=1',
   '/assets/css/chapitre.css?v=3', '/assets/js/sigma-parcours.js?v=1', '/assets/js/sigma-horsligne.js?v=2',
   '/assets/css/classe.css?v=2', '/assets/js/sigma-classe.js?v=3',
-  '/assets/css/accueil.css?v=1', '/assets/js/accueil-ciel.js?v=2', '/assets/js/quiz.js?v=11',
+  '/assets/css/accueil.css?v=2', '/assets/js/accueil-ciel.js?v=2', '/assets/js/quiz.js?v=11',
   '/assets/js/encouragements.js?v=3', '/assets/css/encouragements.css?v=3', '/assets/css/ressources.css?v=1',
   '/assets/css/en-ligne.css?v=2', '/assets/js/en-ligne.js?v=2',
   '/reviser/', '/assets/js/sigma-revision.js?v=1', '/assets/js/sigma-qr.js?v=1',
