@@ -79,7 +79,7 @@ body.duel .pad{display:flex}body.duel .view,body.duel .spd,body.duel .cock{displ
 .cols{grid-template-columns:repeat(5,minmax(0,1fr))!important}.cols button{min-height:56px!important}.cols i{width:30px!important;height:30px!important}
 @media (orientation:portrait),(max-width:700px){#home{place-items:end center;padding:0 8px calc(env(safe-area-inset-bottom) + 8px);background:linear-gradient(0deg,rgba(7,11,26,.6),rgba(7,11,26,0) 70%)}.wiz{max-height:56dvh}}
 .top10{position:fixed;right:10px;top:calc(env(safe-area-inset-top) + 150px);width:190px;background:rgba(7,11,26,.82);border:1px solid var(--line);border-radius:14px;padding:8px 10px;font-size:14px;pointer-events:none}
-.top10[hidden]{display:none}.top10 b{color:var(--or)}.top10 div{display:flex;gap:6px;align-items:baseline;white-space:nowrap;overflow:hidden}.top10 span{width:1.6em;color:var(--mute)}.top10 em{margin-left:auto;font-style:normal;font-weight:800}.top10 .me{color:var(--or);font-weight:800}
+.top10[hidden]{display:none}.med,.top10 span.med{display:inline-grid;place-items:center;width:1.45em;height:1.45em;border-radius:50%;font-size:.78em;font-weight:800;line-height:1;color:#1a1300;box-shadow:inset 0 -2px 0 rgba(0,0,0,.28),0 0 0 1.5px rgba(255,255,255,.3)}.m1{background:radial-gradient(circle at 35% 30%,#fff4b8,#f2c230 55%,#b8860b)}.m2{background:radial-gradient(circle at 35% 30%,#ffffff,#c9d0dc 55%,#8c95a6)}.m3{background:radial-gradient(circle at 35% 30%,#ffd9b3,#d98a46 55%,#b87341)}.top10 b{color:var(--or)}.top10 div{display:flex;gap:6px;align-items:baseline;white-space:nowrap;overflow:hidden}.top10 span{width:1.6em;color:var(--mute)}.top10 em{margin-left:auto;font-style:normal;font-weight:800}.top10 .me{color:var(--or);font-weight:800}
 @media (orientation:portrait){.top10{top:auto;bottom:calc(env(safe-area-inset-bottom) + 70px);left:10px;right:auto;width:170px;font-size:12.5px}}
 #onlD[hidden]{display:none!important}.opt1{display:flex;gap:10px;align-items:center;font-weight:700;color:var(--ink);min-height:44px}.opt1 input{width:22px;height:22px;accent-color:var(--or)}#onl{color:var(--ink)!important;font-weight:700}
 body.accueil .hud,body.accueil .spd,body.accueil .view{display:none!important}
@@ -238,10 +238,11 @@ const COLORS=[{n:'Or',c:0xffc531},{n:'Rouge',c:0xe8333f},{n:'Bleu',c:0x2f6bff},{
 let cfg=S.get(P('car2'),{m:0,c:0}),LB=S.get('lb',[]);
 const clean=t=>String(t||'').replace(/[^\p{L}\p{N} _\-']/gu,'').trim().slice(0,14);
 const pkey=()=>pilot||'_';
+const MED=n=>n<=3?`<span class="med m${n}" title="${['Médaille d’or','Médaille d’argent','Médaille de bronze'][n-1]}">${n}</span>`:n;
 function lbHtml(mode,hl){const td=dayStr();const rows=LB.filter(r=>mode==='defi'?(r.m==='defi'&&r.d===td):r.m===mode).sort((a,b)=>b.s-a.s).slice(0,10);
   if(!rows.length)return '<p>Aucune course enregistrée pour l\u2019instant.</p>';
   const esc=t=>t.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-  return `<table class="lbt"><tbody>${rows.map((r,i)=>`<tr class="${r===hl?'me':''}"><td class="r">${i+1}</td><td>${esc(r.p||'Pilote anonyme')}</td><td class="n">${r.s}</td></tr>`).join('')}</tbody></table>`}
+  return `<table class="lbt"><tbody>${rows.map((r,i)=>`<tr class="${r===hl?'me':''}"><td class="r">${MED(i+1)}</td><td>${esc(r.p||'Pilote anonyme')}</td><td class="n">${r.s}</td></tr>`).join('')}</tbody></table>`}
 const key=(a,b)=>Math.min(a,b)+'x'+Math.max(a,b);
 const dayStr=(o=0)=>{const d=new Date();d.setDate(d.getDate()+o);return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
 let rnd=Math.random;
@@ -470,7 +471,7 @@ function cleanTop(a){return Array.isArray(a)?a.slice(0,10).map(x=>({p:clean(x&&x
 async function fetchTop(){champTop=[];topFor=board;if(!RALLY_URL||!ONLINE_MODES.includes(mode))return;try{const r=await fetch(RALLY_URL+'?action=rally-top&board='+encodeURIComponent(board));const j=await r.json();if(j&&j.ok&&topFor===board)champTop=cleanTop(j.top)}catch(e){}}
 async function postScore(){try{const r=await fetch(RALLY_URL,{method:'POST',body:JSON.stringify({action:'rally-score',board,p:pilot,s:score,b:best})});return await r.json()}catch(e){return null}}
 function topLive(){const el=$('top10');if(!run||!ONLINE_MODES.includes(mode)||!champTop.length){el.hidden=true;return}el.hidden=false;const me={p:'Toi',s:mode==='gp'?gpTot+score:score,me:1};const rows=[...champTop,me].sort((a,b)=>b.s-a.s||(a.me?1:-1));const rank=rows.indexOf(me)+1;
-  el.innerHTML=`<b>Top 10 ${escH(classeCode()||'')}</b>`+rows.slice(0,10).map((r,i)=>`<div class="${r.me?'me':''}"><span>${i+1}</span>${escH(r.p)}<em>${r.s}</em></div>`).join('')+(rank>10?`<div class="me"><span>${rank}</span>Toi<em>${me.s}</em></div>`:'')}
+  el.innerHTML=`<b>Top 10 ${escH(classeCode()||'')}</b>`+rows.slice(0,10).map((r,i)=>`<div class="${r.me?'me':''}"><span>${MED(i+1)}</span>${escH(r.p)}<em>${r.s}</em></div>`).join('')+(rank>10?`<div class="me"><span>${rank}</span>Toi<em>${me.s}</em></div>`:'')}
 
 function ghostScore(t){if(!amiGhost)return null;let cum=0;const k=Math.floor(t/5),f=(t%5)/5;for(let i=0;i<Math.min(k,18);i++)cum+=amiGhost[i];return cum+(k<18?amiGhost[k]*f:0)}let run=false,mode='libre',lane=1,lane2=1,tLeft=90,score=0,score2=0,combo=0,best=0,speed=1,dist=0,q=null,last='',tAsk=0,missed={},trace=[],shake=0,pending=0,prev=0,useTables=tables,DUR=90,gpRound=0,gpTot=0,gpOrder=[],boostT=0,bonus=null,carB=null,between=0;
 const qEl=$('q');
@@ -595,8 +596,8 @@ function finish(){
   if(mode==='gp'){gpTot+=score;score=gpTot;applyTheme(cfg.t||0)}
   $('top10').hidden=true;
   if(RALLY_URL&&ONLINE_MODES.includes(mode)){const o=$('onl');o.hidden=false;
-    if(opt.pub&&pilot){o.textContent='Envoi au classement en ligne…';const b0=board;postScore().then(j=>{if(board!==b0)return;if(j&&j.ok){champTop=cleanTop(j.top);o.textContent=`Classement ${classeCode()||'de tous les élèves'} : tu es ${j.rang}${j.rang===1?'er':'e'} sur ${j.n}.`;
-      $('onlTop').innerHTML=`<table class="lbt"><tbody>${champTop.map((r,i)=>`<tr class="${r.p===pilot?'me':''}"><td class="r">${i+1}</td><td>${escH(r.p)}</td><td class="n">${r.s}</td></tr>`).join('')}</tbody></table>`}
+    if(opt.pub&&pilot){o.textContent='Envoi au classement en ligne…';const b0=board;postScore().then(j=>{if(board!==b0)return;if(j&&j.ok){champTop=cleanTop(j.top);o.textContent=`Classement ${classeCode()||'de tous les élèves'} : tu es à la ${j.rang}${j.rang===1?'re':'e'} place sur ${j.n}.`;
+      $('onlTop').innerHTML=`<table class="lbt"><tbody>${champTop.map((r,i)=>`<tr class="${r.p===pilot?'me':''}"><td class="r">${MED(i+1)}</td><td>${escH(r.p)}</td><td class="n">${r.s}</td></tr>`).join('')}</tbody></table>`}
       else o.textContent=(j&&j.message)?j.message:'Classement en ligne indisponible pour le moment : ton score reste sur cet appareil.'})}
     else o.textContent=opt.pub?'Écris un pseudo pour entrer au classement en ligne.':'Coche « Publier mon pseudo et mon score » à l’étape 7 pour entrer au classement en ligne.'}
   if(mode==='ami'){while(amiRec.length<19)amiRec.push(score);const inc=[];for(let i=1;i<=18;i++)inc.push(Math.max(0,amiRec[i]-amiRec[i-1]));$('amiCode').textContent=amiEncode(amiSeed,inc);$('amiCopy').textContent='Copier le code';$('amiOut').hidden=false}
