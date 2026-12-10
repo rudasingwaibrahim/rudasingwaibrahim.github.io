@@ -135,6 +135,7 @@ body.accueil .hud,body.accueil .spd,body.accueil .view{display:none!important}
 .sec{width:100%;border:1px solid var(--line);border-radius:14px;padding:12px;min-height:50px;background:none;font-weight:700;margin-top:8px}
 .lab{font-weight:700;color:var(--ink)!important;margin:14px 0 0!important}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 0}
+.parc{margin-top:12px}.parc[hidden]{display:none}#parc button{flex:1 1 100%;text-align:left}
 .clsD{margin-top:12px;border:1px solid var(--line);border-radius:16px;padding:10px 12px;background:rgba(7,11,26,.35)}.clsD[hidden],#dueD[hidden],#dueBox[hidden],#dueOut[hidden]{display:none!important}.clsD .lab,.rk .lab{margin:0!important}
 .catb{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.catb button{min-height:44px;padding:4px 2px;font-size:15px}
 .clsT{font-size:14px;margin:6px 0 4px!important}.clsL{display:grid;gap:3px}.clsL b{color:var(--or);font-size:14px}.clsL div{display:grid;grid-template-columns:1.8em minmax(0,1fr) auto;align-items:center;gap:8px;padding:3px 10px;border-radius:10px;background:rgba(7,11,26,.5);min-height:28px}.clsL div span:nth-child(2){overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.clsL div.me{color:var(--or);font-weight:800}.clsL em{font-style:normal;font-weight:800;font-variant-numeric:tabular-nums}.clsL p{margin:0!important;font-size:14px}
@@ -171,6 +172,9 @@ details summary{cursor:pointer;color:var(--ink);font-weight:700;margin-top:14px;
     <div class="pilot"><label for="pil">Ton pseudo de pilote</label>
     <input id="pil" maxlength="14" autocomplete="off" enterkeyhint="next" placeholder="Ton pseudo (pas ton nom complet)">
     <div class="chips" id="pls" aria-label="Pilotes de cet appareil"></div><p class="pilmsg" id="pilmsg" hidden>Écris ton pseudo pour garder ton record et ta carte des tables. Appuie encore sur Suivant pour jouer sans pseudo.</p></div>
+    <div class="parc" id="parcB" hidden><p class="lab" id="parcH">Tu veux courir pour…</p>
+      <div class="chips catb" id="parc" role="group" aria-labelledby="parcH"><button data-p="cg" aria-pressed="false">le classement général</button><button data-p="libre" aria-pressed="false">une course libre, le Grand Prix ou le défi</button></div>
+      <p class="clsT" id="parcT"></p></div>
     <div id="clsD" class="clsD ami" hidden><p class="lab" id="clsH">Classement général&nbsp;: le top 10</p>
       <div class="chips catb" id="clsM" role="group" aria-labelledby="clsH"></div>
       <p class="clsT" id="clsT"></p>
@@ -744,11 +748,16 @@ document.addEventListener('touchmove',e=>{if(e.touches.length>1||(e.scale&&e.sca
 let lastT=0;document.addEventListener('touchend',e=>{const n=Date.now();if(n-lastT<320&&!e.target.closest('input,details,summary'))e.preventDefault();lastT=n},{passive:false});
 let pilAsked=false;function needPil(fn){return()=>{if(!clean($('pil').value)&&!pilAsked){pilAsked=true;$('pilmsg').hidden=false;$('pil').focus();$('pil').scrollIntoView({block:'center'});return}fn()}}
 let step=1,showAng=0;
-function showStep(n){step=Math.max(1,Math.min(7,n));document.querySelector('#home .wiz').classList.toggle('s1',step===1);if(step===1)clsShow();document.querySelectorAll('#home .st').forEach(e=>e.hidden=+e.dataset.s!==step);
+const SKIP=()=>opt.parc==='cg'?[2,6]:[];
+function stepTo(n,dir){while(SKIP().includes(n))n+=dir;return n}
+function parcUI(){const cg=opt.parc==='cg';[...$('parc').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.p===(opt.parc||'libre')));$('parcT').textContent=cg?'Tables, vitesse et durée sont imposées par la catégorie\u00a0: tu choisis seulement ta voiture, sa couleur et ta piste.':'Tu choisis tes tables, ta vitesse et ta durée.';
+  ['go','gpb','daily','amid'].forEach(i=>{const e=$(i);if(e)e.hidden=cg});[...$('dots').children].forEach(b=>b.hidden=SKIP().includes(+b.dataset.s));let k=0;document.querySelectorAll('#home .st').forEach(e=>{const h=e.querySelector('h2');if(!h)return;if(SKIP().includes(+e.dataset.s))return;k++;h.textContent=h.textContent.replace(/^\d+\./,k+'.')})}
+function showStep(n){n=stepTo(Math.max(1,Math.min(7,n)),n<step?-1:1);step=Math.max(1,Math.min(7,n));document.querySelector('#home .wiz').classList.toggle('s1',step===1);if(step===1)clsShow();document.querySelectorAll('#home .st').forEach(e=>e.hidden=+e.dataset.s!==step);
   [...$('dots').children].forEach(b=>{const k=+b.dataset.s;b.className=k===step?'on':k<step?'done':''});$('wPrev').style.visibility=step>1?'visible':'hidden';$('wNext').style.display=step<7?'':'none';
   const d=opt.dur||90;$('go').textContent=`Course libre : ${d===60?'1 min':d===90?'1 min 30':'2 min'}`;$('home').querySelector('.st:not([hidden])').scrollTop=0}
-$('wNext').addEventListener('click',()=>{if(step===1){if(!clean($('pil').value)&&!pilAsked){pilAsked=true;$('pilmsg').hidden=false;$('pil').focus();return}const np=clean($('pil').value);if(np!==pilot){pilot=np;S.set('pilot',pilot);loadProfile();home()}}showStep(step+1)});
-$('wPrev').addEventListener('click',()=>showStep(step-1));
+$('wNext').addEventListener('click',()=>{if(step===1){if(!clean($('pil').value)&&!pilAsked){pilAsked=true;$('pilmsg').hidden=false;$('pil').focus();return}const np=clean($('pil').value);if(np!==pilot){pilot=np;S.set('pilot',pilot);loadProfile();home()}}showStep(stepTo(step+1,1))});
+$('wPrev').addEventListener('click',()=>showStep(stepTo(step-1,-1)));
+$('parcB').hidden=!RALLY_URL&&false;$('parc').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;opt.parc=b.dataset.p;S.set('opt',opt);parcUI()});parcUI();
 $('dots').addEventListener('click',e=>{const b=e.target.closest('button');if(b)showStep(+b.dataset.s)});
 $('pil').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('wNext').click()}});
 $('dur').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;opt.dur=+b.dataset.d;S.set('opt',opt);home();showStep(step)});
