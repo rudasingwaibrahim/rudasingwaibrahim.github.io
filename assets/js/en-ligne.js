@@ -16,7 +16,8 @@
     this.form = root.querySelector('[data-py-repl]');
     this.line = root.querySelector('[data-py-line]');
     this.state = root.querySelector('[data-py-state]');
-    this.start = this.ed ? this.ed.value : '';
+    /* code de départ : celui de la page (defaultValue), même si le carnet a rétabli le code enregistré de l'élève */
+    this.start = this.ed ? this.ed.defaultValue : '';
     this.hist = []; this.hpos = 0;
     this.busy = false; this.w = null;
     var self = this;
@@ -28,7 +29,8 @@
       if (e.key === 'ArrowUp' && self.hist.length) { e.preventDefault(); self.hpos = Math.max(0, self.hpos - 1); self.line.value = self.hist[self.hpos]; }
       if (e.key === 'ArrowDown' && self.hist.length) { e.preventDefault(); self.hpos = Math.min(self.hist.length, self.hpos + 1); self.line.value = self.hist[self.hpos] || ''; }
     });
-    if (this.ed) this.ed.addEventListener('keydown', function (e) { self.key(e); });
+    /* éditeur habillé par le carnet (atelier.js, attribut data-atl-ed) : il gère lui-même Tab, Entrée et Ctrl + Entrée */
+    if (this.ed) this.ed.addEventListener('keydown', function (e) { if (!self.ed.hasAttribute('data-atl-ed')) self.key(e); });
     var bas = root.querySelector('[data-basthon]');
     if (bas) bas.addEventListener('click', function (e) { e.preventDefault(); self.basthon(bas); });
     /* Un seul Python démarre avec la page ; les éditeurs suivants démarrent le leur au premier clic
@@ -70,10 +72,12 @@
       else if (m.type === 'out') self.print(m.text);
       else if (m.type === 'err') self.print(m.text, 'py-err');
       else if (m.type === 'fatal') self.setState('Python n’a pas pu démarrer (' + m.text + '). Utilise le bouton « Ouvrir dans Basthon ».', 'err');
-      else if (m.type === 'done') { self.busy = false; self.root.classList.remove('is-running'); self.setState('Terminé.', 'ok'); if (self.line) self.line.focus({ preventScroll: true }); }
+      else if (m.type === 'done') { self.busy = false; self.root.classList.remove('is-running'); self.setState('Terminé.', 'ok'); if (self.line) self.line.focus({ preventScroll: true }); self.signaler(); }
     };
     this.w.onerror = function () { self.setState('Python n’a pas pu démarrer. Utilise le bouton « Ouvrir dans Basthon ».', 'err'); };
   };
+  /* le carnet (atelier.js) écoute cet évènement pour enregistrer la console */
+  PyBox.prototype.signaler = function () { try { this.root.dispatchEvent(new CustomEvent('sigma-py')); } catch (e) {} };
   PyBox.prototype.send = function (type, code) {
     if (!this.w) this.boot();
     if (!this.w) return;
@@ -99,12 +103,12 @@
     if (this.w) this.w.terminate();
     this.busy = false; this.root.classList.remove('is-running');
     this.print('\nProgramme arrêté.\n', 'py-err');
-    this.boot();
+    this.boot(); this.signaler();
   };
-  PyBox.prototype.clear = function () { this.out.textContent = ''; this.tampon = []; this.nbLignes = 0; };
+  PyBox.prototype.clear = function () { this.out.textContent = ''; this.tampon = []; this.nbLignes = 0; this.signaler(); };
   PyBox.prototype.reset = function () {
-    if (this.ed) this.ed.value = this.start;
-    this.out.textContent = '';
+    if (this.ed) { this.ed.value = this.start; try { this.ed.dispatchEvent(new Event('input')); } catch (e) {} }
+    this.out.textContent = ''; this.signaler();
     if (this.w && !this.busy) this.w.postMessage({ type: 'reset' });
     this.setState('Code de départ rétabli.', 'ok');
   };
@@ -201,12 +205,15 @@
       var params = {
         appName: c.app || 'classic', width: wh[0], height: wh[1], language: 'fr', country: 'FR',
         showToolBar: c.barre !== false, showAlgebraInput: true, showMenuBar: false, showResetIcon: false,
-        enableShiftDragZoom: true, enableRightClick: true, showZoomButtons: true, useBrowserForJS: false,
+        enableShiftDragZoom: true, enableRightClick: true, showZoomButtons: true,
+        /* aucun script contenu dans une construction (rétablie depuis un travail enregistré) ne s'exécute */
+        useBrowserForJS: true, disableJavaScript: true,
         showLogging: false, allowStyleBar: true, errorDialogsActive: true, preventFocus: true,
         appletOnLoad: function (api) {
           self.api = api; self.prepare();
           self.say('GeoGebra est prêt : à toi de jouer.', 'ok');
           self.root.classList.add('is-ready');
+          self.signaler(false);
         }
       };
       if (c.perspective) params.perspective = c.perspective;
@@ -226,7 +233,10 @@
     if (!this.api) return;
     this.api.newConstruction(); this.prepare();
     this.say('Figure de départ rétablie.', 'ok');
+    this.signaler(true);
   };
+  /* le carnet (atelier.js) écoute cet évènement pour rétablir puis enregistrer la construction de l'élève */
+  GgbBox.prototype.signaler = function (reset) { try { this.root.dispatchEvent(new CustomEvent('sigma-ggb-pret', { detail: { api: this.api, reset: !!reset } })); } catch (e) {} };
 
   function init() {
     document.querySelectorAll('[data-py]').forEach(function (r, i) { r.__py = new PyBox(r, i); });

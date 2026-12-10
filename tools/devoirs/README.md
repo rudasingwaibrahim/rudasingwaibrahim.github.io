@@ -34,6 +34,13 @@ Tant que cette nouvelle version n'est pas déployée, l'ancien script refuse les
 
 Tableaux enregistrés dans l'onglet « Rally — scores » (colonne Tableau) : `cadet|…`, `junior|…`, `senior|…`, `super|…` (code de classe ou `TOUS` ; un score publié avec un code de classe est enregistré deux fois, pour la classe et pour `TOUS`) et `duel-…|TOUS` pour les duels.
 
+**Activités en ligne au format carnet (pages `/en-ligne/…/`) : rien à installer ni à redéployer.**
+Les activités en ligne utilisent exactement le même envoi que l'Atelier de code (fichier `Atelier.gs`, action `atelier-rendre`) : il suffit que le fichier **Atelier** soit déjà collé dans le projet (paragraphe ci-dessus). Vérifié dans `tools/atelier/Atelier.gs` : l'identifiant d'activité accepté (`^[a-z0-9][a-z0-9-]{1,59}$`) couvre les identifiants des activités en ligne, de la forme `en-ligne-<chapitre>-a<numéro>` (par exemple `en-ligne-bts-mec1-ch1-a3`, 35 caractères au plus), et le carnet envoyé contient bien le repère `sigma-atelier-travail` exigé ; la taille maximale (3 millions de caractères) laisse une large marge, même avec une construction GeoGebra jointe.
+- Les rendus arrivent dans l'onglet **« Ateliers — rendus »**, une ligne par rendu ; la colonne « Atelier » contient l'identifiant `en-ligne-…`, la colonne « Étapes réussies » le nombre d'**étapes marquées comme terminées** par l'élève, « Réponses rédigées » le nombre de questions où il a écrit une réponse.
+- Le carnet de l'élève est enregistré dans le dossier Drive **« Σ Sigma — Ateliers rendus »**, sous-dossier `en-ligne-…` de l'activité.
+- Pour le lire : page <https://ibrahim-rudasingwa.fr/atelier/corriger/>, bouton « Choisir un fichier rendu (.html) » (ou collez la colonne « Données (JSON) »). La page reconstruit le carnet à partir de l'énoncé publié sur le site, puis affiche les réponses de l'élève, son programme Python et sa console ; une construction GeoGebra jointe s'affiche avec le bouton « Afficher la construction de l'élève ».
+- Seul cas où une action serait nécessaire : si le fichier **Atelier** n'a jamais été collé, faites le paragraphe « Fichiers supplémentaires » ci-dessus, lancez une fois `installerAteliers` (liste déroulante à droite de « Exécuter »), puis **Déployer › Gérer les déploiements** › **crayon** › Version : **Nouvelle version** › **Déployer** (l'URL `/exec` ne change pas).
+
 ## Étape 3 — Lancer l'installation (2 min)
 
 1. Revenez à l'éditeur (icône **< >** à gauche). Dans la barre du haut, à droite de « Exécuter », une liste déroulante indique une fonction : choisissez **installer**, puis cliquez sur **▷ Exécuter**.

@@ -1,0 +1,269 @@
+/* ═══════════════════════════════════════════════════════════════════
+   Σ Sigma — Carnet des activités en ligne (assets/js/carnet.js + atelier.js, classe .atl--carnet)
+   Idée directrice : un cahier d'activité tenu le long d'un fil. Le fil des étapes, à gauche, relie
+   les cellules ; chaque question y porte son numéro, qui se remplit d'or quand l'élève la termine.
+   Tout le reste reste calme : la consigne se lit comme une page, l'outil est posé sur un établi
+   (seule cellule encadrée et en relief), la réponse s'écrit sur des lignes de cahier.
+   Jetons : assets/css/jetons.css (--s-…), thèmes clair et sombre du site.
+   ═══════════════════════════════════════════════════════════════════ */
+
+/* ── Liens « nouvel onglet » (activités en ligne et ateliers) ─────── */
+.ael-lien { display: inline-flex; align-items: center; gap: var(--s-e2); min-height: var(--s-cible); padding: 0 var(--s-e1);
+  color: var(--s-lien); font-weight: var(--s-g-demi); text-decoration: none; border-radius: var(--s-r1); }
+.ael-lien:hover { color: var(--s-lien-survol); text-decoration: underline; text-underline-offset: 3px; }
+.ael-lien:focus-visible { outline: none; box-shadow: var(--ring); }
+.ael-lien-ic, .ael-ext { display: inline-flex; color: var(--s-texte-3); }
+.ael-lien-ic .s-ico { width: 20px; height: 20px; }
+.ael-ext .s-ico { width: 15px; height: 15px; }
+.ael-lien small { font-weight: var(--s-g-moyen); color: var(--s-texte-3); }
+.btn .ael-ext { color: inherit; margin-left: 2px; }
+.atl-cours { margin: 0 0 var(--s-e3); display: flex; flex-wrap: wrap; gap: var(--s-e2) var(--s-e5); }
+
+/* ── Mise en page générale ─────────────────────────────────────────── */
+.ael.is-carnet { max-width: none; display: block; }
+.atl.atl--carnet { --rail: 64px; --disc: 36px; --atl-w: min(1080px, calc(100vw - 32px));
+  --ligne: 30px; --regle: color-mix(in srgb, var(--s-action) 16%, transparent);
+  gap: var(--s-e5); font-size: var(--s-t-corps); }
+[data-theme="light"] .atl.atl--carnet { --regle: color-mix(in srgb, var(--s-action) 13%, transparent); }
+
+/* barre d'avancement (collante sur grand écran, comme l'Atelier) */
+.atl--carnet .atl-barre { gap: var(--s-e2) var(--s-e3); padding: var(--s-e2) var(--s-e3) var(--s-e2) var(--s-e4);
+  background: var(--s-verre); border: 1px solid var(--s-bord); border-radius: var(--s-r3); box-shadow: var(--s-ombre-1);
+  -webkit-backdrop-filter: blur(14px) saturate(1.2); backdrop-filter: blur(14px) saturate(1.2); }
+.atl--carnet .atl-bilan { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--s-e3); font-size: var(--s-t-petit); color: var(--s-texte-2); }
+.atl--carnet .atl-bilan b { color: var(--s-texte); font-size: var(--s-t-corps); font-variant-numeric: tabular-nums; }
+.atl-bilan-2 { color: var(--s-texte-3); }
+.atl--carnet .atl-prog { flex: 1 1 140px; max-width: 220px; height: 6px; background: var(--s-piste); }
+.atl--carnet .atl-prog > span { background: var(--s-or-plein); transition: width var(--s-d3) var(--s-courbe); }
+.atl--carnet .atl-sauv { color: var(--s-texte-3); font-size: var(--s-t-legende); }
+.atl--carnet .atl-barre .btn { min-height: 40px; }
+
+/* ── En-tête : fiche d'identité de l'activité et liens vers le cours ── */
+.atl-tete--carnet { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: var(--s-e4) var(--s-e6);
+  padding: var(--s-e2) 0 var(--s-e4); border-bottom: 1px solid var(--s-bord); }
+.atl-fiche { display: flex; flex-wrap: wrap; gap: var(--s-e3) var(--s-e6); margin: 0; }
+.atl-fiche > div { display: grid; gap: 2px; min-width: 0; }
+.atl-fiche dt { font-size: var(--s-t-legende); color: var(--s-texte-3); letter-spacing: var(--s-ap-legende); }
+.atl-fiche dd { margin: 0; font-weight: var(--s-g-demi); color: var(--s-texte); line-height: var(--s-il-petit); }
+.atl-tete--carnet .ael-retour { display: flex; flex-wrap: wrap; gap: 0 var(--s-e4); margin: 0; }
+
+/* ── Le fil des étapes ─────────────────────────────────────────────── */
+.atl--carnet .atl-carnet { position: relative; display: grid; gap: 0; padding-left: var(--rail); counter-reset: none; }
+.atl--carnet .atl-carnet > .atl-cell { position: relative; padding: var(--s-e2) 0 var(--s-e7); margin: 0;
+  background: none; border: 0; border-radius: 0; box-shadow: none; }
+/* segment du fil propre à chaque cellule : il passe à l'or quand l'étape est terminée */
+.atl--carnet .atl-carnet > .atl-cell::before { content: ""; position: absolute; z-index: 0; top: 0; bottom: 0;
+  left: calc(var(--rail) / -2 - 1px); width: 2px; background: var(--s-piste); transition: background-color var(--s-d3) var(--s-courbe); }
+.atl--carnet .atl-carnet > .atl-cell:first-child::before { top: calc(var(--s-e2) + var(--disc) / 2); }
+.atl--carnet .atl-carnet > .atl-cell:last-child::before { bottom: auto; height: calc(var(--s-e2) + var(--disc) / 2); }
+.atl--carnet .atl-carnet > .atl-etape.is-fait::before { background: var(--s-or-profond); }
+
+.atl-disc { position: absolute; z-index: 1; top: var(--s-e2); left: calc(var(--rail) / -2 - var(--disc) / 2);
+  width: var(--disc); height: var(--disc); display: grid; place-items: center; box-sizing: border-box;
+  border-radius: 50%; border: 2px solid var(--s-bord-champ); background: var(--s-fond); color: var(--s-texte-2);
+  font: var(--s-g-fort) var(--s-t-legende)/1 var(--s-police); font-variant-numeric: tabular-nums; letter-spacing: -.02em;
+  transition: background-color var(--s-d2) var(--s-courbe), border-color var(--s-d2) var(--s-courbe), color var(--s-d2) var(--s-courbe); }
+.atl-etape.is-ecrit > .atl-disc { border-color: var(--s-action); color: var(--s-lien); box-shadow: inset 0 0 0 3px var(--s-action-teinte); }
+.atl-etape.is-fait > .atl-disc { border-color: var(--s-or-profond); background: var(--s-or-plein); color: var(--s-sur-or); animation: atl-pop var(--s-d3) var(--s-courbe-ressort); }
+@keyframes atl-pop { 40% { transform: scale(1.18); } }
+.atl-texte > .atl-disc { --d: 10px; width: var(--d); height: var(--d); top: calc(var(--s-e2) + var(--disc) / 2 - var(--d) / 2); left: calc(var(--rail) / -2 - var(--d) / 2);
+  border-width: 0; background: var(--s-bord-champ); }
+.atl-disc--outil { border-radius: var(--s-r2); border-color: var(--s-action-bord); background: var(--s-action-teinte); color: var(--s-lien);
+  font-family: var(--s-mono); font-size: 12px; letter-spacing: 0; }
+.atl-disc--rendre { border-color: var(--s-or-bord); background: var(--s-or-teinte); color: var(--s-or); font-size: var(--s-t-petit); }
+.atl--carnet.is-fini .atl-disc--rendre { border-color: var(--s-or-profond); background: var(--s-or-plein); color: var(--s-sur-or); }
+
+/* ── Situation et notes ────────────────────────────────────────────── */
+.atl--carnet .atl-texte { padding-bottom: var(--s-e6); }
+.atl--carnet .atl-texte .atl-prose { color: var(--s-texte-2); max-width: var(--s-mesure); line-height: var(--s-il-corps); }
+.atl--carnet .atl-texte .atl-prose > p:first-child { margin-top: 0; }
+.atl--carnet .atl-texte .atl-prose b:first-child { color: var(--s-texte); }
+
+/* ── Question ─────────────────────────────────────────────────────── */
+.atl-etape-t { margin: 3px 0 var(--s-e3); font-size: var(--s-t-h3); line-height: var(--s-il-h3); letter-spacing: var(--s-ap-h3);
+  font-weight: var(--s-g-gras); color: var(--s-texte); }
+.atl-etape-c { max-width: var(--s-mesure); line-height: var(--s-il-corps); color: var(--s-texte); }
+.atl-etape-c p, .atl-etape-c div > p { margin: 0 0 .55em; }
+.atl-etape-c > :last-child, .atl-etape-c > div > :last-child { margin-bottom: 0; }
+.atl-etape-c ol, .atl-etape-c ul { padding-left: 1.3em; margin: .4em 0; }
+.atl--carnet :not(pre) > code { padding: .08em .38em; border-radius: 6px; background: var(--s-action-teinte); color: var(--s-texte); font-size: .9em; white-space: pre-wrap; overflow-wrap: anywhere; }
+.atl--carnet .katex-display { overflow-x: auto; overflow-y: hidden; padding: 2px 0; }
+
+/* « Ta réponse » : lignes de cahier */
+.atl-rep-l { display: block; margin: var(--s-e5) 0 var(--s-e2); font-size: var(--s-t-petit); font-weight: var(--s-g-demi); color: var(--s-texte-2); }
+.atl--carnet .atl-rep--cahier { box-sizing: border-box; width: 100%; max-width: var(--s-mesure); min-height: calc(3 * var(--ligne) + 14px);
+  padding: 6px var(--s-e4) 8px; font: var(--s-g-normal) var(--s-t-corps)/var(--ligne) var(--s-police); color: var(--s-texte);
+  background-color: var(--s-surface); background-image: linear-gradient(to bottom, transparent calc(var(--ligne) - 1px), var(--regle) calc(var(--ligne) - 1px));
+  background-size: 100% var(--ligne); background-position: 0 6px; background-attachment: local;
+  border: 1px solid var(--s-bord-champ); border-radius: var(--s-r2); resize: vertical; transition: border-color var(--s-d1) var(--s-courbe), box-shadow var(--s-d1) var(--s-courbe); }
+.atl--carnet .atl-rep--cahier::placeholder { color: var(--s-texte-3); opacity: 1; }
+.atl--carnet .atl-rep--cahier:hover { border-color: var(--s-action); }
+.atl--carnet .atl-rep--cahier:focus-visible, .atl--carnet .atl-rep--cahier:focus { outline: none; border-color: var(--s-action); box-shadow: var(--ring); }
+.atl--carnet .atl-rep--cahier[readonly] { background-color: transparent; }
+
+.atl-etape-pied { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-e2) var(--s-e4); margin-top: var(--s-e3); }
+.atl-etape-lu { margin: 0; font-size: var(--s-t-petit); color: var(--s-texte-3); }
+.atl-etape.is-fait .atl-etape-lu { color: var(--s-or); font-weight: var(--s-g-demi); }
+.btn.atl-fait { gap: var(--s-e2); min-height: 40px; padding-left: var(--s-e3); }
+.atl-fait-ic { position: relative; flex: none; width: 18px; height: 18px; box-sizing: border-box; border: 2px solid var(--s-bord-champ); border-radius: 5px;
+  transition: background-color var(--s-d1) var(--s-courbe), border-color var(--s-d1) var(--s-courbe); }
+.atl-fait-ic::after { content: ""; position: absolute; left: 4px; top: 0; width: 5px; height: 10px; border: solid var(--s-sur-or); border-width: 0 2.5px 2.5px 0;
+  transform: rotate(45deg) scale(0); transform-origin: 60% 60%; transition: transform var(--s-d2) var(--s-courbe-ressort); }
+.btn.atl-fait[aria-pressed="true"] { border-color: var(--s-or-profond); background: var(--s-or-teinte); color: var(--s-or); }
+.btn.atl-fait[aria-pressed="true"] .atl-fait-ic { background: var(--s-or-plein); border-color: var(--s-or-profond); }
+.btn.atl-fait[aria-pressed="true"] .atl-fait-ic::after { transform: rotate(45deg) scale(1); }
+
+/* ── L'établi : la cellule de l'outil ─────────────────────────────── */
+.atl--carnet .atl-carnet > .atl-outil { padding-bottom: var(--s-e7); }
+.atl--carnet .atl-carnet > .atl-outil > .ael-bloc,
+.atl--carnet .atl-carnet > .atl-outil:not(:has(> .ael-bloc)) { position: relative; z-index: 1; }
+.atl-outil-in, .atl--lecture .atl-outil { box-sizing: border-box; }
+.atl--carnet .atl-outil > .ael-bloc { margin: 0; padding: var(--s-e4) var(--s-e5) var(--s-e5); background: var(--s-surface);
+  border: 1px solid var(--s-bord-fort); border-radius: var(--s-r3); box-shadow: var(--s-ombre-2); }
+[data-theme="light"] .atl--carnet .atl-outil > .ael-bloc { background: var(--s-surface); }
+.atl-outil-h { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s-e2) var(--s-e3); margin: 0 0 var(--s-e3); }
+.atl-outil-h .ael-h { margin: 0; font-size: var(--s-t-h3); }
+.atl-outil-h .ael-ico { display: none; }   /* le pictogramme est déjà sur le fil */
+.atl--carnet .ael-aide { max-width: none; border-left-color: var(--s-or-profond); background: var(--s-or-teinte); }
+[data-theme="dark"] .atl--carnet .ael-aide, :root:not([data-theme="light"]) .atl--carnet .ael-aide { background: color-mix(in srgb, var(--s-or-teinte) 70%, transparent); }
+.atl--carnet .ggb-host { border: 1px solid var(--s-bord); }
+
+/* Python : l'éditeur de l'Atelier (coloration, numéros de ligne), console assortie */
+.atl--carnet .atl-outil .atl-ed { border-radius: var(--s-r2); border-color: var(--s-bord-champ); }
+.atl--carnet .atl-outil .atl-ed-aide { color: var(--s-texte-3); font-size: var(--s-t-legende); }
+.atl--carnet .atl-outil .py-out { border-color: var(--s-bord-fort); }
+.atl--carnet .atl-outil .py-repl { border-color: var(--s-bord-fort); }
+
+/* « Garder à côté des questions » : grand écran seulement */
+.btn.atl-dock { display: none; gap: var(--s-e2); }
+.atl-dock-ic { width: 18px; height: 14px; box-sizing: border-box; border: 2px solid currentColor; border-radius: 3px; position: relative; flex: none; }
+.atl-dock-ic::after { content: ""; position: absolute; top: 0; bottom: 0; right: 0; width: 6px; background: currentColor; }
+.btn.atl-dock[aria-pressed="true"] { border-color: var(--s-action); background: var(--s-action-teinte); color: var(--s-lien); }
+@media (min-width: 1200px) {
+  .btn.atl-dock { display: inline-flex; }
+  .atl.atl--carnet.is-ancre { --atl-w: min(1840px, calc(100vw - 48px)); }
+  .atl--carnet.is-ancre .atl-carnet { grid-template-columns: minmax(0, .92fr) minmax(0, 1.08fr); column-gap: var(--s-e6); align-items: start; }
+  .atl--carnet.is-ancre .atl-carnet > * { grid-column: 1; }
+  .atl--carnet.is-ancre .atl-carnet > .atl-outil.is-ancre { grid-column: 2; position: sticky; top: calc(var(--s-entete-h) + 76px); align-self: start;
+    max-height: calc(100vh - var(--s-entete-h) - 92px); overflow: auto; overscroll-behavior: contain; padding: 0; border-radius: var(--s-r3); }
+  .atl--carnet.is-ancre .atl-carnet > .atl-outil.is-ancre::before, .atl--carnet.is-ancre .atl-carnet > .atl-outil.is-ancre > .atl-disc { display: none; }
+  .atl--carnet.is-ancre .atl-outil.is-ancre > .ael-bloc { box-shadow: var(--s-ombre-1); }
+  .atl--carnet.is-ancre .atl-etape-c, .atl--carnet.is-ancre .atl-rep--cahier { max-width: none; }
+}
+
+/* ── Rendre mon travail ───────────────────────────────────────────── */
+.atl--carnet .atl-carnet > .atl-rendre { padding-bottom: 0; }
+.atl--carnet .atl-rendre .atl-cell-h { margin-bottom: var(--s-e3); }
+.atl--carnet .atl-rendre .atl-cell-t { font-size: var(--s-t-h3); margin-top: 3px; }
+.atl--carnet .atl-rendre .atl-cell-ico { display: none; }
+.atl--carnet .atl-info { border-left-color: var(--s-or-profond); background: var(--s-or-teinte); color: var(--s-texte); max-width: var(--s-mesure); }
+.atl--carnet .atl-ident input[type="text"] { min-height: var(--s-cible); }
+.atl--carnet .atl-note { color: var(--s-texte-3); max-width: var(--s-mesure); }
+.atl--carnet .atl-src { margin-top: var(--s-e5); padding-left: var(--rail); color: var(--s-texte-3); font-size: var(--s-t-legende); }
+
+/* ── Vue du professeur (lecture) ──────────────────────────────────── */
+.atl--carnet.atl--lecture .atl-outil { padding-bottom: var(--s-e7); }
+.atl--carnet.atl--lecture .atl-outil > .atl-cell-t { font-size: var(--s-t-h3); margin: 3px 0 var(--s-e3); }
+.atl--carnet.atl--lecture .atl-outil > .atl-cell-t .atl-cell-ico { display: none; }
+.atl-ggb-lu { width: 100%; margin-top: var(--s-e3); border-radius: var(--s-r2); overflow: hidden; }
+.atl-ggb-lu:empty { display: none; }
+
+/* ── Petits écrans ────────────────────────────────────────────────── */
+@media (max-width: 640px) {
+  .atl.atl--carnet { --rail: 36px; --disc: 28px; --atl-w: calc(100vw - 20px); --ligne: 28px; }
+  .atl--carnet .atl-barre { padding: var(--s-e2) var(--s-e3); border-radius: var(--s-r2); }
+  .atl--carnet .atl-bilan { flex-basis: 100%; }
+  .atl--carnet .atl-prog { order: 2; max-width: none; flex-basis: 100%; }
+  .atl-disc { font-size: 11px; }
+  .atl-disc--outil { font-size: 10px; }
+  .atl-etape-t { font-size: 1.125rem; }
+  .atl--carnet .atl-carnet > .atl-cell { padding-bottom: var(--s-e6); }
+  /* l'établi prend toute la largeur : il passe par-dessus le fil */
+  .atl--carnet .atl-carnet > .atl-outil > .ael-bloc { margin-left: calc(var(--rail) * -1); }
+  .atl--carnet .atl-carnet > .atl-outil > .atl-disc { top: calc(var(--s-e2) - var(--disc) / 2 + 4px); z-index: 2; }
+  .atl--carnet .atl-outil > .ael-bloc { padding: calc(var(--s-e4) + 6px) var(--s-e3) var(--s-e4); border-radius: var(--s-r2); }
+  .atl--carnet .atl-tete--carnet { padding-bottom: var(--s-e3); }
+  .atl-fiche { gap: var(--s-e2) var(--s-e5); }
+  .atl--carnet .atl-src { padding-left: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .atl-etape.is-fait > .atl-disc { animation: none; }
+  .atl-fait-ic::after { transition: none; }
+}
+@media print {
+  .atl--carnet .atl-outil, .atl--carnet .atl-etape-pied, .atl--carnet .ael-retour { display: none !important; }
+  .atl--carnet .atl-rep--cahier { background-image: none; border-color: #999; }
+}
+.atl-bilan-fin { color: var(--s-or); font-weight: var(--s-g-demi); text-underline-offset: 3px; }
+.atl-bilan-fin:focus-visible { outline: none; box-shadow: var(--ring); border-radius: 4px; }
+.atl--carnet .atl-texte--note .atl-prose { font-size: var(--s-t-petit); color: var(--s-texte-3); }
+
+/* menu « Plus d'options » de la barre */
+.atl-plus { position: relative; }
+.atl-plus > summary { list-style: none; cursor: pointer; gap: var(--s-e2); min-height: 40px; }
+.atl-plus > summary::-webkit-details-marker { display: none; }
+.atl-plus > summary:focus-visible { outline: none; box-shadow: var(--ring); }
+.atl-plus-ic { width: 8px; height: 8px; border: solid currentColor; border-width: 0 2px 2px 0; transform: translateY(-2px) rotate(45deg); transition: transform var(--s-d2) var(--s-courbe); }
+.atl-plus[open] .atl-plus-ic { transform: translateY(2px) rotate(-135deg); }
+.atl-plus-m { position: absolute; right: 0; top: calc(100% + 6px); z-index: 30; display: grid; gap: var(--s-e2); min-width: 260px; padding: var(--s-e3);
+  background: var(--s-surface); border: 1px solid var(--s-bord-fort); border-radius: var(--s-r2); box-shadow: var(--s-ombre-2); }
+.atl-plus-m .btn { justify-content: flex-start; white-space: normal; text-align: left; }
+@media (max-width: 640px) {
+  .atl--carnet .atl-barre { display: grid; grid-template-columns: 1fr 1fr; }
+  .atl--carnet .atl-bilan, .atl--carnet .atl-prog, .atl--carnet .atl-sauv { grid-column: 1 / -1; }
+  .atl--carnet .atl-barre > .btn, .atl--carnet .atl-plus > summary { width: 100%; justify-content: center; padding-left: var(--s-e2); padding-right: var(--s-e2); }
+  .atl-plus-m { right: auto; left: auto; right: 0; min-width: min(300px, calc(100vw - 40px)); }
+}
+@media (max-width: 640px) { .atl--carnet .atl-prog, .atl--carnet .atl-sauv { order: 0; } }
+
+/* choix de l'appareil (réglage commun avec Sigma Arcade) */
+.atl--carnet .atl-app-choix { padding: var(--s-e4); border: 1px solid var(--s-action-bord); background: var(--s-action-teinte); border-radius: var(--s-r3); }
+.atl--carnet .atl-app-choix p { color: var(--s-texte-2); max-width: var(--s-mesure); }
+.atl--carnet .atl-app-choix p b { color: var(--s-texte); }
+.atl--carnet .atl-app-choix .btn { display: grid; grid-template-columns: auto 1fr; column-gap: var(--s-e3); align-items: center; border-radius: var(--s-r2); padding: var(--s-e2) var(--s-e4); flex: 1 1 240px; }
+.atl--carnet .atl-app-choix .btn > span[aria-hidden] { grid-row: span 2; font-size: 1.25rem; }
+.atl--carnet .atl-app-choix .btn small { grid-column: 2; font-weight: var(--s-g-moyen); }
+.atl--carnet .atl-texte--partie .atl-prose { color: var(--s-texte); }
+.atl--carnet .atl-texte--partie .atl-prose > p:first-child > b:first-child { display: block; margin-bottom: var(--s-e1); font-size: var(--s-t-h3); line-height: var(--s-il-h3); color: var(--s-or); }
+.atl--carnet .atl-texte--partie > .atl-disc { --d: 14px; border-radius: 3px; background: var(--s-or-profond); }
+/* lien « Revoir le cours du thème » des ateliers de code : aligné sur la largeur de l'atelier */
+.atl-cours { --atl-w: min(1880px, calc(100vw - 40px)); width: var(--atl-w); margin-left: calc((100% - var(--atl-w)) / 2); margin-right: calc((100% - var(--atl-w)) / 2); }
+@media (max-width: 640px) { .atl-cours { --atl-w: calc(100vw - 16px); } }
+
+/* en-tête compact sur téléphone : la première question arrive tôt */
+@media (max-width: 640px) {
+  .atl--carnet .atl-tete--carnet { padding: 0 0 var(--s-e2); gap: var(--s-e2); }
+  .atl-tete--carnet .ael-retour { gap: 0 var(--s-e3); }
+  .atl--carnet .ael-lien { min-height: 40px; }
+  .atl.atl--carnet { gap: var(--s-e4); }
+}
+/* un élément qui reçoit le focus n'est jamais caché sous la barre collante (WCAG 2.4.11) */
+@media (min-width: 900px) and (min-height: 600px) {
+  html:has(.atl--carnet) { scroll-padding-top: calc(var(--s-entete-h) + 84px); }
+}
+/* aide clavier de l'éditeur : inutile sur écran tactile */
+@media (hover: none) and (pointer: coarse) { .atl--carnet .atl-ed-aide { display: none; } }
+/* mention des services utilisés (GeoGebra…) sous le carnet */
+.ael.is-carnet > .ael-vie { margin-top: var(--s-e5); text-align: left; padding-left: var(--rail, 64px); }
+@media (max-width: 640px) { .ael.is-carnet > .ael-vie { padding-left: 0; } }
+@media (max-width: 640px) {
+  /* choix de l'appareil : une phrase et deux boutons côte à côte */
+  .atl--carnet .atl-app-choix { padding: var(--s-e3); }
+  .atl--carnet .atl-app-choix p { margin: 0 0 var(--s-e2); font-size: var(--s-t-petit); line-height: var(--s-il-petit); }
+  .atl--carnet .atl-app-choix p small { display: none; }
+  .atl--carnet .atl-app-choix .atl-btns { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-e2); margin: 0; }
+  .atl--carnet .atl-app-choix .btn { grid-template-columns: 1fr; padding: var(--s-e2); font-size: var(--s-t-legende); line-height: 1.25; text-align: left; }
+  .atl--carnet .atl-app-choix .btn > span[aria-hidden] { display: none; }
+  .atl--carnet .atl-app-choix .btn small { grid-column: 1; font-size: 11.5px; }
+  /* liens vers le cours et la fiche sur une seule ligne */
+  .atl-tete--carnet .ael-retour { flex-wrap: nowrap; justify-content: space-between; width: 100%; }
+  .atl-tete--carnet .ael-lien { font-size: var(--s-t-petit); gap: 6px; padding: 0; }
+  .atl-tete--carnet .ael-lien-ic .s-ico { width: 18px; height: 18px; }
+  .atl--carnet .atl-barre { gap: 6px var(--s-e2); }
+}
+/* barre sur une seule ligne dès 1024 px */
+.atl--carnet .atl-sauv { flex: 1 1 120px; min-width: 0; }
+@media (min-width: 641px) { .atl--carnet .atl-prog { max-width: 160px; flex-basis: 100px; } }
+@media (max-width: 640px) {
+  .atl-tete--carnet .ael-retour { flex-wrap: wrap; justify-content: flex-start; gap: 0 var(--s-e4); }
+}

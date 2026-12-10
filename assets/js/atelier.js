@@ -205,9 +205,18 @@
     this.gutIn = el('div', 'atl-ed-gut-in'); this.gut.appendChild(this.gutIn);
     var zone = el('div', 'atl-ed-zone');
     this.pre = el('pre', 'atl-ed-hl'); this.pre.setAttribute('aria-hidden', 'true'); this.code = el('code'); this.pre.appendChild(this.code);
-    this.ta = el('textarea', 'atl-ed-ta');
-    attr(this.ta, { spellcheck: 'false', autocapitalize: 'off', autocomplete: 'off', autocorrect: 'off', wrap: 'off', 'aria-label': o.etiquette, 'aria-describedby': o.aideId || null, id: o.id || null, readonly: !!o.lecture, 'data-atl-ed': o.nomFichier || o.lang });
-    this.ta.value = o.valeur || '';
+    /* o.ta : zone de saisie déjà présente dans la page (activités en ligne) : elle est habillée sur place,
+       garde son id, son étiquette et ses attributs data-… (le script de la page continue de la trouver). */
+    if (o.ta) {
+      this.ta = o.ta; if (o.ta.parentNode) o.ta.parentNode.insertBefore(this.racine, o.ta);
+      this.ta.className = 'atl-ed-ta'; this.ta.removeAttribute('rows');
+      attr(this.ta, { spellcheck: 'false', autocapitalize: 'off', autocomplete: 'off', autocorrect: 'off', wrap: 'off', 'aria-describedby': o.aideId || null, 'data-atl-ed': o.lang });
+      if (o.valeur != null) this.ta.value = o.valeur;
+    } else {
+      this.ta = el('textarea', 'atl-ed-ta');
+      attr(this.ta, { spellcheck: 'false', autocapitalize: 'off', autocomplete: 'off', autocorrect: 'off', wrap: 'off', 'aria-label': o.etiquette, 'aria-describedby': o.aideId || null, id: o.id || null, readonly: !!o.lecture, 'data-atl-ed': o.nomFichier || o.lang });
+      this.ta.value = o.valeur || '';
+    }
     zone.appendChild(this.pre); zone.appendChild(this.ta);
     this.racine.appendChild(this.gut); this.racine.appendChild(zone);
     this.zone = zone; this.min = o.lignes || 8; this.surChangement = o.surChangement; this.surExecuter = o.surExecuter; this.sortie = false;
@@ -1037,7 +1046,186 @@
   CReponse.prototype.charger = function () { this.ta.value = this.etat().texte || ''; this.auto(); };
   CReponse.prototype.reinitialiser = function () { this.etat().texte = ''; this.charger(); };
 
-  var TYPES = { texte: CTexte, code: CCode, donnees: CDonnees, question: CQuestion, reponse: CReponse };
+  /* ═══ Carnet des activités en ligne (def.mode === 'carnet', assets/js/carnet.js) ═══════════════
+     etape : consigne d'une question (html, etiquette) + « Ta réponse » rédigée + « Étape terminée » ;
+     outil : l'outil de la page (Python, GeoGebra, tableur GeoGebra, NumWorks, Scratch, outils de SNT et de SES)
+             à sa place dans le carnet. En direct, la section déjà construite par la page est adoptée telle quelle
+             (options.outils[bloc]) ; le code Python modifié, la console et la figure GeoGebra sont enregistrés.
+             En lecture (vue du professeur), la cellule réaffiche ce que l'élève a rendu. */
+  function pastille(txt, cls) { var s = el('span', 'atl-disc' + (cls ? ' ' + cls : '')); s.setAttribute('aria-hidden', 'true'); s.innerHTML = txt; return s; }
+
+  function CEtape(at, def, n) { Cellule.call(this, at, def, n); }
+  CEtape.prototype = Object.create(Cellule.prototype);
+  CEtape.prototype.total = function () { return 1; };
+  CEtape.prototype.reussies = function () { return this.etat().fait ? 1 : 0; };
+  CEtape.prototype.monter = function (sec) {
+    var self = this, d = this.def, at = this.at, id = at.pre + this.id;
+    sec.classList.add('atl-etape');
+    this.disc = pastille(esc(d.puce || d.etiquette || this.n)); sec.appendChild(this.disc);
+    var t = el('h2', 'atl-etape-t'); t.id = id + '-t'; t.textContent = d.titre || ('Question ' + (d.etiquette || this.n));
+    sec.appendChild(t); sec.setAttribute('aria-labelledby', t.id);
+    sec.appendChild(el('div', 'atl-prose atl-etape-c', d.html || ''));
+    var l = el('label', 'atl-rep-l', 'Ta réponse'); l.setAttribute('for', id + '-ta'); sec.appendChild(l);
+    this.ta = el('textarea', 'atl-rep atl-rep--cahier');
+    attr(this.ta, { id: id + '-ta', rows: d.lignes || 3, spellcheck: 'true', readonly: !!at.lecture,
+      placeholder: at.lecture ? '' : 'Écris ta réponse ici' + NB + ': phrases, calculs, conjectures…' });
+    this.ta.value = this.etat().texte || '';
+    this.ta.addEventListener('input', function () { self.etat().texte = self.ta.value; self.auto(); self.peindre(); self.at.sauverPlusTard(); });
+    sec.appendChild(this.ta);
+    var pied = el('div', 'atl-etape-pied');
+    if (at.lecture) { this.lu = el('p', 'atl-etape-lu'); pied.appendChild(this.lu); }
+    else {
+      this.bFait = btn('<span class="atl-fait-ic" aria-hidden="true"></span><span>Étape terminée</span>', 'btn--ghost atl-fait', { 'aria-pressed': 'false', 'aria-describedby': t.id });
+      this.bFait.addEventListener('click', function () { self.basculer(); });
+      pied.appendChild(this.bFait);
+    }
+    sec.appendChild(pied);
+    this.sec = sec; this.peindre();
+    setTimeout(function () { self.auto(); }, 0);
+  };
+  CEtape.prototype.basculer = function () {
+    var e = this.etat(); e.fait = !e.fait; this.peindre(); this.at.sauverPlusTard(true);
+    var b = this.at.totaux();
+    annoncer((e.fait ? 'Étape terminée. ' : 'Étape rouverte. ') + b.reussies + NB + 'sur' + NB + b.total + '.');
+    if (e.fait && window.SigmaEncourage && this.at.toutFini()) { try { window.SigmaEncourage.burst(this.bFait, 14); } catch (x) {} }
+  };
+  CEtape.prototype.peindre = function () {
+    var e = this.etat(), ecrit = !!(e.texte || '').trim();
+    this.sec.classList.toggle('is-fait', !!e.fait);
+    this.sec.classList.toggle('is-ecrit', ecrit && !e.fait);
+    if (this.bFait) this.bFait.setAttribute('aria-pressed', e.fait ? 'true' : 'false');
+    if (this.lu) this.lu.innerHTML = e.fait ? '<span aria-hidden="true">✓</span> Étape marquée comme terminée' : (ecrit ? 'Réponse écrite, étape non marquée comme terminée' : 'Étape non commencée');
+  };
+  CEtape.prototype.auto = CReponse.prototype.auto;
+  CEtape.prototype.charger = function () { this.ta.value = this.etat().texte || ''; this.auto(); this.peindre(); };
+  CEtape.prototype.reinitialiser = function () { var e = this.etat(); e.texte = ''; e.fait = false; this.charger(); };
+
+  var OUTIL_ICO = { python: '&gt;_', pyimage: '&gt;_', geogebra: '△', tableur: '▦', numworks: '▤', scratch: '◆' };
+  function nomOutil(b) {
+    if (!b) return 'Outil';
+    if (b.titre) return b.titre;
+    if (b.type === 'geogebra') return b.perspective === 'S' ? 'Tableur de GeoGebra' : 'GeoGebra';
+    return { python: 'Python', numworks: 'Calculatrice NumWorks', scratch: 'Scratch', pyimage: 'Python sur une image' }[b.type] || 'Outil de l\'activité';
+  }
+  function COutil(at, def, n) { Cellule.call(this, at, def, n); }
+  COutil.prototype = Object.create(Cellule.prototype);
+  COutil.prototype.monter = function (sec) {
+    var b = this.def.bloc || {}, noeud = !this.at.lecture && this.at.outils ? this.at.outils[this.def.rang] : null;
+    var ty = b.type === 'geogebra' && /^S/.test(b.perspective || '') ? 'tableur' : b.type;
+    sec.classList.add('atl-outil', 'atl-outil--' + (ty || 'autre'));
+    sec.appendChild(pastille(OUTIL_ICO[ty] || '◇', 'atl-disc--outil'));
+    this.sec = sec;
+    if (noeud) this.adopter(sec, noeud, b); else this.resume(sec, b);
+  };
+  COutil.prototype.adopter = function (sec, noeud, b) {
+    var self = this, e = this.etat(), at = this.at;
+    sec.appendChild(noeud);
+    noeud.setAttribute('role', 'presentation'); noeud.classList.add('atl-outil-in');
+    var h = noeud.querySelector('.ael-h');
+    if (h) {
+      noeud.removeAttribute('aria-labelledby'); sec.setAttribute('aria-labelledby', h.id);
+      var tete = el('div', 'atl-outil-h'); h.parentNode.insertBefore(tete, h); tete.appendChild(h);
+      /* « Garder à côté » : l'outil reste visible pendant que l'élève fait défiler les questions (grand écran) */
+      var bD = btn('<span aria-hidden="true" class="atl-dock-ic"></span><span>Garder à côté des questions</span>', 'btn--ghost atl-dock', { 'aria-pressed': 'false' });
+      bD.addEventListener('click', function () { at.ancrer(self); });
+      tete.appendChild(bD); this.bDock = bD;
+    }
+    /* Python : éditeur coloré (numéros de ligne, Tab, Ctrl + Entrée) et sauvegarde du code et de la console */
+    var ta = noeud.querySelector('[data-py-code]'), out = noeud.querySelector('[data-py-out]');
+    if (ta) {
+      var depart = ta.value;
+      this.ed = new Editeur({ ta: ta, lang: 'python', lignes: Math.max(6, +ta.getAttribute('rows') || 8), valeur: e.code != null ? e.code : null,
+        surChangement: function (v) { var x = self.etat(); if (v === depart) delete x.code; else x.code = v; at.sauverPlusTard(); },
+        surExecuter: function () { var r = noeud.querySelector('[data-py-act="run"]'); if (r) r.click(); } });
+      var aide = el('p', 'atl-ed-aide', 'Tab' + NB + ': indentation · Échap puis Tab' + NB + ': sortir de l\'éditeur · Ctrl' + NB + '+' + NB + 'Entrée' + NB + ': exécuter');
+      this.ed.racine.parentNode.insertBefore(aide, this.ed.racine.nextSibling);
+    }
+    var pi = noeud.querySelector('[data-pi-code]');
+    if (pi) {
+      if (e.code != null) pi.value = e.code;
+      var dep2 = pi.defaultValue;
+      pi.addEventListener('input', function () { var x = self.etat(); if (pi.value === dep2) delete x.code; else x.code = pi.value; at.sauverPlusTard(); });
+    }
+    if (out) {
+      if (e.sortie) {
+        var s0 = el('span', 'py-info'); s0.textContent = '(console de ta séance précédente : Python a redémarré, relance tes instructions si besoin)\n';
+        var s1 = el('span'); s1.textContent = e.sortie + (/\n$/.test(e.sortie) ? '' : '\n');
+        out.appendChild(s0); out.appendChild(s1);
+      }
+      noeud.addEventListener('sigma-py', function () {
+        setTimeout(function () { var t = out.textContent; self.etat().sortie = t.length > 8000 ? '…\n' + t.slice(-8000) : t; at.sauverPlusTard(); }, 120);
+      });
+    }
+    /* GeoGebra (figure ou tableur) : la construction de l'élève est gardée au format GeoGebra (base 64) */
+    noeud.addEventListener('sigma-ggb-pret', function (ev) {
+      var api = ev.detail && ev.detail.api; if (!api) return;
+      self.api = api;
+      var garder = debounce(function () { try { var x = api.getBase64(); if (typeof x === 'string' && x) { self.etat().ggb = x; at.sauverPlusTard(); } } catch (z) {} }, 1500);
+      function ecouter() { try { api.registerAddListener(garder); api.registerRemoveListener(garder); api.registerUpdateListener(garder); } catch (z) {} }
+      var g = self.etat().ggb;
+      if (g && !ev.detail.reset) {
+        try { api.setBase64(g, function () { ecouter(); }); } catch (z) { ecouter(); }
+        var st = noeud.querySelector('[data-ggb-state]'); if (st) { st.textContent = 'GeoGebra est prêt' + NB + ': ta construction enregistrée est rétablie.'; st.className = 'ggb-state ggb-state--ok'; }
+      } else { ecouter(); if (ev.detail.reset) garder(); }
+    });
+  };
+  /* lecture (professeur) ou outil absent de la page : ce que l'élève a rendu */
+  COutil.prototype.resume = function (sec, b) {
+    var e = this.etat(), id = this.at.pre + this.id;
+    var h = el('h2', 'atl-cell-t', '<span class="atl-cell-ico" aria-hidden="true">' + (OUTIL_ICO[b.type] || '◇') + '</span><span>' + esc(nomOutil(b)) + '</span>');
+    h.id = id + '-t'; sec.appendChild(h); sec.setAttribute('aria-labelledby', h.id);
+    var code = e.code != null ? e.code : (b.code || '');
+    if (b.type === 'python' || b.type === 'pyimage') {
+      if (code) {
+        sec.appendChild(el('p', 'atl-lbl', 'Programme' + (e.code != null ? ' de l\'élève' : ' (code de départ, non modifié)')));
+        var ed = new Editeur({ lang: 'python', valeur: code, etiquette: 'Programme Python', lecture: true, lignes: Math.min(18, code.split('\n').length + 1) });
+        sec.appendChild(ed.racine);
+      }
+      sec.appendChild(el('p', 'atl-lbl', 'Console'));
+      var pre = el('pre', 'atl-console'); pre.textContent = e.sortie || '(rien d\'affiché)'; pre.tabIndex = 0; sec.appendChild(pre);
+    } else if (b.type === 'geogebra') {
+      if (e.ggb) {
+        sec.appendChild(el('p', 'atl-note', 'La construction de l\'élève est jointe au travail (format GeoGebra).'));
+        var host = el('div', 'atl-ggb-lu'); host.id = id + '-ggb';
+        var bV = btn('Afficher la construction de l\'élève', 'btn--gold');
+        bV.addEventListener('click', function () { bV.disabled = true; bV.textContent = 'Chargement de GeoGebra…'; afficherGgb(host, b, e.ggb, function (ok) { bV.remove(); if (!ok) host.textContent = 'GeoGebra n\'a pas pu se charger (connexion ?).'; }); });
+        var w = el('div', 'atl-btns'); w.appendChild(bV); sec.appendChild(w); sec.appendChild(host);
+      } else sec.appendChild(el('p', 'atl-note', 'Construction GeoGebra non modifiée (figure de départ).'));
+    } else if (b.type === 'scratch') {
+      sec.appendChild(el('p', 'atl-note', 'Projet Scratch ouvert sur le site de Scratch : rien n\'est joint au travail.'));
+    } else sec.appendChild(el('p', 'atl-note', 'Outil interactif de la page : son état n\'est pas joint au travail.'));
+  };
+  /* « Ouvrir un travail enregistré » : code, console et construction GeoGebra du travail rouvert */
+  COutil.prototype.charger = function () {
+    var e = this.etat(), s = this.sec;
+    if (this.ed) { this.ed.ta.value = e.code != null ? e.code : this.ed.ta.defaultValue; this.ed.maj(); }
+    var pi = s.querySelector('[data-pi-code]'); if (pi) pi.value = e.code != null ? e.code : pi.defaultValue;
+    var out = s.querySelector('[data-py-out]');
+    if (out) { out.textContent = ''; if (e.sortie) { var s0 = el('span', 'py-info'); s0.textContent = '(console du travail rouvert)\n'; out.appendChild(s0); out.appendChild(doc.createTextNode(e.sortie)); } }
+    if (this.api) { try { if (e.ggb) this.api.setBase64(e.ggb); else { var r = s.querySelector('[data-ggb-act="reset"]'); if (r) r.click(); } } catch (z) {} }
+  };
+  COutil.prototype.reinitialiser = function () {
+    var e = this.etat(); delete e.code; delete e.sortie; delete e.ggb;
+    if (this.ed) { var r = this.sec.querySelector('[data-py-act="reset"]'); if (r) r.click(); }
+    var g = this.sec.querySelector('[data-ggb-act="reset"]'); if (g) g.click();
+  };
+  function afficherGgb(host, b, b64, fin) {
+    function go() {
+      try {
+        /* useBrowserForJS + disableJavaScript : aucun script contenu dans la construction rendue ne s'exécute */
+        var p = { appName: b.app || 'classic', width: Math.max(300, host.clientWidth || 600), height: 520, language: 'fr', country: 'FR', ggbBase64: b64,
+          useBrowserForJS: true, disableJavaScript: true,
+          showToolBar: false, showAlgebraInput: true, showMenuBar: false, enableRightClick: false, showResetIcon: false, preventFocus: true,
+          appletOnLoad: function () { fin(true); } };
+        if (b.perspective) p.perspective = b.perspective;
+        new window.GGBApplet(p, true).inject(host.id);
+      } catch (z) { fin(false); }
+    }
+    if (window.GGBApplet) return go();
+    var s = el('script'); s.src = window.SIGMA_GGB_DEPLOY || 'https://www.geogebra.org/apps/deployggb.js'; s.onload = go; s.onerror = function () { fin(false); }; doc.head.appendChild(s);
+  }
+
+  var TYPES = { texte: CTexte, code: CCode, donnees: CDonnees, question: CQuestion, reponse: CReponse, etape: CEtape, outil: COutil };
 
   /* ═══ Atelier ══════════════════════════════════════════════════════ */
   var nAt = 0;
@@ -1045,6 +1233,7 @@
     o = o || {}; nAt++;
     this.racine = racine; this.def = def; this.lecture = !!o.lecture; this.url = o.url || (location.pathname);
     this.pre = 'atl' + nAt + '-'; this.envoi = o.envoi || '';
+    this.carnet = def.mode === 'carnet'; this.outils = o.outils || null; this.entete = o.entete || null;
     this.cle = PREF + def.id;
     this.etat = o.travail ? JSON.parse(JSON.stringify(o.travail)) : (this.lecture ? null : lireJSON(this.cle));
     if (!this.etat || this.etat.atelier !== def.id) this.etat = this.vierge();
@@ -1055,7 +1244,7 @@
   Atelier.prototype.vierge = function () { return { format: 'sigma-atelier-travail', v: 1, atelier: this.def.id, version: this.def.version || 1, titre: this.def.titre, cellules: {} }; };
   Atelier.prototype.monter = function () {
     var self = this, R = this.racine, d = this.def;
-    R.innerHTML = ''; R.classList.add('atl'); if (this.lecture) R.classList.add('atl--lecture');
+    R.innerHTML = ''; R.classList.add('atl'); if (this.lecture) R.classList.add('atl--lecture'); if (this.carnet) R.classList.add('atl--carnet');
     /* barre d'outils */
     var bar = el('div', 'atl-barre'); attr(bar, { role: 'toolbar', 'aria-label': 'Outils de l\'atelier' });
     this.bilan = el('p', 'atl-bilan'); attr(this.bilan, { 'aria-live': 'polite' }); bar.appendChild(this.bilan);
@@ -1069,24 +1258,47 @@
       bar.appendChild(lab);
       var bApp = btn('', 'btn--ghost atl-app'); bApp.addEventListener('click', function () { self.demanderAppareil(true); }); bar.appendChild(bApp); this.bApp = bApp;
       var bR = btn('<span aria-hidden="true">↺</span> Tout réinitialiser'); confirmer(bR, 'Confirmer : effacer tout mon travail ?', function () { self.toutReinitialiser(); }); bar.appendChild(bR);
+      if (this.carnet) {
+        /* carnet : les réglages moins fréquents passent dans un menu « Plus d'options » (barre sur une ligne, même sur téléphone) */
+        var plus = el('details', 'atl-plus'), sm = el('summary', 'btn btn--ghost btn--sm', '<span>Plus d\'options</span><span class="atl-plus-ic" aria-hidden="true"></span>'), menu = el('div', 'atl-plus-m');
+        [lab, bApp, bR].forEach(function (x) { menu.appendChild(x); });
+        plus.appendChild(sm); plus.appendChild(menu); bar.appendChild(plus);
+        doc.addEventListener('click', function (ev) { if (plus.open && ev.target.isConnected && !plus.contains(ev.target)) plus.open = false; });
+        plus.addEventListener('keydown', function (ev) { if (ev.key === 'Escape' && plus.open) { plus.open = false; sm.focus(); } });
+        /* un travail choisi ou le choix de l'appareil ouvert : le menu se referme */
+        inp.addEventListener('change', function () { plus.open = false; });
+        bApp.addEventListener('click', function () { plus.open = false; });
+      }
     }
     R.appendChild(bar); this.barre = bar;
     this.zoneAppareil = el('div', 'atl-appareil'); R.appendChild(this.zoneAppareil);
     this.msg = el('p', 'atl-msg'); attr(this.msg, { role: 'status', hidden: true }); R.appendChild(this.msg);
     /* en-tête de l'activité */
     var head = el('header', 'atl-tete');
-    head.innerHTML = '<p class="atl-sur">' + esc([d.classe, d.theme, d.duree].filter(Boolean).join(' · ')) + '</p>' + (d.programme ? '<p class="atl-prog-off"><b>Programme :</b> ' + d.programme + '</p>' : '');
+    if (this.carnet) {
+      /* fiche d'identité de l'activité : chaque champ n'apparaît que s'il est renseigné */
+      var dl = el('dl', 'atl-fiche');
+      /* classe, chapitre et outils sont déjà dans le titre de la page : seule la durée (si elle est renseignée) s'ajoute ici ;
+         en lecture (vue du professeur), la fiche complète reste utile */
+      (this.lecture ? [['Classe', d.classe], ['Chapitre', d.theme], ['Durée', d.duree], ['Outils', d.outils]] : [['Durée', d.duree]]).forEach(function (x) {
+        if (!x[1]) return; var w = el('div'); w.appendChild(el('dt', null, esc(x[0]))); w.appendChild(el('dd', null, esc(x[1]))); dl.appendChild(w);
+      });
+      head.classList.add('atl-tete--carnet'); if (dl.children.length) head.appendChild(dl);
+      if (this.entete) head.appendChild(this.entete);
+    } else head.innerHTML = '<p class="atl-sur">' + esc([d.classe, d.theme, d.duree].filter(Boolean).join(' · ')) + '</p>' + (d.programme ? '<p class="atl-prog-off"><b>Programme :</b> ' + d.programme + '</p>' : '');
     R.appendChild(head);
     /* cellules */
-    var doc0 = el('div', 'atl-carnet');
+    var doc0 = el('div', 'atl-carnet'); this.doc0 = doc0;
     (d.cellules || []).forEach(function (c, i) {
       var T = TYPES[c.type]; if (!T) return;
       var cel = new T(self, c, i + 1), sec = el('section', 'atl-cell'); sec.id = self.pre + cel.id; sec.dataset.cellule = cel.id; sec.dataset.type = c.type;
       cel.monter(sec); doc0.appendChild(sec); self.cellules.push(cel);
+      if (self.carnet && c.type === 'texte') { sec.insertBefore(pastille('', 'atl-disc--point'), sec.firstChild); if (c.role === 'note' || c.role === 'partie') sec.classList.add('atl-texte--' + c.role); }
     });
     R.appendChild(doc0);
     if (d.source) R.appendChild(el('p', 'atl-src', d.source));
     if (!this.lecture) this.monterRendre();
+    if (this.carnet && !this.lecture) { var rd = R.querySelector('.atl-rendre'); if (rd) { rd.insertBefore(pastille('✉', 'atl-disc--rendre'), rd.firstChild); doc0.appendChild(rd); } }
     this.majBilan(); this.majAppareil(); this.katex();
     if (!this.lecture && !mode()) this.demanderAppareil(false);
     if (!this.lecture && this.etat.maj) this.direSauv('Travail repris : enregistré le ' + dateFr(this.etat.maj) + '.');
@@ -1096,7 +1308,7 @@
   Atelier.prototype.katex = function () {
     var R = this.racine;
     if (!/\$[^$]+\$|\\\(/.test(R.textContent)) return;
-    function rendre() { if (window.renderMathInElement) try { window.renderMathInElement(R, { delimiters: [{ left: '$$', right: '$$', display: true }, { left: '$', right: '$', display: false }, { left: '\\(', right: '\\)', display: false }], ignoredTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code', 'option'], throwOnError: false }); } catch (e) {} }
+    function rendre() { if (window.renderMathInElement) try { window.renderMathInElement(R, { delimiters: [{ left: '$$', right: '$$', display: true }, { left: '$', right: '$', display: false }, { left: '\\(', right: '\\)', display: false }], ignoredTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code', 'option'], macros: { '\\vv': '\\overrightarrow{#1}' }, throwOnError: false }); } catch (e) {} }
     if (window.renderMathInElement) return rendre();
     if (!doc.querySelector('link[href*="katex.min.css"]')) { var l = el('link'); l.rel = 'stylesheet'; l.href = '/assets/lib/katex/katex.min.css'; doc.head.appendChild(l); }
     function s(src, cb) { var x = el('script'); x.src = src; x.onload = cb; doc.head.appendChild(x); }
@@ -1104,11 +1316,37 @@
   };
   Atelier.prototype.totaux = function () {
     var t = 0, r = 0, rep = 0, repT = 0;
-    this.cellules.forEach(function (c) { t += c.total(); r += c.reussies(); if (c instanceof CReponse) { repT++; if ((c.etat().texte || '').trim()) rep++; } });
+    this.cellules.forEach(function (c) { t += c.total(); r += c.reussies(); if (c instanceof CReponse || c instanceof CEtape) { repT++; if ((c.etat().texte || '').trim()) rep++; } });
     return { total: t, reussies: r, redigees: rep, aRediger: repT };
+  };
+  Atelier.prototype.toutFini = function () { var b = this.totaux(); return b.total > 0 && b.reussies === b.total; };
+  /* carnet : « étapes terminées » (marquées par l'élève) et réponses rédigées */
+  Atelier.prototype.majBilanCarnet = function (b) {
+    var fin = b.total && b.reussies === b.total;
+    var h = '<b>' + b.reussies + '</b> étape' + (b.reussies > 1 ? 's' : '') + ' terminée' + (b.reussies > 1 ? 's' : '') + ' sur ' + b.total +
+      '<span class="atl-bilan-2">' + b.redigees + ' réponse' + (b.redigees > 1 ? 's' : '') + ' rédigée' + (b.redigees > 1 ? 's' : '') + '</span>' +
+      (fin && !this.lecture ? '<a class="atl-bilan-fin" href="#' + this.pre + 'rendre-t">Tout est terminé' + NB + ': rends ton travail</a>' : '');
+    /* zone aria-live : réécrite seulement si le bilan change (pas d'annonce à chaque frappe) */
+    if (this.bilanH !== h) { this.bilanH = h; this.bilan.innerHTML = h; }
+    this.prog.firstChild.style.width = (b.total ? Math.round(100 * b.reussies / b.total) : 0) + '%';
+    this.racine.classList.toggle('is-fini', !!fin);
+    this.doc0.style.setProperty('--avance', b.total ? (b.reussies / b.total) : 0);
+    this.etat.bilan = b;
+  };
+  /* « Garder à côté » : un seul outil ancré à la fois, sur grand écran */
+  Atelier.prototype.ancrer = function (cel) {
+    var actif = this.ancre === cel ? null : cel, n = this.cellules.length;
+    this.cellules.forEach(function (c) { if (c.bDock) { c.bDock.setAttribute('aria-pressed', c === actif ? 'true' : 'false'); c.sec.classList.toggle('is-ancre', c === actif); } });
+    this.ancre = actif; this.racine.classList.toggle('is-ancre', !!actif);
+    /* l'outil ancré occupe la seconde colonne sur toute la hauteur du carnet (les autres cellules + « Rendre ») */
+    this.cellules.forEach(function (c) { if (c.sec) c.sec.style.gridRow = c === actif ? '1 / span ' + n : ''; });
+    try { window.dispatchEvent(new Event('resize')); } catch (e) {}
+    annoncer(actif ? 'L\'outil reste affiché à côté des questions.' : 'L\'outil a repris sa place dans le carnet.');
+    if (!actif) cel.sec.scrollIntoView({ block: 'start' });
   };
   Atelier.prototype.majBilan = function () {
     var b = this.totaux();
+    if (this.carnet) return this.majBilanCarnet(b);
     this.bilan.innerHTML = '<b>' + b.reussies + NB + '/' + NB + b.total + '</b> étape' + (b.total > 1 ? 's' : '') + ' réussie' + (b.total > 1 ? 's' : '') + (b.aRediger ? ' · ' + b.redigees + NB + '/' + NB + b.aRediger + ' réponse' + (b.aRediger > 1 ? 's' : '') + ' rédigée' + (b.aRediger > 1 ? 's' : '') : '');
     this.prog.firstChild.style.width = (b.total ? Math.round(100 * b.reussies / b.total) : 0) + '%';
     this.etat.bilan = b;
@@ -1263,6 +1501,7 @@
       if (c.verifs && c.verifs.length) out.push((c.def.titre || c.id) + ' : ' + c.reussies() + '/' + c.total());
       else if (c instanceof CQuestion) out.push((c.def.titre || c.id) + ' : ' + (e.ok === true ? 'juste' : e.reponse ? 'à revoir' : 'sans réponse'));
       else if (c instanceof CReponse) out.push((c.def.titre || c.id) + ' : ' + ((e.texte || '').trim() ? 'rédigée' : 'vide'));
+      else if (c instanceof CEtape) out.push((c.def.titre || c.id) + ' : ' + (e.fait ? 'terminée' : 'non terminée') + ', ' + ((e.texte || '').trim() ? 'réponse rédigée' : 'sans réponse'));
     });
     return out.join(' · ');
   };
@@ -1274,9 +1513,11 @@
     h.push('<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src data:"><meta name="viewport" content="width=device-width, initial-scale=1">');
     h.push('<meta name="generator" content="Atelier Sigma"><title>' + esc((el2.prenom ? el2.prenom + ' ' + (el2.nom || '') + ' — ' : '') + def.titre) + '</title>');
     h.push('<style>body{font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;max-width:900px;margin:0 auto;padding:18px;color:#111;background:#fff}h1{font-size:1.45rem;margin:.2em 0}h2{font-size:1.12rem;margin:1.6em 0 .4em;padding-top:.6em;border-top:2px solid #ccd}pre{background:#f4f6fb;border:1px solid #d5dbea;border-radius:8px;padding:10px;overflow:auto;font:13.5px/1.45 ui-monospace,Menlo,Consolas,monospace;white-space:pre}.f{font-weight:700;margin:.6em 0 .2em}.ok{color:#17652f}.ko{color:#7a4d00}.rep{white-space:pre-wrap;border-left:4px solid #3553d6;background:#f3f5fd;padding:8px 12px;border-radius:0 8px 8px 0}.meta{color:#46557c;font-size:.95rem}.ent{border:1px solid #ccd;border-radius:10px;padding:10px 14px;background:#fafbff}table{border-collapse:collapse}td,th{border:1px solid #ccd;padding:3px 8px}img{image-rendering:pixelated;border:1px solid #ccd}</style></head><body>');
-    h.push('<p class="meta">Σ Sigma · Atelier de code · fichier de travail de l\'élève</p><h1>' + esc(def.titre) + '</h1>');
-    h.push('<div class="ent"><p><b>Élève :</b> ' + esc([el2.prenom, el2.nom].filter(Boolean).join(' ') || 'non renseigné') + (el2.classe ? ' · <b>Classe :</b> ' + esc(el2.classe) : '') + '<br><b>Fichier créé le :</b> ' + esc(dateFr(t.horodatage)) + '<br><b>Étapes réussies (vérifications automatiques) :</b> ' + (+b.reussies || 0) + ' / ' + (+b.total || 0) + (+b.aRediger ? ' · <b>Réponses rédigées :</b> ' + (+b.redigees || 0) + ' / ' + (+b.aRediger) : '') + '</p>');
-    h.push('<p class="meta">Pour reprendre ce travail : ouvrir l\'atelier' + (t.url ? ' (' + esc(t.url) + ')' : '') + ' et toucher « Ouvrir un travail enregistré ». Pour le professeur : page /atelier/corriger/ du site.</p></div>');
+    var car = def.mode === 'carnet';
+    h.push('<p class="meta">Σ Sigma · ' + (car ? 'Activité en ligne' : 'Atelier de code') + ' · fichier de travail de l\'élève</p><h1>' + esc(def.titre) + '</h1>');
+    if (car) h.push('<p class="meta">' + esc([def.classe, def.theme, def.outils].filter(Boolean).join(' — ')) + '</p>');
+    h.push('<div class="ent"><p><b>Élève :</b> ' + esc([el2.prenom, el2.nom].filter(Boolean).join(' ') || 'non renseigné') + (el2.classe ? ' · <b>Classe :</b> ' + esc(el2.classe) : '') + '<br><b>Fichier créé le :</b> ' + esc(dateFr(t.horodatage)) + '<br><b>' + (car ? 'Étapes terminées' : 'Étapes réussies (vérifications automatiques)') + ' :</b> ' + (+b.reussies || 0) + ' / ' + (+b.total || 0) + (+b.aRediger ? ' · <b>Réponses rédigées :</b> ' + (+b.redigees || 0) + ' / ' + (+b.aRediger) : '') + '</p>');
+    h.push('<p class="meta">Pour reprendre ce travail : ouvrir ' + (car ? 'l\'activité' : 'l\'atelier') + (t.url ? ' (' + esc(t.url) + ')' : '') + ' et toucher « Ouvrir un travail enregistré ». Pour le professeur : page /atelier/corriger/ du site.</p></div>');
     (def.cellules || []).forEach(function (c, i) {
       var id = c.id || ('c' + (i + 1)), e = C[id] || {};
       if (c.type === 'texte') { if (c.titre) h.push('<h2>' + esc(c.titre) + '</h2>'); h.push(c.html || ''); if (c.consignes) h.push('<ol>' + c.consignes.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ol>'); return; }
@@ -1294,6 +1535,15 @@
       }
       if (c.type === 'question') h.push('<p><b>Question :</b> ' + c.question + '</p><p class="rep">' + esc(e.reponse || '(sans réponse)') + '</p><p class="' + (e.ok ? 'ok' : 'ko') + '">' + (e.ok ? '✓ Réponse juste' : e.reponse ? '◇ Réponse à revoir' : '○ Non répondue') + (+e.essais > 0 ? ' (' + (+e.essais) + ' essai' + (+e.essais > 1 ? 's' : '') + ')' : '') + '</p>');
       if (c.type === 'reponse') h.push('<p><b>Question :</b> ' + c.question + '</p><div class="rep">' + esc(e.texte || '(sans réponse)') + '</div>');
+      if (c.type === 'etape') h.push((c.html || '') + '<p class="f">Réponse de l\'élève</p><div class="rep">' + esc(e.texte || '(sans réponse)') + '</div><p class="' + (e.fait ? 'ok' : 'ko') + '">' + (e.fait ? '✓ Étape marquée comme terminée' : '○ Étape non marquée comme terminée') + '</p>');
+      if (c.type === 'outil') {
+        var bo = c.bloc || {};
+        if (bo.type === 'python' || bo.type === 'pyimage') {
+          if (e.code != null || bo.code) h.push('<p class="f">Programme' + (e.code != null ? '' : ' (code de départ, non modifié)') + '</p><pre>' + esc(e.code != null ? e.code : bo.code) + '</pre>');
+          if (e.sortie) h.push('<p class="f">Console</p><pre>' + esc(e.sortie) + '</pre>');
+        } else if (bo.type === 'geogebra') h.push('<p class="meta">' + (e.ggb ? 'Construction GeoGebra jointe à ce fichier : elle réapparaît quand on rouvre le travail dans l\'activité (ou dans la page /atelier/corriger/).' : 'Construction GeoGebra non modifiée.') + '</p>');
+        else h.push('<p class="meta">Outil utilisé dans la page de l\'activité.</p>');
+      }
       if (c.verifs && c.verifs.length) {
         var r = e.verifs || {};
         h.push('<p class="f">Étapes vérifiées</p><ul>' + c.verifs.map(function (v, j) { var x = r[v.id || ('v' + (j + 1))]; return '<li class="' + (x === true ? 'ok' : 'ko') + '">' + (x === true ? '✓ ' : x === false ? '◇ ' : '○ ') + v.etape + (x === true ? '' : x === false ? ' (à reprendre)' : ' (non vérifiée)') + '</li>'; }).join('') + '</ul>');

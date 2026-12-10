@@ -561,7 +561,7 @@
   function PyImgBox(root) {
     var self = this, c = cfgOf(root);
     this.root = root; this.c = c;
-    this.ed = root.querySelector('[data-pi-code]'); this.start = this.ed.value;
+    this.ed = root.querySelector('[data-pi-code]'); this.start = this.ed.defaultValue; /* code de la page, même si le carnet a rétabli celui de l'élève */
     this.out = root.querySelector('[data-pi-out]'); this.state = root.querySelector('[data-pi-state]');
     this.cvA = root.querySelector('[data-pi-avant]'); this.cvB = root.querySelector('[data-pi-apres]');
     root.querySelectorAll('[data-pi-act]').forEach(function (b) { b.addEventListener('click', function () { self[b.getAttribute('data-pi-act')](); }); });
@@ -660,7 +660,7 @@
     if (this.wk) this.wk.terminate(); this.wk = null; this.busy = false; this.root.classList.remove('is-running');
     this.print('\nProgramme arrêté.\n', 'py-err'); this.boot();
   };
-  PyImgBox.prototype.reset = function () { this.ed.value = this.start; this.out.textContent = ''; this.say('Code de départ rétabli.'); };
+  PyImgBox.prototype.reset = function () { this.ed.value = this.start; try { this.ed.dispatchEvent(new Event('input')); } catch (e) {} this.out.textContent = ''; this.say('Code de départ rétabli.'); };
 
   /* ───────────── Lecteur de métadonnées EXIF (thème Photographie) ─────────────
      Lit sur l'appareil, sans rien envoyer, les métadonnées EXIF d'une photo JPEG choisie par l'élève

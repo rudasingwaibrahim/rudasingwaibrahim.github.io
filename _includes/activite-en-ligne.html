@@ -31,6 +31,15 @@
     ses-echant : population, lecteurs, cdi {effectif, lecteurs}, source, aide (tirages d'échantillons fictifs, SES ch. 1).
     ses-scrutin : partis, report, seuil, scenarios [{nom, circos: [[voix A, voix B, …], …]}], aide (simulateur de scrutins fictifs, SES ch. 5) ;
     ses-pouvoirs: institutions [{k, nom}], actions [{action, rep, pouvoir, expl}], aide (qui fait quoi ?, SES ch. 5).
+    scratch    : url (adresse d'un projet Scratch, par ex. https://scratch.mit.edu/projects/<numéro>/editor/ ;
+                 par défaut l'éditeur vierge https://scratch.mit.edu/projects/editor/), titre, aide.
+                 Scratch ne s'intègre pas dans la page : le bouton ouvre le projet dans un nouvel onglet ;
+                 la cellule « Ta réponse » des questions sert à noter ce que l'élève observe ou construit.
+  Champs facultatifs de l'activité pour le carnet : duree (affichée dans l'en-tête), outil_apres (place de l'outil :
+  0 = avant la première question, N = après la N-ième question ; par défaut, après la première question qui en parle).
+  Carnet (assets/js/carnet.js + assets/js/atelier.js) : la page devient un document unique façon carnet
+  (situation, une cellule par question avec « Ta réponse » et « Étape terminée », l'outil à sa place, « Rendre mon travail »).
+  Sans JavaScript, la page reste lisible comme avant (consigne puis outils).
   Python s'exécute sur l'appareil (Pyodide hébergé dans /assets/pyodide/) ; GeoGebra vient de www.geogebra.org.
 {%- endcomment -%}
 {%- include init.html -%}
@@ -47,19 +56,25 @@
 {%- if _act %}
 {%- assign _types = _act.blocs | map: "type" | join: "," -%}
 {%- assign _tout = _act | jsonify -%}
-<div class="ael">
-  <nav class="ael-retour" aria-label="Retour au chapitre">
+{%- assign _envoi = site.devoirs_url | default: "" | strip -%}
+{%- assign _m_classe = "" -%}{%- assign _m_chap = "" -%}
+<div class="ael" data-carnet data-ch="{{ page.ch }}" data-envoi="{{ _envoi | escape }}">
+  {%- comment -%} Liens vers le cours : toujours dans un nouvel onglet, pour garder l'activité ouverte à côté. {%- endcomment %}
+  <nav class="ael-retour" aria-label="Cours et fiche de l'activité">
     {%- for p in _chaps -%}
     {%- assign _b = p.url | split: "chapitre" | first -%}{%- assign _nom = nil -%}
     {%- for g in site.data.classes -%}{%- for c in g.classes -%}{%- if c.url == _b -%}{%- assign _nom = c.nom -%}{%- endif -%}{%- endfor -%}{%- endfor -%}
-    <a class="btn btn--ghost btn--sm" href="{{ p.url }}#comprendre">← {% if _nom %}{{ _nom }} · {% endif %}{{ p.hero_title }}</a>
+    {%- if forloop.first -%}{%- assign _m_classe = _nom | default: "" -%}{%- capture _m_chap -%}{{ p.hero_title }}{% if p.hero_subtitle %} — {{ p.hero_subtitle }}{% endif %}{%- endcapture -%}{%- endif %}
+    <a class="ael-lien" href="{{ p.url }}#comprendre" target="_blank" rel="noopener"><span class="ael-lien-ic" aria-hidden="true">{% include icone.html n="cours" %}</span><span>Revoir le cours du chapitre{% if _chaps.size > 1 and _nom %} <small>({{ _nom }})</small>{% endif %}<span class="sr-only"> (nouvel onglet)</span></span><span class="ael-ext" aria-hidden="true">{% include icone.html n="ouvrir" %}</span></a>
     {%- endfor %}
     {%- if _pdfh and _sf contains _pdfh %}
-    <a class="btn btn--ghost btn--sm" href="{{ _pdfh }}" target="_blank" rel="noopener">Fiche d'activités (PDF)<span class="sr-only"> (nouvel onglet)</span></a>
+    <a class="ael-lien" href="{{ _pdfh }}" target="_blank" rel="noopener"><span class="ael-lien-ic" aria-hidden="true">{% include icone.html n="fiche" %}</span><span>Fiche d'activités (PDF)<span class="sr-only"> (nouvel onglet)</span></span><span class="ael-ext" aria-hidden="true">{% include icone.html n="ouvrir" %}</span></a>
     {%- endif %}
   </nav>
+  <script type="application/json" data-carnet-act>{{ _act | jsonify | replace: "</", "<\/" }}</script>
+  <script type="application/json" data-carnet-meta>{"classe": {{ _m_classe | jsonify }}, "chapitre": {{ _m_chap | strip | jsonify }}}</script>
 
-  <section class="ael-consigne" aria-labelledby="ael-c">
+  <section class="ael-consigne" aria-labelledby="ael-c" data-carnet-sans>
     <h2 id="ael-c">Activité {{ _act.n }} — {{ _act.titre }}</h2>
     <div class="ael-texte">{{ _act.consigne }}</div>
     {%- if _act.source %}<p class="ael-src">{{ _act.source }}</p>{% endif %}
@@ -68,7 +83,7 @@
   {%- for b in _act.blocs %}
   {%- assign _id = page.ch | append: "-a" | append: _act.n | append: "-b" | append: forloop.index %}
   {%- if b.type == "python" %}
-  <section class="ael-bloc ael-py" data-py aria-labelledby="{{ _id }}-t">
+  <section data-ael-bloc="{{ forloop.index0 }}" class="ael-bloc ael-py" data-py aria-labelledby="{{ _id }}-t">
     <h2 class="ael-h" id="{{ _id }}-t"><span class="ael-ico" aria-hidden="true">&gt;_</span>{{ b.titre | default: "Python" }}</h2>
     {%- if b.aide %}<div class="ael-aide">{{ b.aide }}</div>{% endif %}
     <p class="py-state py-state--wait" data-py-state role="status" aria-live="polite">Chargement de Python…</p>
@@ -90,11 +105,11 @@
     </form>
     <div class="ael-btns ael-btns--fin">
       <button class="btn btn--ghost btn--sm" type="button" data-py-act="clear">Effacer la console</button>
-      <a class="btn btn--ghost btn--sm" data-basthon href="https://console.basthon.fr/?kernel=python&amp;script={{ b.code | default: b.console | url_encode }}" target="_blank" rel="noopener">Ouvrir dans Basthon<span class="sr-only"> (nouvel onglet)</span></a>
+      <a class="btn btn--ghost btn--sm" data-basthon href="https://console.basthon.fr/?kernel=python&amp;script={{ b.code | default: b.console | url_encode }}" target="_blank" rel="noopener">Ouvrir dans Basthon<span class="sr-only"> (nouvel onglet)</span><span class="ael-ext" aria-hidden="true">{% include icone.html n="ouvrir" %}</span></a>
     </div>
   </section>
   {%- elsif b.type == "geogebra" %}
-  <section class="ael-bloc ael-ggb" data-ggb aria-labelledby="{{ _id }}-t">
+  <section data-ael-bloc="{{ forloop.index0 }}" class="ael-bloc ael-ggb" data-ggb aria-labelledby="{{ _id }}-t">
     <h2 class="ael-h" id="{{ _id }}-t"><span class="ael-ico" aria-hidden="true">△</span>{{ b.titre | default: "GeoGebra" }}</h2>
     {%- if b.aide %}<div class="ael-aide">{{ b.aide }}</div>{% endif %}
     <p class="ggb-state ggb-state--wait" data-ggb-state role="status" aria-live="polite">Chargement de GeoGebra…</p>
@@ -118,7 +133,7 @@
     <script type="application/json">{{ b | jsonify }}</script>
   </section>
   {%- elsif b.type == "html" %}
-  <section class="ael-bloc ael-html" data-html="{{ _id }}" aria-labelledby="{{ _id }}-t">
+  <section data-ael-bloc="{{ forloop.index0 }}" class="ael-bloc ael-html" data-html="{{ _id }}" aria-labelledby="{{ _id }}-t">
     <h2 class="ael-h" id="{{ _id }}-t"><span class="ael-ico" aria-hidden="true">&lt;/&gt;</span>{{ b.titre | default: "Éditeur HTML / CSS" }}</h2>
     {%- if b.aide %}<div class="ael-aide">{{ b.aide }}</div>{% endif %}
     <div class="sh-grille">
@@ -142,7 +157,7 @@
     <script type="application/json">{{ b | jsonify }}</script>
   </section>
   {%- elsif b.type == "url" %}
-  <section class="ael-bloc ael-url" data-url aria-labelledby="{{ _id }}-t">
+  <section data-ael-bloc="{{ forloop.index0 }}" class="ael-bloc ael-url" data-url aria-labelledby="{{ _id }}-t">
     <h2 class="ael-h" id="{{ _id }}-t"><span class="ael-ico" aria-hidden="true">://</span>{{ b.titre | default: "Simulateur d'URL et de requête HTTP" }}</h2>
     {%- if b.aide %}<div class="ael-aide">{{ b.aide }}</div>{% endif %}
     <label class="ael-lbl" for="{{ _id }}-u">Adresse (URL) <small>(modifie-la : tout se met à jour)</small></label>
@@ -166,7 +181,7 @@
     <script type="application/json">{{ b | jsonify }}</script>
   </section>
   {%- elsif b.type == "graphe" %}
-  <section class="ael-bloc ael-gr" data-gr id="{{ _id }}-gr" aria-labelledby="{{ _id }}-t">
+  <section data-ael-bloc="{{ forloop.index0 }}" class="ael-bloc ael-gr" data-gr id="{{ _id }}-gr" aria-labelledby="{{ _id }}-t">
     <h2 class="ael-h" id="{{ _id }}-t"><span class="ael-ico" aria-hidden="true">⇄</span>{{ b.titre | default: "Popularité des pages" }}</h2>
     {%- if b.aide %}<div class="ael-aide">{{ b.aide }}</div>{% endif %}
     <div class="gr-grille">
@@ -190,7 +205,7 @@
     <script type="application/json">{{ b | jsonify }}</script>
   </section>
   {%- elsif b.type == "carte" %}
-  <section class="ael-bloc ael-carte" data-carte aria-labelledby="{{ _id }}-t">
+  <section data-ael-bloc="{{ forloop.index0 }}" class="ael-bloc ael-carte" data-carte aria-labelledby="{{ _id }}-t">
     <h2 class="ael-h" id="{{ _id }}-t"><span class="ael-ico" aria-hidden="true">▦</span>{{ b.titre | default: "Carte numérique à couches" }}</h2>
     {%- if b.aide %}<div class="ael-aide">{{ b.aide }}</div>{% endif %}
     <div class="carte-grille">
@@ -210,7 +225,7 @@
     <script type="application/json">{{ b | jsonify }}</script>
   </section>
   {%- elsif b.type == "itineraire" %}
-  <section class="ael-bloc ael-iti" data-iti aria-labelledby="{{ _id }}-t">
+  <section data-ael-bloc="{{ forloop.index0 }}" class="ael-bloc ael-iti" data-iti aria-labelledby="{{ _id }}-t">
     <h2 class="ael-h" id="{{ _id }}-t"><span class="ael-ico" aria-hidden="true">⇢</span>{{ b.titre | default: "Itinéraire sur un graphe" }}</h2>
     {%- if b.aide %}<div class="ael-aide">{{ b.aide }}</div>{% endif %}
     <svg class="iti-svg" data-iti-svg viewBox="{{ b.cadre | default: '0 0 560 300' }}" role="img"></svg>
@@ -228,7 +243,7 @@
     <script type="application/json">{{ b | jsonify }}</script>
   </section>
   {%- elsif b.type == "rvb" %}
-  <section class="ael-bloc ael-rvb" data-rvb aria-labelledby="{{ _id }}-t">
+  <section data-ael-bloc="{{ forloop.index0 }}" class="ael-bloc ael-rvb" data-rvb aria-labelledby="{{ _id }}-t">
     <h2 class="ael-h" id="{{ _id }}-t"><span class="ael-ico" aria-hidden="true">RVB</span>{{ b.titre | default: "Mélangeur de couleurs RVB" }}</h2>
     {%- if b.aide %}<div class="ael-aide">{{ b.aide }}</div>{% endif %}
     <div class="rvb-grille">
@@ -247,7 +262,7 @@
     <script type="application/json">{{ b | jsonify }}</script>
   </section>
   {%- elsif b.type == "pyimage" %}
-  <section class="ael-bloc ael-py ael-pi" data-pi aria-labelledby="{{ _id }}-t">
+  <section data-ael-bloc="{{ forloop.index0 }}" class="ael-bloc ael-py ael-pi" data-pi aria-labelledby="{{ _id }}-t">
     <h2 class="ael-h" id="{{ _id }}-t"><span class="ael-ico" aria-hidden="true">&gt;_</span>{{ b.titre | default: "Python sur une image" }}</h2>
     {%- if b.aide %}<div class="ael-aide">{{ b.aide }}</div>{% endif %}
     <p class="py-state" data-pi-state role="status" aria-live="polite"></p>
@@ -268,7 +283,7 @@
     <script type="application/json">{{ b | jsonify }}</script>
   </section>
   {%- elsif b.type == "exif" %}
-  <section class="ael-bloc ael-exif" data-exif aria-labelledby="{{ _id }}-t">
+  <section data-ael-bloc="{{ forloop.index0 }}" class="ael-bloc ael-exif" data-exif aria-labelledby="{{ _id }}-t">
     <h2 class="ael-h" id="{{ _id }}-t"><span class="ael-ico" aria-hidden="true">EXIF</span>{{ b.titre | default: "Lire les métadonnées d'une photo" }}</h2>
     {%- if b.aide %}<div class="ael-aide">{{ b.aide }}</div>{% endif %}
     <div class="ael-btns">
@@ -283,7 +298,7 @@
     <script type="application/json">{{ b | jsonify }}</script>
   </section>
   {%- elsif b.type == "confid" %}
-  <section class="ael-bloc ael-cf" data-cf aria-labelledby="{{ _id }}-t">
+  <section data-ael-bloc="{{ forloop.index0 }}" class="ael-bloc ael-cf" data-cf aria-labelledby="{{ _id }}-t">
     <h2 class="ael-h" id="{{ _id }}-t"><span class="ael-ico" aria-hidden="true">⚙</span>{{ b.titre | default: "Réglages de confidentialité d'un profil" }}</h2>
     {%- if b.aide %}<div class="ael-aide">{{ b.aide }}</div>{% endif %}
     <div class="cf-grille">
@@ -311,7 +326,7 @@
     <script type="application/json">{{ b | jsonify }}</script>
   </section>
   {%- elsif b.type == "reseau" %}
-  <section class="ael-bloc ael-rs" data-rs aria-labelledby="{{ _id }}-t">
+  <section data-ael-bloc="{{ forloop.index0 }}" class="ael-bloc ael-rs" data-rs aria-labelledby="{{ _id }}-t">
     <h2 class="ael-h" id="{{ _id }}-t"><span class="ael-ico" aria-hidden="true">⋈</span>{{ b.titre | default: "Graphe de relations" }}</h2>
     {%- if b.aide %}<div class="ael-aide">{{ b.aide }}</div>{% endif %}
     <svg class="iti-svg" data-rs-svg viewBox="{{ b.cadre | default: '0 0 560 300' }}" role="img" aria-label="Graphe de relations entre personnes"></svg>
@@ -323,7 +338,7 @@
     <script type="application/json">{{ b | jsonify }}</script>
   </section>
   {%- elsif b.type == "table" %}
-  <section class="ael-bloc ael-tb" data-tb aria-labelledby="{{ _id }}-t">
+  <section data-ael-bloc="{{ forloop.index0 }}" class="ael-bloc ael-tb" data-tb aria-labelledby="{{ _id }}-t">
     <h2 class="ael-h" id="{{ _id }}-t"><span class="ael-ico" aria-hidden="true">▦</span>{{ b.titre | default: "Tables de données" }}</h2>
     {%- if b.aide %}<div class="ael-aide">{{ b.aide }}</div>{% endif %}
     <div class="tb-barre">
@@ -357,7 +372,7 @@
     <script type="application/json">{{ b | jsonify }}</script>
   </section>
   {%- elsif b.type == "nuage" %}
-  <section class="ael-bloc ael-nu" data-nu aria-labelledby="{{ _id }}-t">
+  <section data-ael-bloc="{{ forloop.index0 }}" class="ael-bloc ael-nu" data-nu aria-labelledby="{{ _id }}-t">
     <h2 class="ael-h" id="{{ _id }}-t"><span class="ael-ico" aria-hidden="true">☁</span>{{ b.titre | default: "Stockage dans le nuage (simulé)" }}</h2>
     {%- if b.aide %}<div class="ael-aide">{{ b.aide }}</div>{% endif %}
     <div class="nu-grille">
@@ -390,7 +405,7 @@
     <p class="ael-note">Nuage simulé sur ton appareil : aucun compte, aucun vrai service de stockage, rien n'est envoyé.</p>
   </section>
   {%- elsif b.type == "robot" %}
-  <section class="ael-bloc ael-rb" data-rb aria-labelledby="{{ _id }}-t">
+  <section data-ael-bloc="{{ forloop.index0 }}" class="ael-bloc ael-rb" data-rb aria-labelledby="{{ _id }}-t">
     <h2 class="ael-h" id="{{ _id }}-t"><span class="ael-ico" aria-hidden="true">⚙</span>{{ b.titre | default: "Robot piloté par des commandes" }}</h2>
     {%- if b.aide %}<div class="ael-aide">{{ b.aide }}</div>{% endif %}
     <p class="ael-lbl">Table de correspondance du robot</p>
@@ -417,7 +432,7 @@
     <p class="ael-note">Robot simulé sur ton appareil : aucune carte électronique n'est nécessaire, rien n'est envoyé.</p>
   </section>
   {%- elsif b.type == "ihm" %}
-  <section class="ael-bloc ael-ihm" data-ihm aria-labelledby="{{ _id }}-t">
+  <section data-ael-bloc="{{ forloop.index0 }}" class="ael-bloc ael-ihm" data-ihm aria-labelledby="{{ _id }}-t">
     <h2 class="ael-h" id="{{ _id }}-t"><span class="ael-ico" aria-hidden="true">▣</span>{{ b.titre | default: "IHM d'une pièce connectée" }}</h2>
     {%- if b.aide %}<div class="ael-aide">{{ b.aide }}</div>{% endif %}
     <p class="ael-lbl">Table de correspondance de la pièce connectée</p>
@@ -453,7 +468,7 @@
     <p class="ael-note">Objet simulé sur ton appareil (modèle simplifié : température = 30 − V ÷ 10, en °C, où V est le réglage du ventilateur ; luminosité = 10 %, plus 50 si la lampe est allumée, plus 40 si le volet est ouvert). Aucun objet réel, rien n'est envoyé.</p>
   </section>
   {%- elsif b.type == "routage" %}
-  <section class="ael-bloc ael-rt" data-rt aria-labelledby="{{ _id }}-t">
+  <section data-ael-bloc="{{ forloop.index0 }}" class="ael-bloc ael-rt" data-rt aria-labelledby="{{ _id }}-t">
     <h2 class="ael-h" id="{{ _id }}-t"><span class="ael-ico" aria-hidden="true">⇄</span>{{ b.titre | default: "Routage de paquets (réseau simulé)" }}</h2>
     {%- if b.aide %}<div class="ael-aide">{{ b.aide }}</div>{% endif %}
     <svg class="iti-svg" data-rt-svg viewBox="0 0 590 280" role="img" aria-label="Réseau simulé : émetteur, cinq routeurs R1 à R5, serveur ; durée de chaque liaison en millisecondes"></svg>
@@ -481,7 +496,7 @@
     <p class="ael-note">Réseau simulé sur ton appareil (chaque routeur envoie vers le voisin le plus proche du serveur, en nombre de routeurs) : aucune requête réseau n'est faite.</p>
   </section>
   {%- elsif b.type == "dns" %}
-  <section class="ael-bloc ael-dns" data-dns aria-labelledby="{{ _id }}-t">
+  <section data-ael-bloc="{{ forloop.index0 }}" class="ael-bloc ael-dns" data-dns aria-labelledby="{{ _id }}-t">
     <h2 class="ael-h" id="{{ _id }}-t"><span class="ael-ico" aria-hidden="true">⌕</span>{{ b.titre | default: "Résolution DNS (simulée)" }}</h2>
     {%- if b.aide %}<div class="ael-aide">{{ b.aide }}</div>{% endif %}
     <label class="ael-lbl" for="{{ _id }}-in">Nom de domaine ou adresse IP</label>
@@ -493,7 +508,7 @@
   </section>
   {%- elsif b.type == "ses-rentab" or b.type == "ses-atelier" %}
   {%- comment -%} Ajout SES (ch. 6) : outils assets/js/ses-outils.js, contenu créé par le script. {%- endcomment -%}
-  <section class="ael-bloc ses-bloc" data-ses="{{ b.type }}" aria-labelledby="{{ _id }}-t">
+  <section data-ael-bloc="{{ forloop.index0 }}" class="ael-bloc ses-bloc" data-ses="{{ b.type }}" aria-labelledby="{{ _id }}-t">
     <h2 class="ael-h" id="{{ _id }}-t"><span class="ael-ico" aria-hidden="true">{% if b.type == "ses-rentab" %}€{% else %}%{% endif %}</span>{{ b.titre | default: "Calculateur" }}</h2>
     {%- if b.aide %}<div class="ael-aide">{{ b.aide }}</div>{% endif %}
     <div data-ses-app><noscript><p class="ael-note">Cet outil a besoin de JavaScript. La version papier de l'activité suffit.</p></noscript></div>
@@ -502,7 +517,7 @@
   </section>
   {%- elsif b.type == "ses-chaine" or b.type == "ses-indices" %}
   {%- comment -%} Ajout SES (ch. 2) : chaîne de production et indices, assets/js/ses-outils.js. {%- endcomment -%}
-  <section class="ael-bloc ses-bloc" data-ses="{{ b.type }}" aria-labelledby="{{ _id }}-t">
+  <section data-ael-bloc="{{ forloop.index0 }}" class="ael-bloc ses-bloc" data-ses="{{ b.type }}" aria-labelledby="{{ _id }}-t">
     <h2 class="ael-h" id="{{ _id }}-t"><span class="ael-ico" aria-hidden="true">{% if b.type == "ses-chaine" %}Σ{% else %}%{% endif %}</span>{{ b.titre | default: "Calculateur" }}</h2>
     {%- if b.aide %}<div class="ael-aide">{{ b.aide }}</div>{% endif %}
     <div data-ses-app><noscript><p class="ael-note">Cet outil a besoin de JavaScript. La version papier de l'activité suffit.</p></noscript></div>
@@ -511,7 +526,7 @@
   </section>
   {%- elsif b.type == "ses-marche" %}
   {%- comment -%} Ajout SES (ch. 3) : simulateur offre-demande, assets/js/ses-outils-ch3.js, contenu créé par le script. {%- endcomment -%}
-  <section class="ael-bloc ses-bloc" data-ses-marche="{{ b.mode | default: 'equilibre' }}" aria-labelledby="{{ _id }}-t">
+  <section data-ael-bloc="{{ forloop.index0 }}" class="ael-bloc ses-bloc" data-ses-marche="{{ b.mode | default: 'equilibre' }}" aria-labelledby="{{ _id }}-t">
     <h2 class="ael-h" id="{{ _id }}-t"><span class="ael-ico" aria-hidden="true">⤧</span>{{ b.titre | default: "Simulateur offre-demande" }}</h2>
     {%- if b.aide %}<div class="ael-aide">{{ b.aide }}</div>{% endif %}
     <div data-ses-marche-app><noscript><p class="ael-note">Cet outil a besoin de JavaScript. La version papier de l'activité suffit.</p></noscript></div>
@@ -520,7 +535,7 @@
   </section>
   {%- elsif b.type == "ses-repart" %}
   {%- comment -%} Ajout SES (ch. 4) : proportion et pourcentage de répartition, assets/js/ses-outils-ch4.js (attribut data-ses4, ignoré par ses-outils.js). {%- endcomment -%}
-  <section class="ael-bloc ses-bloc" data-ses4="{{ b.type }}" aria-labelledby="{{ _id }}-t">
+  <section data-ael-bloc="{{ forloop.index0 }}" class="ael-bloc ses-bloc" data-ses4="{{ b.type }}" aria-labelledby="{{ _id }}-t">
     <h2 class="ael-h" id="{{ _id }}-t"><span class="ael-ico" aria-hidden="true">%</span>{{ b.titre | default: "Atelier des chiffres" }}</h2>
     {%- if b.aide %}<div class="ael-aide">{{ b.aide }}</div>{% endif %}
     <div data-ses4-app><noscript><p class="ael-note">Cet outil a besoin de JavaScript. La version papier de l'activité suffit.</p></noscript></div>
@@ -529,7 +544,7 @@
   </section>
   {%- elsif b.type == "ses-correl" or b.type == "ses-echant" %}
   {%- comment -%} Ajout SES (ch. 1) : outils assets/js/ses-outils-ch1.js (attribut data-ses1, distinct de data-ses), contenu créé par le script. {%- endcomment -%}
-  <section class="ael-bloc ses-bloc" data-ses1="{{ b.type }}" aria-labelledby="{{ _id }}-t">
+  <section data-ael-bloc="{{ forloop.index0 }}" class="ael-bloc ses-bloc" data-ses1="{{ b.type }}" aria-labelledby="{{ _id }}-t">
     <h2 class="ael-h" id="{{ _id }}-t"><span class="ael-ico" aria-hidden="true">{% if b.type == "ses-correl" %}⋰{% else %}%{% endif %}</span>{{ b.titre | default: "Outil" }}</h2>
     {%- if b.aide %}<div class="ael-aide">{{ b.aide }}</div>{% endif %}
     <div data-ses1-app><noscript><p class="ael-note">Cet outil a besoin de JavaScript. La version papier de l'activité suffit.</p></noscript></div>
@@ -538,30 +553,49 @@
   </section>
   {%- elsif b.type == "ses-scrutin" or b.type == "ses-pouvoirs" %}
   {%- comment -%} Ajout SES (ch. 5) : outils assets/js/ses-outils-ch5.js (attribut data-ses5, distinct de data-ses du ch. 6), contenu créé par le script. {%- endcomment -%}
-  <section class="ael-bloc ses-bloc" data-ses5="{{ b.type }}" aria-labelledby="{{ _id }}-t">
+  <section data-ael-bloc="{{ forloop.index0 }}" class="ael-bloc ses-bloc" data-ses5="{{ b.type }}" aria-labelledby="{{ _id }}-t">
     <h2 class="ael-h" id="{{ _id }}-t"><span class="ael-ico" aria-hidden="true">{% if b.type == "ses-scrutin" %}%{% else %}⚖{% endif %}</span>{{ b.titre | default: "Outil" }}</h2>
     {%- if b.aide %}<div class="ael-aide">{{ b.aide }}</div>{% endif %}
     <div data-ses-app><noscript><p class="ael-note">Cet outil a besoin de JavaScript. La version papier de l'activité suffit.</p></noscript></div>
     <p class="ael-note">{% if b.type == "ses-scrutin" %}Élections et partis fictifs. {% endif %}Fais d'abord le travail sur ta feuille, puis vérifie. Tout est calculé sur ton appareil : rien n'est envoyé.</p>
     <script type="application/json">{{ b | jsonify }}</script>
   </section>
+  {%- elsif b.type == "scratch" %}
+  <section data-ael-bloc="{{ forloop.index0 }}" class="ael-bloc ael-sc" aria-labelledby="{{ _id }}-t">
+    <h2 class="ael-h" id="{{ _id }}-t"><span class="ael-ico" aria-hidden="true">◆</span>{{ b.titre | default: "Scratch" }}</h2>
+    {%- if b.aide %}<div class="ael-aide">{{ b.aide }}</div>{% endif %}
+    <p><a class="btn btn--gold btn--sm" href="{{ b.url | default: 'https://scratch.mit.edu/projects/editor/' }}" target="_blank" rel="noopener">Ouvrir Scratch<span class="sr-only"> (site de Scratch, nouvel onglet)</span><span class="ael-ext" aria-hidden="true">{% include icone.html n="ouvrir" %}</span></a></p>
+    <p class="ael-note">Scratch s'ouvre dans un nouvel onglet, sur le site de Scratch : garde cette page ouverte pour suivre les questions et noter tes réponses.</p>
+  </section>
   {%- elsif b.type == "numworks" %}
-  <section class="ael-bloc ael-nw" aria-labelledby="{{ _id }}-t">
+  <section data-ael-bloc="{{ forloop.index0 }}" class="ael-bloc ael-nw" aria-labelledby="{{ _id }}-t">
     <h2 class="ael-h" id="{{ _id }}-t"><span class="ael-ico" aria-hidden="true">▦</span>{{ b.titre | default: "Calculatrice NumWorks" }}</h2>
     {%- if b.aide %}<div class="ael-aide">{{ b.aide }}</div>{% endif %}
-    <p><a class="btn btn--gold btn--sm" href="https://www.numworks.com/fr/emulateur/graphique/" target="_blank" rel="noopener">Ouvrir l'émulateur NumWorks<span class="sr-only"> (site de NumWorks, nouvel onglet)</span></a></p>
+    <p><a class="btn btn--gold btn--sm" href="https://www.numworks.com/fr/emulateur/graphique/" target="_blank" rel="noopener">Ouvrir l'émulateur NumWorks<span class="sr-only"> (site de NumWorks, nouvel onglet)</span><span class="ael-ext" aria-hidden="true">{% include icone.html n="ouvrir" %}</span></a></p>
     <p class="ael-note">L'émulateur officiel et gratuit s'ouvre sur le site de NumWorks. Il fonctionne comme la calculatrice : mêmes menus, mêmes touches.</p>
   </section>
   {%- endif %}
   {%- endfor %}
 
-  <p class="ael-note ael-vie">Sans compte et sans inscription{% if _types contains "python" or _types contains "pyimage" %} : Python fonctionne sur ton appareil, rien n'est envoyé au site{% elsif _types contains "html" or _types contains "url" or _types contains "graphe" or _types contains "carte" or _types contains "itineraire" or _types contains "rvb" or _types contains "pyimage" or _types contains "exif" or _types contains "confid" or _types contains "reseau" or _types contains "robot" or _types contains "ihm" or _types contains "table" or _types contains "nuage" or _types contains "routage" or _types contains "dns" %} : l'outil fonctionne sur ton appareil, rien n'est envoyé au site{% if _types contains "html" %} ; ta page est gardée sur cet appareil{% endif %}{% endif %}{% if _types contains "geogebra" %}{% if _types contains "python" %} ; {% else %} : {% endif %}GeoGebra est fourni par geogebra.org{% endif %}. Rédige tes réponses sur ta feuille, comme en classe.</p>
+  <p class="ael-note ael-vie">Sans compte et sans inscription{% if _types contains "python" or _types contains "pyimage" %} : Python fonctionne sur ton appareil, rien n'est envoyé au site{% elsif _types contains "html" or _types contains "url" or _types contains "graphe" or _types contains "carte" or _types contains "itineraire" or _types contains "rvb" or _types contains "pyimage" or _types contains "exif" or _types contains "confid" or _types contains "reseau" or _types contains "robot" or _types contains "ihm" or _types contains "table" or _types contains "nuage" or _types contains "routage" or _types contains "dns" %} : l'outil fonctionne sur ton appareil, rien n'est envoyé au site{% if _types contains "html" %} ; ta page est gardée sur cet appareil{% endif %}{% endif %}{% if _types contains "geogebra" %}{% if _types contains "python" %} ; {% else %} : {% endif %}GeoGebra est fourni par geogebra.org{% endif %}.<span data-carnet-sans> Rédige tes réponses sur ta feuille, comme en classe.</span></p>
 </div>
+{%- comment -%} Ordre des scripts (tous « defer », exécutés dans cet ordre) : KaTeX, puis le moteur du carnet (atelier.js)
+  et carnet.js, qui placent les outils dans le carnet AVANT que en-ligne.js et les outils de SNT et de SES ne les démarrent. {%- endcomment %}
+{%- if _tout contains "$" %}
+<link rel="stylesheet" href="/assets/lib/katex/katex.min.css">
+<script src="/assets/lib/katex/katex.min.js" defer></script>
+<script src="/assets/lib/katex/contrib/auto-render.min.js" defer></script>
+{%- endif %}
 <link rel="stylesheet" href="/assets/css/en-ligne.css?v=2">
-<script src="/assets/js/en-ligne.js?v=2" defer></script>
+<link rel="stylesheet" href="/assets/css/atelier.css?v=3">
+<link rel="stylesheet" href="/assets/css/carnet.css?v=1">
+<script src="/assets/js/encouragements.js?v=3" defer></script>
+<script src="/assets/js/atelier.js?v=3" defer></script>
+<script src="/assets/js/carnet.js?v=1" defer></script>
+<script src="/assets/js/en-ligne.js?v=3" defer></script>
 {%- if _types contains "html" or _types contains "url" or _types contains "graphe" or _types contains "carte" or _types contains "itineraire" or _types contains "rvb" or _types contains "pyimage" or _types contains "exif" or _types contains "confid" or _types contains "reseau" or _types contains "robot" or _types contains "ihm" or _types contains "table" or _types contains "nuage" %}
 <link rel="stylesheet" href="/assets/css/snt-outils.css?v=13">
-<script src="/assets/js/snt-outils.js?v=14" defer></script>
+<script src="/assets/js/snt-outils.js?v=15" defer></script>
 {%- endif %}
 {%- if _types contains "routage" or _types contains "dns" %}
 <link rel="stylesheet" href="/assets/css/snt-outils.css?v=13">
@@ -588,9 +622,6 @@
 <script src="/assets/js/ses-outils-ch5.js?v=1" defer></script>
 {%- endif %}
 {%- if _tout contains "$" %}
-<link rel="stylesheet" href="/assets/lib/katex/katex.min.css">
-<script src="/assets/lib/katex/katex.min.js" defer></script>
-<script src="/assets/lib/katex/contrib/auto-render.min.js" defer></script>
 <script>document.addEventListener('DOMContentLoaded',function(){if(window.renderMathInElement)renderMathInElement(document.querySelector('.ael'),{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],ignoredTags:['script','noscript','style','textarea','pre','code','input'],macros:{'\\vv':'\\overrightarrow{#1}'},throwOnError:false});});</script>
 {%- endif %}
 {%- else %}
