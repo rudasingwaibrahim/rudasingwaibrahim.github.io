@@ -13,8 +13,10 @@ cours:
 planches:
 - num: 1
   pdf: tale-techno/tale-techno-commun-ch6-planche-01.pdf
+  correction: /assets/pdf/tale-techno/tale-techno-commun-ch6-planche-01-corrige.pdf
 - num: 2
   pdf: tale-techno/tale-techno-commun-ch6-planche-02.pdf
+  correction: /assets/pdf/tale-techno/tale-techno-commun-ch6-planche-02-corrige.pdf
 dm:
 - num: 1
   contenu: Variables aléatoires · Loi binomiale · Espérance
