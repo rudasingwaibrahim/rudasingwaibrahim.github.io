@@ -22,7 +22,17 @@ Ce guide s'adresse au professeur. Aucune connaissance en informatique n'est néc
 
 **Fichiers supplémentaires (même projet, même adresse) :** dans l'éditeur, bouton **+** à côté de « Fichiers » › **Script**, puis :
 - nommez-le **Atelier** et collez `tools/atelier/Atelier.gs` (rendus de l'Atelier de code) ;
-- nommez-le **Rally** et collez `tools/rally/Rally.gs` (classement en ligne du jeu Rally : seuls un pseudo et un score sont reçus, quand l'élève a coché « Publier mon pseudo et mon score » ; un onglet « Rally — scores » se crée au premier score ; pour retirer un pseudo, supprimez ses lignes).
+- nommez-le **Rally** et collez `tools/rally/Rally.gs` (classement en ligne du jeu Rally : seuls un pseudo et un score sont reçus, quand l'élève a coché « Publier mon pseudo et mon score » ou accepté l'envoi pour un duel ; un onglet « Rally — scores » se crée au premier score ; pour retirer un pseudo, supprimez ses lignes).
+
+**Mise à jour de Rally (classement général en quatre catégories, duels en ligne, top du Super classement sur l'accueil) :**
+1. Ouvrez le projet Apps Script (celui de l'adresse `devoirs_url`), fichier **Rally** à gauche.
+2. Sélectionnez tout son contenu (Ctrl + A), effacez-le, puis collez le nouveau `tools/rally/Rally.gs` (bouton **Raw** sur GitHub, Ctrl + A, Ctrl + C). Cliquez sur la **disquette** (Enregistrer).
+3. **Déployer › Gérer les déploiements** › icône **crayon** du déploiement existant › Version : **Nouvelle version** › **Déployer**.
+4. L'URL `/exec` ne change pas : rien à modifier sur le site. Déployez cette version **avant** de publier la nouvelle version du site. Vérification : ouvrez l'URL `/exec?action=rally-top&board=super%7CTOUS` dans le navigateur : la réponse commence par `{"ok":true`.
+
+Tant que cette nouvelle version n'est pas déployée, l'ancien script refuse les nouveaux classements : le jeu affiche « Classement indisponible pour le moment » (top 10) ou « Classement inconnu. » (envoi d'un score), et l'accueil n'affiche pas le bloc Rally ; rien d'autre n'est touché.
+
+Tableaux enregistrés dans l'onglet « Rally — scores » (colonne Tableau) : `cadet|…`, `junior|…`, `senior|…`, `super|…` (code de classe ou `TOUS` ; un score publié avec un code de classe est enregistré deux fois, pour la classe et pour `TOUS`) et `duel-…|TOUS` pour les duels.
 
 ## Étape 3 — Lancer l'installation (2 min)
 

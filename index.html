@@ -11,7 +11,7 @@ jeux_vedettes: [ascenseur-relatifs, balance-equations, planche-rasante, aire-lib
   Accueil (lot D2) : « Voûte céleste ». Système de design D0 (classes s-), mise en page propre à la page (classes ac-,
   /assets/css/accueil.css), décor dans /assets/js/accueil-ciel.js. Aucun attribut style. Classes et jeux lus dans _data.
 {%- endcomment -%}
-<link rel="stylesheet" href="/assets/css/accueil.css?v=2">
+<link rel="stylesheet" href="/assets/css/accueil.css?v=3">
 <div class="s-page ac" id="accueil">
 
 <div class="ac-hero">
@@ -234,7 +234,60 @@ jeux_vedettes: [ascenseur-relatifs, balance-equations, planche-rasante, aire-lib
     {%- endfor %}
   </ul>
   <a class="s-btn s-btn--or ac-arcade__tous" href="/sigma-arcade/">{% include icone.html n="manette" %} Voir les {{ site.data.arcade.jeux | size }} jeux</a>
+  {%- comment -%} Rally : top 5 du Super classement (tableau « super|TOUS » du script des devoirs), rempli par le script ci-dessous ;
+       reste masqué tant que le script ne répond pas ou que le classement est vide. {%- endcomment %}
+  <div class="ac-rally" id="ac-rally" hidden>
+    <div class="ac-rally__tete">
+      <p class="s-surtitre">Rally · Super classement</p>
+      <h3 class="s-h3" id="t-rally">Les as des tables</h3>
+      <p class="s-petit s-t2">Tables de 2 à 12, 2 minutes à vitesse maximale&nbsp;: les mêmes conditions pour tous.</p>
+    </div>
+    <ol class="ac-rally__top" id="ac-rally-top" aria-labelledby="t-rally"></ol>
+    <a class="s-btn s-btn--or ac-rally__jouer" href="/sigma-arcade/rally/">{% include icone.html n="manette" %} Jouer à Rally</a>
+  </div>
 </section>
+<script>
+/* Rally : top du Super classement, rafraîchi toutes les 20 s quand l'onglet est visible (en pause sinon).
+   Sans réponse du script, le bloc reste masqué ; après un premier affichage, le dernier classement reçu reste affiché. */
+(function () {
+  'use strict';
+  var U = {{ site.devoirs_url | default: "" | strip | jsonify }}, d = document, boite = d.getElementById('ac-rally'), liste = d.getElementById('ac-rally-top'), minuteur = 0, enCours = false;
+  if (!U || !boite || !liste || !window.fetch || !window.JSON) return;
+  var NOMS = ['Médaille d’or', 'Médaille d’argent', 'Médaille de bronze'];
+  function afficher(top) {
+    liste.textContent = '';
+    top.forEach(function (r, i) {
+      var li = d.createElement('li'), rang = d.createElement('span'), nom = d.createElement('span'), sc = d.createElement('span');
+      rang.className = 'ac-rally__rang' + (i < 3 ? ' ac-rally__rang--' + (i + 1) : ''); rang.textContent = String(i + 1);
+      if (i < 3) rang.title = NOMS[i];
+      nom.className = 'ac-rally__nom'; nom.textContent = r.p;
+      if (i < 3) { var m = d.createElement('span'); m.className = 's-sr'; m.textContent = ' (' + NOMS[i].toLowerCase() + ')'; nom.appendChild(m); }
+      sc.className = 'ac-rally__score'; sc.textContent = r.s;
+      var u = d.createElement('span'); u.className = 's-sr'; u.textContent = r.s > 1 ? ' portes' : ' porte'; sc.appendChild(u);
+      li.appendChild(rang); li.appendChild(nom); li.appendChild(sc); liste.appendChild(li);
+    });
+    boite.hidden = !top.length;
+  }
+  function nettoyer(t) {
+    return (Array.isArray(t) ? t : []).slice(0, 5).map(function (x) {
+      return { p: String(x && x.p || '').replace(/[^\p{L}\p{N} _\-']/gu, '').trim().slice(0, 14) || 'Anonyme', s: Math.max(0, Math.min(999, Math.round(+(x && x.s) || 0))) };
+    });
+  }
+  function tirer() {
+    if (d.hidden || enCours) return Promise.resolve();
+    enCours = true;
+    var arret = window.AbortController ? new AbortController() : null, garde = setTimeout(function () { if (arret) arret.abort(); }, 10000);
+    return fetch(U + '?action=rally-top&board=' + encodeURIComponent('super|TOUS'), arret ? { signal: arret.signal } : {})
+      .then(function (r) { return r.json(); })
+      .then(function (j) { if (j && j.ok) afficher(nettoyer(j.top)); })
+      .catch(function () {})
+      .then(function () { clearTimeout(garde); enCours = false; });
+  }
+  function boucle() { clearTimeout(minuteur); if (d.hidden) return; tirer().then(function () { clearTimeout(minuteur); if (!d.hidden) minuteur = setTimeout(boucle, 20000); }); }
+  d.addEventListener('visibilitychange', function () { if (d.hidden) clearTimeout(minuteur); else boucle(); });
+  boucle();
+})();
+</script>
 
 <section class="ac-section" id="atelier" aria-labelledby="t-atelier">
   <div class="ac-section__tete">
