@@ -32,7 +32,7 @@ const RES_MAX = 400;
 const PDF_MAX_FILES = 40;
 const PDF_MAX_BYTES = 8 * 1024 * 1024;   // un PDF plus lourd n'est pas gardé automatiquement
 // Versions ?v= identiques à celles de _layouts/default.html et des gabarits de chapitre et de classe (à modifier ensemble).
-const PRECACHE = ['/', '/offline/', '/assets/css/fonts.css?v=2', '/assets/css/jetons.css?v=2', '/assets/css/style.css?v=9',
+const PRECACHE = ['/', '/offline/', '/assets/css/fonts.css?v=2', '/assets/css/jetons.css?v=2', '/assets/css/style.css?v=10',
   '/assets/css/composants.css?v=1', '/assets/js/sigma-memoire.js?v=1', '/assets/js/sigma.js?v=7', '/assets/js/sigma-recherche.js?v=1',
   '/assets/css/chapitre.css?v=3', '/assets/js/sigma-parcours.js?v=1', '/assets/js/sigma-horsligne.js?v=2',
   '/assets/css/classe.css?v=2', '/assets/js/sigma-classe.js?v=3',
