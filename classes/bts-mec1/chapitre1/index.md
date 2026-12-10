@@ -17,9 +17,11 @@ planches:
 - num: 1
   themes: "Numération · Base 60 et romain · Fractions · Puissances"
   pdf: bts-mec1-ch1-planche-01.pdf
+  correction: bts-mec1-ch1-planche-01-corrige.pdf
 - num: 2
   themes: "Proportions · Pourcentages · Évolutions · Indices"
   pdf: bts-mec1-ch1-planche-02.pdf
+  correction: bts-mec1-ch1-planche-02-corrige.pdf
 dm:
 - num: 1
   contenu: "Évolutions successives et réciproques · Hexadécimal"

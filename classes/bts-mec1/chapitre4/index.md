@@ -17,9 +17,11 @@ planches:
 - num: 1
   themes: "Décomposition dans une base · Forces · Barycentre de deux et trois points · Barycentre partiel"
   pdf: bts-mec1-ch4-planche-01.pdf
+  correction: bts-mec1-ch4-planche-01-corrige.pdf
 - num: 2
   themes: "Produit scalaire · Angles · Travail · Produit vectoriel · Aires et volumes"
   pdf: bts-mec1-ch4-planche-02.pdf
+  correction: bts-mec1-ch4-planche-02-corrige.pdf
 dm:
 - num: 1
   contenu: "Décomposition · Barycentres · Levage d'une poutre"

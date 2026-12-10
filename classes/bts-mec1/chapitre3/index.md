@@ -17,9 +17,11 @@ planches:
 - num: 1
   themes: "Triangles · Projeté orthogonal · Aires et métrés · Distances et angles"
   pdf: bts-mec1-ch3-planche-01.pdf
+  correction: bts-mec1-ch3-planche-01-corrige.pdf
 - num: 2
   themes: "Volumes · Échelles · Positions relatives · Sections · Repérage"
   pdf: bts-mec1-ch3-planche-02.pdf
+  correction: bts-mec1-ch3-planche-02-corrige.pdf
 dm:
 - num: 1
   contenu: "Volumes · Métré · Toiture"

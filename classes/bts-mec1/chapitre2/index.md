@@ -17,9 +17,11 @@ planches:
 - num: 1
   themes: "Types · Conditions · Fonctions · Boucles"
   pdf: bts-mec1-ch2-planche-01.pdf
+  correction: bts-mec1-ch2-planche-01-corrige.pdf
 - num: 2
   themes: "Listes · Bibliothèques · Bases de données SQL"
   pdf: bts-mec1-ch2-planche-02.pdf
+  correction: bts-mec1-ch2-planche-02-corrige.pdf
 dm:
 - num: 1
   contenu: "Boucles · Fonctions · Programmes à corriger"
