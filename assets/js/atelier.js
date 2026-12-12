@@ -1517,7 +1517,7 @@
     h.push('<p class="meta">Σ Sigma · ' + (car ? 'Activité en ligne' : 'Atelier de code') + ' · fichier de travail de l\'élève</p><h1>' + esc(def.titre) + '</h1>');
     if (car) h.push('<p class="meta">' + esc([def.classe, def.theme, def.outils].filter(Boolean).join(' — ')) + '</p>');
     h.push('<div class="ent"><p><b>Élève :</b> ' + esc([el2.prenom, el2.nom].filter(Boolean).join(' ') || 'non renseigné') + (el2.classe ? ' · <b>Classe :</b> ' + esc(el2.classe) : '') + '<br><b>Fichier créé le :</b> ' + esc(dateFr(t.horodatage)) + '<br><b>' + (car ? 'Étapes terminées' : 'Étapes réussies (vérifications automatiques)') + ' :</b> ' + (+b.reussies || 0) + ' / ' + (+b.total || 0) + (+b.aRediger ? ' · <b>Réponses rédigées :</b> ' + (+b.redigees || 0) + ' / ' + (+b.aRediger) : '') + '</p>');
-    h.push('<p class="meta">Pour reprendre ce travail : ouvrir ' + (car ? 'l\'activité' : 'l\'atelier') + (t.url ? ' (' + esc(t.url) + ')' : '') + ' et toucher « Ouvrir un travail enregistré ». Pour le professeur : page /atelier/corriger/ du site.</p></div>');
+    h.push('<p class="meta">Pour reprendre ce travail : ouvrir ' + (car ? 'l\'activité' : 'l\'atelier') + (t.url ? ' (' + esc(t.url) + ')' : '') + ' et toucher « Ouvrir un travail enregistré ».</p></div>');
     (def.cellules || []).forEach(function (c, i) {
       var id = c.id || ('c' + (i + 1)), e = C[id] || {};
       if (c.type === 'texte') { if (c.titre) h.push('<h2>' + esc(c.titre) + '</h2>'); h.push(c.html || ''); if (c.consignes) h.push('<ol>' + c.consignes.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ol>'); return; }
@@ -1541,7 +1541,7 @@
         if (bo.type === 'python' || bo.type === 'pyimage') {
           if (e.code != null || bo.code) h.push('<p class="f">Programme' + (e.code != null ? '' : ' (code de départ, non modifié)') + '</p><pre>' + esc(e.code != null ? e.code : bo.code) + '</pre>');
           if (e.sortie) h.push('<p class="f">Console</p><pre>' + esc(e.sortie) + '</pre>');
-        } else if (bo.type === 'geogebra') h.push('<p class="meta">' + (e.ggb ? 'Construction GeoGebra jointe à ce fichier : elle réapparaît quand on rouvre le travail dans l\'activité (ou dans la page /atelier/corriger/).' : 'Construction GeoGebra non modifiée.') + '</p>');
+        } else if (bo.type === 'geogebra') h.push('<p class="meta">' + (e.ggb ? 'Construction GeoGebra jointe à ce fichier : elle réapparaît quand on rouvre le travail dans l\'activité.' : 'Construction GeoGebra non modifiée.') + '</p>');
         else h.push('<p class="meta">Outil utilisé dans la page de l\'activité.</p>');
       }
       if (c.verifs && c.verifs.length) {

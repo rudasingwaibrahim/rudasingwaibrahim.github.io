@@ -18,7 +18,7 @@ activites:
   sub: "Séances 1, 2 et 4 sans ordinateur · séance 3 en salle"
   pdf: snt-ch1-activites.pdf
 - titre: Activités — Version professeur
-  sub: "Déroulé et corrigés"
+  sub: "Déroulé et corrigés, dont activités en ligne et atelier (code exécuté, relevés des outils)"
   pdf: snt-ch1-activites-prof.pdf
 cours:
 - titre: Cours — Version élève
