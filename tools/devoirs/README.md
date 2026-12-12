@@ -22,7 +22,7 @@ Ce guide s'adresse au professeur. Aucune connaissance en informatique n'est néc
 
 **Fichiers supplémentaires (même projet, même adresse) :** dans l'éditeur, bouton **+** à côté de « Fichiers » › **Script**, puis :
 - nommez-le **Atelier** et collez `tools/atelier/Atelier.gs` (rendus de l'Atelier de code) ;
-- nommez-le **Rally** et collez `tools/rally/Rally.gs` (classement en ligne du jeu Rally : seuls un pseudo et un score sont reçus, quand l'élève a coché « Publier mon pseudo et mon score » ou accepté l'envoi pour un duel ; un onglet « Rally — scores » se crée au premier score ; pour retirer un pseudo, supprimez ses lignes).
+- nommez-le **Rally** et collez `tools/rally/Rally.gs` (classement en ligne du jeu Rally : seuls un pseudo et un score sont reçus, seulement quand l'élève a saisi un pseudo (sans pseudo, rien n'est envoyé) ; un onglet « Rally — scores » se crée au premier score ; pour retirer un pseudo, supprimez ses lignes).
 
 **Mise à jour de Rally (classement général en quatre catégories, duels en ligne, top du Super classement sur l'accueil) :**
 1. Ouvrez le projet Apps Script (celui de l'adresse `devoirs_url`), fichier **Rally** à gauche.
@@ -32,7 +32,7 @@ Ce guide s'adresse au professeur. Aucune connaissance en informatique n'est néc
 
 Tant que cette nouvelle version n'est pas déployée, l'ancien script refuse les nouveaux classements : le jeu affiche « Classement indisponible pour le moment » (top 10) ou « Classement inconnu. » (envoi d'un score), et l'accueil n'affiche pas le bloc Rally ; rien d'autre n'est touché.
 
-Tableaux enregistrés dans l'onglet « Rally — scores » (colonne Tableau) : `cadet|…`, `junior|…`, `senior|…`, `super|…` (code de classe ou `TOUS` ; un score publié avec un code de classe est enregistré deux fois, pour la classe et pour `TOUS`) et `duel-…|TOUS` pour les duels.
+Tableaux enregistrés dans l'onglet « Rally — scores » (colonne Tableau) : classement général au chrono `cg2-cadet|…`, `cg2-junior|…`, `cg2-senior|…`, `cg2-super|…` (score = temps en centièmes de seconde, série = nombre d'erreurs ; code de classe ou `TOUS` ; un temps publié avec un code de classe est enregistré deux fois, pour la classe et pour `TOUS`) et `duel2-…|TOUS` pour les duels ; course libre, Grand Prix et défi du jour : `libre60|…`, `libre90|…`, `libre120|…`, `gp|…` et `defi-AAAA-M-J|…`. Les anciens tableaux en points (`cadet|…`, `junior|…`, `senior|…`, `super|…`, `duel-…|TOUS`) restent lisibles mais ne sont plus utilisés par le jeu.
 
 **Activités en ligne au format carnet (pages `/en-ligne/…/`) : rien à installer ni à redéployer.**
 Les activités en ligne utilisent exactement le même envoi que l'Atelier de code (fichier `Atelier.gs`, action `atelier-rendre`) : il suffit que le fichier **Atelier** soit déjà collé dans le projet (paragraphe ci-dessus). Vérifié dans `tools/atelier/Atelier.gs` : l'identifiant d'activité accepté (`^[a-z0-9][a-z0-9-]{1,59}$`) couvre les identifiants des activités en ligne, de la forme `en-ligne-<chapitre>-a<numéro>` (par exemple `en-ligne-bts-mec1-ch1-a3`, 35 caractères au plus), et le carnet envoyé contient bien le repère `sigma-atelier-travail` exigé ; la taille maximale (3 millions de caractères) laisse une large marge, même avec une construction GeoGebra jointe.

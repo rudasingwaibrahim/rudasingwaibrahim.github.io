@@ -234,20 +234,20 @@ jeux_vedettes: [ascenseur-relatifs, balance-equations, planche-rasante, aire-lib
     {%- endfor %}
   </ul>
   <a class="s-btn s-btn--or ac-arcade__tous" href="/sigma-arcade/">{% include icone.html n="manette" %} Voir les {{ site.data.arcade.jeux | size }} jeux</a>
-  {%- comment -%} Rally : top 5 du Super classement (tableau « super|TOUS » du script des devoirs), rempli par le script ci-dessous ;
+  {%- comment -%} Rally : top 5 du Super classement au chrono (tableau « cg2-super|TOUS » du script des devoirs), rempli par le script ci-dessous ;
        reste masqué tant que le script ne répond pas ou que le classement est vide. {%- endcomment %}
   <div class="ac-rally" id="ac-rally" hidden>
     <div class="ac-rally__tete">
       <p class="s-surtitre">Rally · Super classement</p>
       <h3 class="s-h3" id="t-rally">Les as des tables</h3>
-      <p class="s-petit s-t2">Tables de 2 à 12, 2 minutes à vitesse maximale&nbsp;: les mêmes conditions pour tous.</p>
+      <p class="s-petit s-t2">Tables de 2 à 12, 40 portes au chrono, 3&nbsp;secondes de pénalité par erreur&nbsp;: les mêmes conditions pour tous.</p>
     </div>
     <ol class="ac-rally__top" id="ac-rally-top" aria-labelledby="t-rally"></ol>
     <a class="s-btn s-btn--or ac-rally__jouer" href="/sigma-arcade/rally/">{% include icone.html n="manette" %} Jouer à Rally</a>
   </div>
 </section>
 <script>
-/* Rally : top du Super classement, rafraîchi toutes les 20 s quand l'onglet est visible (en pause sinon).
+/* Rally : top du Super classement au chrono (meilleurs temps), rafraîchi toutes les 20 s quand l'onglet est visible (en pause sinon).
    Sans réponse du script, le bloc reste masqué ; après un premier affichage, le dernier classement reçu reste affiché. */
 (function () {
   'use strict';
@@ -262,22 +262,26 @@ jeux_vedettes: [ascenseur-relatifs, balance-equations, planche-rasante, aire-lib
       if (i < 3) rang.title = NOMS[i];
       nom.className = 'ac-rally__nom'; nom.textContent = r.p;
       if (i < 3) { var m = d.createElement('span'); m.className = 's-sr'; m.textContent = ' (' + NOMS[i].toLowerCase() + ')'; nom.appendChild(m); }
-      sc.className = 'ac-rally__score'; sc.textContent = r.s;
-      var u = d.createElement('span'); u.className = 's-sr'; u.textContent = r.s > 1 ? ' portes' : ' porte'; sc.appendChild(u);
+      sc.className = 'ac-rally__score'; sc.textContent = temps(r.s);
       li.appendChild(rang); li.appendChild(nom); li.appendChild(sc); liste.appendChild(li);
     });
     boite.hidden = !top.length;
   }
+  /* temps en centièmes → « 1 min 12,40 s » (au centième, comme le classement) */
+  function temps(cs) {
+    var m = Math.floor(cs / 6000), r = cs % 6000, s = Math.floor(r / 100), c = r % 100;
+    return (m ? m + '\u00a0min\u00a0' + (s < 10 ? '0' : '') + s : String(s)) + ',' + (c < 10 ? '0' : '') + c + '\u00a0s';
+  }
   function nettoyer(t) {
     return (Array.isArray(t) ? t : []).slice(0, 5).map(function (x) {
-      return { p: String(x && x.p || '').replace(/[^\p{L}\p{N} _\-']/gu, '').trim().slice(0, 14) || 'Anonyme', s: Math.max(0, Math.min(999, Math.round(+(x && x.s) || 0))) };
+      return { p: String(x && x.p || '').replace(/[^\p{L}\p{N} _\-']/gu, '').trim().slice(0, 14) || 'Anonyme', s: Math.max(0, Math.min(360000, Math.round(+(x && x.s) || 0))) };
     });
   }
   function tirer() {
     if (d.hidden || enCours) return Promise.resolve();
     enCours = true;
     var arret = window.AbortController ? new AbortController() : null, garde = setTimeout(function () { if (arret) arret.abort(); }, 10000);
-    return fetch(U + '?action=rally-top&board=' + encodeURIComponent('super|TOUS'), arret ? { signal: arret.signal } : {})
+    return fetch(U + '?action=rally-top&board=' + encodeURIComponent('cg2-super|TOUS'), arret ? { signal: arret.signal } : {})
       .then(function (r) { return r.json(); })
       .then(function (j) { if (j && j.ok) afficher(nettoyer(j.top)); })
       .catch(function () {})

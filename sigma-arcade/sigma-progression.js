@@ -186,7 +186,7 @@
     ready(function () {
       if (document.querySelector('.sp-ov[data-dev]')) return;
       var m = mode(), d = dialog('<h2>Sur quel appareil joues-tu&nbsp;?</h2>' +
-        '<p>Sigma Arcade n’utilise aucun compte et n’envoie rien&nbsp;: ta progression reste dans ce navigateur.</p>' +
+        '<p>Sigma Arcade n’utilise aucun compte&nbsp;: ta progression reste dans ce navigateur.</p>' +
         '<div class="sp-chs"><button type="button" class="sp-ch" data-m="perso" aria-pressed="' + (m === 'perso') + '"' + (m !== 'lycee' ? ' data-auto' : '') + '>' + ICON_TEL + '<span>Mon téléphone<small>ou mon ordinateur personnel&nbsp;: ta progression est conservée.</small></span></button>' +
         '<button type="button" class="sp-ch" data-m="lycee" aria-pressed="' + (m === 'lycee') + '"' + (m === 'lycee' ? ' data-auto' : '') + '>' + ICON_PC + '<span>Ordinateur du lycée<small>ordinateur partagé&nbsp;: tout s’efface à la fermeture du navigateur, et le bouton «&nbsp;Changer d’élève&nbsp;» remet à zéro.</small></span></button></div>' +
         '<p style="font-size:15px">Tu pourras changer ce choix plus tard (page Sigma Arcade ou écran des épreuves). Pour reprendre ta progression sur un autre appareil, utilise ton <b>code de progression</b>.</p>', 'Choix de l’appareil');
