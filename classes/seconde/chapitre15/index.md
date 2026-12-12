@@ -11,8 +11,10 @@ cours:
 planches:
 - num: 1
   pdf: seconde-ch15-planche-01.pdf
+  correction: /assets/pdf/seconde-ch15-planche-01-corrige.pdf
 - num: 2
   pdf: seconde-ch15-planche-02.pdf
+  correction: /assets/pdf/seconde-ch15-planche-02-corrige.pdf
 dm:
 - num: 1
   contenu: Équation de droite · Coefficient directeur
@@ -27,10 +29,12 @@ ds_blancs:
   contenu: Droites · Équation · Coefficient directeur
   duree: "55 min"
   pdf: seconde-ch15-dsblanc-01-sujet.pdf
+  correction: /assets/pdf/seconde-ch15-dsblanc-01-corrige.pdf
 - num: 2
   contenu: "Parallèles · Sécantes · Intersection"
   duree: "55 min"
   pdf: seconde-ch15-dsblanc-02-sujet.pdf
+  correction: /assets/pdf/seconde-ch15-dsblanc-02-corrige.pdf
 activites:
 - titre: Activités — Version élève
   pdf: seconde-ch15-activites.pdf

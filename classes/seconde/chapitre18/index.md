@@ -13,8 +13,10 @@ cours:
 planches:
 - num: 1
   pdf: seconde-ch18-planche-01.pdf
+  correction: /assets/pdf/seconde-ch18-planche-01-corrige.pdf
 - num: 2
   pdf: seconde-ch18-planche-02.pdf
+  correction: /assets/pdf/seconde-ch18-planche-02-corrige.pdf
 dm:
 - num: 1
   duree: "1 semaine"
@@ -27,10 +29,12 @@ ds_blancs:
   contenu: Échantillonnage · Fluctuation · Estimation
   duree: "55 min"
   pdf: seconde-ch18-dsblanc-01-sujet.pdf
+  correction: /assets/pdf/seconde-ch18-dsblanc-01-corrige.pdf
 - num: 2
   contenu: Intervalle de confiance · Décision
   duree: "55 min"
   pdf: seconde-ch18-dsblanc-02-sujet.pdf
+  correction: /assets/pdf/seconde-ch18-dsblanc-02-corrige.pdf
 activites:
 - titre: Activités — Version élève
   pdf: seconde-ch18-activites.pdf

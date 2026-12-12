@@ -14,8 +14,10 @@ cours:
 planches:
 - num: 1
   pdf: seconde-ch5-planche-01.pdf
+  correction: /assets/pdf/seconde-ch5-planche-01-corrige.pdf
 - num: 2
   pdf: seconde-ch5-planche-02.pdf
+  correction: /assets/pdf/seconde-ch5-planche-02-corrige.pdf
 dm:
 - num: 1
   contenu: Colinéarité · Déterminant
@@ -30,10 +32,12 @@ ds_blancs:
   contenu: Colinéarité · Déterminant · Alignement
   duree: "55 min"
   pdf: seconde-ch5-dsblanc-01-sujet.pdf
+  correction: /assets/pdf/seconde-ch5-dsblanc-01-corrige.pdf
 - num: 2
   contenu: Parallélisme · Droites · Applications
   duree: "55 min"
   pdf: seconde-ch5-dsblanc-02-sujet.pdf
+  correction: /assets/pdf/seconde-ch5-dsblanc-02-corrige.pdf
 activites:
 - titre: Activités — Version élève
   pdf: seconde-ch5-activites.pdf

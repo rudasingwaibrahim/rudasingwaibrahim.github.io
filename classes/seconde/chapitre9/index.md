@@ -14,8 +14,10 @@ cours:
 planches:
 - num: 1
   pdf: seconde-ch9-planche-01.pdf
+  correction: /assets/pdf/seconde-ch9-planche-01-corrige.pdf
 - num: 2
   pdf: seconde-ch9-planche-02.pdf
+  correction: /assets/pdf/seconde-ch9-planche-02-corrige.pdf
 dm:
 - num: 1
   contenu: Coordonnées · Vecteur AB · Milieu
@@ -30,10 +32,12 @@ ds_blancs:
   contenu: Repérage · Coordonnées · Distance
   duree: "55 min"
   pdf: seconde-ch9-dsblanc-01-sujet.pdf
+  correction: /assets/pdf/seconde-ch9-dsblanc-01-corrige.pdf
 - num: 2
   contenu: "Repérage · Distances · Projeté orthogonal · Al-Kashi"
   duree: "55 min"
   pdf: seconde-ch9-dsblanc-02-sujet.pdf
+  correction: /assets/pdf/seconde-ch9-dsblanc-02-corrige.pdf
 activites:
 - titre: Activités — Version élève
   pdf: seconde-ch9-activites.pdf

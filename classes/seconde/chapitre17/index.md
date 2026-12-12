@@ -13,8 +13,10 @@ cours:
 planches:
 - num: 1
   pdf: seconde-ch17-planche-01.pdf
+  correction: /assets/pdf/seconde-ch17-planche-01-corrige.pdf
 - num: 2
   pdf: seconde-ch17-planche-02.pdf
+  correction: /assets/pdf/seconde-ch17-planche-02-corrige.pdf
 dm:
 - num: 2
   contenu: Intersection de droites · Applications
@@ -27,10 +29,12 @@ ds_blancs:
   contenu: Position relative · Point d'intersection · Problème
   duree: "55 min"
   pdf: seconde-ch17-dsblanc-01-sujet.pdf
+  correction: /assets/pdf/seconde-ch17-dsblanc-01-corrige.pdf
 - num: 2
   contenu: Équations de droites · Point d'intersection · Problèmes
   duree: "55 min"
   pdf: seconde-ch17-dsblanc-02-sujet.pdf
+  correction: /assets/pdf/seconde-ch17-dsblanc-02-corrige.pdf
 activites:
 - titre: Activités — Version élève
   pdf: seconde-ch17-activites.pdf

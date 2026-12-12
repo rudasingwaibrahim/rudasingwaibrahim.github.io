@@ -13,8 +13,10 @@ cours:
 planches:
 - num: 1
   pdf: seconde-ch16-planche-01.pdf
+  correction: /assets/pdf/seconde-ch16-planche-01-corrige.pdf
 - num: 2
   pdf: seconde-ch16-planche-02.pdf
+  correction: /assets/pdf/seconde-ch16-planche-02-corrige.pdf
 dm:
 - num: 1
   contenu: Probabilités simples · Événement contraire
@@ -29,10 +31,12 @@ ds_blancs:
   contenu: Probabilités · Événements · Formules
   duree: "55 min"
   pdf: seconde-ch16-dsblanc-01-sujet.pdf
+  correction: /assets/pdf/seconde-ch16-dsblanc-01-corrige.pdf
 - num: 2
   contenu: "Loi de probabilité · Réunion et intersection · Arbre"
   duree: "55 min"
   pdf: seconde-ch16-dsblanc-02-sujet.pdf
+  correction: /assets/pdf/seconde-ch16-dsblanc-02-corrige.pdf
 activites:
 - titre: Activités — Version élève
   pdf: seconde-ch16-activites.pdf

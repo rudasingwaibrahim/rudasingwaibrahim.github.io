@@ -16,8 +16,10 @@ cours:
 planches:
 - num: 1
   pdf: seconde-ch11-planche-01.pdf
+  correction: /assets/pdf/seconde-ch11-planche-01-corrige.pdf
 - num: 2
   pdf: seconde-ch11-planche-02.pdf
+  correction: /assets/pdf/seconde-ch11-planche-02-corrige.pdf
 dm:
 - num: 1
   contenu: "Livret · Python · Chiffre d'affaires"
@@ -32,10 +34,12 @@ ds_blancs:
   contenu: "Proportions · Coefficients · TVA"
   duree: "55 min"
   pdf: seconde-ch11-dsblanc-01-sujet.pdf
+  correction: /assets/pdf/seconde-ch11-dsblanc-01-corrige.pdf
 - num: 2
   contenu: "Évolutions successives et réciproques"
   duree: "55 min"
   pdf: seconde-ch11-dsblanc-02-sujet.pdf
+  correction: /assets/pdf/seconde-ch11-dsblanc-02-corrige.pdf
 activites:
 - titre: Activités — Version élève
   pdf: seconde-ch11-activites.pdf
