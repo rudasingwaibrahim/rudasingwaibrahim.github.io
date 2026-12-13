@@ -51,11 +51,15 @@ ds:
   pdf: seconde-ch3-ds-02-sujet.pdf
 - num: 3
   pdf: seconde-ch3-ds-03-sujet.pdf
+# Vidéos : celles des QR codes du cours (seconde-ch3-cours-eleve.pdf) ; les deux QR codes du cours renvoient à la même vidéo.
+videos:
+- titre: "Vecteurs : introduction et relation de Chasles"
+  url: "https://youtu.be/fbVrdYiY0qc"
 erreurs:
 - "Confondre vecteur et point : un vecteur est défini par une direction, un sens et une norme, pas par une position"
 - "Oublier que $\\overrightarrow{BA} = -\\overrightarrow{AB}$"
-- "Mal appliquer la relation de Chasles : $\\overrightarrow{AB} + \\overrightarrow{BC} = \\overrightarrow{AC}$"
-- "Confondre coordonnées d'un point et composantes d'un vecteur"
+- "Inverser le résultat de la relation de Chasles : $\\overrightarrow{AB} + \\overrightarrow{BC}$ vaut $\\overrightarrow{AC}$ (de la première à la dernière lettre), pas $\\overrightarrow{CA}$"
+- "Appliquer la relation de Chasles sans point commun : $\\overrightarrow{AB} + \\overrightarrow{CD}$ ne se simplifie pas, il faut que l'extrémité du premier vecteur soit l'origine du second"
 - "Oublier que deux vecteurs égaux ont même direction, même sens et même norme"
 - "Additionner les normes au lieu des vecteurs : $\\lVert\\vec u + \\vec v\\rVert \\neq \\lVert\\vec u\\rVert + \\lVert\\vec v\\rVert$ en général"
 liens:
@@ -64,11 +68,8 @@ liens:
   url: "https://www.lumni.fr/video/les-vecteurs-en-mathematiques"
   ico: 🎬
   cat: cours
-- nom: Khan Academy — Vecteurs
-  desc: Introduction aux vecteurs et à la relation de Chasles
-  url: "https://fr.khanacademy.org/math/precalculus/x9e81a4f98389efdf:vectors"
-  ico: 📚
-  cat: cours
+# Lien Khan Academy (unité « Vecteurs » de précalcul) retiré de la partie 1 : composantes, norme, produit par un réel,
+# niveau au-delà de la Seconde et sans translation ni relation de Chasles ; il reste sur la page du chapitre 5.
 - nom: GeoGebra — Vecteurs interactif
   desc: Manipuler et visualiser les vecteurs dans le plan
   url: "https://www.geogebra.org/geometry"
