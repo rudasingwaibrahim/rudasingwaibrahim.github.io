@@ -5,11 +5,11 @@ quand on ouvre le carnet depuis le site (paramètre d'adresse module=) ; la
 première cellule du carnet l'importe avec : from verif_2nde_ch8 import *
 
 L'élève n'a pas besoin de le lire. Chaque cellule « Vérification » du carnet
-appelle une seule fonction, par exemple verifier_valeur_absolue(), qui affiche
+appelle une seule fonction, par exemple verifier_distance(), qui affiche
 « ✔ Juste : ... » ou un conseil précis pour corriger.
 """
 
-__all__ = ['verifier_valeur_absolue', 'verifier_distance', 'verifier_appartient_intervalle', 'verifier_proche']
+__all__ = ['verifier_distance', 'verifier_appartient_intervalle', 'verifier_appartient_ouvert', 'verifier_proche']
 
 # ─────────────────────────────────────────────────────────────────────────────
 # Mécanique commune des vérifications (elle ne concerne pas l'élève).
@@ -298,26 +298,6 @@ def _ecrire(x, chiffres=6):
 # ─────────────────────────────────────────────────────────────────────────────
 # Vérifications du carnet (une fonction par cellule « Vérification »).
 # ─────────────────────────────────────────────────────────────────────────────
-def _test_valeur_absolue(valeur_absolue):
-    r = valeur_absolue(-5)
-    if valeur_absolue(5) == -5:
-        _faux("valeur_absolue(5) renvoie -5 : tu as échangé les deux cas. Une valeur absolue est toujours positive ou nulle : "
-              "si x >= 0, on renvoie x ; sinon, -x.")
-    if r == -5:
-        _faux("valeur_absolue(-5) renvoie -5 : pour x < 0, la valeur absolue est -x (ici 5). Dans le else : return -x.")
-    if r != 5:
-        _faux("|-5| = 5. Ta fonction renvoie " + _montre(r) + ".")
-    for x, v in [(5, 5), (0, 0), (-3.4, 3.4), (13, 13), (-0.001, 0.001)]:
-        if not _proche(valeur_absolue(x), v):
-            _faux("|" + str(x) + "| = " + str(v) + ". Ta fonction renvoie " + _montre(valeur_absolue(x)) + ".")
-    return "|-5| = 5, |5| = 5, |0| = 0, |-3,4| = 3,4."
-
-
-def verifier_valeur_absolue():
-    """Vérifie la fonction valeur_absolue."""
-    _verifier(_test_valeur_absolue, ["valeur_absolue"])
-
-
 def _test_distance(distance):
     r = distance(3, 7)
     if r == -4:
@@ -362,6 +342,28 @@ def _test_appartient_intervalle(appartient_intervalle):
 def verifier_appartient_intervalle():
     """Vérifie la fonction appartient_intervalle."""
     _verifier(_test_appartient_intervalle, ["appartient_intervalle"])
+
+
+def _test_appartient_ouvert(appartient_ouvert):
+    r = appartient_ouvert(3, 1, 5)
+    _booleen(r, "appartient_ouvert(3, 1, 5)", "Écris une comparaison : a < x < b.")
+    if r is not True:
+        _faux("1 < 3 < 5 : appartient_ouvert(3, 1, 5) doit renvoyer True. Ta fonction renvoie " + _montre(r)
+              + ". Le test est a < x < b.")
+    if appartient_ouvert(7, 1, 5) is not False or appartient_ouvert(-2, 1, 5) is not False:
+        _faux("7 et -2 n'appartiennent pas à ]1 ; 5[, mais ta fonction répond True pour l'un d'eux. "
+              "Les deux conditions doivent être vraies en même temps (and) : a < x < b.")
+    if appartient_ouvert(1, 1, 5) is not False or appartient_ouvert(5, 1, 5) is not False:
+        _faux("l'intervalle ]1 ; 5[ est ouvert : les bornes 1 et 5 sont exclues, elles ne lui appartiennent pas. "
+              "Les deux inégalités sont strictes : utilise < et non <= .")
+    if appartient_ouvert(-0.5, -1, 0) is not True or appartient_ouvert(-0.001, -1, 0) is not True:
+        _faux("-0,5 et -0,001 appartiennent à ]-1 ; 0[ : ta fonction répond autrement.")
+    return "3 appartient à ]1 ; 5[ ; 1, 5, 7 et -2 non ; les cas avec ]-1 ; 0[ sont justes."
+
+
+def verifier_appartient_ouvert():
+    """Vérifie la fonction appartient_ouvert."""
+    _verifier(_test_appartient_ouvert, ["appartient_ouvert"])
 
 
 def _test_proche(proche):
