@@ -62,8 +62,9 @@ function doPost(e) {
   try {
     var brut = (e && e.postData && e.postData.contents) || '';
     /* ATELIER:DÉBUT */
-    /* Atelier de code : rendus des carnets (fichier Atelier.gs du même projet ; taille propre, contrôlée là-bas). */
-    if (typeof atelierDoPost_ === 'function' && /^\s*\{\s*"action"\s*:\s*"atelier-rendre"/.test(brut)) return atelierDoPost_(brut);
+    /* Atelier de code : rendus des carnets et retour du professeur (fichier Atelier.gs du même projet ; taille propre,
+       contrôlée là-bas) : actions « atelier-rendre », « atelier-retour », « atelier-retour-lire ». */
+    if (typeof atelierDoPost_ === 'function' && /^\s*\{\s*"action"\s*:\s*"atelier-[a-z-]+"/.test(brut)) return atelierDoPost_(brut);
     /* ATELIER:FIN */
     /* RALLY:DÉBUT */
     if (typeof rallyDoPost_ === 'function' && /^\s*\{\s*"action"\s*:\s*"rally-score"/.test(brut)) return rallyDoPost_(brut);
@@ -402,6 +403,7 @@ function onOpen() {
     .addSeparator()
     .addItem('Ateliers : installer / réparer', 'installerAteliers')
     .addItem('Ateliers : essai d\'envoi', 'testerAteliers')
+    .addItem('Ateliers : définir la clé professeur', 'definirCleProfAteliers')
     /* ATELIER:FIN menu */
     .addToUi();
 }

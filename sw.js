@@ -39,7 +39,7 @@ const PRECACHE = ['/', '/offline/', '/assets/css/fonts.css?v=2', '/assets/css/je
   '/assets/css/accueil.css?v=2', '/assets/js/accueil-ciel.js?v=2', '/assets/js/quiz.js?v=12',
   '/assets/js/encouragements.js?v=3', '/assets/css/encouragements.css?v=3', '/assets/css/ressources.css?v=1',
   '/assets/css/en-ligne.css?v=2', '/assets/js/en-ligne.js?v=3',
-  '/assets/js/atelier.js?v=5', '/assets/js/carnet.js?v=1', '/assets/css/atelier.css?v=3', '/assets/css/carnet.css?v=2',
+  '/assets/js/atelier.js?v=6', '/assets/js/carnet.js?v=1', '/assets/css/atelier.css?v=4', '/assets/css/carnet.css?v=2',
   '/reviser/', '/assets/js/sigma-revision.js?v=1', '/assets/js/sigma-qr.js?v=1',
   '/assets/fonts/outfit/outfit-latin-400-normal.woff2', '/assets/fonts/outfit/outfit-latin-500-normal.woff2',
   '/assets/fonts/outfit/outfit-latin-600-normal.woff2', '/assets/fonts/outfit/outfit-latin-700-normal.woff2',

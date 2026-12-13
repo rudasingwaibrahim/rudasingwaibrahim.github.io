@@ -1,7 +1,7 @@
 /* Tests du serveur des devoirs (Code.gs) avec des bouchons Apps Script.
    Usage : node tools/devoirs/tests/harness.js */
 'use strict';
-const assert = require('assert'), fs = require('fs'), path = require('path'), { execFileSync } = require('child_process');
+const assert = require('assert'), fs = require('fs'), path = require('path'), vm = require('vm'), { execFileSync } = require('child_process');
 const { chargerCodeGs } = require('./gas-stubs.js');
 const DEV = 'seconde-ch4-dm1', JETON = 's4dm1-Kq7e2Vb';
 let n = 0, echecs = 0;
@@ -246,6 +246,106 @@ test('menu Sigma : récapitulatif à la demande et courriel de test', () => {
   const G = classeRemplie(); G.ctx.menuRecapitulatif(); G.ctx.menuTestCourriel();
   assert.strictEqual(G.mails.length, 2); assert.ok(G.logs.some(l => l.includes('Récapitulatif envoyé à prof@example.org')));
   const G2 = chargerCodeGs({ ui: true }); G2.ctx.onOpen();
+});
+
+console.log('Atelier : rendu, retour du professeur, lecture par l\'élève');
+const CLE = 'cle-prof-essai-42';
+function atelier(opt) { const G = chargerCodeGs(Object.assign({ atelier: true }, opt || {})); G.ctx.installer(); G.ctx.installerAteliers(); return G; }
+function ongletAt(G) { return G.ss.sheets['Ateliers — rendus']._s.data; }
+function rendreAt(G, ident, id, extra) {
+  return post(G, Object.assign({ action: 'atelier-rendre', atelier: 'carnet-seconde-ch1', version: 1, titre: 'Carnet', url: 'https://x/carnet/seconde-ch1/', idRendu: id, horodatage: new Date().toISOString(),
+    bilan: { reussies: 3, total: 6, redigees: 1, aRediger: 1 }, detail: 'calc : réussi sans aide', travail: { format: 'sigma-atelier-travail', atelier: 'carnet-seconde-ch1', idRendu: id },
+    fichier: '<!DOCTYPE html><html><body><script type="application/json" id="sigma-atelier-travail">{}</script></body></html>' }, ident, extra || {}));
+}
+const RETOUR = { appreciations: { calc: { titre: 'Calculer A', statut: 'seul', points: 2, sur: 2, texte: 'Très bien : parenthèses bien placées.' }, 'python-a': { statut: 'aide', points: 1.5, sur: 2, texte: '=Bien, avec l\'aide.' }, 'h@ck': { texte: 'ignoré' } },
+  appreciation: 'Beau travail, continue ainsi !\nPense au jumeau.', note: 16.5 };
+function retour(G, id, extra) { return post(G, Object.assign({ action: 'atelier-retour', idRendu: id, cleProf: CLE }, RETOUR, extra || {})); }
+function lire(G, id, ident) { return post(G, Object.assign({ action: 'atelier-retour-lire', idRendu: id }, ident)); }
+function avecCle(G) { G.props.ATELIER_CLE_PROF = CLE; return G; }
+test('envoi d\'un carnet : ligne écrite (17 colonnes), fichier dans Drive, renvoi sans doublon', () => {
+  const G = atelier(), r = rendreAt(G, E1, 'abc-1');
+  assert.ok(r.ok, JSON.stringify(r)); assert.strictEqual(r.idRendu, 'abc-1'); assert.strictEqual(r.dejaRecu, false);
+  assert.deepStrictEqual(ongletAt(G)[0].slice(13), ['Appréciation', 'Note /20', 'Date du retour', 'Retour (JSON)']);
+  assert.strictEqual(ongletAt(G)[1][11], 'abc-1'); assert.strictEqual(G.fichiers.length, 1); assert.ok(/Content-Security-Policy/.test(G.fichiers[0].contenu));
+  assert.strictEqual(rendreAt(G, E1, 'abc-1').dejaRecu, true); assert.strictEqual(ongletAt(G).filter(l => l[11]).length - 1, 1);
+});
+test('onglet de la version 1.0 (13 colonnes) : « installer / réparer » ajoute les 4 colonnes du retour sans toucher aux rendus', () => {
+  const G = chargerCodeGs({ atelier: true }); G.ctx.installer();
+  const sh = G.ss.insertSheet('Ateliers — rendus'); sh.appendRow(G.ctx.ENTETES_ATELIER.slice(0, 13)); sh.appendRow(['d', 'carnet-seconde-ch1', 't', 'Seconde 219', 'Lefèvre', 'Anaïs', 1, 6, '0 / 1', 'x', 'lien', 'ancien-1', '{}']);
+  G.ctx.installerAteliers();
+  assert.deepStrictEqual(ongletAt(G)[0].slice(11), ['Identifiant du rendu', 'Données (JSON)', 'Appréciation', 'Note /20', 'Date du retour', 'Retour (JSON)']);
+  assert.strictEqual(ongletAt(G)[1][11], 'ancien-1');
+  avecCle(G); assert.ok(retour(G, 'ancien-1').ok); assert.strictEqual(lire(G, 'ancien-1', E1).retour.note, 16.5);
+});
+test('retour : clé non définie → CLE_ABSENTE ; clé fausse → CLE ; rien d\'écrit', () => {
+  const G = atelier(); rendreAt(G, E1, 'abc-2');
+  assert.strictEqual(retour(G, 'abc-2').code, 'CLE_ABSENTE');
+  avecCle(G); assert.strictEqual(retour(G, 'abc-2', { cleProf: 'mauvaise-cle' }).code, 'CLE'); assert.strictEqual(retour(G, 'abc-2', { cleProf: '' }).code, 'CLE');
+  assert.strictEqual(ongletAt(G)[1][13] || '', ''); assert.strictEqual(lire(G, 'abc-2', E1).corrige, false);
+});
+test('retour : 10 clés fausses → BLOQUE pendant un quart d\'heure (même avec la bonne), puis de nouveau accepté', () => {
+  const G = avecCle(atelier()); rendreAt(G, E1, 'abc-3');
+  for (let i = 0; i < 10; i++) assert.strictEqual(retour(G, 'abc-3', { cleProf: 'faux' + i }).code, 'CLE');
+  assert.strictEqual(retour(G, 'abc-3').code, 'BLOQUE');
+  G.horloge.decalage = 16 * 60e3; assert.ok(retour(G, 'abc-3').ok);
+});
+test('retour : identifiant inconnu → INTROUVABLE ; note hors de 0–20 → REQUETE ; retour vide → REQUETE', () => {
+  const G = avecCle(atelier()); rendreAt(G, E1, 'abc-4');
+  assert.strictEqual(retour(G, 'zzz-9').code, 'INTROUVABLE');
+  assert.strictEqual(retour(G, 'abc-4', { note: 21 }).code, 'REQUETE'); assert.strictEqual(retour(G, 'abc-4', { note: 'abc' }).code, 'REQUETE');
+  assert.strictEqual(post(G, { action: 'atelier-retour', idRendu: 'abc-4', cleProf: CLE, appreciations: {}, appreciation: ' ', note: '' }).code, 'REQUETE');
+  assert.strictEqual(retour(G, '=A1').code, 'REQUETE');
+});
+test('retour enregistré : colonnes Appréciation, Note, Date, Retour (JSON) ; sans formule ; renvoi = mise à jour de la même ligne', () => {
+  const G = avecCle(atelier()); rendreAt(G, E1, 'abc-5'); rendreAt(G, idem(E1, { prenom: 'Paul' }), 'abc-6');
+  const r = retour(G, 'abc-5'); assert.ok(r.ok, JSON.stringify(r));
+  const L = ongletAt(G)[1]; assert.strictEqual(L[13], 'Beau travail, continue ainsi !\nPense au jumeau.'); assert.strictEqual(L[14], 16.5); assert.ok(L[15] instanceof G.ctx.Date);
+  const j = JSON.parse(L[16]); assert.deepStrictEqual(Object.keys(j.appreciations), ['calc', 'python-a']); assert.strictEqual(j.appreciations['python-a'].texte, '=Bien, avec l\'aide.');
+  assert.strictEqual(G.ss.sheets['Ateliers — rendus']._s.formulaInjection || 0, 0);
+  assert.strictEqual(ongletAt(G)[2][13] || '', '', 'autre élève non touché');
+  retour(G, 'abc-5', { note: 18, appreciation: 'Encore mieux.' }); assert.strictEqual(ongletAt(G)[1][14], 18); assert.strictEqual(ongletAt(G).length, 3);
+});
+test('lecture par l\'élève : pas encore corrigé → corrige: false', () => {
+  const G = avecCle(atelier()); rendreAt(G, E1, 'abc-7');
+  const r = lire(G, 'abc-7', E1); assert.deepStrictEqual(r, { ok: true, corrige: false });
+});
+test('lecture par l\'élève : identité juste (casse, accents, espaces tolérés) → retour complet', () => {
+  const G = avecCle(atelier()); rendreAt(G, E1, 'abc-8'); retour(G, 'abc-8');
+  const r = lire(G, 'abc-8', { nom: '  LEFEVRE', prenom: 'anais ', classe: 'seconde  219' });
+  assert.ok(r.ok && r.corrige, JSON.stringify(r)); assert.strictEqual(r.retour.note, 16.5); assert.strictEqual(r.retour.sur, 20);
+  assert.strictEqual(r.retour.appreciation, 'Beau travail, continue ainsi !\nPense au jumeau.'); assert.strictEqual(r.retour.appreciations.calc.points, 2); assert.ok(r.retour.date);
+  assert.ok(!('cleProf' in r.retour) && !JSON.stringify(r).includes(CLE));
+});
+test('lecture par l\'élève : identité fausse → NON_CONCORDANT, rien divulgué ; identifiant inconnu → INTROUVABLE ; champs vides → IDENTITE', () => {
+  const G = avecCle(atelier()); rendreAt(G, E1, 'abc-9'); retour(G, 'abc-9');
+  ['nom', 'prenom', 'classe'].forEach(k => { const r = lire(G, 'abc-9', idem(E1, { [k]: 'Autre' })); assert.strictEqual(r.code, 'NON_CONCORDANT'); assert.ok(!('retour' in r)); assert.ok(!JSON.stringify(r).includes('Beau travail')); });
+  assert.strictEqual(lire(G, 'inconnu-1', E1).code, 'INTROUVABLE');
+  assert.strictEqual(lire(G, 'abc-9', idem(E1, { nom: '' })).code, 'IDENTITE');
+});
+test('correction directe dans la feuille : appréciation et note écrites à la main → lues par l\'élève ; la feuille fait foi', () => {
+  const G = avecCle(atelier()); rendreAt(G, E1, 'abc-10');
+  const L = ongletAt(G)[1]; L[13] = 'Bon début, à poursuivre.'; L[14] = '12,5';
+  let r = lire(G, 'abc-10', E1); assert.ok(r.corrige); assert.strictEqual(r.retour.note, 12.5); assert.strictEqual(r.retour.appreciation, 'Bon début, à poursuivre.'); assert.strictEqual(r.retour.date, null);
+  retour(G, 'abc-10'); ongletAt(G)[1][14] = 14; r = lire(G, 'abc-10', E1); assert.strictEqual(r.retour.note, 14); assert.strictEqual(r.retour.appreciations.calc.texte, 'Très bien : parenthèses bien placées.');
+});
+test('script pas à jour : sans Atelier.gs (ou Atelier.gs 1.0), « atelier-retour » → REQUETE « Action inconnue »', () => {
+  const G = installe(); assert.strictEqual(post(G, { action: 'atelier-retour-lire', idRendu: 'x' }).message, 'Action inconnue.');
+  /* Atelier.gs 1.0 : son aiguillage n'appelait que atelierRendre_ (qui refuse toute autre action) */
+  const G2 = chargerCodeGs({ atelier: true }); G2.ctx.installer(); vm.runInContext('atelierDoPost_ = function (b) { return atelierSortie_(atelierRendre_(JSON.parse(b))); };', G2.ctx);
+  const r = post(G2, { action: 'atelier-retour', idRendu: 'x' }); assert.strictEqual(r.code, 'REQUETE'); assert.strictEqual(r.message, 'Action inconnue.');
+});
+test('menu Sigma : « Ateliers : définir la clé professeur » ; clé trop courte refusée ; jamais renvoyée', () => {
+  const G = chargerCodeGs({ atelier: true, ui: true, reponsesUi: [{ bouton: 'OK', texte: 'court' }, { bouton: 'OK', texte: '  ma-cle-secrete-1 ' }, { bouton: 'CANCEL', texte: 'autre-cle-123' }] });
+  G.ctx.onOpen(); assert.ok(G.menu.includes('definirCleProfAteliers'));
+  G.ctx.definirCleProfAteliers(); assert.ok(!G.props.ATELIER_CLE_PROF);
+  G.ctx.definirCleProfAteliers(); assert.strictEqual(G.props.ATELIER_CLE_PROF, 'ma-cle-secrete-1');
+  G.ctx.definirCleProfAteliers(); assert.strictEqual(G.props.ATELIER_CLE_PROF, 'ma-cle-secrete-1');
+  G.ctx.installer(); G.ctx.installerAteliers(); rendreAt(G, E1, 'k-1');
+  assert.ok(retour(G, 'k-1', { cleProf: 'ma-cle-secrete-1' }).ok);
+});
+test('aucune clé professeur ni aucun secret dans le dépôt (Atelier.gs, Code.gs, scripts du site)', () => {
+  const at = fs.readFileSync(path.join(__dirname, '..', '..', 'atelier', 'Atelier.gs'), 'utf8');
+  assert.ok(!/ATELIER_CLE_PROF'\s*,\s*'[^']/.test(at.replace("props.setProperty('ATELIER_CLE_PROF', cle)", '')));
 });
 
 console.log('Cohérence');

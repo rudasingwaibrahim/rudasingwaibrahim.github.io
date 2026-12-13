@@ -14,7 +14,9 @@
      « perso » (téléphone, ordinateur personnel) → localStorage ; « lycee » ou pas encore choisi → sessionStorage.
    Rendu : « Télécharger mon travail » (fichier .html autonome, lisible, rouvrable ici) et, si l'adresse
      Google Apps Script du professeur est renseignée (_config.yml : devoirs_url), « Envoyer au professeur »
-     (POST unique, après clic explicite, vers cette seule adresse).
+     (POST unique, après clic explicite, vers cette seule adresse). L'identifiant du rendu est gardé dans le travail
+     (sur l'appareil et dans le fichier téléchargé) : « Voir le retour du professeur » le redemande à la même adresse
+     (action « atelier-retour-lire », avec le nom, le prénom et la classe) et l'affiche sous chaque exercice.
    API : window.SigmaAtelier.monter(racine, definition, options) ; lireFichier(texte) → travail.
    ═══════════════════════════════════════════════════════════════════ */
 (function () {
@@ -1394,7 +1396,7 @@
     this.etat = this.vierge(); effacerBrut(stock(), this.cle);
     this.cellules.forEach(function (c) { if (c.reinitialiser) c.reinitialiser(); });
     this.cellules.forEach(function (c) { if (c instanceof CCode) { c.etat().verifs = {}; c.charger(); } });
-    this.majBilan(); this.direSauv('Travail effacé : tout est revenu au départ.'); annoncer('Travail effacé.');
+    this.majBilan(); this.majRetourProf(); this.direSauv('Travail effacé : tout est revenu au départ.'); annoncer('Travail effacé.');
   };
   Atelier.prototype.message = function (t, cls) { this.msg.hidden = false; this.msg.className = 'atl-msg' + (cls ? ' atl-msg--' + cls : ''); this.msg.innerHTML = t; };
   Atelier.prototype.charger = function (travail) {
@@ -1410,6 +1412,7 @@
       if (tr.atelier !== self.def.id) return self.message('Ce fichier correspond à un autre atelier (« ' + esc(tr.titre || tr.atelier) + ' »)' + (/^\/atelier\/[a-z0-9-]+\/$/.test(tr.url || '') ? ' : <a href="' + esc(tr.url) + '">ouvre-le depuis sa page</a>' : '') + '.', 'info');
       self.charger(tr);
       if (tr.eleve) self.remplirIdent(tr.eleve);
+      self.majRetourProf();
       self.message('Travail rouvert : enregistré le ' + dateFr(tr.maj || tr.horodatage) + '. Tu peux continuer.', 'ok');
     };
     r.readAsText(f);
@@ -1448,7 +1451,12 @@
       '<div class="atl-btns"><button class="btn btn--gold btn--sm" type="submit" data-envoyer><span aria-hidden="true">✉</span> Envoyer au professeur</button>' +
       '<button class="btn btn--ghost btn--sm" type="button" data-telecharger><span aria-hidden="true">⬇</span> Télécharger mon travail</button></div>' +
       '</form><p class="atl-envoi" data-envoi-etat role="status"></p>' +
-      '<p class="atl-note">Solution toujours possible : « Télécharger mon travail » crée un fichier .html lisible sur tout appareil, à déposer sur l\'ENT ou sur Pronote ; ce fichier se rouvre ici avec « Ouvrir un travail enregistré ».</p>';
+      '<p class="atl-note">Solution toujours possible : « Télécharger mon travail » crée un fichier .html lisible sur tout appareil, à déposer sur l\'ENT ou sur Pronote ; ce fichier se rouvre ici avec « Ouvrir un travail enregistré ».</p>' +
+      '<div class="atl-rp-zone" data-retour-zone hidden>' +
+      '<h3 class="atl-rp-t" id="' + p + 'retour-t"><span aria-hidden="true">★</span> Retour du professeur</h3>' +
+      '<p class="atl-note" data-retour-info></p>' +
+      '<div class="atl-btns"><button class="btn btn--gold btn--sm" type="button" data-voir-retour><span aria-hidden="true">★</span> Voir le retour du professeur</button></div>' +
+      '<p class="atl-envoi" data-retour-etat role="status"></p><div data-retour-bilan></div></div>';
     this.racine.appendChild(s);
     var f = s.querySelector('form'), etat = s.querySelector('[data-envoi-etat]');
     this.formIdent = f; this.etatEnvoi = etat;
@@ -1467,6 +1475,82 @@
       if (s2 && !s2.disabled) s2.focus();
     });
     f.addEventListener('submit', function (ev) { ev.preventDefault(); self.rendre(); });
+    this.zoneRetour = s.querySelector('[data-retour-zone]');
+    s.querySelector('[data-voir-retour]').addEventListener('click', function () { self.voirRetour(); });
+    this.majRetourProf();
+  };
+
+  /* ── Retour du professeur (lu à la demande, jamais envoyé ailleurs) ── */
+  /* rendus connus de ce travail, du plus récent au plus ancien (appareil, ou fichier rouvert) */
+  Atelier.prototype.rendusConnus = function () {
+    var e = this.etat || {}, l = [], vus = {};
+    var tous = (e.rendus || []).slice().reverse(); if (e.rendu && e.rendu.id) tous.unshift(e.rendu);
+    tous.forEach(function (x) { if (x && /^[A-Za-z0-9][A-Za-z0-9-]{0,59}$/.test(String(x.id || '')) && !vus[x.id]) { vus[x.id] = 1; l.push({ id: String(x.id), le: x.le }); } });
+    return l;
+  };
+  Atelier.prototype.majRetourProf = function () {
+    var z = this.zoneRetour; if (!z) return;
+    var l = this.rendusConnus();
+    z.hidden = !this.envoi || !l.length;
+    if (z.hidden) return;
+    z.querySelector('[data-retour-info]').textContent = 'Travail envoyé le ' + dateFr(l[0].le) + (l.length > 1 ? ' (et ' + (l.length - 1) + ' envoi' + (l.length > 2 ? 's' : '') + ' plus ancien' + (l.length > 2 ? 's' : '') + ')' : '') + '. Quand ton professeur l\'aura corrigé, ses appréciations s\'afficheront sous chaque exercice. Garde ton nom, ton prénom et ta classe comme lors de l\'envoi.';
+  };
+  Atelier.prototype.voirRetour = function () {
+    var self = this, id = this.ident(), z = this.zoneRetour, etat = z.querySelector('[data-retour-etat]'), b = z.querySelector('[data-voir-retour]'), f = this.formIdent;
+    var l = this.rendusConnus();
+    if (!this.envoi || !l.length) return;
+    var faux = !id.nom ? f.nom : !id.prenom ? f.prenom : !id.classe ? f.classe : null;
+    if (faux) { etat.textContent = 'Écris ton nom, ton prénom et ta classe dans le formulaire ci-dessus, comme lors de l\'envoi.'; faux.focus(); return; }
+    b.disabled = true; etat.textContent = 'Recherche du retour de ton professeur…';
+    var i = 0, introuvables = 0;
+    function demander() {
+      var x = l[i], ctrl = typeof AbortController === 'function' ? new AbortController() : null, to = setTimeout(function () { if (ctrl) ctrl.abort(); }, 30000);
+      var charge = { action: 'atelier-retour-lire', idRendu: x.id, nom: id.nom, prenom: id.prenom, classe: id.classe };
+      fetch(self.envoi, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(charge), redirect: 'follow', credentials: 'omit', signal: ctrl ? ctrl.signal : undefined })
+        .then(function (r) { clearTimeout(to); if (!r.ok) throw { reseau: true }; return r.json(); })
+        .then(function (r) {
+          if (r && r.ok && r.corrige && r.retour) { b.disabled = false; return self.afficherRetour(r.retour, x); }
+          if (r && r.ok) return suivant(false);
+          if (r && r.code === 'INTROUVABLE') { introuvables++; return suivant(false); }
+          b.disabled = false;
+          if (r && (r.code === 'NON_CONCORDANT' || r.code === 'IDENTITE')) { etat.innerHTML = '<b>Le nom, le prénom ou la classe ne correspondent pas à ceux de l\'envoi.</b> Écris-les exactement comme le jour où tu as envoyé ton travail, puis réessaie.'; f.nom.focus(); return; }
+          if (r && r.code === 'REQUETE' && /Action inconnue/.test(r.message || '')) { etat.innerHTML = 'Le retour du professeur n\'est pas encore activé : ton travail est bien enregistré, réessaie dans quelques jours.<br><small>Pour le professeur : le script Google (Atelier.gs 1.1 et Code.gs) n\'est pas encore à jour sur l\'adresse /exec.</small>'; return; }
+          etat.textContent = 'Le retour n\'a pas pu être lu (' + ((r && r.message) || 'réponse inattendue') + '). Réessaie plus tard.';
+        })
+        .catch(function () { clearTimeout(to); b.disabled = false; etat.textContent = 'Pas de connexion pour l\'instant : réessaie dès que la connexion sera revenue. Ton travail reste enregistré.'; });
+    }
+    function suivant() {
+      i++;
+      if (i < l.length) return demander();
+      b.disabled = false;
+      etat.innerHTML = introuvables === l.length ? 'Ton envoi n\'a pas été retrouvé chez le professeur. Envoie de nouveau ton travail, ou dépose le fichier téléchargé sur l\'ENT ou sur Pronote.'
+        : '<b>Ton professeur n\'a pas encore corrigé ce travail.</b> Il est bien arrivé : reviens un peu plus tard.';
+    }
+    demander();
+  };
+  /* affichage : appréciation générale et note dans « Rendre mon travail », appréciation de chaque exercice sous l'exercice */
+  Atelier.prototype.afficherRetour = function (R, x) {
+    var self = this, z = this.zoneRetour, etat = z.querySelector('[data-retour-etat]'), bil = z.querySelector('[data-retour-bilan]');
+    var app = R.appreciations && typeof R.appreciations === 'object' ? R.appreciations : {};
+    Array.prototype.forEach.call(this.racine.querySelectorAll('.atl-rp'), function (n) { n.remove(); });
+    var liens = [];
+    this.cellules.forEach(function (c) {
+      var a = app[c.id]; if (!a || !c.sec || (!a.texte && a.points == null)) return;
+      var d = el('div', 'atl-rp'); attr(d, { role: 'note', 'aria-label': 'Retour du professeur' });
+      d.innerHTML = '<p class="atl-rp-h"><span class="atl-rp-ic" aria-hidden="true">★</span><b>Retour du professeur</b>' + (a.points != null && a.sur ? '<span class="atl-rp-pts">' + esc(fr(+a.points)) + NB + '/' + NB + esc(fr(+a.sur)) + ' point' + (+a.sur > 1 ? 's' : '') + '</span>' : '') + '</p>' +
+        (a.texte ? '<p class="atl-rp-txt">' + esc(a.texte) + '</p>' : '');
+      c.sec.appendChild(d);
+      liens.push('<a href="#' + self.pre + esc(c.id) + '">' + esc(c.def.titre || c.id) + '</a>');
+    });
+    var note = R.note != null && isFinite(+R.note) ? +R.note : null;
+    bil.innerHTML = '<div class="atl-rp atl-rp--bilan" role="note" aria-label="Retour du professeur">' +
+      (note != null ? '<p class="atl-rp-note"><span>Note</span> <b>' + esc(fr(note)) + '</b><span>' + NB + '/' + NB + esc(R.sur || 20) + '</span></p>' : '') +
+      (R.appreciation ? '<p class="atl-rp-h"><span class="atl-rp-ic" aria-hidden="true">★</span><b>Appréciation générale</b></p><p class="atl-rp-txt">' + esc(R.appreciation) + '</p>' : '') +
+      (liens.length ? '<p class="atl-note">Ton professeur a aussi écrit sous ' + (liens.length > 1 ? 'ces exercices' : 'cet exercice') + NB + ': ' + liens.join(' · ') + '.</p>' : '') +
+      '<p class="atl-note">Travail envoyé le ' + esc(dateFr(x.le)) + (R.date ? ' · corrigé le ' + esc(dateFr(R.date)) : '') + '.</p></div>';
+    etat.innerHTML = '<b>Voici le retour de ton professeur.</b> Lis-le, puis reprends les exercices conseillés' + NB + ': c\'est ainsi que l\'on progresse.';
+    encourager(etat.parentNode, 'ok', z.querySelector('[data-voir-retour]'));
+    bil.scrollIntoView({ block: 'nearest' });
   };
   Atelier.prototype.ident = function () {
     var f = this.formIdent; if (!f) return {};
@@ -1483,8 +1567,12 @@
     else if (!id.classe || id.classe.length > 30) faux = f.classe;
     if (faux) { etat.textContent = 'Complète ton nom, ton prénom et ta classe (lettres, espaces, apostrophes et traits d\'union pour le nom et le prénom).'; faux.focus(); return; }
     var t = this.travail(id), b = f.querySelector('[data-envoyer]');
+    /* identifiant du rendu : gardé d'un essai à l'autre tant que l'envoi n'a pas abouti (le serveur ne crée pas de doublon),
+       et écrit dans le travail envoyé (fichier .html du Drive, colonne « Données (JSON) ») : la page du professeur le retrouve */
+    var idR = this.idEnAttente || uid(); this.idEnAttente = idR;
+    t.idRendu = idR; t.rendu = { le: t.horodatage, id: idR };
     var charge = { action: 'atelier-rendre', atelier: this.def.id, version: this.def.version || 1, titre: this.def.titre, url: location.origin + this.url,
-      nom: id.nom, prenom: id.prenom, classe: id.classe, idRendu: uid(), horodatage: t.horodatage, bilan: t.bilan,
+      nom: id.nom, prenom: id.prenom, classe: id.classe, idRendu: idR, horodatage: t.horodatage, bilan: t.bilan,
       detail: this.detail(), travail: t, fichier: this.fichierHTML(t) };
     b.disabled = true; etat.textContent = 'Envoi en cours…';
     var ctrl = typeof AbortController === 'function' ? new AbortController() : null, to = setTimeout(function () { if (ctrl) ctrl.abort(); }, 45000);
@@ -1493,7 +1581,11 @@
       .then(function (r) {
         b.disabled = false;
         if (r && r.ok) {
-          self.etat.rendu = { le: t.horodatage, id: charge.idRendu }; self.sauver();
+          self.idEnAttente = null;
+          var rid = String(r.idRendu || charge.idRendu);
+          self.etat.rendu = { le: t.horodatage, id: rid };
+          self.etat.rendus = (self.etat.rendus || []).filter(function (x) { return x && x.id !== rid; }).concat([{ le: t.horodatage, id: rid }]).slice(-10);
+          self.sauver(); self.majRetourProf();
           etat.innerHTML = '<b>Travail transmis au professeur</b> le ' + esc(dateFr(t.horodatage)) + '. Garde aussi une copie avec « Télécharger mon travail ».';
           encourager(etat.parentNode, 'ok', b);
         } else etat.innerHTML = 'Le professeur n\'a pas pu recevoir ton travail (' + esc((r && r.message) || 'réponse inattendue') + '). Télécharge ton travail et dépose-le sur l\'ENT ou sur Pronote.';

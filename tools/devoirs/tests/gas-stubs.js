@@ -67,6 +67,15 @@ function chargerCodeGs(opt) {
   const ss = Spreadsheet(tz), mails = [], props = {}, triggers = [], logs = [];
   const horloge = { decalage: 0 };
   let verrou = false, uuid = 0;
+  const menu = [], reponsesUi = (opt.reponsesUi || []).slice(), dossiers = {}, fichiers = [];
+  function dossier(nom) {
+    const id = 'dossier-' + Object.keys(dossiers).length, enfants = [];
+    const D = { getId: () => id, getName: () => nom, setTrashed: noop,
+      getFoldersByName: n => { const l = enfants.filter(x => x.getName() === n); return { hasNext: () => l.length > 0, next: () => l.shift() }; },
+      createFolder: n => { const x = dossier(n); enfants.push(x); return x; },
+      createFile: (n, contenu, type) => { const f = { nom: n, contenu, type, dossier: nom, url: 'https://drive.google.com/file/d/f' + fichiers.length }; fichiers.push(f); return { getUrl: () => f.url }; } };
+    dossiers[id] = D; return D;
+  }
   const RealDate = Date;
   class FakeDate extends RealDate {
     constructor(...a) { if (a.length) super(...a); else super(RealDate.now() + horloge.decalage); }
@@ -78,8 +87,19 @@ function chargerCodeGs(opt) {
     SpreadsheetApp: {
       getActiveSpreadsheet: () => (opt.sansClasseurActif ? null : ss),
       openById: id => ss,
-      getUi: () => { if (!opt.ui) throw new Error('Cannot call SpreadsheetApp.getUi() from this context.'); return chain({ createMenu: () => chain({ addItem: noop, addSeparator: noop, addToUi: noop }), alert: t => logs.push('ALERTE ' + t) }); }
+      getUi: () => {
+        if (!opt.ui) throw new Error('Cannot call SpreadsheetApp.getUi() from this context.');
+        return chain({ createMenu: () => chain({ addItem: function (t, f) { menu.push(f); return this; }, addSeparator: noop, addToUi: noop }), alert: t => logs.push('ALERTE ' + t),
+          ButtonSet: { OK_CANCEL: 'OK_CANCEL' }, Button: { OK: 'OK', CANCEL: 'CANCEL' },
+          prompt: (titre, texte) => { const r = reponsesUi.shift() || { bouton: 'CANCEL', texte: '' }; logs.push('INVITE ' + titre); return { getSelectedButton: () => r.bouton, getResponseText: () => r.texte }; } });
+      },
+      newDataValidation: () => chain({})
     },
+    /* Drive (Atelier.gs) : dossiers et fichiers en mémoire */
+    DriveApp: {
+      createFolder: n => dossier(n), getFolderById: id => { if (!dossiers[id]) throw new Error('introuvable'); return dossiers[id]; }
+    },
+    MimeType: { HTML: 'text/html' },
     MailApp: { sendEmail: m => { mails.push(m); }, getRemainingDailyQuota: () => 100 },
     LockService: { getScriptLock: () => ({ tryLock: () => { if (verrou || opt.verrouOccupe) return false; verrou = true; return true; }, waitLock: () => { verrou = true; }, releaseLock: () => { verrou = false; } }) },
     ContentService: { MimeType: { JSON: 'application/json' }, createTextOutput: s => ({ _c: s, setMimeType(m) { this._m = m; return this; }, getContent() { return this._c; }, getMimeType() { return this._m; } }) },
@@ -95,6 +115,8 @@ function chargerCodeGs(opt) {
   vm.createContext(ctx);
   const src = fs.readFileSync(path.join(__dirname, '..', 'Code.gs'), 'utf8');
   vm.runInContext(src, ctx, { filename: 'Code.gs' });
-  return { ctx, ss, mails, props, triggers, logs, horloge };
+  /* second fichier du même projet Apps Script (rendus et retours de l'Atelier) */
+  if (opt.atelier) vm.runInContext(fs.readFileSync(path.join(__dirname, '..', '..', 'atelier', 'Atelier.gs'), 'utf8'), ctx, { filename: 'Atelier.gs' });
+  return { ctx, ss, mails, props, triggers, logs, horloge, menu, fichiers, reponsesUi };
 }
 module.exports = { chargerCodeGs, formatDate };
