@@ -26,7 +26,7 @@ dm:
   pdf: seconde-ch12-dm-02-sujet.pdf
 ds_blancs:
 - num: 1
-  contenu: Fonctions de référence · Variations
+  contenu: Fonctions de référence · Comparaisons d'images
   duree: "55 min"
   pdf: seconde-ch12-dsblanc-01-sujet.pdf
   correction: /assets/pdf/seconde-ch12-dsblanc-01-corrige.pdf

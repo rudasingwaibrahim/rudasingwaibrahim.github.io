@@ -24,7 +24,7 @@ dm:
   duree: "1 semaine"
   pdf: seconde-ch3-dm-01-sujet.pdf
 - num: 2
-  contenu: "Relation de Chasles · Parallélogramme · Varignon"
+  contenu: "Pythagore · Thalès · Trigonométrie · Aires · Python"
   duree: "1 semaine"
   pdf: seconde-ch3-dm-02-sujet.pdf
 ds_blancs:
@@ -34,7 +34,7 @@ ds_blancs:
   pdf: seconde-ch3-dsblanc-01-sujet.pdf
   correction: /assets/pdf/seconde-ch3-dsblanc-01-corrige.pdf
 - num: 2
-  contenu: "Sommes de vecteurs · Relation de Chasles · Varignon"
+  contenu: "Sommes de vecteurs · Relation de Chasles · Ensembles de points"
   duree: "55 min"
   pdf: seconde-ch3-dsblanc-02-sujet.pdf
   correction: /assets/pdf/seconde-ch3-dsblanc-02-corrige.pdf
