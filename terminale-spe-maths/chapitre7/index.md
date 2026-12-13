@@ -56,7 +56,7 @@ erreurs:
 - 'Utiliser la loi binomiale pour des tirages sans remise : les épreuves ne sont alors pas indépendantes'
 - 'Oublier le coefficient binomial : $P(X=k)=\binom{n}{k}p^k(1-p)^{n-k}$'
 - 'Calculer $P(X\geqslant k)$ par $1-P(X\leqslant k)$ : pour $X$ à valeurs entières, $P(X\geqslant k)=1-P(X\leqslant k-1)$'
-- 'Confondre $P(X<k)$ et $P(X\leqslant k)$ : pour $X$ à valeurs entières, $P(X<k)=P(X\leqslant k-1)$'
+- 'Confondre $P(X < k)$ et $P(X\leqslant k)$ : pour $X$ à valeurs entières, $P(X < k)=P(X\leqslant k-1)$'
 - 'Écrire $V(X)=np$ pour $X\sim\mathcal{B}(n,p)$ : $E(X)=np$ et $V(X)=np(1-p)$'
 - 'Confondre événements indépendants et incompatibles : deux événements incompatibles de probabilités non nulles ne sont jamais indépendants'
 ---

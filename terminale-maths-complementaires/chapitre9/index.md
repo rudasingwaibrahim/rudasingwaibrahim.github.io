@@ -53,7 +53,7 @@ erreurs:
 - "Écrire $\\ln(a+b)=\\ln a+\\ln b$ : c'est le logarithme d'un produit qui est une somme"
 - "Écrire $\\ln(ab)=\\ln a\\times\\ln b$ ou $\\ln\\frac ab=\\frac{\\ln a}{\\ln b}$"
 - "Confondre $\\ln\\left(x^2\\right)=2\\ln x$ (pour $x>0$) et $(\\ln x)^2$"
-- "Diviser par $\\ln q$ sans changer le sens de l'inégalité alors que $0<q<1$ (donc $\\ln q<0$)"
+- "Diviser par $\\ln q$ sans changer le sens de l'inégalité alors que $0 < q<1$ (donc $\\ln q<0$)"
 - "Conclure un seuil par un nombre décimal au lieu du plus petit entier qui convient"
 - "Dériver $\\ln u$ en $\\frac1u$ en oubliant le facteur $u'$"
 - "Penser que $\\ln x$ est positif pour tout $x>0$ : il est négatif sur $]0\\,;1[$"

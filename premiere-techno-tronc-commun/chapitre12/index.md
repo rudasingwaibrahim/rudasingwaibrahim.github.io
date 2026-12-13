@@ -51,7 +51,7 @@ ds:
   pdf: premiere-techno/premiere-techno-commun-ch12-ds-03-sujet.pdf
 erreurs:
 - Oublier de vérifier que la somme des probabilités vaut $1$
-- Confondre $P(X\leqslant a)$ et $P(X<a)$
+- Confondre $P(X\leqslant a)$ et $P(X < a)$
 - 'Interpréter $E(X)$ comme le gain obtenu à chaque partie : c''est une moyenne à long terme'
 - 'Écrire $E(X)=1-p$ pour une loi de Bernoulli : $E(X)=p$'
 - 'Croire qu''il suffit de doubler $n$ pour diviser la fluctuation par $2$ : il faut multiplier $n$ par $4$'

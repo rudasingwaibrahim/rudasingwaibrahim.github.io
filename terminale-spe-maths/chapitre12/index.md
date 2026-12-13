@@ -56,7 +56,7 @@ erreurs:
 - 'Écrire $\ln(a+b)=\ln a+\ln b$ : c''est faux, la propriété est $\ln(ab)=\ln a+\ln b$ pour $a,b>0$'
 - 'Oublier le domaine de validité : $\ln(x-1)+\ln(x+1)=\ln 3$ impose $x>1$, donc seule $x=2$ convient'
 - 'Écrire $\ln(x^2)=2\ln x$ pour tout $x\neq 0$ : c''est vrai seulement pour $x>0$ ; en général $\ln(x^2)=2\ln|x|$'
-- Oublier de changer le sens de l'inégalité en divisant par $\ln q<0$ quand $0<q<1$
+- Oublier de changer le sens de l'inégalité en divisant par $\ln q<0$ quand $0 < q<1$
 - 'Résoudre $\mathrm{e}^x=-3$ : cette équation n''a pas de solution car $\mathrm{e}^x>0$'
 - Confondre $\ln(\mathrm{e}^x)=x$ (pour tout réel $x$) et $\mathrm{e}^{\ln x}=x$ (seulement pour $x>0$)
 ---

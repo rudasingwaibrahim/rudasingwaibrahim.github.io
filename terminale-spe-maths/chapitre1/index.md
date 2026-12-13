@@ -56,7 +56,7 @@ erreurs:
 - 'Oublier l''initialisation dans un raisonnement par récurrence : l''hérédité seule ne démontre rien'
 - 'Dans l''hérédité, supposer $\mathcal{P}(n)$ vraie pour tout $n$ : on la suppose vraie pour un entier $n$ fixé, et on démontre $\mathcal{P}(n+1)$'
 - 'Croire que $\infty-\infty=0$ ou que $0\times\infty=0$ : ce sont des formes indéterminées qu''il faut lever'
-- 'Affirmer que $\lim q^n=+\infty$ dès que $q>0$ : si $0<q<1$, alors $\lim q^n=0$'
+- 'Affirmer que $\lim q^n=+\infty$ dès que $q>0$ : si $0 < q<1$, alors $\lim q^n=0$'
 - 'Pour une suite $(q^n)$ avec $q\leqslant -1$, affirmer qu''elle a une limite : elle n''en a pas'
 - 'Conclure sur $\lim\left(\sqrt{n+1}-\sqrt{n}\right)$ sans lever l''indétermination : multiplier par l''expression conjuguée'
 ---

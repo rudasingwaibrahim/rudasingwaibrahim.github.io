@@ -348,19 +348,19 @@ def verifier_appartient():
 
 def _test_sur_droite(sur_droite):
     r = sur_droite(2, 1, 3, 7)
-    _booleen(r, "sur_droite(2, 1, 3, 7)", "Compare y à m * x + p avec ==.")
+    _booleen(r, "sur_droite(2, 1, 3, 7)", "Compare y à a * x + b avec ==.")
     if r is False and sur_droite(2, 1, 3, 5) is True:
-        _faux("sur_droite(2, 1, 3, 7) renvoie False, alors que 2 × 3 + 1 = 7 : as-tu échangé m et p ? Le test est y == m * x + p.")
+        _faux("sur_droite(2, 1, 3, 7) renvoie False, alors que 2 × 3 + 1 = 7 : as-tu échangé a et b ? Le test est y == a * x + b.")
     if r is False and sur_droite(2, 1, 7, 3) is True:
-        _faux("sur_droite(2, 1, 3, 7) renvoie False, alors que 2 × 3 + 1 = 7 : as-tu échangé x et y ? Le test est y == m * x + p.")
+        _faux("sur_droite(2, 1, 3, 7) renvoie False, alors que 2 × 3 + 1 = 7 : as-tu échangé x et y ? Le test est y == a * x + b.")
     if r is not True:
-        _faux("2 × 3 + 1 = 7 : le point (3 ; 7) est sur la droite y = 2x + 1. sur_droite(2, 1, 3, 7) doit renvoyer True. "
-              "Le test est y == m * x + p.")
+        _faux("2 × 3 + 1 = 7 : le point (3 ; 7) est sur la droite qui représente x ↦ 2x + 1. sur_droite(2, 1, 3, 7) doit renvoyer True. "
+              "Le test est y == a * x + b.")
     if sur_droite(2, 0, 250, 501) is not False or sur_droite(2, 0, 250, 500) is not True:
         _faux("2 × 250 = 500 : sur_droite(2, 0, 250, 500) doit renvoyer True et sur_droite(2, 0, 250, 501) doit renvoyer False.")
     if sur_droite(-3, 4, -2, 10) is not True or sur_droite(0, 5, 100, 5) is not True:
-        _faux("(-2 ; 10) est sur la droite y = -3x + 4, et (100 ; 5) sur la droite y = 5 : ta fonction répond autrement.")
-    return "(3 ; 7) est sur y = 2x + 1, (250 ; 500) sur y = 2x mais pas (250 ; 501), et les autres cas sont justes."
+        _faux("(-2 ; 10) est sur la droite de x ↦ -3x + 4, et (100 ; 5) sur celle de la fonction constante x ↦ 5 : ta fonction répond autrement.")
+    return "(3 ; 7) est sur la droite de x ↦ 2x + 1, (250 ; 500) sur celle de x ↦ 2x mais pas (250 ; 501), et les autres cas sont justes."
 
 
 def verifier_sur_droite():
