@@ -1264,6 +1264,13 @@
         [lab, bApp, bR].forEach(function (x) { menu.appendChild(x); });
         plus.appendChild(sm); plus.appendChild(menu); bar.appendChild(plus);
         doc.addEventListener('click', function (ev) { if (plus.open && ev.target.isConnected && !plus.contains(ev.target)) plus.open = false; });
+        /* menu ouvert vers la droite quand le bouton est à gauche de l'écran (barre repliée, téléphone à l'horizontale) */
+        plus.addEventListener('toggle', function () {
+          if (!plus.open) return;
+          plus.classList.remove('atl-plus--gauche');
+          var r = menu.getBoundingClientRect();
+          if (r.left < 8) plus.classList.add('atl-plus--gauche');
+        });
         plus.addEventListener('keydown', function (ev) { if (ev.key === 'Escape' && plus.open) { plus.open = false; sm.focus(); } });
         /* un travail choisi ou le choix de l'appareil ouvert : le menu se referme */
         inp.addEventListener('change', function () { plus.open = false; });
@@ -1303,7 +1310,7 @@
     if (!this.lecture && !mode()) this.demanderAppareil(false);
     if (!this.lecture && this.etat.maj) this.direSauv('Travail repris : enregistré le ' + dateFr(this.etat.maj) + '.');
     window.addEventListener('sigma-appareil', function () { self.majAppareil(); });
-    if (this.cellules.some(function (c) { return c.def.langage === 'python'; }) && !Py.demarre && !this.lecture) setTimeout(function () { if (!Py.demarre) Py.boot(); }, 600);
+    if (this.cellules.some(function (c) { return c.def.langage === 'python' || (c.def.outil && c.def.outil.type === 'python'); }) && !Py.demarre && !this.lecture) setTimeout(function () { if (!Py.demarre) Py.boot(); }, 600);
   };
   Atelier.prototype.katex = function () {
     var R = this.racine;
@@ -1502,6 +1509,7 @@
       else if (c instanceof CQuestion) out.push((c.def.titre || c.id) + ' : ' + (e.ok === true ? 'juste' : e.reponse ? 'à revoir' : 'sans réponse'));
       else if (c instanceof CReponse) out.push((c.def.titre || c.id) + ' : ' + ((e.texte || '').trim() ? 'rédigée' : 'vide'));
       else if (c instanceof CEtape) out.push((c.def.titre || c.id) + ' : ' + (e.fait ? 'terminée' : 'non terminée') + ', ' + ((e.texte || '').trim() ? 'réponse rédigée' : 'sans réponse'));
+      else if (typeof c.detail === 'function') out.push(c.detail());
     });
     return out.join(' · ');
   };
@@ -1544,6 +1552,7 @@
         } else if (bo.type === 'geogebra') h.push('<p class="meta">' + (e.ggb ? 'Construction GeoGebra jointe à ce fichier : elle réapparaît quand on rouvre le travail dans l\'activité.' : 'Construction GeoGebra non modifiée.') + '</p>');
         else h.push('<p class="meta">Outil utilisé dans la page de l\'activité.</p>');
       }
+      if (TYPES[c.type] && TYPES[c.type].doc) h.push(TYPES[c.type].doc(c, e, esc));
       if (c.verifs && c.verifs.length) {
         var r = e.verifs || {};
         h.push('<p class="f">Étapes vérifiées</p><ul>' + c.verifs.map(function (v, j) { var x = r[v.id || ('v' + (j + 1))]; return '<li class="' + (x === true ? 'ok' : 'ko') + '">' + (x === true ? '✓ ' : x === false ? '◇ ' : '○ ') + v.etape + (x === true ? '' : x === false ? ' (à reprendre)' : ' (non vérifiée)') + '</li>'; }).join('') + '</ul>');
@@ -1576,7 +1585,13 @@
 
   window.SigmaAtelier = {
     monter: function (r, d, o) { return new Atelier(r, d, o); },
-    lireFichier: lireFichier, assembler: assembler, lireCSV: lireCSV, surligner: surligner, documentTravail: documentTravail
+    lireFichier: lireFichier, assembler: assembler, lireCSV: lireCSV, surligner: surligner, documentTravail: documentTravail,
+    /* extension (assets/js/sigma-echelle.js, cellule « exo » des carnets guidés) : un type de cellule déclare
+       monter/total/reussies/charger/reinitialiser comme les autres, et facultativement detail() (feuille du professeur)
+       et une fonction statique doc(def, etat, esc) (fichier de travail rendu). */
+    types: TYPES, Cellule: Cellule,
+    outils: { el: el, attr: attr, btn: btn, esc: esc, norm: norm, nombre: nombre, fr: fr, debounce: debounce, Editeur: Editeur,
+      Py: Py, hex: hex, encourager: encourager, annoncer: annoncer, surligner: surligner, pastille: pastille, consignes: consignes }
   };
 
   /* ── Démarrage automatique : <div data-atelier data-envoi="…"><script type="application/json">…</script></div> ── */

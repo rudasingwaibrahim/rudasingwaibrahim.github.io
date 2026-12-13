@@ -1,0 +1,101 @@
+{%- comment -%}
+  _includes/parcours-guide.html — parcours guidé d'une page de chapitre (pilote, _data/parcours.yml).
+  Appelé par _includes/cours-cards.html à la place du bandeau « Je révise ce chapitre » quand l'adresse de la page
+  (ou celle de sa classe) figure dans _data/parcours.yml. Utilise les variables déjà calculées par cours-cards.html :
+  _act_el (activités de l'élève), _ved_pdf (cours mis en avant), _quiz, _qdir, _chnum, _ds1, _sf, _next_u0, _cls.
+  Frise de pastilles (faite = verte, en cours = animée, à venir = grise), un seul gros bouton « Continuer » qui mène
+  toujours à la prochaine chose à faire, consigne d'une ligne avec icône, récompense à chaque étape.
+  Sans JavaScript : la frise est une liste de liens vers les sections de la page, qui restent toutes présentes.
+  Script : assets/js/sigma-guide.js (état sur l'appareil, clé « sigma-guide-v1 ») ; feuille : assets/css/guide.css.
+{%- endcomment -%}
+{%- assign _pg = site.data.parcours -%}
+{%- assign _pg_n = 0 -%}
+{%- capture _pg_lis -%}
+{%- for _k in _pg.ordre -%}
+  {%- assign _e = _pg.etapes[_k] -%}
+  {%- assign _ok = false -%}{%- assign _type = "doc" -%}{%- assign _cible = "#comprendre" -%}{%- assign _docs = "" -%}{%- assign _extra = "" -%}
+  {%- case _k -%}
+  {%- when "activites" -%}
+    {%- for _it in _act_el -%}{%- unless _ok -%}
+      {%- if _it.fichier -%}{%- assign _h = _it.fichier -%}{%- else -%}{%- assign _d = _it.dossier | default: page.dossier_pdf -%}{%- capture _h -%}/assets/pdf/{% if _d and _d != "" %}{{ _d }}/{% endif %}{{ _it.pdf }}{%- endcapture -%}{%- endif -%}
+      {%- if _sf contains _h -%}{%- assign _ok = true -%}{%- assign _np = site.data.pdf_pages[_h] -%}{%- capture _docs -%}[{"t":"Fiche d'activités","h":{{ _h | jsonify }}{% if _np %},"p":{{ _np }}{% endif %}}]{%- endcapture -%}{%- endif -%}
+    {%- endunless -%}{%- endfor -%}
+  {%- when "cours" -%}
+    {%- if _ved_pdf -%}
+      {%- assign _ok = true -%}{%- assign _np = site.data.pdf_pages[_ved_pdf] -%}
+      {%- capture _docs -%}[{"t":"Cours","h":{{ _ved_pdf | jsonify }}{% if _np %},"p":{{ _np }}{% endif %}}]{%- endcapture -%}
+      {%- assign _vr = page.videos | where: "resume", true -%}
+      {%- if _vr.size > 0 -%}{%- capture _extra -%} data-pg-videos='[{% for _v in _vr %}{"t":{{ _v.titre | jsonify | escape }},"h":{{ _v.url | jsonify | escape }}{% if _v.duree %},"d":{{ _v.duree | jsonify | escape }}{% endif %}}{% unless forloop.last %},{% endunless %}{% endfor %}]'{%- endcapture -%}{%- endif -%}
+    {%- endif -%}
+  {%- when "carnet" -%}
+    {%- assign _ck = page.activites[0].pdf | split: "/" | last | remove: "-activites.pdf" -%}
+    {%- assign _cc = site.data.carnets[_ck] -%}
+    {%- if _cc -%}
+      {%- capture _cu -%}/carnet/{{ _ck }}/{%- endcapture -%}
+      {%- assign _cp = site.pages | where: "url", _cu | first -%}
+      {%- if _cp -%}{%- assign _ok = true -%}{%- assign _type = "carnet" -%}{%- capture _extra -%} data-pg-carnet="{{ _cu }}" data-pg-carnet-id="carnet-{{ _ck }}"{%- endcapture -%}{%- endif -%}
+    {%- endif -%}
+  {%- when "flash" or "qcm_inter" or "trous" or "qcm_final" -%}
+    {%- if _quiz -%}{%- assign _ok = true -%}{%- assign _type = "quiz" -%}{%- if _k == "flash" -%}{%- assign _cible = "#echauffement" -%}{%- else -%}{%- assign _cible = "#verifier" -%}{%- endif -%}{%- endif -%}
+  {%- when "planches" -%}
+    {%- assign _cible = "#entrainer" -%}{%- assign _pl = "" -%}
+    {%- for _it in page.planches -%}
+      {%- if _it.fichier -%}{%- assign _h = _it.fichier -%}{%- else -%}{%- assign _d = _it.dossier | default: page.dossier_pdf -%}{%- capture _h -%}/assets/pdf/{% if _d and _d != "" %}{{ _d }}/{% endif %}{{ _it.pdf }}{%- endcapture -%}{%- endif -%}
+      {%- if _sf contains _h -%}
+        {%- assign _c = "" -%}{%- if _it.correction -%}{%- if _it.correction contains "/" -%}{%- assign _c = _it.correction -%}{%- else -%}{%- capture _c -%}/assets/pdf/{% if _d and _d != "" %}{{ _d }}/{% endif %}{{ _it.correction }}{%- endcapture -%}{%- endif -%}{%- unless _sf contains _c -%}{%- assign _c = "" -%}{%- endunless -%}{%- endif -%}
+        {%- capture _pl -%}{{ _pl }}{% if _pl != "" %},{% endif %}{"t":"Planche {{ _it.num | default: forloop.index }}","h":{{ _h | jsonify }}{% if _c != "" %},"c":{{ _c | jsonify }}{% endif %}}{%- endcapture -%}
+      {%- endif -%}
+    {%- endfor -%}
+    {%- if _pl != "" -%}{%- assign _ok = true -%}{%- capture _docs -%}[{{ _pl }}]{%- endcapture -%}{%- endif -%}
+  {%- when "ds" -%}
+    {%- assign _cible = "#ds-blancs" -%}
+    {%- if _ds1 -%}
+      {%- assign _d = _ds1.dossier | default: page.dossier_pdf -%}
+      {%- if _ds1.fichier -%}{%- assign _h = _ds1.fichier -%}{%- else -%}{%- capture _h -%}/assets/pdf/{% if _d and _d != "" %}{{ _d }}/{% endif %}{{ _ds1.pdf }}{%- endcapture -%}{%- endif -%}
+      {%- assign _c = "" -%}{%- if _ds1.correction -%}{%- if _ds1.correction contains "/" -%}{%- assign _c = _ds1.correction -%}{%- else -%}{%- capture _c -%}/assets/pdf/{% if _d and _d != "" %}{{ _d }}/{% endif %}{{ _ds1.correction }}{%- endcapture -%}{%- endif -%}{%- unless _sf contains _c -%}{%- assign _c = "" -%}{%- endunless -%}{%- endif -%}
+      {%- assign _ok = true -%}
+      {%- capture _docs -%}[{"t":{{ _ds1_nom | default: "DS blanc" | jsonify }},"h":{{ _h | jsonify }}{% if _c != "" %},"c":{{ _c | jsonify }}{% endif %}}]{%- endcapture -%}
+    {%- endif -%}
+  {%- endcase -%}
+  {%- if _ok and _e -%}
+    {%- assign _pg_n = _pg_n | plus: 1 %}
+    <li class="pg-m" data-pg-k="{{ _k }}" data-pg-type="{{ _type }}"{% if _docs != "" %} data-pg-docs='{{ _docs | escape }}'{% endif %} {{ _extra }}>
+      <a class="pg-pastille" href="{{ _cible }}" data-pg-cible="{{ _cible }}">
+        <span class="pg-rond" aria-hidden="true"><span class="pg-ico">{% include icone.html n=_e.ico %}</span><span class="pg-coche">{% include icone.html n="coche" %}</span></span>
+        <span class="pg-lbl">{{ _e.nom }}</span>
+        <span class="sr-only" data-pg-etat>, étape {{ _pg_n }}</span>
+      </a>
+    </li>
+  {%- endif -%}
+{%- endfor -%}
+{%- endcapture -%}
+{%- if _pg_n > 0 %}
+<link rel="stylesheet" href="/assets/css/guide.css?v=2">
+<section class="pg" id="parcours" aria-labelledby="pg-t" data-pg data-pg-url="{{ page.url }}"{% if _quiz %} data-pg-sid="{{ _qdir }}/ch{{ _chnum }}"{% endif %}{% if _next_u0 %} data-pg-suivant="{{ _next_u0 }}"{% elsif _cls %} data-pg-classe="{{ _cls.url }}"{% endif %}>
+  <div class="pg-tete">
+    <p class="pg-sur">Ton parcours · {{ _pg_n }} étapes</p>
+    <h2 class="pg-titre" id="pg-t" data-pg-titre>Commence ici</h2>
+  </div>
+  <ol class="pg-frise" aria-label="Étapes du parcours" data-pg-frise>{{ _pg_lis }}
+  </ol>
+  <div class="pg-carte">
+    <p class="pg-consigne" data-pg-consigne><span class="pg-c-ico" aria-hidden="true">{% include icone.html n="parcours" %}</span><span data-pg-consigne-t>Suis les étapes dans l'ordre : chaque section de la page est aussi accessible plus bas.</span></p>
+    <a class="btn btn--gold pg-go" href="#comprendre" data-pg-go><span data-pg-go-t>Continuer</span>{% include icone.html n="fleche-droite" c="pg-go-ico" %}</a>
+    <div class="pg-plus" data-pg-plus hidden></div>
+    <p class="pg-bravo" data-pg-bravo role="status" aria-live="polite"></p>
+  </div>
+  <div class="pg-pied">
+    <div class="pg-barre" role="progressbar" aria-label="Avancement du parcours" aria-valuemin="0" aria-valuemax="{{ _pg_n }}" aria-valuenow="0" aria-valuetext="0 étape sur {{ _pg_n }}" data-pg-barre><span></span></div>
+    <p class="pg-note" data-pg-note>Sans compte : ta progression reste sur cet appareil.</p>
+  </div>
+  <div class="pg-app" data-pg-app hidden>
+    <p class="pg-app-q" id="pg-app-q"><b>Où travailles-tu ?</b> Choisis une fois : ta progression sera gardée au bon endroit.</p>
+    <div class="pg-app-choix" role="group" aria-labelledby="pg-app-q">
+      <button class="btn btn--sm" type="button" data-pg-mode="perso">{% include icone.html n="telephone" %} Mon téléphone ou mon ordinateur</button>
+      <button class="btn btn--ghost btn--sm" type="button" data-pg-mode="lycee">{% include icone.html n="ordinateur" %} Ordinateur du lycée</button>
+    </div>
+  </div>
+  <script type="application/json" data-pg-textes>{"etapes": {{ _pg.etapes | jsonify }}, "encouragements": {{ _pg.encouragements | jsonify }}}</script>
+</section>
+<script src="/assets/js/sigma-guide.js?v=2" defer></script>
+{%- endif %}

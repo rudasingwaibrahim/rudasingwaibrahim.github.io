@@ -270,6 +270,7 @@
   /* ── 4. Mises à jour ─────────────────────────────────────────────── */
   var prevu = false, prevuAnnonce = false, prevuSous = null;
   function planifier(action, sous) {
+    if (!maillons) return;                         // pas de bandeau (parcours guidé à la place) : quiz.js chargé seulement
     prevuAnnonce = prevuAnnonce || !!action; if (sous) prevuSous = sous;
     if (prevu) return; prevu = true;
     setTimeout(function () {

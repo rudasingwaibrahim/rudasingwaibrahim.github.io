@@ -43,6 +43,42 @@ ds:
   pdf: seconde-ch1-ds-02-sujet.pdf
 - num: 3
   pdf: seconde-ch1-ds-03-sujet.pdf
+# Vidéos : celles des QR codes du cours (seconde-ch1-cours-eleve.pdf), dans l'ordre du cours ; resume : proposées par le parcours guidé.
+videos:
+- titre: "Développements (résumé)"
+  url: "https://youtu.be/gSa851JJn6c"
+  resume: true
+- titre: "Factorisations (résumé)"
+  url: "https://youtu.be/kQGWtMOHbrA"
+  resume: true
+- titre: "Somme ou produit ?"
+  url: "https://youtu.be/FTi9WOQsq3w"
+- titre: "Distributivité (1)"
+  url: "https://youtu.be/S_ckQpWzmG8"
+- titre: "Distributivité (2)"
+  url: "https://youtu.be/URNld8xsXgM"
+- titre: "Double distributivité (1)"
+  url: "https://youtu.be/1EPOmbvoAlU"
+- titre: "Double distributivité (2)"
+  url: "https://youtu.be/YS-3JI_z2f0"
+- titre: "Double distributivité (3)"
+  url: "https://youtu.be/o6qVMmA3oTQ"
+- titre: "Facteur commun"
+  url: "https://youtu.be/r3AzqvgLcI8"
+- titre: "Facteur commun (expression)"
+  url: "https://youtu.be/UGTFELhE9Dw"
+- titre: "Identités remarquables"
+  url: "https://youtu.be/A8U1QVW7RaU"
+- titre: "Développer avec une identité remarquable"
+  url: "https://youtu.be/U98Tk89SJ5M"
+- titre: "Développer et réduire"
+  url: "https://youtu.be/7va96s4OfiM"
+- titre: "Factoriser avec une identité remarquable"
+  url: "https://youtu.be/T9T4IeYGEe4"
+- titre: "Factoriser (1) : différence de deux carrés"
+  url: "https://youtu.be/nLRRUMRyfZg"
+- titre: "Factoriser (2) : différence de deux carrés"
+  url: "https://youtu.be/tO4p9TzMrls"
 erreurs:
 - "Oublier de distribuer le signe moins : $-(a - b) = -a + b$, et non $-a - b$"
 - "Confondre développer et factoriser : ce sont deux transformations inverses l'une de l'autre"

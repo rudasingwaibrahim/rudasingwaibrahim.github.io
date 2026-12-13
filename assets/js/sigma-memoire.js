@@ -6,7 +6,7 @@
    révisions, médailles de Sigma Arcade. Aucun compte, aucun serveur,
    aucune requête : tout reste dans le navigateur de l'élève.
 
-   Chargement (vague 2) : <script src="/assets/js/sigma-memoire.js?v=1"></script>
+   Chargement (vague 2) : <script src="/assets/js/sigma-memoire.js?v=2"></script>
    avant sigma.js, quiz.js et, dans les jeux, avant sigma-progression.js.
    Le module ne dessine rien et ne modifie aucune page : il fournit
    window.SigmaMemoire (API ci-dessous).
@@ -108,7 +108,7 @@
   var CLE_MODE = 'sigma-appareil';
   var K_CH = 'sigma-progression-v1', K_QZ = 'sigma-quiz-v1', K_PP = 'sigma-passeport-v1', K_MEM = 'sigma-memoire-v1';
   /* Données d'élève (à cloisonner, à effacer au changement d'élève). */
-  var ELEVE = /^(sigma-progression-v1$|sigma-quiz-v1$|sigma-passeport-v1$|sigma-memoire-v|sigma-encouragements-v1$|sigma-celebrees$|sigma-revision-|sigma-examen-|gt-best-|asl-best-|asc-best-|de-prog-|sigma-atelier-v1:|sigma-atelier-ident$|sigma-devoir-v1:|sigma-devoirs-ident$|sigma-snt-html-|cat-)/;
+  var ELEVE = /^(sigma-progression-v1$|sigma-quiz-v1$|sigma-passeport-v1$|sigma-memoire-v|sigma-encouragements-v1$|sigma-celebrees$|sigma-revision-|sigma-examen-|gt-best-|asl-best-|asc-best-|de-prog-|sigma-atelier-v1:|sigma-atelier-ident$|sigma-guide-v1$|sigma-devoir-v1:|sigma-devoirs-ident$|sigma-snt-html-|cat-)/;
   /* Réglages de l'appareil (jamais effacés par défaut, jamais dans le code). */
   var REGLAGE = /^(sigma-appareil$|sigma-theme$|sigma-fanfare$|asc-son$|sigma-musique$|sigma-musique-style-)/;
   var REGLAGE_SON = /^(sigma-fanfare$|asc-son$|sigma-musique$|sigma-musique-style-)/;

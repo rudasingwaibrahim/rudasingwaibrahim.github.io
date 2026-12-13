@@ -33,13 +33,13 @@ const PDF_MAX_FILES = 40;
 const PDF_MAX_BYTES = 8 * 1024 * 1024;   // un PDF plus lourd n'est pas gardé automatiquement
 // Versions ?v= identiques à celles de _layouts/default.html et des gabarits de chapitre et de classe (à modifier ensemble).
 const PRECACHE = ['/', '/offline/', '/assets/css/fonts.css?v=2', '/assets/css/jetons.css?v=2', '/assets/css/style.css?v=10',
-  '/assets/css/composants.css?v=1', '/assets/js/sigma-memoire.js?v=1', '/assets/js/sigma.js?v=7', '/assets/js/sigma-recherche.js?v=1',
-  '/assets/css/chapitre.css?v=3', '/assets/js/sigma-parcours.js?v=1', '/assets/js/sigma-horsligne.js?v=2',
+  '/assets/css/composants.css?v=1', '/assets/js/sigma-memoire.js?v=2', '/assets/js/sigma.js?v=7', '/assets/js/sigma-recherche.js?v=1',
+  '/assets/css/chapitre.css?v=3', '/assets/js/sigma-parcours.js?v=2', '/assets/js/sigma-horsligne.js?v=3', '/assets/css/guide.css?v=2', '/assets/js/sigma-guide.js?v=2', '/assets/css/echelle.css?v=2',
   '/assets/css/classe.css?v=2', '/assets/js/sigma-classe.js?v=3',
-  '/assets/css/accueil.css?v=2', '/assets/js/accueil-ciel.js?v=2', '/assets/js/quiz.js?v=11',
+  '/assets/css/accueil.css?v=2', '/assets/js/accueil-ciel.js?v=2', '/assets/js/quiz.js?v=12',
   '/assets/js/encouragements.js?v=3', '/assets/css/encouragements.css?v=3', '/assets/css/ressources.css?v=1',
   '/assets/css/en-ligne.css?v=2', '/assets/js/en-ligne.js?v=3',
-  '/assets/js/atelier.js?v=4', '/assets/js/carnet.js?v=1', '/assets/css/atelier.css?v=3', '/assets/css/carnet.css?v=1',
+  '/assets/js/atelier.js?v=5', '/assets/js/carnet.js?v=1', '/assets/css/atelier.css?v=3', '/assets/css/carnet.css?v=2',
   '/reviser/', '/assets/js/sigma-revision.js?v=1', '/assets/js/sigma-qr.js?v=1',
   '/assets/fonts/outfit/outfit-latin-400-normal.woff2', '/assets/fonts/outfit/outfit-latin-500-normal.woff2',
   '/assets/fonts/outfit/outfit-latin-600-normal.woff2', '/assets/fonts/outfit/outfit-latin-700-normal.woff2',

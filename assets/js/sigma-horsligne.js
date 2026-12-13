@@ -28,7 +28,7 @@
   var MAX_CHAP = 25 * MO, MAX_TOTAL = 120 * MO, MARGE = 15 * MO;
   var EXCLUS = /^\/(sw\.js|assets\/pyodide\/|\.well-known\/|__sigma-garde__)/;
   var KATEX = ['/assets/lib/katex/katex.min.css', '/assets/lib/katex/katex.min.js', '/assets/lib/katex/contrib/auto-render.min.js'];
-  var QUIZ_JS = ['/assets/js/encouragements.js?v=3', '/assets/css/encouragements.css?v=3', '/assets/js/sigma-revision.js?v=1'];
+  var QUIZ_JS = ['/assets/js/encouragements.js?v=3', '/assets/css/encouragements.css?v=3', '/assets/js/sigma-revision.js?v=1', '/assets/css/echelle.css?v=2'];
   var possible = 'caches' in window && 'serviceWorker' in navigator && window.isSecureContext !== false && !!window.fetch;
 
   /* ---------- outils ---------- */

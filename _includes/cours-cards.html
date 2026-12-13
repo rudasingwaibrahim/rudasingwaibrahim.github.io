@@ -121,14 +121,19 @@
   {%- assign _np0 = site.pages | where: "url", _nu | first -%}{%- if _np0 -%}{%- assign _next_u0 = _np0.url -%}{%- endif -%}
 {%- endif -%}
 
-<div class="chap"{% if _quiz %} data-quiz="{{ _quiz }}" data-quiz-dir="{{ _qdir }}" data-quiz-ch="{{ _chnum }}"{% if page.libelle_quiz %} data-quiz-label="{{ page.libelle_quiz | escape }}"{% endif %} data-quiz-js="/assets/js/quiz.js?v=11"{% endif %} data-chap-url="{{ page.url }}" data-chap-title="{{ page.hero_title | escape }} — {{ page.hero_subtitle | escape }}" data-chap-classe="{% if _cls %}{{ _cls.nom | escape }}{% endif %}">
+<div class="chap"{% if _quiz %} data-quiz="{{ _quiz }}" data-quiz-dir="{{ _qdir }}" data-quiz-ch="{{ _chnum }}"{% if page.libelle_quiz %} data-quiz-label="{{ page.libelle_quiz | escape }}"{% endif %} data-quiz-js="/assets/js/quiz.js?v=12"{% endif %} data-chap-url="{{ page.url }}" data-chap-title="{{ page.hero_title | escape }} — {{ page.hero_subtitle | escape }}" data-chap-classe="{% if _cls %}{{ _cls.nom | escape }}{% endif %}">
 {%- comment -%} Feuille du lot D3, placée dans .chap (contenu HTML brut pour Markdown). {%- endcomment %}
 <link rel="stylesheet" href="/assets/css/chapitre.css?v=3">
 {%- if page.canonical_url and page.canonical_url != page.url %}
 <p class="callout note-legacy">Cette page reprend le chapitre publié dans <a href="{{ page.canonical_url }}">{% if _cls %}{{ _cls.nom }} — {% endif %}{{ page.title | replace: " - ", " — " }}</a>.</p>
 {%- endif %}
 
-{%- if _n_m > 0 %}
+{%- comment -%} Parcours guidé (pilote, _data/parcours.yml) : remplace le bandeau « Je révise ce chapitre » sur les pages listées. {%- endcomment -%}
+{%- assign _guide = false -%}
+{%- if site.data.parcours.pages contains page.url or site.data.parcours.classes contains _base -%}{%- if _is_chap -%}{%- assign _guide = true -%}{%- endif -%}{%- endif -%}
+{%- if _guide %}
+{% include parcours-guide.html %}
+{%- elsif _n_m > 0 %}
 <section class="pc" id="parcours" aria-labelledby="pc-t" data-pc data-pc-unite="{{ _u }}"{% if _quiz %} data-pc-sid="{{ _qdir }}/ch{{ _chnum }}"{% endif %}{% if _m_jeu %} data-pc-jeux="{% for j in _games %}{{ j.slug }}{% unless forloop.last %},{% endunless %}{% endfor %}"{% endif %}{% if _next_u0 %} data-pc-suivant="{{ _next_u0 }}"{% elsif _cls %} data-pc-classe="{{ _cls.url }}"{% endif %}>
   <div class="pc-tete">
     <div class="pc-txt">
@@ -223,7 +228,16 @@
       Activités, ateliers et carnets Python s'ouvrent dans un nouvel onglet : le cours reste ouvert à côté. {%- endcomment -%}
     {%- assign _ael_k = page.activites[0].pdf | split: "/" | last | remove: "-activites.pdf" -%}
     {%- assign _ael = site.data.activites_en_ligne.chapitres[_ael_k].activites -%}
-    {%- if _ael and _ael.size > 0 %}
+    {%- assign _carnet = site.data.carnets[_ael_k] -%}
+    {%- if _carnet %}
+    {%- comment -%} Carnet guidé (_data/carnets.yml) : les activités en ligne du chapitre deviennent un seul carnet, avec échelle d'aide. {%- endcomment %}
+    <ul class="ael-liste" style="list-style:none;margin:12px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:10px">
+      <li><a class="btn btn--sm btn--gold" href="/carnet/{{ _ael_k }}/" target="_blank" rel="noopener" style="flex-direction:column;align-items:flex-start;gap:0;line-height:1.25;text-align:left"><span style="display:inline-flex;align-items:center;gap:6px">Ouvrir le carnet numérique<span class="sr-only"> : {{ _carnet.titre }} (nouvel onglet)</span>{% include icone.html n="ouvrir" c="s-ico--p" %}</span><small style="font-weight:500;opacity:.85">{{ _carnet.outils }}</small></a></li>
+      {%- for _a in _ael %}
+      <li><a class="btn btn--sm btn--ghost" href="/en-ligne/{{ _ael_k }}-a{{ _a.n }}/" target="_blank" rel="noopener" style="flex-direction:column;align-items:flex-start;gap:0;line-height:1.25;text-align:left"><span style="display:inline-flex;align-items:center;gap:6px">Activité {{ _a.n }} avec GeoGebra<span class="sr-only"> : {{ _a.titre }} (nouvel onglet)</span>{% include icone.html n="ouvrir" c="s-ico--p" %}</span>{% if _a.outils %}<small style="font-weight:500;opacity:.85">{{ _a.outils }}, version d'origine</small>{% endif %}</a></li>
+      {%- endfor %}
+    </ul>
+    {%- elsif _ael and _ael.size > 0 %}
     <ul class="ael-liste" style="list-style:none;margin:12px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:10px">
       {%- for _a in _ael %}
       <li><a class="btn btn--sm" href="/en-ligne/{{ _ael_k }}-a{{ _a.n }}/" target="_blank" rel="noopener" style="flex-direction:column;align-items:flex-start;gap:0;line-height:1.25;text-align:left"><span style="display:inline-flex;align-items:center;gap:6px">Faire l'activité {{ _a.n }} en ligne<span class="sr-only"> : {{ _a.titre }} (nouvel onglet)</span>{% include icone.html n="ouvrir" c="s-ico--p" %}</span>{% if _a.outils %}<small style="font-weight:500;opacity:.85">{{ _a.outils }}</small>{% endif %}</a></li>
@@ -481,6 +495,6 @@
   avant sigma.js (différé) : en mode « Ordinateur du lycée », les écritures de sigma.js et de quiz.js sont alors rangées
   dans la session dès la première. Quand le gabarit (lot D1) chargera ce module, cette ligne pourra être retirée
   (le module ignore un second chargement). {%- endcomment -%}
-<script src="/assets/js/sigma-parcours.js?v=1" defer></script>
-<script src="/assets/js/sigma-horsligne.js?v=2" defer></script>
+<script src="/assets/js/sigma-parcours.js?v=2" defer></script>
+<script src="/assets/js/sigma-horsligne.js?v=3" defer></script>
 </div>

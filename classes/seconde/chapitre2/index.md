@@ -34,7 +34,7 @@ ds_blancs:
   pdf: seconde-ch2-dsblanc-01-sujet.pdf
   correction: /assets/pdf/seconde-ch2-dsblanc-01-corrige.pdf
 - num: 2
-  contenu: "Racines carrées · Calculs · Démonstrations"
+  contenu: "Racines carrées · Calcul numérique"
   duree: "55 min"
   pdf: seconde-ch2-dsblanc-02-sujet.pdf
   correction: /assets/pdf/seconde-ch2-dsblanc-02-corrige.pdf
@@ -51,6 +51,34 @@ ds:
   pdf: seconde-ch2-ds-02-sujet.pdf
 - num: 3
   pdf: seconde-ch2-ds-03-sujet.pdf
+# Vidéos : celles des QR codes du cours (seconde-ch2-cours-eleve.pdf), dans l'ordre du cours.
+videos:
+- titre: "Calcul de fractions"
+  url: "https://youtu.be/1yV5scwCwvg"
+- titre: "Fractions"
+  url: "https://youtu.be/a0Qb812W75c"
+- titre: "Réduire au même dénominateur"
+  url: "https://youtu.be/Id_udNTKsqI"
+- titre: "Puissances (1)"
+  url: "https://youtu.be/FBmVDGvUtJ4"
+- titre: "Puissances (2)"
+  url: "https://youtu.be/cY6xdxT7kLM"
+- titre: "Notation scientifique (1)"
+  url: "https://youtu.be/GWz5_veC12U"
+- titre: "Notation scientifique (2)"
+  url: "https://youtu.be/EL4dBiBbL-U"
+- titre: "Démonstration : racine d'un produit"
+  url: "https://youtu.be/gzp16wnchaU"
+- titre: "Calculs sur les racines carrées"
+  url: "https://youtu.be/CrTjK3Qa72s"
+- titre: "Extraire un carré parfait"
+  url: "https://youtu.be/cz27kb_qTy4"
+- titre: "Simplifier des racines (1)"
+  url: "https://youtu.be/8pB5pq2MyDM"
+- titre: "Simplifier des racines (2)"
+  url: "https://youtu.be/MXJYntzumDo"
+- titre: "Développements avec des racines"
+  url: "https://youtu.be/xmtZS0GwV_Y"
 python:
 - titre: "Puissances : la première qui dépasse une valeur"
   fichier: /assets/python/seconde/ch2-premiere-puissance.ipynb
@@ -59,7 +87,7 @@ python:
   contenu: "Puissance par une boucle · Première puissance supérieure ou inférieure à une valeur · Placement à 1 %"
 erreurs:
 - "Confondre $a^m \\times a^n = a^{m+n}$ et $(a^m)^n = a^{mn}$"
-- "Écrire $\\sqrt{a + b} = \\sqrt{a} + \\sqrt{b}$ : c'est faux en général ($\\sqrt{9 + 16} = 5 \\neq 7$)"
+- "Écrire $\\sqrt{a + b} = \\sqrt{a} + \\sqrt{b}$ : c'est faux, pour $a, b > 0$ on a $\\sqrt{a + b} < \\sqrt{a} + \\sqrt{b}$ ($\\sqrt{9 + 16} = 5 < 7$)"
 - "Oublier que $\\sqrt{a^2} = |a|$, et non $a$"
 - "Confondre $a^{-n} = \\dfrac{1}{a^n}$ et $-a^n$"
 - "Laisser une racine carrée au dénominateur quand l'énoncé demande une écriture simplifiée"

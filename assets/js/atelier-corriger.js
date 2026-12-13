@@ -1,6 +1,7 @@
 /* Σ Sigma — Atelier : page du professeur /atelier/corriger/.
    Ouvre un travail rendu (fichier .html produit par l'atelier, ou JSON de la feuille « Ateliers — rendus »)
    et l'affiche en lecture avec SigmaAtelier (consignes, code, aperçu, réponses, vérifications enregistrées).
+   Carnets guidés (carnet-<clé>) : énoncé lu dans _data/carnets.yml (bloc #atl-carnets), exercices résumés par sigma-echelle.js.
    Le fichier est lu sur l'appareil ; rien n'est envoyé. */
 (function () {
   'use strict';
@@ -17,6 +18,12 @@
       if (!t) { dire('Ce contenu n\'est pas un travail de l\'Atelier Sigma' + (nom ? ' (« ' + esc(nom) + ' »)' : '') + '.'); return; }
       var D = defs[t.atelier];
       if (!D && /^en-ligne-/.test(String(t.atelier))) return enLigne(t);
+      if (!D && /^carnet-/.test(String(t.atelier))) {
+        var cle = String(t.atelier).slice(7), C = null;
+        try { C = JSON.parse(doc.getElementById('atl-carnets').textContent)[cle]; } catch (e) {}
+        if (!C || !window.SigmaEchelle) { dire('Carnet inconnu sur ce site : « ' + esc(t.titre || t.atelier) + ' ».'); return; }
+        return montrer(t, { url: '/carnet/' + cle + '/', def: window.SigmaEchelle.definition(cle, C) });
+      }
       if (!D) { dire('Atelier inconnu sur ce site : « ' + esc(t.titre || t.atelier) + ' ».'); return; }
       montrer(t, D);
     }

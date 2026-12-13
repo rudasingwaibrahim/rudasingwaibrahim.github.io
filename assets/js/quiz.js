@@ -8,6 +8,9 @@
    (inchangés pour la Seconde : seconde/chN, seconde/revisions).
    Vanilla, sans dépendance ; KaTeX utilisé s'il est présent (chargé sinon).
    Scores gardés sur l'appareil (localStorage « sigma-quiz-v1 »), sans compte.
+   Échelle d'aide (pilote Seconde ch1, champs facultatifs de chN.json : erreurs, indice, correction, jumelle,
+   methode, variante, indices ; melanger : ordre mélangé même à deux choix) : voir « Échelle d'aide » plus bas ; sans ces champs, comportement inchangé.
+   Fin d'activité : événement « sigma-quiz-fin » (detail : sid, act, seul, aide, total), lu par le parcours guidé.
    ═══════════════════════════════════════════════════════════════════ */
 (function () {
   'use strict';
@@ -389,8 +392,8 @@
     return pick.map(function (i) { return bank[i]; });
   }
   function shuffledChoices(q) {
-    var list = q.choix.map(function (c, i) { return { t: c, ok: i === q.bonne }; });
-    return (q.choix.length <= 2 || q.fixe) ? list : shuffle(list);
+    var list = q.choix.map(function (c, i) { return { t: c, ok: i === q.bonne, i: i }; });
+    return ((q.choix.length <= 2 && !q.melanger) || q.fixe) ? list : shuffle(list);
   }
 
   /* ── Fenêtre de l'activité ──────────────────────────────────────── */
@@ -441,7 +444,13 @@
   dlg.querySelector('.qz-close').addEventListener('click', close);
   needEnc().then(function (enc) { if (enc) dlg.querySelector('.qz-head').insertBefore(enc.soundButton(), dlg.querySelector('.qz-close')); });
 
+  /* Feuille de l'échelle d'aide : demandée à la première ouverture d'une activité. */
+  function needEchelleCss() {
+    if (doc.querySelector('link[href*="/assets/css/echelle.css"]')) return;
+    var l = doc.createElement('link'); l.rel = 'stylesheet'; l.href = '/assets/css/echelle.css?v=2'; doc.head.appendChild(l);
+  }
   function open(act, from) {
+    needEchelleCss();
     opener = from || doc.activeElement;
     dlg.hidden = false; body.classList.add('qz-open');
     $title.textContent = ACT[act].nom;
@@ -500,8 +509,113 @@
     return startQuiz(act, d);
   }
 
+  /* ── Échelle d'aide (données facultatives de chN.json) ──────────────
+     QCM (qcm_inter, approfondissement, rattrapage du QCM final) : erreurs[i] (explication propre à chaque choix faux),
+       indice, correction (rédigée, « (car …) »), jumelle (même notion, autres nombres : à réussir du premier coup).
+       1er échec : explication de l'erreur + indice, 2e essai ; 2e échec : correction rédigée puis question jumelle.
+     Flash : methode (une ligne) après une erreur ; variante posée à la fin de la série.
+     Trous : indices[k] (un par case) ; seule la case fausse est signalée, les cases justes restent acquises.
+     Bouton « Je bloque » toujours présent : il fait monter d'un palier.
+     Statut d'une question : « seul » (juste du premier coup, sans aide), « aide » (juste après aide, ou jumelle réussie),
+     « revoir ». Score affiché à deux chiffres ; le meilleur score enregistré reste celui obtenu seul. */
+  function hasLadder(q) { return !!(q && (q.erreurs || q.indice || q.correction || q.jumelle)); }
+  function flashLadder(q) { return !!(q && (q.methode || q.variante)); }
+  function tagStatut(s) { return '<span class="qz-tag ' + (s === 'seul' ? 'ok' : s === 'aide' ? 'aide' : 'ko') + '">' + (s === 'seul' ? 'Réussi sans aide' : s === 'aide' ? 'Réussi avec aide' : 'À revoir') + '</span>'; }
+
+  /* Une question QCM avec échelle d'aide. o : { twin, pre (rang du choix faux déjà donné), progress: [i, n, label], next }
+     fin(statut, réponse, { jumelle: statut de la jumelle }) */
+  function ladderQ(q, o, fin) {
+    o = o || {};
+    var tries = 0, helped = false, done = false, kos = 0;
+    $body.innerHTML = ''; $foot.innerHTML = ''; $body.tabIndex = -1;
+    if (o.progress) setProgress(o.progress[0], o.progress[1], o.progress[2]);
+    if (o.twin) $body.appendChild(el('p', 'qz-twin', '<span class="qz-twin-ic" aria-hidden="true">⇄</span><span><b>Question jumelle</b> : même notion, autres nombres. Réussis-la du premier coup pour valider la notion.</span>'));
+    var qn = el('div', 'qz-q', md(q.q)); qn.id = 'qz-q'; $body.appendChild(qn);
+    var list = el('div', 'qz-choices'); list.setAttribute('role', 'group');
+    if (/\$/.test(q.q)) list.setAttribute('aria-label', speak(q.q)); else list.setAttribute('aria-labelledby', 'qz-q');
+    var aide = el('div', 'qz-aide'); aide.hidden = true;
+    var fb = el('div', 'qz-fb'); fb.hidden = true;
+    var ch = shuffledChoices(q), btns = [];
+    ch.forEach(function (c, k) {
+      var b = el('button', 'qz-choice', '<span class="sr-only">' + 'ABCDEF'[k] + NB + ': ' + esc(speak(c.t)) + '</span>' +
+        '<span class="qz-letter" aria-hidden="true">' + 'ABCDEF'[k] + '</span><span class="qz-ct" aria-hidden="true">' + md(c.t) + '</span>');
+      b.type = 'button'; btns.push(b);
+      b.addEventListener('click', function () { choisir(c, b); });
+      list.appendChild(b);
+    });
+    $body.appendChild(list); $body.appendChild(aide); $body.appendChild(fb);
+    var bBloque = btn('<span aria-hidden="true">✋</span> Je bloque', 'btn btn--ghost btn--sm qz-bloque', bloquer);
+    $foot.appendChild(bBloque);
+    $foot.appendChild(el('p', 'qz-foot-note', o.twin ? 'Un seul essai pour la jumelle.' : 'Deux essais, avec une aide après le premier.'));
+    function premier() { for (var k = 0; k < btns.length; k++) if (!btns[k].disabled) return btns[k]; return null; }
+    function montrerAide(c, phrase) {
+      var ex = c && q.erreurs ? q.erreurs[c.i] : '';
+      aide.hidden = false;
+      aide.innerHTML = (ex ? '<p class="qz-aide-err"><b>Pourquoi ce n\'est pas ça' + NB + ':</b> ' + md(ex) + '</p>' : '') +
+        (q.indice ? '<p class="qz-aide-ind"><span class="qz-aide-ic" aria-hidden="true">💡</span><span><b>Indice' + NB + ':</b> ' + md(q.indice) + '</span></p>' : '') +
+        '<p class="qz-aide-go">' + esc(phrase) + '</p>';
+      say(speak((ex ? 'Pourquoi ce n\'est pas ça : ' + ex + ' ' : '') + (q.indice ? 'Indice : ' + q.indice + ' ' : '') + phrase));
+      helped = true;
+    }
+    function choisir(c, b) {
+      if (done || b.disabled) return;
+      if (c.ok) return finir(true, c);
+      tries++; kos++;
+      b.disabled = true; b.classList.add('is-ko');
+      if (tries === 1 && !o.twin) {
+        montrerAide(c, 'Essaie encore' + NB + ': tu as un deuxième essai.');
+        var f = premier(); if (f) setTimeout(function () { f.focus({ preventScroll: true }); if (aide.scrollIntoView) aide.scrollIntoView({ block: 'nearest', behavior: reduceMotion ? 'auto' : 'smooth' }); }, 30);
+      } else finir(false, c);
+    }
+    function bloquer() {
+      if (done) return;
+      if (!helped && q.indice) {
+        montrerAide(null, 'Choisis maintenant ta réponse.');
+        bBloque.innerHTML = '<span aria-hidden="true">✋</span> Je bloque encore';
+        var f = premier(); if (f) f.focus({ preventScroll: true });
+      } else finir(false, null);
+    }
+    /* rattrapage du QCM final : la réponse fausse déjà donnée est marquée, son explication et l'indice sont affichés */
+    if (o.rattrapage) {
+      if (o.pre != null) ch.forEach(function (c, k) { if (c.i === o.pre) { btns[k].disabled = true; btns[k].classList.add('is-ko'); tries = 1; montrerAide(c, 'Tu as un deuxième essai.'); } });
+      if (!tries) { if (q.indice) montrerAide(null, 'Choisis ta réponse.'); helped = true; }
+    }
+    function finir(ok, c) {
+      done = true;
+      btns.forEach(function (b, k) { b.disabled = true; if (ch[k].ok) b.classList.add('is-ok'); });
+      bBloque.remove();
+      var statut = ok ? (o.twin ? 'aide' : (tries === 0 && !helped ? 'seul' : 'aide')) : 'revoir';
+      var good = q.choix[q.bonne];
+      fb.hidden = false; fb.className = 'qz-fb ' + (ok ? 'qz-fb--ok' : 'qz-fb--ko');
+      var ex = !ok && c && q.erreurs ? q.erreurs[c.i] : '';
+      if (ok) fb.innerHTML = '<p class="qz-fb-t">Bonne réponse' + NB + '!' + (statut === 'aide' && !o.twin ? ' Réussie avec aide.' : '') + (o.twin ? ' La notion est validée.' : '') + '</p>' + (q.expl ? '<p class="qz-fb-e">' + md(q.expl) + '</p>' : '');
+      else fb.innerHTML = (ex ? '<p class="qz-aide-err"><b>Pourquoi ce n\'est pas ça' + NB + ':</b> ' + md(ex) + '</p>' : '') +
+        '<p class="qz-fb-t">Voici la correction, pas à pas' + NB + ':</p><p class="qz-fb-c">' + md(q.correction || q.expl || '') + '</p>' +
+        (!o.twin && q.jumelle ? '<p class="qz-fb-j">Maintenant, une question jumelle' + NB + ': même notion, autres nombres. Tu vas y arriver.</p>' : '');
+      if (ok) aide.hidden = true;
+      var enc = E(), ph = enc ? (ok ? enc.ok({ into: fb, announce: false }) : enc.ko({ into: fb, hint: 'correction', announce: false })) : '';
+      say((ok ? 'Bonne réponse !' : 'Voici la correction : ' + speak(q.correction || q.expl || good)) + (ph ? ' ' + ph : ''));
+      $foot.innerHTML = '';
+      var nx;
+      if (!ok && !o.twin && q.jumelle) {
+        nx = btn('Question jumelle <span aria-hidden="true">→</span>', 'btn btn--sm qz-main', function () {
+          scrollTop();
+          ladderQ(q.jumelle, { twin: true, progress: o.progress, next: o.next }, function (st2) { fin(st2 === 'aide' ? 'aide' : 'revoir', c ? c.t : '', { jumelle: st2 }); });
+        });
+      } else nx = btn(o.next || 'Question suivante', 'btn btn--sm qz-main', function () { fin(statut, c ? c.t : '', {}); });
+      $foot.appendChild(nx);
+      setTimeout(function () { nx.focus({ preventScroll: true }); if (fb.scrollIntoView) fb.scrollIntoView({ block: 'nearest', behavior: reduceMotion ? 'auto' : 'smooth' }); }, 30);
+    }
+    run.onKey = function (e) {
+      if (e.target && e.target.tagName === 'INPUT') return;
+      var n = '1234'.indexOf(e.key); if (n < 0) n = 'abcd'.indexOf((e.key || '').toLowerCase());
+      if (n >= 0 && !e.ctrlKey && !e.metaKey && !e.altKey && btns[n] && !btns[n].disabled) { e.preventDefault(); btns[n].click(); }
+    };
+    setTimeout(function () { var f = premier(); if (f) f.focus({ preventScroll: true }); }, 30);
+  }
+
   function startQuiz(act, d) {
-    var qs = draw(act, d.questions, d.servir || (act === 'approfondissement' ? 6 : 10)), i = 0, answers = [], t0 = Date.now(), dureeMax = d.duree || 0,
+    var qs = draw(act, d.questions, d.servir || (act === 'approfondissement' ? 6 : 10)), n0 = qs.length, i = 0, answers = [], t0 = Date.now(), dureeMax = d.duree || 0,
         doneInTime = null, chosen = null, isFinal = act === 'qcm_final', isFlash = act === 'flash';
     run = { act: act };
     if (isFlash) needRev();
@@ -516,17 +630,29 @@
       };
       tick(); timerId = setInterval(tick, 1000);
     }
+    function suivante() { i++; if (i < qs.length) { show(); scrollTop(); } else end(); }
     function show() {
       var q = qs[i];
       chosen = null;
-      setProgress(i, qs.length, 'Question ' + (i + 1) + ' / ' + qs.length);
+      /* QCM avec échelle d'aide (pas pendant le QCM final, qui reste une évaluation : l'aide vient au rattrapage) */
+      if (!isFinal && !isFlash && hasLadder(q)) {
+        return ladderQ(q, { progress: [i, n0, 'Question ' + (i + 1) + ' / ' + n0], next: i === qs.length - 1 ? 'Voir le bilan' : 'Question suivante' }, function (statut, rep, x) {
+          answers.push({ q: q, ok: statut !== 'revoir', statut: statut, rep: rep, jumelle: x && x.jumelle });
+          setProgress(i + 1, n0, 'Question ' + (i + 1) + ' / ' + n0);
+          suivante();
+        });
+      }
+      var reprise = !!q._var;
+      setProgress(Math.min(i, n0), n0, reprise ? 'Question reprise' : 'Question ' + (i + 1) + ' / ' + n0);
       $body.innerHTML = ''; $foot.innerHTML = '';
+      if (reprise) $body.appendChild(el('p', 'qz-twin', '<span class="qz-twin-ic" aria-hidden="true">↻</span><span><b>Question reprise</b> : la même notion, sous une autre forme.</span>'));
       var qn = el('div', 'qz-q', (q.chap ? '<span class="qz-chap">Chapitre ' + esc(q.chap) + '</span>' : '') + md(q.q)); qn.id = 'qz-q';
       $body.appendChild(qn);
       /* Énoncé avec formule : nom accessible transcrit en français (sinon, l'énoncé visible sert de nom). */
       var qLabel = /\$/.test(q.q) ? (q.chap ? 'Chapitre ' + q.chap + '. ' : '') + speak(q.q) : null;
       function labelBy(n) { if (qLabel) n.setAttribute('aria-label', qLabel); else n.setAttribute('aria-labelledby', 'qz-q'); }
       var fb = el('div', 'qz-fb'); fb.hidden = true;
+      var lbBloque = isFlash && flashLadder(q._var || q) ? '<span aria-hidden="true">✋</span> Je bloque' : 'Je ne sais pas';
       if (q.type === 'saisie') {
         var wrap = el('div', 'qz-field');
         var inp = el('input', 'qz-input'); inp.type = 'text'; inp.autocomplete = 'off'; inp.spellcheck = false;
@@ -539,12 +665,12 @@
         $body.appendChild(wrap); $body.appendChild(fb);
         var hint = el('p', 'qz-hint', 'Valide avec <kbd>Entrée</kbd>.'); $body.appendChild(hint);
         var validate = function () {
-          if (!inp.value.trim()) { inp.focus(); say('Écris une réponse, ou touche « Je ne sais pas ».'); inp.classList.add('is-empty'); return; }
+          if (!inp.value.trim()) { inp.focus(); say('Écris une réponse, ou touche « Je bloque ».'); inp.classList.add('is-empty'); return; }
           finishQ(accept(inp.value, q), inp.value, fb, inp);
         };
         inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); if (!inp.disabled) validate(); } });
         inp.addEventListener('input', function () { inp.classList.remove('is-empty'); });
-        $foot.appendChild(btn('Je ne sais pas', 'btn btn--ghost btn--sm qz-skip', function () { finishQ(false, '', fb, inp); }));
+        $foot.appendChild(btn(lbBloque, 'btn btn--ghost btn--sm qz-skip', function () { finishQ(false, '', fb, inp); }));
         $foot.appendChild(btn('Valider', 'btn btn--sm qz-main', validate));
         setTimeout(function () { inp.focus({ preventScroll: true }); }, 30);
       } else {
@@ -579,32 +705,50 @@
         if (isFinal) {
           main = btn(i === qs.length - 1 ? 'Valider et voir la correction' : 'Valider', 'btn btn--sm qz-main', function () {
             if (!chosen) return;
-            answers.push({ q: q, ok: chosen.ok, rep: chosen.t });
-            i++; if (i < qs.length) { show(); scrollTop(); } else end();
+            answers.push({ q: q, ok: chosen.ok, statut: chosen.ok ? 'seul' : 'revoir', rep: chosen.t });
+            suivante();
           });
           main.disabled = true;
-          $foot.appendChild(el('p', 'qz-foot-note', 'Correction détaillée à la fin.'));
+          /* « Je bloque » : la question est passée ; elle sera reprise avec de l'aide après le bilan */
+          if (hasLadder(q)) $foot.appendChild(btn('<span aria-hidden="true">✋</span> Je bloque, je passe', 'btn btn--ghost btn--sm qz-bloque', function () {
+            answers.push({ q: q, ok: false, statut: 'revoir', rep: '' }); suivante();
+          }));
+          $foot.appendChild(el('p', 'qz-foot-note', hasLadder(q) ? 'Correction et aide à la fin.' : 'Correction détaillée à la fin.'));
           $foot.appendChild(main);
+        } else if (isFlash && flashLadder(q._var || q)) {
+          $foot.appendChild(btn(lbBloque, 'btn btn--ghost btn--sm qz-skip', function () {
+            list.querySelectorAll('.qz-choice').forEach(function (o, kk) { o.disabled = true; if (ch[kk].ok) o.classList.add('is-ok'); });
+            finishQ(false, '', fb, null);
+          }));
         }
         setTimeout(function () { var f = list.querySelector('.qz-choice'); if (f) f.focus({ preventScroll: true }); }, 30);
       }
     }
     function finishQ(ok, rep, fb, inp) {
-      var q = qs[i];
-      answers.push({ q: q, ok: ok, rep: rep });
-      if (isFlash) noteRev(q, ok);
+      var q = qs[i], orig = q._var || null, lad = isFlash && flashLadder(orig || q);
+      if (orig) {
+        /* variante d'une question flash manquée : elle décide du statut de la question d'origine */
+        answers.forEach(function (a) { if (a.q === orig) { a.statut = ok ? 'aide' : 'revoir'; a.ok = ok; a.var = { q: q, ok: ok, rep: rep }; } });
+      } else {
+        answers.push({ q: q, ok: ok, statut: ok ? 'seul' : 'revoir', rep: rep });
+        if (isFlash) noteRev(q, ok);
+      }
       if (inp) { inp.disabled = true; inp.classList.add(ok ? 'is-ok' : 'is-ko'); var pd = $body.querySelector('.qz-pad'); if (pd) pd.hidden = true; }
       var good = q.type === 'saisie' ? (q.aff || q.rep[0]) : q.choix[q.bonne];
+      var revient = lad && !ok && !orig && q.variante;
+      if (revient) { var w = {}; for (var k in q.variante) w[k] = q.variante[k]; w._var = q; qs.push(w); }
       fb.hidden = false; fb.className = 'qz-fb ' + (ok ? 'qz-fb--ok' : 'qz-fb--ko');
-      fb.innerHTML = '<p class="qz-fb-t">' + (ok ? 'Bonne réponse' + NB + '!' : (rep ? 'Pas tout à fait.' : 'Voici la réponse.') + ' Réponse attendue' + NB + ': ' + md(good)) + '</p>' +
-        (q.expl ? '<p class="qz-fb-e">' + md(q.expl) + '</p>' : '');
+      fb.innerHTML = '<p class="qz-fb-t">' + (ok ? 'Bonne réponse' + NB + '!' + (orig ? ' La notion est acquise, avec aide.' : '') : (rep ? 'Pas tout à fait.' : 'Voici la réponse.') + ' Réponse attendue' + NB + ': ' + md(good)) + '</p>' +
+        (!ok && lad && (orig || q).methode ? '<p class="qz-fb-m"><span aria-hidden="true">🧭</span> <b>Méthode' + NB + ':</b> ' + md((orig || q).methode) + '</p>' : '') +
+        (q.expl ? '<p class="qz-fb-e">' + md(q.expl) + '</p>' : '') +
+        (revient ? '<p class="qz-fb-j"><span aria-hidden="true">↻</span> Cette notion reviendra, sous une autre forme, à la fin de la série.</p>' : '');
       var enc = E(), ph = enc ? (ok ? enc.ok({ into: fb, announce: false }) : enc.ko({ into: fb, hint: 'correction', announce: false })) : '';
-      say((ok ? 'Bonne réponse' + NB + '!' : (rep ? 'Pas tout à fait.' : 'Voici la réponse.') + ' Réponse attendue' + NB + ': ' + speak(good) + '.') + (ph ? ' ' + ph : ''));
+      say((ok ? 'Bonne réponse' + NB + '!' : (rep ? 'Pas tout à fait.' : 'Voici la réponse.') + ' Réponse attendue' + NB + ': ' + speak(good) + '.' + (lad && (orig || q).methode ? ' Méthode : ' + speak((orig || q).methode) : '')) + (ph ? ' ' + ph : ''));
       $foot.innerHTML = '';
       var last = i === qs.length - 1;
-      var nx = btn(last ? 'Voir le bilan' : 'Question suivante', 'btn btn--sm qz-main', function () { i++; if (i < qs.length) { show(); scrollTop(); } else end(); });
+      var nx = btn(last ? 'Voir le bilan' : 'Question suivante', 'btn btn--sm qz-main', suivante);
       $foot.appendChild(nx);
-      setProgress(i + 1, qs.length, 'Question ' + (i + 1) + ' / ' + qs.length);
+      setProgress(Math.min(i + 1, n0), n0, orig ? 'Question reprise' : 'Question ' + (i + 1) + ' / ' + n0);
       setTimeout(function () { nx.focus({ preventScroll: true }); if (fb.scrollIntoView) fb.scrollIntoView({ block: 'nearest', behavior: reduceMotion ? 'auto' : 'smooth' }); }, 30);
     }
     run.onKey = function (e) {
@@ -614,34 +758,67 @@
         var cs = $body.querySelectorAll('.qz-choice'); if (cs[n] && !cs[n].disabled) { e.preventDefault(); cs[n].click(); cs[n].focus(); }
       }
     };
+    var keyBase = run.onKey;
     function end() {
       stopTimer();
-      var el0 = (Date.now() - t0) / 1000, score = answers.filter(function (a) { return a.ok; }).length, n = qs.length;
-      var rec = record(act, score, n);
+      run.onKey = keyBase;
+      var el0 = (Date.now() - t0) / 1000, n = n0;
+      var seul = answers.filter(function (a) { return a.statut === 'seul'; }).length, aide = answers.filter(function (a) { return a.statut === 'aide'; }).length;
+      var rec = record(act, seul, n);
       var extra = '';
       if (isFlash && dureeMax) {
         if (doneInTime === null) extra = 'Terminé en ' + dur(el0) + ', avant la fin des 5' + NB + 'minutes.';
         else {
-          var okIn = answers.slice(0, doneInTime).filter(function (a) { return a.ok; }).length;
-          extra = 'En 5' + NB + 'min, tu as répondu à ' + doneInTime + ' question' + (doneInTime > 1 ? 's' : '') + ' sur ' + n + ' (' + okIn + ' juste' + (okIn > 1 ? 's' : '') + '). Tu as tout fini en ' + dur(el0) + '.';
+          var okIn = answers.slice(0, doneInTime).filter(function (a) { return a.statut === 'seul'; }).length;
+          extra = 'En 5' + NB + 'min, tu as répondu à ' + Math.min(doneInTime, n) + ' question' + (doneInTime > 1 ? 's' : '') + ' sur ' + n + ' (' + okIn + ' juste' + (okIn > 1 ? 's' : '') + '). Tu as tout fini en ' + dur(el0) + '.';
         }
       }
       var verified = false, passMsg = '';
       if (isFinal) {
         var seuil = DATA.qcm_final.seuil || Math.ceil(0.75 * n);
-        if (score >= seuil) { verified = markVerified(); passMsg = 'QCM final réussi (seuil' + NB + ': ' + seuil + '/' + n + ').' + (verified ? ' L\'étape «' + NB + 'J\'ai vérifié mes acquis' + NB + '» est cochée dans Ma progression.' : ''); }
-        else passMsg = 'Seuil de réussite' + NB + ': ' + seuil + '/' + n + '. Relis les corrections ci-dessous, revois le cours, puis retente ta chance.';
+        if (seul >= seuil) { verified = markVerified(); passMsg = 'QCM final réussi (seuil' + NB + ': ' + seuil + '/' + n + ').' + (verified ? ' L\'étape «' + NB + 'J\'ai vérifié mes acquis' + NB + '» est cochée dans Ma progression.' : ''); }
+        else passMsg = 'Seuil de réussite' + NB + ': ' + seuil + '/' + n + '. Corrige tes erreurs avec l\'aide ci-dessous, puis retente ta chance' + NB + ': tu vas progresser.';
       }
-      bilan(act, score, n, extra, passMsg, rec, isFinal ? answers : answers.filter(function (a) { return !a.ok; }), isFinal, isFinal && score >= (DATA.qcm_final.seuil || 9));
+      var ladder = answers.some(function (a) { return hasLadder(a.q) || flashLadder(a.q); });
+      bilan(act, seul, n, extra, passMsg, rec, isFinal ? answers : answers.filter(function (a) { return a.statut !== 'seul'; }), isFinal, isFinal && seul >= (DATA.qcm_final.seuil || 9), ladder ? { seul: seul, aide: aide } : null);
     }
     show();
   }
 
+  /* Rattrapage du QCM final : chaque question manquée est reprise avec l'échelle d'aide. */
+  function rattrapage(act, liste, retour) {
+    var k = 0, res = [];
+    run = { act: act };
+    function une() {
+      var a = liste[k], q = a.q, pre = a.rep ? q.choix.indexOf(a.rep) : -1;
+      ladderQ(q, { rattrapage: true, pre: pre >= 0 ? pre : null, progress: [k, liste.length, 'Correction ' + (k + 1) + ' / ' + liste.length], next: k === liste.length - 1 ? 'Voir le résultat' : 'Erreur suivante' }, function (statut) {
+        res.push(statut); k++;
+        if (k < liste.length) { une(); scrollTop(); } else fin();
+      });
+    }
+    function fin() {
+      var ok = res.filter(function (s) { return s === 'aide'; }).length;
+      setProgress(liste.length, liste.length, 'Correction terminée');
+      $body.innerHTML = ''; $foot.innerHTML = ''; $body.tabIndex = 0;
+      var h = el('div', 'qz-score', '<p class="qz-score-n"><b>' + ok + '</b><span>/' + liste.length + '</span></p><div><p class="qz-score-m">' +
+        (ok === liste.length ? 'Toutes tes erreurs sont corrigées' + NB + '! Un nouvel essai t\'attend.' : 'Erreurs corrigées avec aide' + NB + ': ' + ok + ' sur ' + liste.length + '. Relis les corrections, puis retente le QCM final.') + '</p>' +
+        '<p class="qz-score-x">Le score du QCM final ne change pas' + NB + ': il compte ce que tu as réussi sans aide. Un nouvel essai, et il monte.</p></div>');
+      $body.appendChild(h);
+      $foot.appendChild(btn('Fermer', 'btn btn--ghost btn--sm', close));
+      var again = btn('Retenter le QCM final', 'btn btn--sm qz-main', function () { scrollTop(); start(act); });
+      $foot.appendChild(again);
+      say('Correction terminée : ' + ok + ' sur ' + liste.length + ' réussies avec aide.');
+      setTimeout(function () { again.focus({ preventScroll: true }); }, 30);
+    }
+    une();
+  }
+
   function startTrous(d) {
-    var texts = draw('trous', d.textes, d.servir || 4), i = 0, good = 0, total = 0, wrong = [];
+    var texts = draw('trous', d.textes, d.servir || 4), i = 0, good = 0, total = 0, aideT = 0, wrong = [], anyLadder = false;
     run = { act: 'trous' };
     function show() {
-      var T = texts[i];
+      var T = texts[i], lad = !!(T.indices && T.indices.length);
+      if (lad) anyLadder = true;
       setProgress(i, texts.length, 'Texte ' + (i + 1) + ' / ' + texts.length);
       $body.innerHTML = ''; $foot.innerHTML = '';
       $body.appendChild(el('h3', 'qz-ttitle', md(T.titre || 'Complète')));
@@ -655,9 +832,9 @@
           var reps = src.slice(k + 2, e).split('|');
           if (inMath) flushMath(); else flushTxt();
           var n = holes.length;
-          holes.push({ rep: reps, math: inMath });
+          holes.push({ rep: reps, math: inMath, essais: 0, fini: false, statut: null, aide: false });
           var w = Math.max(3, Math.min(16, reps[0].replace(/\\[a-z]+/g, 'x').length + 1));
-          html += '<span class="qz-hole"><input class="qz-input qz-input--hole" type="text" data-h="' + n + '" style="--w:' + w + 'ch" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Trou ' + (n + 1) + '"></span>';
+          html += '<span class="qz-hole"><input class="qz-input qz-input--hole" type="text" data-h="' + n + '" style="--w:' + w + 'ch" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Case ' + (n + 1) + '"></span>';
           k = e + 2; continue;
         }
         var c = src[k];
@@ -671,27 +848,88 @@
       $body.appendChild(pad);
       var p = el('div', 'qz-ttext', html); $body.appendChild(p);
       var inputs = p.querySelectorAll('input');
+      function prochaine(apres) {
+        for (var j = 0; j < inputs.length; j++) { var x = (apres + 1 + j) % inputs.length; if (!holes[x].fini) return inputs[x]; }
+        return null;
+      }
       inputs.forEach(function (inp, n) {
         inp.addEventListener('focus', function () { lastInp = inp; });
         inp.addEventListener('keydown', function (e) {
-          if (e.key === 'Enter') { e.preventDefault(); if (inputs[n + 1]) inputs[n + 1].focus(); else check(); }
+          if (e.key === 'Enter') { e.preventDefault(); var nx = null; for (var j = n + 1; j < inputs.length; j++) if (!holes[j].fini) { nx = inputs[j]; break; } if (nx) nx.focus(); else check(); }
         });
+        inp.addEventListener('input', function () { inp.classList.remove('is-ko'); });
       });
       lastInp = inputs[0];
       var fb = el('div', 'qz-fb'); fb.hidden = true; $body.appendChild(fb);
-      $body.appendChild(el('p', 'qz-hint', '<kbd>Entrée</kbd> passe au trou suivant.'));
+      $body.appendChild(el('p', 'qz-hint', lad ? '<kbd>Entrée</kbd> passe à la case suivante. Seules les cases fausses sont signalées.' : '<kbd>Entrée</kbd> passe au trou suivant.'));
       var checked = false;
+      function sol(n) {
+        var h = holes[n], s = el('span', 'qz-sol', '<span class="sr-only">Réponse attendue' + NB + ': ' + esc(h.math ? speakTex(h.rep[0]) : h.rep[0]) + '</span><span aria-hidden="true">' + (h.math ? tex(h.rep[0]) : esc(h.rep[0])) + '</span>');
+        inputs[n].parentNode.appendChild(s);
+      }
+      function indice(n) {
+        var h = holes[n], inp = inputs[n], id = 'qz-ind-' + i + '-' + n, s = doc.getElementById(id);
+        if (!T.indices || !T.indices[n]) return false;
+        if (!s) { s = el('span', 'qz-trou-ind', '<span aria-hidden="true">💡 </span>' + md(T.indices[n])); s.id = id; inp.parentNode.appendChild(s); inp.setAttribute('aria-describedby', id); }
+        h.aide = true; return true;
+      }
+      function verrouiller(n, statut) {
+        var h = holes[n], inp = inputs[n];
+        h.fini = true; h.statut = statut; inp.disabled = true;
+        inp.classList.remove('is-ko'); inp.classList.add(statut === 'revoir' ? 'is-ko' : 'is-ok');
+        var ind = doc.getElementById('qz-ind-' + i + '-' + n); if (ind && statut !== 'revoir') ind.classList.add('is-vu');
+        if (statut === 'revoir') sol(n);
+      }
       function check() {
+        if (!lad) return checkSimple();
+        var nouv = 0, faux = [];
+        inputs.forEach(function (inp, n) {
+          var h = holes[n]; if (h.fini) return;
+          if (accept(inp.value, { rep: h.rep })) { verrouiller(n, h.essais === 0 && !h.aide ? 'seul' : 'aide'); nouv++; return; }
+          h.essais++;
+          if (h.essais >= 2) verrouiller(n, 'revoir');
+          else { inp.classList.add('is-ko'); indice(n); faux.push(n); }
+        });
+        var reste = holes.filter(function (h) { return !h.fini; }).length;
+        if (!reste) return finTexte();
+        fb.hidden = false; fb.className = 'qz-fb qz-fb--ko';
+        var justes = holes.filter(function (h) { return h.fini && h.statut !== 'revoir'; }).length;
+        fb.innerHTML = '<p class="qz-fb-t">' + justes + ' case' + (justes > 1 ? 's' : '') + ' juste' + (justes > 1 ? 's' : '') + ', gardée' + (justes > 1 ? 's' : '') + '. Corrige ' + (reste > 1 ? 'les ' + reste + ' cases marquées' : 'la case marquée') + NB + ': un indice est écrit dessous.</p>';
+        say(justes + ' cases justes. ' + reste + ' case' + (reste > 1 ? 's' : '') + ' à corriger, avec un indice.');
+        var f = prochaine(-1); if (f) setTimeout(function () { f.focus({ preventScroll: true }); try { f.select(); } catch (x) {} }, 30);
+      }
+      function bloquer() {
+        var cible = lastInp && !holes[+lastInp.getAttribute('data-h')].fini ? lastInp : prochaine(-1);
+        if (!cible) return;
+        var n = +cible.getAttribute('data-h'), h = holes[n];
+        if (!h.aide && T.indices && T.indices[n]) { indice(n); say('Indice pour la case ' + (n + 1) + ' : ' + speak(T.indices[n])); }
+        else { verrouiller(n, 'revoir'); say('Réponse de la case ' + (n + 1) + ' affichée.'); if (!holes.filter(function (x) { return !x.fini; }).length) return finTexte(); }
+        var f = holes[n].fini ? prochaine(n) : cible; if (f) f.focus({ preventScroll: true });
+      }
+      function finTexte() {
+        if (checked) return; checked = true;
+        var seul = holes.filter(function (h) { return h.statut === 'seul'; }).length, ai = holes.filter(function (h) { return h.statut === 'aide'; }).length, nb = holes.length;
+        good += seul; aideT += ai; total += nb; pad.hidden = true;
+        if (seul < nb) wrong.push({ T: T, ok: seul, n: nb, aide: ai });
+        fb.hidden = false; fb.className = 'qz-fb ' + (seul === nb ? 'qz-fb--ok' : 'qz-fb--ko');
+        fb.innerHTML = '<p class="qz-fb-t">' + (seul === nb ? 'Tout juste du premier coup' + NB + '!' : 'Texte terminé' + NB + ': ' + seul + ' case' + (seul > 1 ? 's' : '') + ' réussie' + (seul > 1 ? 's' : '') + ' sans aide, ' + ai + ' avec aide' + (nb - seul - ai ? ', ' + (nb - seul - ai) + ' à revoir (réponse en vert)' : '') + '.') + '</p>' +
+          (T.expl ? '<p class="qz-fb-e">' + md(T.expl) + '</p>' : '');
+        var enc = E(), ph = enc ? (seul + ai === nb ? enc.ok({ into: fb, announce: false }) : enc.ko({ into: fb, hint: 'correction', announce: false })) : '';
+        say(seul + ' sur ' + nb + ' sans aide, ' + ai + ' avec aide' + (ph ? '. ' + ph : ''));
+        $foot.innerHTML = '';
+        var last = i === texts.length - 1;
+        var nx = btn(last ? 'Voir le bilan' : 'Texte suivant', 'btn btn--sm qz-main', function () { i++; if (i < texts.length) { show(); scrollTop(); } else end(); });
+        $foot.appendChild(nx);
+        setProgress(i + 1, texts.length, 'Texte ' + (i + 1) + ' / ' + texts.length);
+        setTimeout(function () { nx.focus({ preventScroll: true }); if (fb.scrollIntoView) fb.scrollIntoView({ block: 'nearest' }); }, 30);
+      }
+      function checkSimple() {
         if (checked) return; checked = true;
         var ok = 0;
         inputs.forEach(function (inp, n) {
           var h = holes[n], r = accept(inp.value, { rep: h.rep });
           inp.disabled = true; inp.classList.add(r ? 'is-ok' : 'is-ko');
-          if (r) ok++;
-          else {
-            var s = el('span', 'qz-sol', '<span class="sr-only">Réponse attendue' + NB + ': ' + esc(h.math ? speakTex(h.rep[0]) : h.rep[0]) + '</span><span aria-hidden="true">' + (h.math ? tex(h.rep[0]) : esc(h.rep[0])) + '</span>');
-            inp.parentNode.appendChild(s);
-          }
+          if (r) ok++; else sol(n);
         });
         good += ok; total += inputs.length; pad.hidden = true;
         if (ok < inputs.length) wrong.push({ T: T, ok: ok, n: inputs.length });
@@ -707,45 +945,55 @@
         setProgress(i + 1, texts.length, 'Texte ' + (i + 1) + ' / ' + texts.length);
         setTimeout(function () { nx.focus({ preventScroll: true }); if (fb.scrollIntoView) fb.scrollIntoView({ block: 'nearest' }); }, 30);
       }
+      if (lad) $foot.appendChild(btn('<span aria-hidden="true">✋</span> Je bloque', 'btn btn--ghost btn--sm qz-bloque', bloquer));
       $foot.appendChild(btn('Vérifier', 'btn btn--sm qz-main', check));
       setTimeout(function () { if (inputs[0]) inputs[0].focus({ preventScroll: true }); }, 30);
     }
     function end() {
       var rec = record('trous', good, total);
-      bilan('trous', good, total, 'Sur ' + texts.length + ' textes.', '', rec, wrong.map(function (w) { return { T: w.T, ok: false, info: w.ok + '/' + w.n }; }), false, false);
+      bilan('trous', good, total, 'Sur ' + texts.length + ' textes.', '', rec, wrong.map(function (w) { return { T: w.T, ok: false, info: w.ok + '/' + w.n, aide: w.aide }; }), false, false, anyLadder ? { seul: good, aide: aideT, cases: true } : null);
     }
     show();
   }
 
-  function bilan(act, score, n, extra, passMsg, record, review, isFinal, passed) {
+  function bilan(act, score, n, extra, passMsg, record, review, isFinal, passed, deux) {
     setProgress(n, n, 'Bilan');
-    var r = n ? score / n : 0;
+    var r = n ? (deux ? deux.seul / n : score / n) : 0;   /* le message suit ce qui est réussi sans aide */
     var msg = r >= .9 ? 'Excellent' + NB + '! Tu maîtrises ces notions.' : r >= .7 ? 'Très bien' + NB + '! Encore un petit effort pour tout réussir.' :
       r >= .5 ? 'C\'est en bonne voie. Regarde les corrections et recommence.' : 'Courage' + NB + ': relis le cours, puis recommence. Chaque essai te fait progresser.';
     $body.innerHTML = ''; $foot.innerHTML = '';
     $body.tabIndex = 0; /* bilan parfois long : zone défilable atteignable au clavier (flèches) */
-    var head = el('div', 'qz-score' + (isFinal ? (passed ? ' is-pass' : ' is-fail') : ''),
-      '<p class="qz-score-n"><b>' + score + '</b><span>/' + n + '</span></p><div><p class="qz-score-m">' + esc(msg) + '</p>' +
+    var u = deux && deux.cases ? 'case' : 'question';
+    var head = el('div', 'qz-score' + (isFinal ? (passed ? ' is-pass' : ' is-fail') : '') + (deux ? ' qz-score--2' : ''),
+      (deux ? '<p class="qz-score-2" role="group" aria-label="Score"><span class="qz-s2 qz-s2--seul"><b>' + deux.seul + '</b><small>/' + n + '</small><em>sans aide</em></span>' +
+        '<span class="qz-s2 qz-s2--aide"><b>' + deux.aide + '</b><small>/' + n + '</small><em>avec aide</em></span></p>'
+        : '<p class="qz-score-n"><b>' + score + '</b><span>/' + n + '</span></p>') +
+      '<div><p class="qz-score-m">' + esc(msg) + '</p>' +
       (record ? '<p class="qz-record">Nouveau meilleur score' + NB + '!</p>' : '') +
+      (deux && n - deux.seul - deux.aide > 0 ? '<p class="qz-score-x">' + (n - deux.seul - deux.aide) + ' ' + u + (n - deux.seul - deux.aide > 1 ? 's' : '') + ' à revoir' + NB + ': ' + (n - deux.seul - deux.aide > 1 ? 'leur correction est ci-dessous.' : 'sa correction est ci-dessous.') + '</p>' : '') +
       (extra ? '<p class="qz-score-x">' + esc(extra) + '</p>' : '') +
       (passMsg ? '<p class="qz-score-x qz-pass">' + esc(passMsg) + '</p>' : '') + '</div>');
     $body.appendChild(head);
     if (act === 'flash') head.querySelector('div').appendChild(el('p', 'qz-score-x', 'Ces questions reviendront au bon moment dans <a href="/reviser/">Mes révisions du jour</a>.'));
     var enc = E(), eb = enc ? enc.bilan({ key: 'quiz/' + SID + '/' + act, score: score, total: n, into: head.querySelector('div'), announce: false, noHead: true }) : null;
+    var aRattraper = isFinal ? review.filter(function (a) { return !a.ok && hasLadder(a.q); }) : [];
     if (review.length) {
       $body.appendChild(el('h3', 'qz-rev-t', isFinal ? 'Correction détaillée' : (act === 'trous' ? 'Textes à revoir' : 'Tes erreurs, corrigées')));
       var ol = el('ol', 'qz-rev');
       review.forEach(function (a) {
         var li = el('li', a.ok ? 'is-ok' : 'is-ko');
         if (a.T) {
-          li.innerHTML = '<p class="qz-rev-q"><b>' + md(a.T.titre || '') + '</b> — ' + esc(a.info) + ' juste(s)</p><p class="qz-rev-a">' + md(a.T.texte.replace(/\{\{([^|}]*)[^}]*\}\}/g, '⟦$1⟧')) + '</p>' + (a.T.expl ? '<p class="qz-rev-e">' + md(a.T.expl) + '</p>' : '');
+          li.innerHTML = '<p class="qz-rev-q"><b>' + md(a.T.titre || '') + '</b> — ' + esc(a.info) + ' juste(s) du premier coup' + (a.aide ? ', ' + a.aide + ' avec aide' : '') + '</p><p class="qz-rev-a">' + md(a.T.texte.replace(/\{\{([^|}]*)[^}]*\}\}/g, '⟦$1⟧')) + '</p>' + (a.T.expl ? '<p class="qz-rev-e">' + md(a.T.expl) + '</p>' : '');
           li.querySelectorAll('.qz-rev-a').forEach(function (p) { p.innerHTML = p.innerHTML.replace(/⟦/g, '<mark>').replace(/⟧/g, '</mark>'); });
         } else {
           var q = a.q, good = q.type === 'saisie' ? (q.aff || q.rep[0]) : q.choix[q.bonne];
+          var tag = a.statut ? tagStatut(a.statut) : '<span class="qz-tag ' + (a.ok ? 'ok' : 'ko') + '">' + (a.ok ? 'Juste' : 'À revoir') + '</span>';
           li.innerHTML = '<p class="qz-rev-q">' + md(q.q) + '</p>' +
-            '<p class="qz-rev-a"><span class="qz-tag ' + (a.ok ? 'ok' : 'ko') + '">' + (a.ok ? 'Juste' : 'À revoir') + '</span> ' +
-            (a.ok ? 'Ta réponse' + NB + ': ' + md(good) : (a.rep ? 'Ta réponse' + NB + ': <s>' + (q.type === 'saisie' ? esc(a.rep) : md(a.rep)) + '</s> · ' : '') + 'Réponse attendue' + NB + ': <b>' + md(good) + '</b>') + '</p>' +
-            (q.expl ? '<p class="qz-rev-e">' + md(q.expl) + '</p>' : '');
+            '<p class="qz-rev-a">' + tag + ' ' +
+            (a.ok && a.statut !== 'aide' ? 'Ta réponse' + NB + ': ' + md(good) : (a.rep ? 'Ta réponse' + NB + ': <s>' + (q.type === 'saisie' ? esc(a.rep) : md(a.rep)) + '</s> · ' : '') + 'Réponse attendue' + NB + ': <b>' + md(good) + '</b>') + '</p>' +
+            (!a.ok && q.erreurs && a.rep && q.choix && q.choix.indexOf(a.rep) >= 0 && q.erreurs[q.choix.indexOf(a.rep)] ? '<p class="qz-rev-e"><b>Pourquoi ce n\'est pas ça' + NB + ':</b> ' + md(q.erreurs[q.choix.indexOf(a.rep)]) + '</p>' : '') +
+            (q.correction && !a.ok ? '<p class="qz-rev-e">' + md(q.correction) + '</p>' : q.expl ? '<p class="qz-rev-e">' + md(q.expl) + '</p>' : '') +
+            (q.methode && a.statut !== 'seul' ? '<p class="qz-rev-e"><b>Méthode' + NB + ':</b> ' + md(q.methode) + '</p>' : '');
         }
         ol.appendChild(li);
       });
@@ -754,10 +1002,15 @@
       $body.appendChild(el('p', 'qz-msg qz-msg--ok', 'Aucune erreur' + NB + ': bravo' + NB + '!'));
     }
     $foot.appendChild(btn('Fermer', 'btn btn--ghost btn--sm', close));
-    var again = btn('Recommencer (nouveau tirage)', 'btn btn--sm qz-main', function () { scrollTop(); start(act); });
+    var again;
+    if (aRattraper.length) {
+      $foot.appendChild(btn('Recommencer', 'btn btn--ghost btn--sm', function () { scrollTop(); start(act); }));
+      again = btn('Corriger mes ' + aRattraper.length + ' erreur' + (aRattraper.length > 1 ? 's' : '') + ' avec de l\'aide', 'btn btn--sm qz-main', function () { scrollTop(); rattrapage(act, aRattraper); });
+    } else again = btn('Recommencer (nouveau tirage)', 'btn btn--sm qz-main', function () { scrollTop(); start(act); });
     $foot.appendChild(again);
-    say('Bilan : ' + score + ' sur ' + n + (eb ? '. ' + eb.text : ''));
+    say('Bilan : ' + (deux ? deux.seul + ' sur ' + n + ' sans aide, ' + deux.aide + ' avec aide' : score + ' sur ' + n) + (eb ? '. ' + eb.text : ''));
     scrollTop();
+    try { window.dispatchEvent(new CustomEvent('sigma-quiz-fin', { detail: { sid: SID, act: act, seul: deux ? deux.seul : score, aide: deux ? deux.aide : 0, total: n } })); } catch (x) {}
     setTimeout(function () { again.focus({ preventScroll: true }); }, 30);
   }
 
