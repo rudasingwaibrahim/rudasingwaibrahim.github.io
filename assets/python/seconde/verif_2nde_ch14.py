@@ -9,7 +9,7 @@ appelle une seule fonction, par exemple verifier_balayage_max(), qui affiche
 « ✔ Juste : ... » ou un conseil précis pour corriger.
 """
 
-__all__ = ['verifier_balayage_max', 'verifier_maximum', 'verifier_dichotomie_max', 'verifier_distance', 'verifier_longueur']
+__all__ = ['verifier_balayage_max', 'verifier_maximum', 'verifier_dichotomie_max', 'verifier_longueur']
 
 # ─────────────────────────────────────────────────────────────────────────────
 # Mécanique commune des vérifications (elle ne concerne pas l'élève).
@@ -355,7 +355,7 @@ def _dic(a, b, e):
         if _f(c) < _f(c + 0.000001):
             a = c
         else:
-            b = c
+            b = c + 0.000001
     return a
 
 
@@ -367,40 +367,23 @@ def _test_dichotomie_max(dichotomie_max):
               "l'intervalle est trop large : b - a > e ; si f augmente encore après c, on remplace a par c.")
     if r > 1.9 or r < -0.9:
         _faux("dichotomie_max(-1, 2, 0.001) renvoie " + _ecrire(r) + " : le maximum n'est pas là. Si f(c) < f(c + 0,000001), "
-              "f est encore croissante, donc le maximum est à droite de c : a = c ; sinon b = c.")
+              "f est encore croissante, donc le maximum est à droite de c : a = c ; sinon b = c + 0.000001.")
     if r > 1.5:
-        _faux("dichotomie_max(-1, 2, 0.001) renvoie " + _ecrire(r) + " : quand f n'augmente plus après c, il faut remplacer b par c (b = c).")
+        _faux("dichotomie_max(-1, 2, 0.001) renvoie " + _ecrire(r) + " : quand f n'augmente plus après c, il faut remplacer b par c + e (b = c + 0.000001).")
     if not _proche(r, _dic(-1, 2, 0.001), 1e-12):
         _faux("dichotomie_max(-1, 2, 0.001) doit renvoyer environ 0,2141. Ta fonction renvoie " + _montre(r) + ".")
-    if not abs(dichotomie_max(-1, 2, 0.000001) - 3 / 14) < 0.000002:
-        _faux("avec la précision 0,000001, le résultat doit être à moins de 0,000002 de 3/14 ≈ 0,2142857.")
-    return "dichotomie_max(-1, 2, 0.001) ≈ 0,2141 en 12 étapes ; avec e = 0,000001, on trouve 0,214285… ≈ 3/14."
+    if not _proche(r, _dic(-1, 2, 0.001), 1e-12):
+        _faux("dichotomie_max(-1, 2, 0.001) doit renvoyer environ 0,2141 : dans le second cas, b = c + 0.000001. Ta fonction renvoie " + _montre(r) + ".")
+    if not abs(dichotomie_max(-1, 2, 0.00001) - 3 / 14) < 0.00002:
+        _faux("avec la précision 0,00001, le résultat doit être à moins de 0,00002 de 3/14 ≈ 0,2142857.")
+    return "dichotomie_max(-1, 2, 0.001) ≈ 0,2141 en 12 étapes ; avec la précision 0,00001, on trouve 0,21428… ≈ 3/14."
 
 
 def verifier_dichotomie_max():
     """Vérifie la fonction dichotomie_max."""
     _verifier(_test_dichotomie_max, ["dichotomie_max"],
-              aide={"boucle": "À chaque tour, l'une des deux bornes doit être remplacée par c : a = c dans un cas, b = c dans "
+              aide={"boucle": "À chaque tour, l'une des deux bornes doit changer : a = c dans un cas, b = c + 0.000001 dans "
                               "l'autre ; sinon l'amplitude b - a ne diminue pas."})
-
-
-def _test_distance(distance):
-    r = distance(0, 0, 3, 4)
-    _nombre_attendu(r, "distance(0, 0, 3, 4)")
-    if _proche(r, 25):
-        _faux("distance(0, 0, 3, 4) renvoie 25 = 3² + 4² : il manque la racine carrée, sqrt(...).")
-    if not _proche(r, 5):
-        _faux("la distance entre (0 ; 0) et (3 ; 4) vaut √(3² + 4²) = 5. Ta fonction renvoie " + _montre(r)
-              + ". Vérifie les parenthèses : sqrt((xB - xA) ** 2 + (yB - yA) ** 2).")
-    if not _proche(distance(1, 2, -2, -2), 5) or not _proche(distance(0, 1, 1, 0), _math.sqrt(2)):
-        _faux("distance(1, 2, -2, -2) doit renvoyer 5 et distance(0, 1, 1, 0) doit renvoyer √2 ≈ 1,414. "
-              "Vérifie les parenthèses : sqrt((xB - xA) ** 2 + (yB - yA) ** 2).")
-    return "distance(0, 0, 3, 4) = 5, distance(1, 2, -2, -2) = 5 et distance(0, 1, 1, 0) = √2."
-
-
-def verifier_distance():
-    """Vérifie la fonction distance."""
-    _verifier(_test_distance, ["distance"])
 
 
 def _lg(n):
@@ -420,17 +403,17 @@ def _test_longueur(longueur):
     _nombre_attendu(r, "longueur(1)")
     if not _proche(r, _math.sqrt(2)):
         _faux("avec un seul segment, de (0 ; 1) à (1 ; 0), la longueur vaut √2 ≈ 1,414. Ta fonction renvoie " + _montre(r)
-              + ". Appelle distance avec, dans l'ordre : x1, g(x1), x2, g(x2).")
+              + ". Vérifie les parenthèses : la longueur d'un segment est sqrt((x2 - x1) ** 2 + (g(x2) - g(x1)) ** 2).")
     try:
         r = longueur(10)
     except ValueError:
         _faux("Python doit calculer la racine carrée d'un nombre négatif : écris x2 = (k + 1) / n, avec des parenthèses.")
     if _proche(r, _lg(10) / 10, 1e-6) or r < 0.5:
         _faux("longueur(10) renvoie " + _ecrire(r) + " : c'est la longueur d'un seul segment. Il faut ajouter chaque longueur "
-              "à L : L = L + distance(...).")
+              "à L : L = L + sqrt(...).")
     if not _proche(r, _lg(10), 1e-9):
         _faux("longueur(10) doit renvoyer environ " + _ecrire(_lg(10)) + ". Ta fonction renvoie " + _montre(r)
-              + ". Appelle distance avec les coordonnées dans l'ordre : x1, g(x1), x2, g(x2).")
+              + ". Vérifie les parenthèses : sqrt((x2 - x1) ** 2 + (g(x2) - g(x1)) ** 2).")
     r = longueur(1000)
     if not _proche(r, _lg(1000), 1e-9):
         _faux("longueur(1000) doit renvoyer environ " + _ecrire(_lg(1000)) + ". Ta fonction renvoie " + _montre(r) + ".")
