@@ -322,7 +322,11 @@ def sport(i):
 
 
 def _et(s, a):
-    return len([i for i in range(40) if sexe(i) == s and sport(i) == a])
+    n = 0
+    for i in range(40):
+        if sexe(i) == s and sport(i) == a:
+            n = n + 1
+    return n
 
 
 _AIDE_INDICE = {"indice": "Les élèves sont numérotés de 0 à 39 : range(40)."}
@@ -355,11 +359,11 @@ def _test_effectif_ou(effectif_ou):
         _faux("effectif_ou(\"F\", \"foot\") renvoie 6 : tu comptes les élèves qui sont des filles ET qui font du football. "
               "Pour « ou », utilise or.")
     if r != 35:
-        _faux("20 filles + 21 footballeurs - 6 filles footballeuses (comptées deux fois) = 35. Ta fonction renvoie "
+        _faux("les 20 filles et les 15 garçons qui font du football : 20 + 15 = 35 élèves. Ta fonction renvoie "
               + _montre(r) + ".")
-    if effectif_ou("G", "danse") != 20 + 19 - 5:
-        _faux("effectif_ou(\"G\", \"danse\") doit renvoyer 20 + 19 - 5 = 34. Ta fonction renvoie " + _montre(effectif_ou("G", "danse")) + ".")
-    return "35 élèves sont des filles ou font du football (20 + 21 - 6), et 34 sont des garçons ou font de la danse."
+    if effectif_ou("G", "danse") != 20 + 14:
+        _faux("effectif_ou(\"G\", \"danse\") doit renvoyer 34 : les 20 garçons et les 14 filles qui font de la danse. Ta fonction renvoie " + _montre(effectif_ou("G", "danse")) + ".")
+    return "35 élèves sont des filles ou font du football (20 filles et 15 garçons footballeurs), et 34 sont des garçons ou font de la danse."
 
 
 def verifier_effectif_ou():
