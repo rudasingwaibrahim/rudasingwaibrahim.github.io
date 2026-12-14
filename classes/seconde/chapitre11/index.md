@@ -36,7 +36,7 @@ ds_blancs:
   pdf: seconde-ch11-dsblanc-01-sujet.pdf
   correction: /assets/pdf/seconde-ch11-dsblanc-01-corrige.pdf
 - num: 2
-  contenu: "Papier ou numérique ? · Automatismes · Compte épargne · Parts de marché (Python)"
+  contenu: "Évolutions successives · Automatismes · Évolution réciproque · Trottinette en promotion"
   duree: "55 min"
   pdf: seconde-ch11-dsblanc-02-sujet.pdf
   correction: /assets/pdf/seconde-ch11-dsblanc-02-corrige.pdf
