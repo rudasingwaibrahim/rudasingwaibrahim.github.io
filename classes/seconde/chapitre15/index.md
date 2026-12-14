@@ -83,7 +83,7 @@ erreurs:
 - "Inverser le quotient : $m = \\dfrac{y_B - y_A}{x_B - x_A}$ (déplacement vertical divisé par déplacement horizontal), et non l'inverse"
 - "Prendre $p = y_A$ : l'ordonnée à l'origine est l'ordonnée du point de la droite d'abscisse $0$ ; on la trouve en écrivant $y_A = mx_A + p$"
 - "Calculer $\\dfrac{y_B - y_A}{x_B - x_A}$ quand $x_A = x_B$ : la droite $(AB)$ est alors parallèle à l'axe des ordonnées, d'équation $x = x_A$, sans coefficient directeur"
-- "Oublier un signe en isolant $y$ : $2x + 3y - 5 = 0$ donne $3y = -2x + 5$, puis on divise tous les termes par $3$"
+- "Oublier un signe en isolant $y$ : $-4x + 3y + 2 = 0$ donne $3y = 4x - 2$, puis on divise tous les termes par $3$"
 - "Multiplier seulement $a$ et $b$ par un même nombre : pour obtenir une autre équation cartésienne, on multiplie aussi $c$ (par un réel non nul)"
 - "Croire qu'une figure ou un exemple numérique démontre la forme générale $ax + by + c = 0$ : la démonstration vaut pour tout point $M(x\\,;y)$"
 liens:
