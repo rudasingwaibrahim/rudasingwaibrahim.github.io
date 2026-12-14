@@ -18,20 +18,22 @@ planches:
   pdf: seconde-ch17-planche-02.pdf
   correction: /assets/pdf/seconde-ch17-planche-02-corrige.pdf
 dm:
+- num: 1
+  contenu: "Hyperbole et fractions · Côtés d'un triangle · Position · Vecteurs directeurs d'une droite"
+  duree: "1 semaine"
+  pdf: seconde-ch17-dm-01-sujet.pdf
 - num: 2
-  contenu: Intersection de droites · Applications
+  contenu: "Théorème de Pappus · Famille de droites"
   duree: "1 semaine"
   pdf: seconde-ch17-dm-02-sujet.pdf
-- num: 1
-  pdf: seconde-ch17-dm-01-sujet.pdf
 ds_blancs:
 - num: 1
-  contenu: Position relative · Point d'intersection · Problème
+  contenu: "Utiliser une équation de droite · Position relative et intersection · À chacun son rythme · Âges"
   duree: "55 min"
   pdf: seconde-ch17-dsblanc-01-sujet.pdf
   correction: /assets/pdf/seconde-ch17-dsblanc-01-corrige.pdf
 - num: 2
-  contenu: Équations de droites · Point d'intersection · Problèmes
+  contenu: "Déterminer une équation de droite · Centre de gravité · Deux nombres · Vente privée ou soldes"
   duree: "55 min"
   pdf: seconde-ch17-dsblanc-02-sujet.pdf
   correction: /assets/pdf/seconde-ch17-dsblanc-02-corrige.pdf
@@ -54,33 +56,41 @@ python:
   module: /assets/python/seconde/verif_2nde_ch17.py
   duree: "35 min"
   contenu: "Déterminant · Trois points alignés · Droites parallèles · Point d'intersection de deux droites"
+# Vidéos : celles des QR codes du cours (seconde-ch17-cours-eleve.pdf, version élève), titres des QR codes.
+videos:
+- titre: "Position relative"
+  url: "https://youtu.be/NjsVdVolhvU"
+- titre: "Position relative (pentes)"
+  url: "https://youtu.be/gTUPGw7Bulc"
+- titre: "Droites parallèles"
+  url: "https://youtu.be/IYzK0zVr-Lk"
+- titre: "Point d'intersection"
+  url: "https://youtu.be/-LV_5rkW0RY"
+# Erreurs fréquentes revues (pilote web du chapitre 17) : contenus DM et DS blancs alignés sur les PDF publiés ; retirés,
+# le vocabulaire et les liens des systèmes d'équations (absents du programme 2026) ; ajoutées, les erreurs rencontrées dans
+# le cours, le quiz et le carnet (parallélisme lu sur p, ab' − a'b = 0 et droites confondues, x = k, lecture graphique
+# approchée, déterminant d'alignement).
 erreurs:
-- "Oublier de vérifier que le point trouvé appartient aux deux droites"
-- "Résoudre $m_1x + p_1 = m_2x + p_2$, puis oublier de calculer l'ordonnée du point d'intersection"
-- "Croire que deux droites ont toujours un unique point commun : aucun si elles sont strictement parallèles, une infinité si elles sont confondues"
-- "Chercher un point d'intersection de deux droites de même pente et d'ordonnées à l'origine différentes : il n'y en a pas"
-- "Se tromper de signe en isolant $y$ : $2x - y = 3$ donne $y = 2x - 3$"
+- "Oublier de calculer l'ordonnée du point d'intersection : l'équation $mx + p = m'x + p'$ ne donne que son abscisse $x_I$, puis $y_I = mx_I + p$"
+- "Ne vérifier qu'une seule équation : le point d'intersection doit vérifier les équations des deux droites"
+- "Juger le parallélisme sur les ordonnées à l'origine : $y = mx + p$ et $y = m'x + p'$ sont parallèles si et seulement si $m = m'$"
+- "Croire que deux droites ont toujours un unique point commun : aucun si elles sont parallèles et distinctes, une infinité si elles sont confondues"
+- "Conclure « confondues » dès que $ab' - a'b = 0$ : les droites sont alors parallèles, et confondues seulement si un point de l'une est sur l'autre"
+- "Se tromper de signe en isolant $y$ : $3x + y - 4 = 0$ donne $y = -3x + 4$"
 - "Confondre l'abscisse et l'ordonnée du point d'intersection"
+- "Croire qu'une droite $x = k$ et une droite $y = mx + p$ peuvent être parallèles : elles sont toujours sécantes, en $(k\\,;mk + p)$"
+- "Prendre une lecture graphique pour une valeur exacte : un point d'intersection qui n'est pas sur un nœud du quadrillage se calcule"
+- "Calculer le déterminant de $\\overrightarrow{AB}$ et $\\overrightarrow{AC}$ avec une somme : c'est $XY' - X'Y$, et $A$, $B$, $C$ sont alignés si et seulement s'il est nul"
 liens:
-- nom: Lumni — Résoudre un système
-  desc: "Déterminer le point d'intersection de deux droites"
-  url: "https://www.lumni.fr/video/resolution-d-un-systeme-d-equations"
-  ico: 🎬
-  cat: cours
-- nom: "Khan Academy — Systèmes d'équations"
-  desc: Exercices sur les droites sécantes et parallèles
-  url: "https://fr.khanacademy.org/math/algebra/x2f8bb11595b61c86:systems-of-equations"
-  ico: 📚
-  cat: cours
 - nom: GeoGebra — Intersection de droites
-  desc: "Visualiser le point d'intersection de deux droites"
+  desc: "Tracer deux droites à partir de leurs équations pour contrôler une position relative ou un point d'intersection calculé"
   url: "https://www.geogebra.org/graphing"
   ico: 📐
   cat: calcul
-- nom: Symbolab — Systèmes
-  desc: "Calculer le point d'intersection de deux droites avec les étapes"
-  url: "https://www.symbolab.com/solver/system-of-equations-calculator"
-  ico: 🔢
+- nom: Basthon — Console Python
+  desc: "Console Python en ligne, sans installation : tester les fonctions position et aligne du carnet numérique"
+  url: "https://basthon.fr"
+  ico: 🐍
   cat: calcul
 # Liste « liens » de l'ancienne Seconde 219 (non affichée), conservée pour ne rien perdre.
 liens_seconde219:
