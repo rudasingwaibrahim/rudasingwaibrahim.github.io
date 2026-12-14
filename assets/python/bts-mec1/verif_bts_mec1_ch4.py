@@ -353,13 +353,13 @@ def _test_pv(produit_vectoriel, aire_triangle):
               + ". La 2e coordonnée est zx' - xz', soit u[2] * v[0] - u[0] * v[2].")
     if produit_vectoriel([1, 0, 0], [0, 1, 0]) != [0, 0, 1]:
         _faux("produit_vectoriel([1, 0, 0], [0, 1, 0]) doit renvoyer [0, 0, 1] (i ∧ j = k).")
-    a = aire_triangle([0, 0, 0], [6, 0, 0], [0, 4, 3])
-    _nombre_attendu(a, "aire_triangle([0, 0, 0], [6, 0, 0], [0, 4, 3])")
+    a = aire_triangle([0, 0, 0], [6, 0, 0], [0, 3, 4])
+    _nombre_attendu(a, "aire_triangle([0, 0, 0], [6, 0, 0], [0, 3, 4])")
     if _proche(a, 30):
         _faux("aire_triangle renvoie 30 : c'est l'aire du parallélogramme. L'aire du triangle en est la moitié : divise par 2.")
     if not _proche(a, 15, 1e-9):
-        _faux("aire_triangle([0, 0, 0], [6, 0, 0], [0, 4, 3]) doit renvoyer 15. Ta fonction renvoie " + _montre(a) + ".")
-    return "u ∧ v = [6, -3, 1] ; pan de toiture : 15 m² ; pignon : 12 m², comble : 120 m³."
+        _faux("aire_triangle([0, 0, 0], [6, 0, 0], [0, 3, 4]) doit renvoyer 15. Ta fonction renvoie " + _montre(a) + ".")
+    return "u ∧ v = [6, -3, 1] ; pan de toiture : 15 m² ; pignon : 10 m², comble : 110 m³."
 
 
 def verifier_produit_vectoriel():
