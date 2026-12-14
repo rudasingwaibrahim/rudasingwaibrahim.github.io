@@ -369,21 +369,21 @@ def verifier_tronc():
 
 
 def _test_toiture(chevron, angle_pente):
-    r = chevron(4.2, 35)
-    _nombre_attendu(r, "chevron(4.2, 35)")
+    r = chevron(4.2, 30)
+    _nombre_attendu(r, "chevron(4.2, 30)")
     if r > 100:
-        _faux("chevron(4.2, 35) est beaucoup trop grand : la pente est en %, le dénivelé vaut p / 100 * d.")
-    if not _proche(r, _math.sqrt(4.2 ** 2 + 1.47 ** 2), 1e-9):
-        _faux("chevron(4.2, 35) doit renvoyer environ 4,4497 (√(4,2² + 1,47²)). Ta fonction renvoie " + _montre(r) + ".")
-    a = angle_pente(35)
-    _nombre_attendu(a, "angle_pente(35)")
-    if _proche(a, _math.atan(0.35), 1e-9):
-        _faux("angle_pente(35) renvoie environ 0,337 : c'est l'angle en radians. Convertis-le en degrés avec math.degrees.")
-    if not _proche(a, _math.degrees(_math.atan(0.35)), 1e-9):
-        _faux("angle_pente(35) doit renvoyer environ 19,29 (degrés). Ta fonction renvoie " + _montre(a) + ".")
+        _faux("chevron(4.2, 30) est beaucoup trop grand : la pente est en %, le dénivelé vaut p / 100 * d.")
+    if not _proche(r, _math.sqrt(4.2 ** 2 + 1.26 ** 2), 1e-9):
+        _faux("chevron(4.2, 30) doit renvoyer environ 4,3849 (√(4,2² + 1,26²)). Ta fonction renvoie " + _montre(r) + ".")
+    a = angle_pente(30)
+    _nombre_attendu(a, "angle_pente(30)")
+    if _proche(a, _math.atan(0.3), 1e-9):
+        _faux("angle_pente(30) renvoie environ 0,291 : c'est l'angle en radians. Convertis-le en degrés avec math.degrees.")
+    if not _proche(a, _math.degrees(_math.atan(0.3)), 1e-9):
+        _faux("angle_pente(30) doit renvoyer environ 16,70 (degrés). Ta fonction renvoie " + _montre(a) + ".")
     if not _proche(angle_pente(100), 45, 1e-9):
         _faux("Une pente de 100 % correspond à 45° : angle_pente(100) doit renvoyer 45.")
-    return "chevron(4.2, 35) ≈ 4,45 m ; angle_pente(35) ≈ 19,3° ; angle_pente(100) = 45°."
+    return "chevron(4.2, 30) ≈ 4,38 m ; angle_pente(30) ≈ 16,7° ; angle_pente(100) = 45°."
 
 
 def verifier_toiture():
