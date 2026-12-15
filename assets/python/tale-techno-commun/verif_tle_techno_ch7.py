@@ -299,7 +299,7 @@ def _ecrire(x, chiffres=6):
 # Vérifications du carnet (une fonction par cellule « Vérification »).
 # ─────────────────────────────────────────────────────────────────────────────
 _X = [2, 4, 6, 8]
-_Y = [5, 9, 14, 18]
+_Y = [6, 9, 14, 19]
 
 
 def _S(a, b):
@@ -307,20 +307,20 @@ def _S(a, b):
 
 
 def _test_S(S):
-    r = S(2, 1)
-    _nombre_attendu(r, "S(2, 1)")
+    r = S(2, 2)
+    _nombre_attendu(r, "S(2, 2)")
     if _proche(r, 0):
-        _faux("S(2, 1) renvoie 0 : les écarts positifs et négatifs se compensent. Il faut additionner les carrés des écarts : "
+        _faux("S(2, 2) renvoie 0 : les écarts positifs et négatifs se compensent. Il faut additionner les carrés des écarts : "
               "(Y[i] - (a * X[i] + b)) ** 2.")
     if not _proche(r, 2):
-        _faux("pour y = 2x + 1, les écarts sont 0, 0, 1 et 1 : S(2, 1) = 2. Ta fonction renvoie " + _montre(r)
+        _faux("pour y = 2x + 2, les écarts sont 0, -1, 0 et 1 : S(2, 2) = 2. Ta fonction renvoie " + _montre(r)
               + ". Mets des parenthèses : (Y[i] - (a * X[i] + b)) ** 2.")
-    if _proche(S(2.2, 0.5), 0, 1e-9) or _proche(S(0, 0), 46):
-        _faux("pour y = 2,2x + 0,5, les écarts 0,1 ; -0,3 ; 0,3 ; -0,1 se compensent et ta fonction trouve 0 : il faut "
+    if _proche(S(2.2, 1), 0, 1e-9) or _proche(S(0, 0), 48):
+        _faux("pour y = 2,2x + 1, les écarts 0,6 ; -0,8 ; -0,2 ; 0,4 se compensent et ta fonction trouve 0 : il faut "
               "additionner les carrés des écarts, (Y[i] - (a * X[i] + b)) ** 2.")
-    if not _proche(S(2.2, 0.5), 0.2, 1e-9) or not _proche(S(0, 0), _S(0, 0)):
-        _faux("S(2.2, 0.5) doit valoir 0,2 et S(0, 0) = 25 + 81 + 196 + 324 = 626.")
-    return "S(2, 1) = 2, S(2.2, 0.5) ≈ 0,2 et S(0, 0) = 626."
+    if not _proche(S(2.2, 1), 1.2, 1e-9) or not _proche(S(2, 1), 6) or not _proche(S(0, 0), _S(0, 0)):
+        _faux("S(2.2, 1) doit valoir 1,2, S(2, 1) = 1 + 0 + 1 + 4 = 6 et S(0, 0) = 36 + 81 + 196 + 361 = 674.")
+    return "S(2, 2) = 2, S(2, 1) = 6, S(2.2, 1) ≈ 1,2 et S(0, 0) = 674."
 
 
 def verifier_S():
@@ -333,15 +333,15 @@ def _test_balayage(balayage):
     _est_liste(r, "balayage()")
     if len(r) != 3:
         _faux("balayage() doit renvoyer une liste [a, b, S(a, b)]. Ta fonction renvoie " + _montre(r) + ".")
-    if _est_nombre(r[2]) and r[2] > 626:
+    if _est_nombre(r[2]) and r[2] > 674:
         _faux("balayage() renvoie le couple qui donne la plus grande somme : on cherche la plus petite, avec S(a, b) < meilleur[2].")
-    if not (_proche(r[0], 2.2, 1e-9) and _proche(r[1], 0.5, 1e-9)):
-        _faux("le couple qui minimise S sur la grille est a = 2,2 et b = 0,5. Ta fonction renvoie " + _montre(r)
+    if not (_proche(r[0], 2.2, 1e-9) and _proche(r[1], 1, 1e-9)):
+        _faux("le couple qui minimise S sur la grille est a = 2,2 et b = 1. Ta fonction renvoie " + _montre(r)
               + ". Quand un couple est meilleur, garde-le avec sa somme : meilleur = [a, b, S(a, b)].")
-    if not _proche(r[2], 0.2, 1e-9):
-        _faux("la somme minimale vaut S(2,2 ; 0,5) = 0,2, mais ta liste contient " + _montre(r[2])
+    if not _proche(r[2], 1.2, 1e-9):
+        _faux("la somme minimale vaut S(2,2 ; 1) = 1,2, mais ta liste contient " + _montre(r[2])
               + " : mets à jour la somme, meilleur = [a, b, S(a, b)].")
-    return "balayage() renvoie a = 2,2, b = 0,5 et S ≈ 0,2 : la droite des moindres carrés est y = 2,2x + 0,5."
+    return "balayage() renvoie a = 2,2, b = 1 et S ≈ 1,2 : la droite des moindres carrés est y = 2,2x + 1."
 
 
 def verifier_balayage():
@@ -354,9 +354,9 @@ def _test_moyenne(moyenne):
     _nombre_attendu(r, "moyenne(X)")
     if _proche(r, 20):
         _faux("moyenne([2, 4, 6, 8]) renvoie 20 : c'est la somme. Divise par le nombre de valeurs : s / len(L).")
-    if not _proche(r, 5) or not _proche(moyenne([5, 9, 14, 18]), 11.5):
-        _faux("la moyenne de X vaut 5 et celle de Y vaut 11,5. Ta fonction renvoie " + _montre(r) + ".")
-    return "x̄ = 5 et ȳ = 11,5 : G(5 ; 11,5) est sur la droite y = 2,2x + 0,5 (2,2 × 5 + 0,5 = 11,5)."
+    if not _proche(r, 5) or not _proche(moyenne([6, 9, 14, 19]), 12):
+        _faux("la moyenne de X vaut 5 et celle de Y vaut 12. Ta fonction renvoie " + _montre(r) + ".")
+    return "x̄ = 5 et ȳ = 12 : G(5 ; 12) est sur la droite y = 2,2x + 1 (2,2 × 5 + 1 = 12)."
 
 
 def verifier_moyenne():

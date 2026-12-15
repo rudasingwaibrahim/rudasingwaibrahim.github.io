@@ -60,20 +60,10 @@ erreurs:
 - "Croire qu'un ajustement « au jugé » est la droite des moindres carrés : celle-ci rend minimale la somme $\\sum (y_i - (ax_i + b))^2$"
 - Extrapoler trop loin du domaine observé et présenter le résultat comme fiable sans esprit critique
 liens:
-- nom: Khan Academy — Régression linéaire
-  desc: Cours vidéo complet sur la droite de régression et les moindres carrés
-  url: "https://fr.khanacademy.org/math/statistics-probability/describing-relationships-quantitative-data/introduction-to-trend-lines/v/fitting-a-line-to-data"
-  ico: 📚
-  cat: cours
 - nom: GeoGebra — Régression interactive
   desc: Tracer un nuage de points et ajuster une droite de régression en temps réel
   url: "https://www.geogebra.org/m/xc4whypc"
   ico: 📐
-  cat: calcul
-- nom: Wolfram Alpha — Régression
-  desc: Calculer la droite de régression et les coefficients à partir de données
-  url: "https://www.wolframalpha.com/input?i=linear+regression"
-  ico: 🔢
   cat: calcul
 ---
 {% include cours-cards.html %}
