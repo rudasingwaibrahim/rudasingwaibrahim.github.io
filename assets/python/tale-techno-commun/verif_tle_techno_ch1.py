@@ -415,20 +415,20 @@ def _test_capital_formule(capital_formule):
               "formule est n.")
     if not _proche(r, 500):
         _faux("capital_formule(1) doit renvoyer 500. Ta fonction renvoie " + _montre(r)
-              + ". Vérifie les parenthèses : 500 * (1.03 ** n - 1) / (1.03 - 1).")
+              + ". Vérifie les parenthèses : 500 * (1 - 1.03 ** n) / (1 - 1.03).")
     for n in range(1, 31):
         r = capital_formule(n)
         if not _proche(r, _V_exact(n)):
             _faux("pour n = " + str(n) + ", la formule devrait donner environ " + _euros(_V_exact(n))
                   + ". Ta fonction renvoie " + _montre(r) + ". Vérifie les parenthèses : "
-                  "500 * (1.03 ** n - 1) / (1.03 - 1).")
+                  "500 * (1 - 1.03 ** n) / (1 - 1.03).")
     return "la formule donne le même capital que la boucle pour n = 1, 2, ..., 30."
 
 
 def verifier_capital_formule():
     """Vérifie la fonction capital_formule."""
     _verifier(_test_capital_formule, ["capital_formule"],
-              aide={"division": "Le dénominateur de la formule est 1,03 - 1 = 0,03 : écris (1.03 - 1), "
+              aide={"division": "Le dénominateur de la formule est 1 - 1,03 = -0,03 : écris (1 - 1.03), "
                                 "avec des parenthèses."})
 
 

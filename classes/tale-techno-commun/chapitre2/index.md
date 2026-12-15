@@ -19,11 +19,11 @@ planches:
   correction: /assets/pdf/tale-techno/tale-techno-commun-ch2-planche-02-corrige.pdf
 dm:
 - num: 1
-  contenu: Propriétés algébriques · Équations et inéquations · Taux moyen
+  contenu: Évolutions à taux constant · Suites géométriques · Intérêts
   duree: "1 semaine"
   pdf: tale-techno/tale-techno-commun-ch2-dm-01-sujet.pdf
 - num: 2
-  contenu: Sens de variation de k × aˣ · Modélisation
+  contenu: Croissance linéaire et exponentielle · Pass annuels
   duree: "1 semaine"
   pdf: tale-techno/tale-techno-commun-ch2-dm-02-sujet.pdf
 ds_blancs:

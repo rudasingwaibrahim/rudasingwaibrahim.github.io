@@ -302,14 +302,18 @@ def _test_moyennes(moyenne_arith, moyenne_geo):
     r = moyenne_arith(1, 4)
     _nombre_attendu(r, "moyenne_arith(1, 4)")
     if _proche(r, 3):
-        _faux("moyenne_arith(1, 4) renvoie 3 = 1 + 4/2 : mets des parenthèses, (a + b) / 2.")
+        _faux("moyenne_arith(1, 4) renvoie 3 : Python a divisé 4 par 2 avant d'ajouter 1. Utilise des parenthèses pour que "
+              "la division porte sur toute la somme.")
     if not _proche(r, 2.5) or not _proche(moyenne_arith(-2, 6), 2):
-        _faux("la moyenne arithmétique de 1 et 4 est 2,5, celle de -2 et 6 est 2. Ta fonction renvoie " + _montre(r) + ".")
+        _faux("moyenne_arith(1, 4) renvoie " + _montre(r) + " : relis le rappel, la moyenne arithmétique est la moitié de la "
+              "somme des deux nombres.")
     r = moyenne_geo(1, 4)
     _nombre_attendu(r, "moyenne_geo(1, 4)")
-    if not _proche(r, 2) or not _proche(moyenne_geo(2, 8), 4) or not _proche(moyenne_geo(3, 3), 3):
-        _faux("la moyenne géométrique de 1 et 4 est √(1 × 4) = 2, celle de 2 et 8 est √16 = 4. Ta fonction renvoie " + _montre(r)
-              + ". Écris sqrt(a * b).")
+    for (u, v, m) in [(1, 4, 2), (2, 8, 4), (3, 3, 3)]:
+        r2 = moyenne_geo(u, v)
+        if not _proche(r2, m):
+            _faux("moyenne_geo(" + str(u) + ", " + str(v) + ") renvoie " + _montre(r2) + " : relis le rappel, la moyenne "
+                  "géométrique de deux nombres positifs est la racine carrée de leur produit (fonction sqrt, importée au début).")
     return "moyenne_arith(1, 4) = 2,5 et moyenne_geo(1, 4) = 2 ; moyenne_geo(2, 8) = 4."
 
 
@@ -332,20 +336,22 @@ def _test_intercaler(intercaler):
     _est_liste(r, "intercaler([[0, 1], [1, 4]])")
     if _points_proches(r, [[0, 1], [0.5, 2]]):
         _faux("intercaler([[0, 1], [1, 4]]) renvoie [[0, 1], [0.5, 2]] : le point [1, 4] a disparu. Après le point intercalé, "
-              "ajoute le point suivant : nouvelle.append(points[i]).")
+              "il faut aussi ajouter le point suivant de la liste de départ (seconde ligne à compléter).")
     if _points_proches(r, [[0, 1], [0.5, 2.5], [1, 4]]):
-        _faux("le point intercalé a pour ordonnée 2,5 : pour les ordonnées, on prend la moyenne géométrique, moyenne_geo(y1, y2) = 2.")
+        _faux("le point intercalé a pour ordonnée 2,5, la moyenne arithmétique des ordonnées : pour les ordonnées, il faut "
+              "la moyenne géométrique.")
     if _points_proches(r, [[0, 1], [2, 0.5], [1, 4]]):
-        _faux("le point intercalé est [2, 0.5] : tu as échangé abscisse et ordonnée. L'abscisse est moyenne_arith(x1, x2), "
-              "l'ordonnée moyenne_geo(y1, y2).")
+        _faux("le point intercalé est [2, 0.5] : abscisse et ordonnée sont échangées. Dans un point [x, y], l'abscisse "
+              "vient en premier.")
     if not _points_proches(r, [[0, 1], [0.5, 2], [1, 4]]):
-        _faux("intercaler([[0, 1], [1, 4]]) doit renvoyer [[0, 1], [0.5, 2], [1, 4]]. Ta fonction renvoie " + _montre(r) + ".")
+        _faux("intercaler([[0, 1], [1, 4]]) renvoie " + _montre(r) + " : on attend trois points, le premier, le point "
+              "intercalé, puis le dernier.")
     pts = [[0, 1], [1, 4]]
     for k in range(3):
         pts = intercaler(pts)
     att = [[k / 8, 4 ** (k / 8)] for k in range(9)]
     if not _points_proches(pts, att):
-        _faux("après 3 étapes, on doit obtenir 9 points [k/8, 4^(k/8)].")
+        _faux("après 3 étapes, on doit obtenir 9 points, tous sur la courbe de 4ˣ : vérifie l'ordre des points dans la liste.")
     return "intercaler([[0, 1], [1, 4]]) = [[0, 1], [0.5, 2], [1, 4]] ; après 3 étapes, 9 points de la courbe de 4ˣ."
 
 
@@ -364,13 +370,15 @@ def _seuil(u0, a, s):
 def _test_seuil(seuil):
     r = seuil(200, 1.035, 500)
     if _est_nombre(r) and r >= 500 and r < 520:
-        _faux("seuil(200, 1.035, 500) renvoie " + _ecrire(r) + " : c'est la population. La fonction doit renvoyer le nombre "
-              "d'heures : return x.")
+        _faux("seuil(200, 1.035, 500) renvoie " + _ecrire(r) + " : c'est une population, pas un nombre d'heures. "
+              "Quelle variable compte les heures ?")
     if r != 27:
-        _faux("200 × 1,035²⁶ ≈ 489,2 < 500 et 200 × 1,035²⁷ ≈ 506,3 ≥ 500 : seuil(200, 1.035, 500) doit renvoyer 27. "
-              "Ta fonction renvoie " + _montre(r) + ". Chaque heure, on multiplie par a : u = u * a.")
+        _faux("seuil(200, 1.035, 500) renvoie " + _montre(r) + ", ce n'est pas le bon nombre d'heures. Une hausse de 3,5 % "
+              "par heure : par quelle opération passe-t-on de la population d'une heure à celle de l'heure suivante ? "
+              "Contrôle avec le tableau de valeurs de la calculatrice.")
     if seuil(100, 2, 1000) != 4 or seuil(500, 1.1, 400) != 0:
-        _faux("seuil(100, 2, 1000) doit renvoyer 4 (100 × 2⁴ = 1600) et seuil(500, 1.1, 400) doit renvoyer 0.")
+        _faux("ta fonction se trompe pour d'autres valeurs : calcule seuil(100, 2, 1000) à la main, puis pense au cas où "
+              "la valeur de départ atteint déjà le seuil.")
     return "seuil(200, 1.035, 500) = 27 et seuil(100, 2, 1000) = 4."
 
 

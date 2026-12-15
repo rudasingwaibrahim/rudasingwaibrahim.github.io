@@ -23,7 +23,7 @@ dm:
   duree: "1 semaine"
   pdf: tale-techno/tale-techno-commun-ch3-dm-01-sujet.pdf
 - num: 2
-  contenu: Nombre de chiffres · pH · Repère semi-logarithmique
+  contenu: Très grands nombres (nombre de chiffres) · Acidité (pH) · Croissance en repère semi-logarithmique
   duree: "1 semaine"
   pdf: tale-techno/tale-techno-commun-ch3-dm-02-sujet.pdf
 ds_blancs:
@@ -44,16 +44,12 @@ erreurs:
 - "Confondre $\\log(ab) = \\log a + \\log b$ et $\\log(a + b)$ : le logarithme transforme les produits en sommes"
 - "Écrire $\\log 0$ ou le logarithme d'un nombre négatif : $\\log x$ n'existe que pour $x > 0$"
 - "Oublier les valeurs de référence : $\\log 1 = 0$ et $\\log 10 = 1$"
-- "Confondre $\\log$ (logarithme décimal) et la touche « ln » de la calculatrice : en Terminale technologique, on utilise $\\log$"
+- "Se tromper de touche : le logarithme décimal s'obtient avec la touche « log » de la calculatrice"
 - "Appliquer $\\log(a^n) = n\\log a$ sans vérifier que $a > 0$"
 - "Résoudre $\\log x = a$ en écrivant $x = a$ : la solution est $x = 10^a$"
 - "Oublier les conditions d'existence : dans $\\log(u)$, il faut $u > 0$"
+- "Diviser par $\\log(a)$ sans regarder son signe : si $0 < a < 1$, $\\log(a) < 0$ et l'inégalité change de sens"
 liens:
-- nom: Khan Academy — Logarithmes
-  desc: Introduction aux logarithmes et à leurs propriétés
-  url: "https://fr.khanacademy.org/math/algebra2/x2ec2f6f830c9fb89:logs/x2ec2f6f830c9fb89:log-intro/v/logarithms"
-  ico: 📚
-  cat: cours
 - nom: Mathsmentales — Logarithmes
   desc: Exercices de calcul mental avec les logarithmes
   url: "https://mathsmentales.net/"
