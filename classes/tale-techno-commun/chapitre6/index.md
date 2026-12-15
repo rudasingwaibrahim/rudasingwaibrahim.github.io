@@ -19,21 +19,21 @@ planches:
   correction: /assets/pdf/tale-techno/tale-techno-commun-ch6-planche-02-corrige.pdf
 dm:
 - num: 1
-  contenu: Variables aléatoires · Loi binomiale · Espérance
+  contenu: Loi binomiale · Programme Python · Décision
   duree: "1 semaine"
   pdf: tale-techno/tale-techno-commun-ch6-dm-01-sujet.pdf
 - num: 2
-  contenu: Variables aléatoires · Loi binomiale · Espérance
+  contenu: Espérance · Loi binomiale · Programmes
   duree: "1 semaine"
   pdf: tale-techno/tale-techno-commun-ch6-dm-02-sujet.pdf
 ds_blancs:
 - num: 1
-  contenu: Variables aléatoires · Loi binomiale · Espérance
+  contenu: Schéma de Bernoulli · Loi binomiale
   duree: "55 min"
   pdf: tale-techno/tale-techno-commun-ch6-dsblanc-01-sujet.pdf
   correction: /assets/pdf/tale-techno/tale-techno-commun-ch6-dsblanc-01-corrige.pdf
 - num: 2
-  contenu: Variables aléatoires · Loi binomiale · Espérance
+  contenu: Successions d'épreuves · Loi binomiale
   duree: "55 min"
   pdf: tale-techno/tale-techno-commun-ch6-dsblanc-02-sujet.pdf
   correction: /assets/pdf/tale-techno/tale-techno-commun-ch6-dsblanc-02-corrige.pdf
@@ -60,29 +60,15 @@ erreurs:
 - "Confondre espérance et probabilité : $E(X) = np$ est une valeur moyenne, pas une probabilité"
 - Oublier de vérifier que la somme des probabilités vaut 1 avant de calculer E(X)
 - "Utiliser la loi binomiale pour des tirages sans remise : elle suppose des épreuves identiques et indépendantes"
-- "Calculer $P(X \\geqslant k)$ terme à terme au lieu d'utiliser $1 - P(X \\leqslant k - 1)$"
-- Confondre $P(X = k)$ et $P(X \leqslant k)$ à la calculatrice (binompdf / binomcdf, BinomialPD / BinomialCD)
+- "Additionner de nombreux termes pour $P(X \\geqslant k)$ alors que l'événement contraire $\\{X \\leqslant k - 1\\}$ en compte moins : $P(X \\geqslant k) = 1 - P(X \\leqslant k - 1)$"
+- "Confondre $P(X = k)$ et $P(X \\leqslant k)$ : $P(X \\leqslant k)$ est la somme des $P(X = i)$ pour $i$ allant de $0$ à $k$"
+- "Oublier le coefficient binomial : $P(X = k) = \\binom{n}{k}\\,p^k\\,(1-p)^{n-k}$ et non $p^k\\,(1-p)^{n-k}$, car $\\{X = k\\}$ est réalisé par $\\binom{n}{k}$ chemins"
 - "Écrire $E(X) = np$ sans avoir justifié que $X$ suit la loi $\\mathcal{B}(n, p)$"
 liens:
-- nom: Khan Academy — Loi binomiale
-  desc: Cours vidéo complet sur la loi binomiale avec exemples
-  url: "https://fr.khanacademy.org/math/statistics-probability/random-variables-stats-library/binomial-random-variables/v/binomial-distribution"
-  ico: 📚
-  cat: cours
-- nom: Khan Academy — Espérance
-  desc: "Comprendre l'espérance d'une variable aléatoire discrète"
-  url: "https://fr.khanacademy.org/math/statistics-probability/random-variables-stats-library/expected-value-lib/v/expected-value-of-a-discrete-random-variable"
-  ico: 📚
-  cat: cours
 - nom: GeoGebra — Loi binomiale interactive
   desc: Visualiser la distribution binomiale en faisant varier n et p
   url: "https://www.geogebra.org/m/nvzawmvd"
   ico: 📐
-  cat: calcul
-- nom: Wolfram Alpha — Loi binomiale
-  desc: "Calculer P(X = k), P(X <= k) et E(X) directement"
-  url: "https://www.wolframalpha.com/input?i=binomial+distribution"
-  ico: 🔢
   cat: calcul
 ---
 {% include cours-cards.html %}
