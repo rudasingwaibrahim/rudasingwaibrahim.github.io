@@ -19,11 +19,11 @@ planches:
   correction: /assets/pdf/tale-techno/tale-techno-commun-ch4-planche-02-corrige.pdf
 dm:
 - num: 1
-  contenu: Hyperbole · Asymptotes · Inéquations avec 1/x
+  contenu: "Fonction auxiliaire (polynôme et inverse) · Variations · Épidémie : lecture graphique"
   duree: "1 semaine"
   pdf: tale-techno/tale-techno-commun-ch4-dm-01-sujet.pdf
 - num: 2
-  contenu: Polynôme + inverse · Étude complète · Problème ouvert
+  contenu: Coût marginal · Bénéfice maximal · Positions d'une courbe et de ses tangentes
   duree: "1 semaine"
   pdf: tale-techno/tale-techno-commun-ch4-dm-02-sujet.pdf
 ds_blancs:
@@ -33,7 +33,7 @@ ds_blancs:
   pdf: tale-techno/tale-techno-commun-ch4-dsblanc-01-sujet.pdf
   correction: /assets/pdf/tale-techno/tale-techno-commun-ch4-dsblanc-01-corrige.pdf
 - num: 2
-  contenu: Fonction inverse · Tangentes parallèles · Tableau de variations
+  contenu: Fonction inverse · Tangentes parallèles · Tableau de variations · Encadrement
   duree: "55 min"
   pdf: tale-techno/tale-techno-commun-ch4-dsblanc-02-sujet.pdf
   correction: /assets/pdf/tale-techno/tale-techno-commun-ch4-dsblanc-02-corrige.pdf
@@ -58,8 +58,8 @@ erreurs:
 - "Oublier de changer le sens de l'inégalité en multipliant par un nombre négatif"
 - "Se tromper dans la dérivée : $\\left(\\dfrac{1}{x}\\right)' = -\\dfrac{1}{x^2}$"
 liens:
-- nom: Mathsmentales — Fonction inverse
-  desc: Calcul mental avec des fractions
+- nom: Mathsmentales
+  desc: Automatismes et calcul mental, questions aléatoires par niveau et par thème (à choisir depuis la page d'accueil)
   url: "https://mathsmentales.net/"
   ico: 🧠
   cat: exercice
@@ -68,9 +68,9 @@ liens:
   url: "https://www.geogebra.org/m/ykwajbau"
   ico: 📐
   cat: calcul
-- nom: Wolfram Alpha — Fonction inverse
-  desc: "Tracer, dériver et étudier la fonction 1/x"
-  url: "https://www.wolframalpha.com/input?i=plot+1%2Fx"
+- nom: GeoGebra — Calculatrice graphique
+  desc: "Tracer la courbe de 1/x et des fonctions étudiées, contrôler les variations et les tangentes"
+  url: "https://www.geogebra.org/graphing"
   ico: 🔢
   cat: calcul
 ---
