@@ -39,26 +39,6 @@ videos:
   url: "https://www.youtube.com/watch?v=IJJgcZ2DEs0"
   qr: /assets/images/qr/snt/ch1-mooc.png
   source: "Vidéo du MOOC SNT (Inria, Class'Code)"
-- titre: "Données, comment les manipuler ? (vidéo interactive)"
-  url: "https://lienmini.fr/1046-101"
-  qr: /assets/images/qr/snt/ch1-101.png
-  source: "Ressource gratuite Delagrave — vidéos du MOOC SNT (Inria, Class'Code)"
-- titre: "Découvrons l'histoire des données"
-  url: "https://lienmini.fr/1046-103"
-  qr: /assets/images/qr/snt/ch1-103.png
-  source: "Ressource gratuite Delagrave (repères historiques, liée depuis le cahier)"
-- titre: "Les métadonnées"
-  url: "https://lienmini.fr/1046-104"
-  qr: /assets/images/qr/snt/ch1-104.png
-  source: "Ressource gratuite Delagrave (notion-clé liée depuis le cahier)"
-- titre: "L'opendata, c'est quoi ?"
-  url: "https://lienmini.fr/1046-106"
-  qr: /assets/images/qr/snt/ch1-106.png
-  source: "Ressource gratuite Delagrave (notion-clé liée depuis le cahier)"
-- titre: "Ce qu'il faut savoir sur le cloud"
-  url: "https://lienmini.fr/1046-107"
-  qr: /assets/images/qr/snt/ch1-107.png
-  source: "Ressource gratuite Delagrave (notion-clé liée depuis le cahier)"
 erreurs:
 - "Confondre descripteur (le nom de la colonne) et valeur (ce qui est écrit dans la case)"
 - "Croire qu'une donnée est personnelle seulement si elle contient un nom : un numéro, une plaque, une photo peuvent identifier une personne"
