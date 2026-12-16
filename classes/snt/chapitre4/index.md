@@ -39,38 +39,14 @@ videos:
   url: "https://www.youtube.com/watch?v=iTfNhcC2vBA"
   qr: /assets/images/qr/snt/ch4-mooc.png
   source: "Vidéo du MOOC SNT (Inria, Class'Code)"
-- titre: "Géolocalisation, comment s'y retrouver ? (vidéo interactive)"
-  url: "https://lienmini.fr/1046-401"
-  qr: /assets/images/qr/snt/ch4-401.png
-  source: "Ressource gratuite Delagrave — vidéos du MOOC SNT (Inria, Class'Code)"
-- titre: "Découvrons l'histoire de la localisation"
-  url: "https://lienmini.fr/1046-403"
-  qr: /assets/images/qr/snt/ch4-403.png
-  source: "Ressource gratuite Delagrave — vidéo Mister Flech"
-- titre: "Le fonctionnement de Galiléo"
-  url: "https://lienmini.fr/1046-404"
-  qr: /assets/images/qr/snt/ch4-404.png
-  source: "Ressource gratuite Delagrave — vidéos du MOOC SNT (Inria, Class'Code)"
-- titre: "Utiliser Géoportail"
-  url: "https://lienmini.fr/1046-405"
-  qr: /assets/images/qr/snt/ch4-405.png
-  source: "Ressource gratuite Delagrave — vidéos du MOOC SNT (Inria, Class'Code) ; montre l'ancien site, remplacé par cartes.gouv.fr"
-- titre: "Comment se repérer sur la Terre ?"
-  url: "https://lienmini.fr/1046-407"
-  qr: /assets/images/qr/snt/ch4-407.png
-  source: "Ressource gratuite Delagrave — vidéos du MOOC SNT (Inria, Class'Code)"
-- titre: "Waze, l'application anti bouchon"
-  url: "https://lienmini.fr/1046-408"
-  qr: /assets/images/qr/snt/ch4-408.png
-  source: "Ressource gratuite Delagrave — vidéos du MOOC SNT (Inria, Class'Code)"
 erreurs:
 - "Croire que le satellite calcule la position du téléphone : c'est le récepteur qui calcule, à partir des messages reçus"
 - "Oublier la conversion des unités dans d = c × t : 300 000 km/s, c'est 300 km par milliseconde"
-- "Croire que deux distances suffisent : deux cercles se coupent en deux points, il en faut un troisième (et un quatrième satellite pour l'horloge)"
+- "Oublier le quatrième satellite : il corrige l'horloge du récepteur, bien moins précise que les horloges atomiques"
 - "Lire 4850.100 comme 48,501 degrés : c'est 48 degrés et 50,100 minutes, soit 48,835 degrés"
 - "Oublier le signe : la latitude est négative au sud, la longitude négative à l'ouest"
-- "Croire que le plus court chemin est celui qui a le moins d'arêtes : on additionne les poids"
+- "Oublier un chemin : pour être sûr du meilleur, on compare tous les chemins possibles, en additionnant les poids de chacun"
 - "Ajouter dans OpenStreetMap des informations recopiées d'une autre carte : on n'ajoute que ce qu'on a observé"
-- "Donner à toutes les applications l'accès « toujours » à la position"
+- "Donner sa position précise à une application à qui une position approximative suffit (la météo, par exemple)"
 ---
 {% include cours-cards.html %}
