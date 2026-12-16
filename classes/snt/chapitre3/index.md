@@ -39,30 +39,6 @@ videos:
   url: "https://www.youtube.com/watch?v=GqD6AiaRo3U"
   qr: /assets/images/qr/snt/ch3-mooc.png
   source: "Vidéo du MOOC SNT (Inria, Class'Code)"
-- titre: "Site Internet ou site Web ?"
-  url: "https://lienmini.fr/1046-301"
-  qr: /assets/images/qr/snt/ch3-301.png
-  source: "Ressource gratuite Delagrave — vidéos du MOOC SNT (Inria, Class'Code)"
-- titre: "Découvrons l'histoire du Web"
-  url: "https://lienmini.fr/1046-303"
-  qr: /assets/images/qr/snt/ch3-303.png
-  source: "Ressource gratuite Delagrave — vidéo Mister Flech"
-- titre: "Client-Serveur"
-  url: "https://lienmini.fr/1046-304"
-  qr: /assets/images/qr/snt/ch3-304.png
-  source: "Ressource gratuite Delagrave — vidéos du MOOC SNT (Inria, Class'Code)"
-- titre: "Le langage HTML"
-  url: "https://lienmini.fr/1046-305"
-  qr: /assets/images/qr/snt/ch3-305.png
-  source: "Ressource gratuite Delagrave — vidéos du MOOC SNT (Inria, Class'Code)"
-- titre: "Tout savoir sur les cookies"
-  url: "https://lienmini.fr/1046-306"
-  qr: /assets/images/qr/snt/ch3-306.png
-  source: "Ressource gratuite Delagrave — vidéos du MOOC SNT (Inria, Class'Code)"
-- titre: "Les moteurs de recherche"
-  url: "https://lienmini.fr/1046-307"
-  qr: /assets/images/qr/snt/ch3-307.png
-  source: "Ressource gratuite Delagrave — vidéos du MOOC SNT (Inria, Class'Code)"
 erreurs:
 - "Confondre Internet (le réseau) et le Web (une application qui utilise Internet, comme le courrier électronique)"
 - "Mettre des couleurs ou des polices dans le HTML : le style se règle dans le CSS, le HTML ne décrit que le contenu"

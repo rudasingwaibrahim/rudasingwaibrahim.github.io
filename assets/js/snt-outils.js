@@ -181,7 +181,7 @@
   UrlBox.prototype.requete = function (u) {
     var post = this.post.checked, q = u.search.slice(1);
     var lignes = [(post ? 'POST ' : 'GET ') + (u.pathname || '/') + (post || !q ? '' : '?' + q) + ' HTTP/1.1',
-      'Host: ' + u.host, 'User-Agent: Mozilla/5.0 (navigateur de l’élève)', 'Accept: text/html', 'Accept-Language: fr'];
+      'Host: ' + u.host, 'User-Agent: (navigateur de l’élève)', 'Accept: text/html', 'Accept-Language: fr'];
     if (post) { lignes.push('Content-Type: application/x-www-form-urlencoded', 'Content-Length: ' + new TextEncoder().encode(q).length, '', q); }
     this.req.textContent = lignes.join('\n');
   };
