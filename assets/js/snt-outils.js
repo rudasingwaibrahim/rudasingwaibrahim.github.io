@@ -759,13 +759,13 @@
 
   /* ───────────── Réglages de confidentialité d'un profil (thème Réseaux sociaux) ─────────────
      Profil fictif d'un réseau social simulé (aucun vrai réseau, aucun compte) : l'élève règle qui voit chaque
-     information et les accès d'une application tierce, puis regarde le profil « vu par » un inconnu ou un ami. */
+     information et les accès d'une application tierce, puis regarde le profil « vu par » une personne inconnue ou une personne amie. */
   var INFOS = [
     { id: 'photo', nom: 'Photo de profil', val: 'un dessin de paysage', def: 'public' },
     { id: 'nomaff', nom: 'Nom affiché', val: 'Compte d’exemple', def: 'public' },
-    { id: 'naiss', nom: 'Date de naissance', val: '12 mars', def: 'public', sensible: 'elle aide à deviner un mot de passe ou à se faire passer pour toi' },
+    { id: 'etab', nom: 'Établissement scolaire', val: 'un lycée (nom fictif)', def: 'public', sensible: 'il indique où te trouver les jours de classe' },
     { id: 'tel', nom: 'Numéro de téléphone', val: '06 •• •• •• •• (fictif)', def: 'amis', sensible: 'n’importe qui pourrait t’appeler ou t’écrire' },
-    { id: 'lieu', nom: 'Lieu des publications', val: 'position enregistrée avec chaque photo', def: 'public', sensible: 'il révèle où tu vas et à quelle heure' },
+    { id: 'ident', nom: 'Liste des identifications sur photos', val: '9 photos publiées par d’autres comptes', def: 'public', sensible: 'elle montre ton visage et tes proches, photographiés par d’autres' },
     { id: 'pub', nom: 'Publications', val: '24 photos et messages', def: 'public' },
     { id: 'abo', nom: 'Liste des abonnés et abonnements', val: '180 comptes', def: 'public', sensible: 'elle montre ton entourage' },
     { id: 'mail', nom: 'Adresse électronique', val: 'compte@exemple.example', def: 'moi', sensible: 'elle sert à t’envoyer des messages trompeurs' }
@@ -795,7 +795,7 @@
   }
   ConfidBox.prototype.niveau = function (it) {
     var n = NIV[this.reg[it.id].value];
-    if (this.prive.checked && n === 0 && (it.id === 'pub' || it.id === 'abo' || it.id === 'lieu')) n = 1; /* compte privé : publications réservées aux abonnés acceptés */
+    if (this.prive.checked && n === 0 && (it.id === 'pub' || it.id === 'abo' || it.id === 'ident')) n = 1; /* compte privé : publications et identifications réservées aux abonnés acceptés */
     return n;
   };
   ConfidBox.prototype.show = function () {

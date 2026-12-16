@@ -39,26 +39,6 @@ videos:
   url: "https://www.youtube.com/watch?v=nn1mIqW9oYQ"
   qr: /assets/images/qr/snt/ch6-mooc.png
   source: "Vidéo du MOOC SNT (Inria, Class'Code)"
-- titre: "Réseaux sociaux, le monde est-il si petit ? (vidéo interactive)"
-  url: "https://lienmini.fr/1046-601"
-  qr: /assets/images/qr/snt/ch6-601.png
-  source: "Ressource gratuite Delagrave — vidéos du MOOC SNT (Inria, Class'Code)"
-- titre: "Découvrons l'histoire des réseaux sociaux"
-  url: "https://lienmini.fr/1046-603"
-  qr: /assets/images/qr/snt/ch6-603.png
-  source: "Ressource gratuite Delagrave — vidéo Mister Flech"
-- titre: "La sécurité sur les réseaux sociaux"
-  url: "https://lienmini.fr/1046-604"
-  qr: /assets/images/qr/snt/ch6-604.png
-  source: "Ressource gratuite Delagrave (vidéo interactive liée depuis le cahier)"
-- titre: "Instagram : le paradis des publicitaires"
-  url: "https://lienmini.fr/1046-605"
-  qr: /assets/images/qr/snt/ch6-605.png
-  source: "Ressource gratuite Delagrave (vidéo interactive liée depuis le cahier)"
-- titre: "Le degré de séparation"
-  url: "https://lienmini.fr/1046-607"
-  qr: /assets/images/qr/snt/ch6-607.png
-  source: "Ressource gratuite Delagrave (vidéo interactive liée depuis le cahier)"
 erreurs:
 - "Confondre identification (dire qui on est) et authentification (le prouver)"
 - "Confondre un nombre de comptes et un nombre de personnes : une personne peut avoir plusieurs comptes"
