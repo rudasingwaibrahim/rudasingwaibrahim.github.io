@@ -1438,16 +1438,24 @@
 
   /* ── Rendre mon travail ── */
   var NOM_RE = /^[A-Za-zÀ-ÖØ-öø-ÿ' -]+$/;
+  /* classes proposées dans le formulaire « Rendre mon travail » : Seconde 219 / 220 par défaut (Seconde, SNT…) ; un travail
+     d'une classe de BTS (classe de la définition, ex. « BTS MEC 1 ») propose sa propre classe. */
+  function classesRendu(def) {
+    var c = String((def && def.classe) || '').trim();
+    if (!/^BTS\b/.test(c)) return ['Seconde 219', 'Seconde 220'];
+    var m = /^BTS (\w+)/.exec(c), an = /2e année|\b2$/.test(c) ? '2' : '1';
+    return [c.length <= 30 ? c : 'BTS ' + (m ? m[1] : '') + ' ' + an];
+  }
   Atelier.prototype.monterRendre = function () {
-    var self = this, s = el('section', 'atl-cell atl-rendre'), p = this.pre;
+    var self = this, s = el('section', 'atl-cell atl-rendre'), p = this.pre, cls = classesRendu(this.def);
     attr(s, { 'aria-labelledby': p + 'rendre-t' });
     s.innerHTML = '<div class="atl-cell-h"><h2 class="atl-cell-t" id="' + p + 'rendre-t"><span class="atl-cell-ico" aria-hidden="true">✉</span><span>Rendre mon travail</span></h2></div>' +
       '<p class="atl-info"><b>Information.</b> En touchant « Envoyer au professeur », tu transmets ton nom, ton prénom, ta classe et ton travail (code, réponses, résultats des vérifications, date et heure d\'envoi) <b>au seul professeur</b>, dans son espace Google personnel. Rien n\'est envoyé sans ce clic, et rien n\'est transmis à une autre personne ni à un autre site.</p>' +
       '<form class="atl-ident" autocomplete="off" novalidate>' +
       '<label>Nom <input name="nom" type="text" maxlength="40" autocomplete="family-name" required></label>' +
       '<label>Prénom <input name="prenom" type="text" maxlength="40" autocomplete="given-name" required></label>' +
-      '<label>Classe <input name="classe" type="text" maxlength="30" list="' + p + 'classes" placeholder="ex. Seconde 219" required></label>' +
-      '<datalist id="' + p + 'classes"><option value="Seconde 219"><option value="Seconde 220"></datalist>' +
+      '<label>Classe <input name="classe" type="text" maxlength="30" list="' + p + 'classes" placeholder="ex. ' + esc(cls[0]) + '" required></label>' +
+      '<datalist id="' + p + 'classes">' + cls.map(function (c) { return '<option value="' + esc(c) + '">'; }).join('') + '</datalist>' +
       '<div class="atl-btns"><button class="btn btn--gold btn--sm" type="submit" data-envoyer><span aria-hidden="true">✉</span> Envoyer au professeur</button>' +
       '<button class="btn btn--ghost btn--sm" type="button" data-telecharger><span aria-hidden="true">⬇</span> Télécharger mon travail</button></div>' +
       '</form><p class="atl-envoi" data-envoi-etat role="status"></p>' +

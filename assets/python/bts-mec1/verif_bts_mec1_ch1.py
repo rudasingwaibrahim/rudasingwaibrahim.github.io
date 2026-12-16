@@ -348,14 +348,14 @@ def verifier_en_binaire():
 
 
 def _test_taux_global(coefficient, taux_global):
-    c = coefficient(4)
-    _nombre_attendu(c, "coefficient(4)")
-    if _proche(c, 0.04):
-        _faux("coefficient(4) renvoie 0,04 : c'est le taux, pas le coefficient. Augmenter de t %, c'est multiplier par 1 + t / 100.")
-    if not _proche(c, 1.04):
-        _faux("coefficient(4) doit renvoyer 1,04. Ta fonction renvoie " + _montre(c) + ". Le coefficient vaut 1 + t / 100.")
-    if not _proche(coefficient(-15), 0.85):
-        _faux("coefficient(-15) doit renvoyer 0,85 (baisse de 15 %).")
+    c = coefficient(3)
+    _nombre_attendu(c, "coefficient(3)")
+    if _proche(c, 0.03):
+        _faux("coefficient(3) renvoie 0,03 : c'est le taux, pas le coefficient. Augmenter de t %, c'est multiplier par 1 + t / 100.")
+    if not _proche(c, 1.03):
+        _faux("coefficient(3) doit renvoyer 1,03. Ta fonction renvoie " + _montre(c) + ". Le coefficient vaut 1 + t / 100.")
+    if not _proche(coefficient(-17), 0.83):
+        _faux("coefficient(-17) doit renvoyer 0,83 (baisse de 17 %).")
     r = taux_global(50, 50)
     _nombre_attendu(r, "taux_global(50, 50)")
     if _proche(r, 100):
@@ -366,7 +366,7 @@ def _test_taux_global(coefficient, taux_global):
               + ". Le coefficient global est le produit des coefficients.")
     if not _proche(taux_global(20, -20), -4, 1e-6):
         _faux("taux_global(20, -20) doit renvoyer -4 (1,2 × 0,8 = 0,96).")
-    return "coefficient(4) = 1,04 ; taux_global(50, 50) = 125 % et taux_global(20, -20) = -4 %."
+    return "coefficient(3) = 1,03 ; taux_global(50, 50) = 125 % et taux_global(20, -20) = -4 %."
 
 
 def verifier_taux_global():
