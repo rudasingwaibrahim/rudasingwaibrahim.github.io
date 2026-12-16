@@ -39,26 +39,6 @@ videos:
   url: "https://www.youtube.com/watch?v=aX3z3JoVEdE"
   qr: /assets/images/qr/snt/ch2-mooc.png
   source: "Vidéo du MOOC SNT (Inria, Class'Code)"
-- titre: "Internet : IP, un protocole universel ? (vidéo interactive)"
-  url: "https://lienmini.fr/1046-201"
-  qr: /assets/images/qr/snt/ch2-201.png
-  source: "Ressource gratuite Delagrave — vidéos du MOOC SNT (Inria, Class'Code)"
-- titre: "Découvrons l'histoire d'Internet"
-  url: "https://lienmini.fr/1046-203"
-  qr: /assets/images/qr/snt/ch2-203.png
-  source: "Ressource gratuite Delagrave (repères historiques, liée depuis le cahier)"
-- titre: "Comment Internet permet l'échange de données ?"
-  url: "https://lienmini.fr/1046-204"
-  qr: /assets/images/qr/snt/ch2-204.png
-  source: "Ressource gratuite Delagrave (notion-clé liée depuis le cahier)"
-- titre: "Comprendre le DNS"
-  url: "https://lienmini.fr/1046-206"
-  qr: /assets/images/qr/snt/ch2-206.png
-  source: "Ressource gratuite Delagrave (notion-clé liée depuis le cahier)"
-- titre: "Le pair-à-pair"
-  url: "https://lienmini.fr/1046-207"
-  qr: /assets/images/qr/snt/ch2-207.png
-  source: "Ressource gratuite Delagrave (notion-clé liée depuis le cahier)"
 erreurs:
 - "Confondre IP (adresses et acheminement des paquets) et TCP (fiabilité : accusés de réception, redemandes, remise en ordre)"
 - "Croire que TCP garantit un délai : il garantit que tout arrive, pas quand"
