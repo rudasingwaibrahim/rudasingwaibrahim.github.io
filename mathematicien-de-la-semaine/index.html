@@ -1,0 +1,70 @@
+---
+title: Le mathématicien de la semaine
+permalink: /mathematicien-de-la-semaine/
+hero_title: Le mathématicien de la semaine
+hero_subtitle: Chaque semaine, une grande figure des mathématiques à découvrir
+description: "Le mathématicien de la semaine sur Sigma : une grande figure des mathématiques, son époque et son apport."
+---
+{%- comment -%}
+  Fiche hebdomadaire (_data/mathematiciens.yml), déplacée de la page Ressources (décision du professeur, 19/12/2026 :
+  ce n'est pas une ressource). Mise en page : assets/css/ressources.css.
+{%- endcomment -%}
+<link rel="stylesheet" href="/assets/css/ressources.css?v=1">
+{%- assign _m = site.data.mathematiciens | first %}
+{%- assign _nm = site.data.mathematiciens | size %}
+<div class="rs">
+  <section class="rs-semaine s-carte s-carte--relief" aria-labelledby="rs-semaine-titre" data-nosnippet>
+    <figure class="rs-portrait">
+      <img id="rs-m-img" src="{{ _m.image }}" alt="Portrait de {{ _m.nom }}" width="240" height="300" loading="lazy" decoding="async">
+      <span class="rs-portrait__sigle" aria-hidden="true">Σ</span>
+    </figure>
+    <div class="rs-semaine__corps">
+      <h2 id="rs-semaine-titre" class="s-surtitre rs-semaine__surtitre">{% include icone.html n="etoile" c="s-ico--p" %} Mathématicien de la semaine</h2>
+      <div class="rs-semaine__tete">
+        <h3 class="rs-semaine__nom" id="rs-m-nom">{{ _m.nom }}</h3>
+        <p class="rs-semaine__dates" id="rs-m-dates">{{ _m.dates }}</p>
+      </div>
+      <p class="rs-semaine__resume" id="rs-m-resume">{{ _m.resume }}</p>
+      <div class="rs-semaine__apport">
+        <p class="rs-semaine__etiquette">Son apport</p>
+        <p id="rs-m-apport">{{ _m.apport }}</p>
+      </div>
+      <blockquote class="rs-semaine__citation" id="rs-m-cit"{% unless _m.citation %} hidden{% endunless %}><p id="rs-m-citation">«&nbsp;{{ _m.citation }}&nbsp;»</p></blockquote>
+      <div class="rs-semaine__nav">
+        <button class="s-btn s-btn--secondaire s-btn--petit" type="button" id="rs-m-prec">{% include icone.html n="chevron-gauche" c="s-ico--p" %} Précédent</button>
+        <p class="rs-semaine__rang s-chiffres" aria-hidden="true"><span id="rs-m-rang">1</span>&nbsp;/&nbsp;{{ _nm }}</p>
+        <button class="s-btn s-btn--secondaire s-btn--petit" type="button" id="rs-m-suiv">Suivant {% include icone.html n="chevron-droite" c="s-ico--p" %}</button>
+      </div>
+      <p class="s-sr" id="rs-m-annonce" aria-live="polite"></p>
+    </div>
+  </section>
+  <script type="application/json" id="rs-m-donnees">{{ site.data.mathematiciens | jsonify }}</script>
+  <script>
+  (function () {
+    var d = document, data;
+    try { data = JSON.parse(d.getElementById('rs-m-donnees').textContent); } catch (e) { return; }
+    if (!data || !data.length) return;
+    var $ = function (id) { return d.getElementById(id); };
+    var img = $('rs-m-img'), cadre = img.parentNode;
+    var debut = new Date(new Date().getFullYear(), 0, 1);
+    var i = Math.floor(Math.floor((Date.now() - debut) / 86400000) / 7) % data.length;
+    img.addEventListener('error', function () { cadre.classList.add('est-sans-image'); });
+    img.addEventListener('load', function () { cadre.classList.remove('est-sans-image'); });
+    function montrer(k, annoncer) {
+      var m = data[k]; if (!m) return;
+      if (m.image && img.getAttribute('src') !== m.image) { cadre.classList.remove('est-sans-image'); img.src = m.image; }
+      img.alt = 'Portrait de ' + (m.nom || '');
+      $('rs-m-nom').textContent = m.nom || '';
+      $('rs-m-dates').textContent = m.dates || '';
+      $('rs-m-resume').textContent = m.resume || '';
+      $('rs-m-apport').textContent = m.apport || '';
+      $('rs-m-citation').textContent = m.citation ? '« ' + m.citation + ' »' : ''; $('rs-m-cit').hidden = !m.citation;
+      $('rs-m-rang').textContent = k + 1;
+      if (annoncer) $('rs-m-annonce').textContent = (m.nom || '') + ', fiche ' + (k + 1) + ' sur ' + data.length;
+    }
+    $('rs-m-prec').addEventListener('click', function () { i = (i - 1 + data.length) % data.length; montrer(i, true); });
+    $('rs-m-suiv').addEventListener('click', function () { i = (i + 1) % data.length; montrer(i, true); });
+    montrer(i, false);
+  })();
+  </script>
+</div>

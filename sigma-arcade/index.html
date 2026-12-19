@@ -9,8 +9,11 @@ description: "Sigma Arcade : des jeux de mathématiques sans publicité ni compt
 
 {%- comment -%}
   Page Sigma Arcade (lot D5 du plan « hall of fame », 05/12/2026).
-  Ordre de la page : 1. « Mon passeport » (appareil, « Mon code de progression », bilan) ; 2. catalogue par niveau,
-  un seul niveau ouvert à la fois (onglets = passeports) ; 3. règles des médailles (bloc replié).
+  Ordre de la page : 1. « Mon passeport » DU NIVEAU CHOISI (décision du professeur, 19/12/2026 : pas de passeport
+  universel ni de total tous niveaux confondus) : sélecteur discret du niveau, médailles, jeux en Or et étoiles de ce
+  seul niveau, appareil, « Mon code de progression » ; 2. « à la une » (Rally) si le jeu est du niveau choisi ;
+  3. jeux du passeport choisi ; 4. règles des médailles (bloc replié). Niveau ouvert : ancre (#seconde…), sinon choix
+  enregistré (sigma-arcade-niveau), sinon classe du dernier chapitre ouvert sur le site, sinon niveau le plus avancé.
   Les cartes d'origine restent écrites telles quelles dans le bloc de texte « sa-cartes » (script de type text/html) : pour ajouter un jeu, on y colle
   sa carte (a.arcade-card) comme avant, son illustration étant enregistrée à part dans sigma-arcade/illustrations/<jeu>.svg et citée
   par <img class="arcade-thumb" src="…"> (lot C6 ; conf/out/hall-of-fame/lots/C6/outils/sortir_illustrations.py convertit une carte collée
@@ -38,17 +41,22 @@ window.SIGMA_PAS_DE_CHOIX=true;
 .sa-titre{font-size:var(--s-t-h2);line-height:var(--s-il-titre);letter-spacing:var(--s-ap-titre);font-weight:var(--s-g-fort)}
 .sa-sur{display:flex;align-items:center;gap:var(--s-e2);font-size:var(--s-t-surtitre);font-weight:var(--s-g-gras);letter-spacing:var(--s-ap-surtitre);text-transform:uppercase;color:var(--s-or)}
 
-/* 1. Passeport */
+/* 1. Passeport du niveau choisi (un passeport par niveau, jamais de total tous niveaux confondus) */
 .sa-pp{position:relative;isolation:isolate;display:grid;gap:var(--s-e4);padding:var(--s-e5);border:1px solid var(--s-or-bord);border-radius:var(--s-r3);background:var(--s-surface);box-shadow:var(--s-ombre-2);overflow:hidden;scroll-margin-top:calc(var(--s-entete-h) + var(--s-e4))}
 .sa-pp::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(70% 120% at 100% 0,var(--s-or-teinte),transparent 62%)}
-.sa-pp__tete{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:var(--s-e4) var(--s-e5);align-items:start}
-.sa-pp__id{display:grid;gap:var(--s-e2)}
+.sa-pp__tete{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:var(--s-e4) var(--s-e5);align-items:center}
+.sa-pp__id{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s-e2) var(--s-e3)}
 .sa-pp__act{display:flex;flex-wrap:wrap;gap:var(--s-e2);justify-content:flex-end}
-.sa-app{display:none;align-items:center;gap:var(--s-e2);min-height:24px;font-size:var(--s-t-petit);line-height:var(--s-il-petit);color:var(--s-texte-2)}
-.sa-app b{color:var(--s-texte);font-weight:var(--s-g-demi)}
-.sa-app .s-ico{color:var(--s-lien)}
+.sa-nivsel{position:relative;display:inline-flex;align-items:center}
+.sa-nivsel select{appearance:none;-webkit-appearance:none;min-height:40px;padding:0 36px 0 var(--s-e4);border:1px solid var(--s-or-bord);border-radius:var(--s-r-pilule);background:var(--s-or-teinte);color:var(--s-texte);font:inherit;font-size:var(--s-t-petit);font-weight:var(--s-g-gras);cursor:pointer;max-width:100%}
+.sa-nivsel select:hover{border-color:var(--s-or-profond)}
+.sa-nivsel select:focus-visible{outline:2px solid var(--s-focus-ext);outline-offset:2px;box-shadow:0 0 0 2px var(--s-focus-int)}
+.sa-nivsel .s-ico{position:absolute;right:12px;pointer-events:none;color:var(--s-or)}
+.sa:not(.est-pret) .sa-nivsel{visibility:hidden}
+.sa-app{display:none;align-items:center;gap:var(--s-e2);margin:0;font-size:var(--s-t-legende);line-height:var(--s-il-legende);color:var(--s-texte-3)}
+.sa-app b{color:var(--s-texte-2);font-weight:var(--s-g-demi)}
+.sa-app .s-ico{flex:none;color:var(--s-texte-3)}
 .sa-pp[data-mode="perso"] .sa-app--perso,.sa-pp[data-mode="lycee"] .sa-app--lycee{display:flex}
-.sa-pp[data-mode="lycee"] .sa-app .s-ico{color:var(--s-or)}
 .sa-choix{display:none;gap:var(--s-e3);padding:var(--s-e4);border:1px solid var(--s-action-bord);border-radius:var(--s-r2);background:var(--s-action-teinte)}
 .sa-pp[data-mode=""] .sa-choix{display:grid}
 .sa-pp[data-mode=""] #sa-b-app,.sa-pp:not([data-mode="lycee"]) #sa-b-eleve{display:none}
@@ -56,11 +64,17 @@ window.SIGMA_PAS_DE_CHOIX=true;
 .sa-choix__aide{font-size:var(--s-t-legende);line-height:var(--s-il-legende);color:var(--s-texte-2)}
 .sa-choix__b{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s-e2)}
 .sa-choix__b .s-btn{height:auto;min-height:52px;padding:8px var(--s-e3);border-radius:var(--s-r2)}
+.sa-pp__bilan{display:grid;grid-template-columns:auto minmax(0,1fr);gap:var(--s-e3) var(--s-e4);align-items:center}
+.sa-pp__med{display:flex;gap:6px}
+.sa-pp__msg{grid-column:1/-1;font-size:var(--s-t-petit);line-height:var(--s-il-petit);color:var(--s-texte-2)}
+.sa-pp .s-barre{grid-column:1/-1}
 .sa-kpi{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--s-e2);margin:0}
 .sa-kpi div{display:grid;gap:2px;padding:var(--s-e3);border:1px solid var(--s-bord);border-radius:var(--s-r2);background:var(--s-surface-2)}
 .sa-kpi dt{order:2;font-size:var(--s-t-legende);line-height:var(--s-il-legende);color:var(--s-texte-2)}
 .sa-kpi dd{margin:0;font-size:var(--s-t-h3);line-height:1.15;font-weight:var(--s-g-fort);color:var(--s-or);font-variant-numeric:tabular-nums;white-space:nowrap}
 .sa-kpi dd small{font-size:var(--s-t-legende);font-weight:var(--s-g-demi);color:var(--s-texte-3)}
+.sa-med-c{display:grid;justify-items:center;gap:2px}
+.sa-med-n{font:var(--s-g-gras) var(--s-t-surtitre)/1.1 var(--s-police);color:var(--s-texte-2);white-space:nowrap}
 
 /* 2. Catalogue par niveau */
 .sa-cat{display:grid;gap:var(--s-e4);scroll-margin-top:calc(var(--s-entete-h) + var(--s-e4))}
@@ -69,23 +83,9 @@ window.SIGMA_PAS_DE_CHOIX=true;
 .sa-cat__tete b{color:var(--s-texte);font-weight:var(--s-g-gras)}
 .sa-defile{display:flex;gap:var(--s-e2);margin:0 -4px;padding:4px;overflow-x:auto;scrollbar-width:none;scroll-padding:0 4px}
 .sa-defile::-webkit-scrollbar{display:none}
-.sa-onglet{flex:none;display:grid;justify-items:start;align-content:center;gap:1px;min-height:56px;min-width:44px;padding:8px var(--s-e4);border:1px solid var(--s-bord-fort);border-radius:var(--s-r2);background:var(--s-surface);color:var(--s-texte-2);font:inherit;font-size:var(--s-t-petit);font-weight:var(--s-g-demi);line-height:1.25;text-align:left;white-space:nowrap;cursor:pointer;scroll-margin-top:calc(var(--s-entete-h) + var(--s-e7));transition:background-color var(--s-d1) var(--s-courbe),border-color var(--s-d1) var(--s-courbe),color var(--s-d1) var(--s-courbe)}
-.sa-onglet:hover{border-color:var(--s-action);color:var(--s-texte);background:var(--s-survol)}
-.sa-onglet__n{display:flex;align-items:center;gap:6px;font-size:var(--s-t-legende);font-weight:var(--s-g-demi);color:var(--s-texte-3)}
-.sa-onglet[aria-selected="true"]{border-color:var(--s-or-profond);background:var(--s-or-teinte);color:var(--s-texte);box-shadow:var(--s-ombre-1)}
-.sa-onglet[aria-selected="true"] .sa-onglet__n{color:var(--s-or)}
 .sa-panneau{display:grid;gap:var(--s-e4);align-content:start}
 .sa:not(.est-pret) .sa-panneau{min-height:100vh}
-.sa-niv{display:grid;grid-template-columns:auto minmax(0,1fr);gap:var(--s-e3) var(--s-e4);align-items:center;padding:var(--s-e4);border:1px solid var(--s-bord);border-radius:var(--s-r3);background:var(--s-surface-2)}
-.sa-niv__med{display:flex;gap:6px}
-.sa-med-c{display:grid;justify-items:center;gap:2px}
-.sa-med-n{font:var(--s-g-gras) var(--s-t-surtitre)/1.1 var(--s-police);color:var(--s-texte-2);white-space:nowrap}
-.sa-niv h3{font-size:var(--s-t-h3);line-height:var(--s-il-h3);font-weight:var(--s-g-gras)}
-.sa-niv__txt{display:grid;gap:2px}
-.sa-niv__txt p{font-size:var(--s-t-petit);line-height:var(--s-il-petit);color:var(--s-texte-2)}
-.sa-niv__faits{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:var(--s-e2)}
-.sa-niv .s-barre{grid-column:1/-1}
-.sa-suite{grid-column:1/-1;font-size:var(--s-t-petit);line-height:var(--s-il-petit);color:var(--s-texte-2)}
+.sa-suite{grid-column:1/-1;margin:0;font-size:var(--s-t-petit);line-height:var(--s-il-petit);color:var(--s-texte-2)}
 .sa-suite a{font-weight:var(--s-g-gras);color:var(--s-lien);text-underline-offset:.18em}
 .sa-suite a:hover{color:var(--s-lien-survol)}
 .sa-med{flex:none;width:48px;height:48px}
@@ -97,6 +97,7 @@ window.SIGMA_PAS_DE_CHOIX=true;
 .sa-puce:hover{border-color:var(--s-action);background:var(--s-survol);color:var(--s-texte)}
 .sa-puce[aria-pressed="true"]{border-color:transparent;background:var(--s-action-plein);color:var(--s-sur-action)}
 .sa-puce small{font-size:var(--s-t-legende);font-weight:var(--s-g-demi);opacity:.85}
+.sa-ancre{position:absolute;scroll-margin-top:calc(var(--s-entete-h) + var(--s-e4))}
 .sa-compte{font-size:var(--s-t-petit);color:var(--s-texte-2)}
 .sa-compte a{color:var(--s-lien);font-weight:var(--s-g-demi)}
 
@@ -160,6 +161,8 @@ window.SIGMA_PAS_DE_CHOIX=true;
   .sa-pp{padding:var(--s-e4)}
   .sa-pp__tete{grid-template-columns:minmax(0,1fr)}
   .sa-pp__act{justify-content:stretch}
+  .sa-pp__bilan{grid-template-columns:minmax(0,1fr)}
+  .sa-pp__med{justify-content:flex-start}
   .sa-pp__act .s-btn{flex:1 1 auto}
   .sa-pp__act #sa-b-code{flex-basis:100%}
   .sa-titre{font-size:1.5rem}
@@ -179,26 +182,29 @@ window.SIGMA_PAS_DE_CHOIX=true;
   .sa-regles__c{padding:0 var(--s-e4) var(--s-e4)}
 }
 @media (prefers-reduced-motion:reduce){
-  .sa-jeu,.sa-onglet,.sa-puce,.sa-regles summary .s-ico{animation:none!important;transition:none!important}
+  .sa-jeu,.sa-puce,.sa-regles summary .s-ico{animation:none!important;transition:none!important}
   .sa-jeu:hover,.sa-jeu:active{transform:none}
 }
 @media (forced-colors:active){
-  .sa-onglet[aria-selected="true"],.sa-puce[aria-pressed="true"]{border:2px solid Highlight}
+  .sa-puce[aria-pressed="true"]{border:2px solid Highlight}
   .sa-meds i.on{background:Highlight;forced-color-adjust:none}
 }
-@media print{.sa-pp__act,.sa-choix,.sa-defile{display:none!important}}
+@media print{.sa-pp__act,.sa-choix,.sa-defile,.sa-nivsel .s-ico{display:none!important}}
 </style>
 
 <div class="sa" id="sa">
 
 
+{%- include arcade-niveaux.html %}
 <section class="sa-pp" id="passeport" aria-labelledby="pass-t" data-mode="">
   <div class="sa-pp__tete">
     <div class="sa-pp__id">
-      <p class="sa-sur">{% include icone.html n="medaille" c="s-ico--p" %} Sans compte · rien n’est envoyé</p>
       <h2 class="sa-titre" id="pass-t">Mon passeport</h2>
-      <p class="sa-app sa-app--perso">{% include icone.html n="telephone" %}<span><b>Mon téléphone</b>&nbsp;: ta progression est conservée sur cet appareil.</span></p>
-      <p class="sa-app sa-app--lycee">{% include icone.html n="ordinateur" %}<span><b>Ordinateur du lycée</b>&nbsp;: tout s’efface à la fermeture du navigateur.</span></p>
+      <label class="sa-nivsel"><span class="s-sr">Niveau du passeport</span>
+        <select id="sa-niv-sel">
+          {%- for _e in _arcade_niv %}{% assign _f = _e | split: "|" %}{% assign _nj = _f[2] | plus: 0 %}{% if _nj > 0 %}
+          <option value="{{ _f[0] }}">{{ _f[1] }}</option>{% endif %}{% endfor %}
+        </select>{% include icone.html n="chevron-bas" %}</label>
     </div>
     <div class="sa-pp__act">
       <button type="button" class="s-btn" id="sa-b-code" aria-haspopup="dialog">{% include icone.html n="code" %} Mon code de progression</button>
@@ -212,14 +218,22 @@ window.SIGMA_PAS_DE_CHOIX=true;
       <button type="button" class="s-btn s-btn--secondaire" data-m="perso">{% include icone.html n="telephone" %} Mon téléphone</button>
       <button type="button" class="s-btn s-btn--secondaire" data-m="lycee">{% include icone.html n="ordinateur" %} Ordinateur du lycée</button>
     </div>
-    <p class="sa-choix__aide">Sur ton téléphone ou ton ordinateur personnel, ta progression est conservée. Sur un ordinateur partagé, tout s’efface à la fermeture du navigateur. Tant que tu n’as pas choisi, rien n’est gardé après la fermeture.</p>
+    <p class="sa-choix__aide">Sur ton appareil, ta progression est gardée. Sur un ordinateur partagé, elle s’efface à la fermeture du navigateur (comme tant que tu n’as pas choisi).</p>
   </div>
   <script>try{var _m=localStorage.getItem('sigma-appareil');document.getElementById('passeport').setAttribute('data-mode',_m==='perso'||_m==='lycee'?_m:'')}catch(e){}</script>
-  <dl class="sa-kpi" id="sa-kpi" aria-label="Bilan sur tous les jeux">
-    <div><dt>médailles</dt><dd id="sa-k-med">–</dd></div>
-    <div><dt>jeux en Or</dt><dd id="sa-k-or">–</dd></div>
-    <div><dt>étoiles</dt><dd id="sa-k-et">–</dd></div>
-  </dl>
+  <div class="sa-pp__bilan">
+    <div class="sa-pp__med" id="sa-pp-med"></div>
+    <dl class="sa-kpi" id="sa-kpi" aria-label="Bilan du passeport">
+      <div><dt>médailles</dt><dd id="sa-k-med">–</dd></div>
+      <div><dt>jeux en Or</dt><dd id="sa-k-or">–</dd></div>
+      <div><dt>étoiles</dt><dd id="sa-k-et">–</dd></div>
+    </dl>
+    <p class="sa-pp__msg" id="sa-pp-msg"></p>
+    <div class="s-barre s-barre--fine" id="sa-pp-barre" role="progressbar" aria-label="Médailles du passeport" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0"><span style="--s-valeur:0%;min-width:0"></span></div>
+    <p class="sa-suite" id="sa-pp-suite"></p>
+  </div>
+  <p class="sa-app sa-app--perso">{% include icone.html n="telephone" %}<span><b>Mon téléphone</b> · sans compte, ta progression reste sur cet appareil.</span></p>
+  <p class="sa-app sa-app--lycee">{% include icone.html n="ordinateur" %}<span><b>Ordinateur du lycée</b> · tout s’efface à la fermeture du navigateur&nbsp;: garde ton code pour retrouver ta progression.</span></p>
 </section>
 
 <style>
@@ -233,7 +247,7 @@ window.SIGMA_PAS_DE_CHOIX=true;
 .sa-une__go{font-weight:var(--s-g-fort);color:var(--s-or)}
 @media(max-width:700px){.sa-une__lien{grid-template-columns:minmax(0,1fr)}.sa-une__txt{padding:var(--s-e4)}}
 </style>
-<section class="sa-une" aria-labelledby="une-t">
+<section class="sa-une" id="sa-une" aria-labelledby="une-t" hidden>
   <a class="sa-une__lien" href="/sigma-arcade/rally/">
     <img src="/sigma-arcade/illustrations/rally.webp" width="640" height="360" alt="" loading="lazy" decoding="async">
     <div class="sa-une__txt">
@@ -247,16 +261,12 @@ window.SIGMA_PAS_DE_CHOIX=true;
 
 <section class="sa-cat" id="jeux" aria-labelledby="af-t">
   <div class="sa-cat__tete">
-    <h2 class="sa-titre" id="af-t">Les jeux par niveau</h2>
-    <p class="sa-intro"><b>{{ site.data.arcade.jeux.size }} jeux</b>, des bases du collège au BTS, avec la SNT et les SES. Choisis ton niveau, joue à ton rythme et gagne tes médailles, du Bronze au Platine&nbsp;!</p>
+    <h2 class="sa-titre" id="af-t">Les jeux du passeport<span id="af-nom"></span></h2>
+    <p class="sa-intro">Joue à ton rythme et gagne tes médailles, du Bronze au Platine&nbsp;!</p>
+    {%- comment -%} ancres des niveaux (#bases, #seconde, #premiere-generale…), citées par le menu, l’accueil et la page des classes {%- endcomment -%}
+    {%- for _e in _arcade_niv %}{% assign _f = _e | split: "|" %}{% assign _nj = _f[2] | plus: 0 %}{% if _nj > 0 %}<span id="{{ _f[0] }}" class="sa-ancre"></span>{% endif %}{% endfor %}
   </div>
-  {%- include arcade-niveaux.html %}
-  <div class="sa-defile" id="sa-onglets" role="tablist" aria-label="Niveau">
-    {%- for _e in _arcade_niv %}{% assign _f = _e | split: "|" %}{% assign _nj = _f[2] | plus: 0 %}{% if _nj > 0 %}
-    <button type="button" class="sa-onglet" role="tab" id="{{ _f[0] }}" data-l="{{ _f[0] }}" aria-selected="false" aria-controls="sa-panneau" tabindex="-1">{{ _f[1] }}<span class="sa-onglet__n">{{ _nj }} jeu{% if _nj > 1 %}x{% endif %}</span></button>{% endif %}{% endfor %}
-  </div>
-  <div class="sa-panneau" id="sa-panneau" role="tabpanel">
-    <div class="sa-niv" id="sa-niv" hidden></div>
+  <div class="sa-panneau" id="sa-panneau">
     <div class="sa-defile" id="sa-themes" role="group" aria-label="Thème" hidden></div>
     <p class="sa-compte" id="af-count" role="status" aria-live="polite"></p>
     <ul class="sa-grille" id="sa-grille"></ul>
@@ -1360,7 +1370,7 @@ window.SIGMA_PAS_DE_CHOIX=true;
    premiere-enseignement-scientifique, terminale-spe-maths, terminale-maths-expertes, terminale-maths-complementaires ;
    technologique : premiere-techno-*, tale-techno-*) ; un jeu sans classe explicite du niveau reste dans la voie générale ;
    un jeu des deux voies figure dans les deux passeports ; un passeport sans jeu n'est pas affiché.
-   Un seul niveau est ouvert à la fois : l'onglet choisit à la fois le passeport et les jeux affichés
+   Un seul niveau est ouvert à la fois : le sélecteur du passeport choisit à la fois le passeport et les jeux affichés
    (#bases, #seconde, #premiere-generale, #terminale-techno, #bts, #snt, #ses ; anciens liens #premiere et #terminale :
    voie générale ; ?theme=fonctions : filtre par thème dans le niveau ouvert).
    Code de progression : SigmaMemoire.code (code global, accepte aussi les anciens codes de médailles) quand le module
@@ -1518,32 +1528,38 @@ window.SIGMA_PAS_DE_CHOIX=true;
   var cur=null,th='',viaAlias='',K_NIV='sigma-arcade-niveau';
   function mode(){return SP?SP.mode():null}
   function memo(v){try{var st=mode()==='perso'?localStorage:sessionStorage;if(v===undefined)return st.getItem(K_NIV);st.setItem(K_NIV,v)}catch(e){}return null}
+  /* niveau déduit du dernier chapitre ouvert sur le site (/classes/<classe>/chapitreN/), faute de choix enregistré */
+  function dernierChapitre(){try{var C=SM&&SM.chapitres?SM.chapitres.lire():null,u=C&&C.last,m=/^\/(?:classes\/)?([a-z0-9-]+)\/chapitre\d+/.exec(u||'');
+    if(!m)return null;var c=classe(m[1]),id=c[1]?c[0]+'-'+c[1]:c[0];return LI[id]?id:null}catch(e){return null}}
   function parHash(){var h=location.hash.slice(1),a=alias(h);viaAlias=a!==h&&LI[a]?h:'';return LI[a]?a:null}
   function pick(P){var h=parHash();if(h)return h;
     var q=new URLSearchParams(location.search).get('theme')||'';
     if(q){var f=LEVELS.filter(function(l){return l.g.some(function(s){return (TH[s]||[]).indexOf(q)>=0})});if(f.length&&!f.some(function(l){return l.id===memo()}))return (f.filter(function(l){return l.id==='seconde'})[0]||f[0]).id}
     var m=memo();if(m&&LI[m])return m;
+    var dc=dernierChapitre();if(dc)return dc;
     var best=null,bm=-1;LEVELS.forEach(function(l){var s=stat(P,l);if(s.med+s.stars>bm){bm=s.med+s.stars;best=l.id}});
     return bm>0?best:(LI.seconde?'seconde':LEVELS[0].id)}
 
   /* ---------- rendu ---------- */
-  var tabs=$('sa-onglets'),pp=$('passeport'),fen=$('sa-code');
-  function bilan(P){var st=0,md=0,or=0,n=0,vu={};LEVELS.forEach(function(l){l.g.forEach(function(s){if(vu[s])return;vu[s]=1;n++;var r=P.games[s],g=med(r);st+=etoiles(r);md+=g.filter(Boolean).length;if(g[2])or++})});
-    $('sa-k-med').innerHTML=md+' <small>/ '+(4*n)+'</small>';$('sa-k-or').innerHTML=or+' <small>/ '+n+'</small>';$('sa-k-et').textContent=st;
+  var sel=$('sa-niv-sel'),pp=$('passeport'),fen=$('sa-code');
+  /* passeport du niveau ouvert : dénominateurs du seul niveau (aucun total tous niveaux confondus) */
+  function passeport(P){var l=LI[cur],s=stat(P,l),pc=s.medT?Math.round(100*s.med/s.medT):0;
+    $('sa-pp-med').innerHTML=medalN(2,s.lvOr)+medalN(3,s.lvPt);
+    $('sa-k-med').innerHTML=s.med+' <small>/ '+s.medT+'</small>';$('sa-k-or').innerHTML=s.or+' <small>/ '+s.n+'</small>';$('sa-k-et').innerHTML=s.stars+' <small>/ '+s.maxStars+'</small>';
+    $('sa-kpi').setAttribute('aria-label','Bilan du passeport '+l.nom);
+    $('sa-pp-msg').textContent=s.lvPt?'Médaille de Platine du passeport '+l.nom+' : tout le bouquet est en Platine !':s.lvOr?'Médaille d’Or du passeport '+l.nom+' obtenue ! Prochain défi : '+pl(s.n-s.pt,'jeu','jeux')+' à passer en Platine.':
+      'Médaille d’Or du passeport : encore '+pl(s.n-s.or,'jeu','jeux')+' à passer en Or.';
+    var br=$('sa-pp-barre');br.setAttribute('aria-label','Médailles du passeport '+l.nom);br.setAttribute('aria-valuemax',s.medT);br.setAttribute('aria-valuenow',s.med);
+    br.firstElementChild.setAttribute('style','--s-valeur:'+pc+'%'+(pc?'':';min-width:0'));
+    $('sa-pp-suite').innerHTML=s.next?'Prochaine étape conseillée : <a href="/sigma-arcade/'+s.next.x.g+'/">'+esc(s.next.x.t)+' →</a> pour viser '+goal[s.next.lvl]+(s.next.lvl===0?' (travaille d’abord chaque niveau du jeu jusqu’à 70 %).':'.'):'Bravo : tu as gagné toutes les médailles du passeport '+esc(l.nom)+' !';
     pp.setAttribute('data-mode',mode()||'')}
-  function onglets(P){
-    tabs.innerHTML=LEVELS.map(function(l){var s=stat(P,l);
-      return '<button type="button" class="sa-onglet" role="tab" id="'+l.id+'" data-l="'+l.id+'" aria-selected="'+(l.id===cur)+'" aria-controls="sa-panneau" tabindex="'+(l.id===cur?0:-1)+'">'+esc(l.nom)+
-        '<span class="sa-onglet__n">'+pl(s.n,'jeu','jeux')+(s.or?' · '+s.or+' en Or':'')+'</span></button>'}).join('');
-    $('sa-panneau').setAttribute('aria-labelledby',cur)}
-  function panneau(P,anime){var l=LI[cur],s=stat(P,l),pc=s.medT?Math.round(100*s.med/s.medT):0;
-    var niv=$('sa-niv');niv.hidden=false;
-    niv.innerHTML='<div class="sa-niv__med">'+medalN(2,s.lvOr)+medalN(3,s.lvPt)+'</div><div class="sa-niv__txt"><h3>Passeport '+esc(l.nom)+'</h3><p>'+
-      (s.lvPt?'Médaille de Platine du niveau '+esc(l.nom)+' : tout le bouquet est en Platine !':s.lvOr?'Médaille d’Or du niveau '+esc(l.nom)+' obtenue ! Prochain défi : '+pl(s.n-s.pt,'jeu','jeux')+' à passer en Platine.':
-        'Médaille de niveau : encore '+pl(s.n-s.or,'jeu','jeux')+' à passer en Or sur '+s.n+'.')+'</p></div>'+
-      '<div class="sa-niv__faits"><span class="s-pastille s-pastille--or">'+s.or+' / '+s.n+' jeu'+(s.n>1?'x':'')+' en Or</span><span class="s-pastille">'+s.med+' / '+s.medT+' médailles</span><span class="s-pastille">★ '+s.stars+' étoile'+(s.stars>1?'s':'')+'</span></div>'+
-      '<div class="s-barre s-barre--fine" role="progressbar" aria-label="Médailles du passeport '+esc(l.nom)+'" aria-valuemin="0" aria-valuemax="'+s.medT+'" aria-valuenow="'+s.med+'"><span style="--s-valeur:'+pc+'%'+(pc?'':';min-width:0')+'"></span></div>'+
-      '<p class="sa-suite">'+(s.next?'Prochaine étape conseillée : <a href="/sigma-arcade/'+s.next.x.g+'/">'+esc(s.next.x.t)+' →</a> pour viser '+goal[s.next.lvl]+(s.next.lvl===0?' (travaille d’abord chaque niveau du jeu jusqu’à 70 %).':'.'):'Bravo : tu as gagné toutes les médailles du niveau '+esc(l.nom)+' !')+'</p>';
+  /* sélecteur discret du niveau (mêmes niveaux que la règle unique) */
+  function niveaux(){if(!sel)return;
+    sel.innerHTML=LEVELS.map(function(l){return '<option value="'+l.id+'"'+(l.id===cur?' selected':'')+'>'+esc(l.nom)+'</option>'}).join('');sel.value=cur}
+  /* « à la une » (Rally) : seulement si le jeu appartient au niveau choisi */
+  function une(){var u=$('sa-une');if(u)u.hidden=LI[cur].g.indexOf(u.getAttribute('data-jeu')||'rally')<0}
+  function panneau(P,anime){var l=LI[cur];
+    $('af-nom').textContent=' '+l.nom;
     /* thèmes présents dans le niveau */
     var cnt={},ord=[];l.g.forEach(function(g){(TH[g]||[]).forEach(function(t){if(!cnt[t]){cnt[t]=0;ord.push(t)}cnt[t]++})});
     ord.sort(function(a,b){var ia=Object.keys(TN).indexOf(a),ib=Object.keys(TN).indexOf(b);return (ia<0?99:ia)-(ib<0?99:ib)});
@@ -1558,12 +1574,12 @@ window.SIGMA_PAS_DE_CHOIX=true;
     var ft=th&&liste.length<l.g.length;
     $('af-count').innerHTML=pl(liste.length,'jeu','jeux')+(ft?' sur '+l.g.length:'')+' — '+esc(l.nom)+(ft?', thème « '+esc(TN[th]||th)+' »':'')+'.'+
       (autre?' Voie technologique : <a href="#'+autre.id+'">'+esc(autre.nom)+' ('+pl(autre.g.length,'jeu','jeux')+')</a>.':'')}
+  function tout(P,anime){passeport(P);niveaux();panneau(P,anime);une()}
   function render(anime){var P=load();if(!cur||!LI[cur])cur=pick(P);
     if(!th){var q=new URLSearchParams(location.search).get('theme')||'';if(q&&LI[cur].g.some(function(s){return (TH[s]||[]).indexOf(q)>=0}))th=q}
-    bilan(P);onglets(P);panneau(P,anime);celebrate(P);$('sa').classList.add('est-pret')}
+    tout(P,anime);celebrate(P);$('sa').classList.add('est-pret')}
   function url(){try{history.replaceState(null,'',location.pathname+(th?'?theme='+th:'')+'#'+cur)}catch(e){}}
-  function ouvrir(id,focus,push){if(!LI[id])return;cur=id;memo(id);var P=load();onglets(P);panneau(P,true);if(push)url();
-    var t=$(id);if(t){if(focus)t.focus();if(t.scrollIntoView&&tabs.scrollWidth>tabs.clientWidth)tabs.scrollTo({left:Math.max(0,t.offsetLeft-tabs.offsetLeft-24),behavior:'auto'})}}
+  function ouvrir(id,focus,push){if(!LI[id])return;cur=id;memo(id);tout(load(),true);if(push)url();if(focus&&sel)sel.focus()}
 
   var feteEnAttente=false;
   function celebrate(P){if(!SP)return;if(fen&&fen.open){feteEnAttente=true;return}var seen=[],mig=false;try{seen=JSON.parse(localStorage.getItem('sigma-celebrees'))||[]}catch(e){}
@@ -1576,11 +1592,8 @@ window.SIGMA_PAS_DE_CHOIX=true;
     var top=fresh.filter(function(f){return f[1]==='platine'})[0]||fresh[0];
     SP.celebrate(top[1],{label:'Médaille '+(top[1]==='or'?'d’Or':'de Platine')+' de niveau !',title:'Passeport '+top[0].nom,sub:top[1]==='or'?'Tous les jeux du bouquet sont en Or.':'Tous les jeux du bouquet sont en Platine.'})}
 
-  /* ---------- onglets : souris, toucher, clavier ---------- */
-  tabs.addEventListener('click',function(e){var b=e.target.closest('[data-l]');if(b){viaAlias='';ouvrir(b.getAttribute('data-l'),false,true)}});
-  tabs.addEventListener('keydown',function(e){var i=LEVELS.map(function(l){return l.id}).indexOf(cur),n=LEVELS.length,j=-1;
-    if(e.key==='ArrowRight'||e.key==='ArrowDown')j=(i+1)%n;else if(e.key==='ArrowLeft'||e.key==='ArrowUp')j=(i+n-1)%n;else if(e.key==='Home')j=0;else if(e.key==='End')j=n-1;
-    if(j>=0){e.preventDefault();viaAlias='';ouvrir(LEVELS[j].id,true,true)}});
+  /* ---------- changement de niveau ---------- */
+  if(sel)sel.addEventListener('change',function(){viaAlias='';ouvrir(sel.value,false,true)});
   $('sa-themes').addEventListener('click',function(e){var b=e.target.closest('[data-th]');if(!b)return;th=b.getAttribute('data-th');panneau(load(),true);url();
     var f=$('sa-themes').querySelector('[aria-pressed="true"]');if(f)f.focus()});
   window.addEventListener('hashchange',function(){var h=parHash();if(h&&h!==cur)ouvrir(h,false,false);else if(h)panneau(load(),false);if(h){var s=$('jeux');if(s)s.scrollIntoView()}});
@@ -1630,7 +1643,7 @@ window.SIGMA_PAS_DE_CHOIX=true;
   var versJeux=!!(parHash()||th);
   (window.requestAnimationFrame||setTimeout)(function(){
     if(versJeux){var sj=$('jeux');if(sj)sj.scrollIntoView()}
-    var t0=$(cur);if(t0&&tabs.scrollWidth>tabs.clientWidth)tabs.scrollLeft=Math.max(0,t0.offsetLeft-tabs.offsetLeft-24)});
+    });
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();
 })();
