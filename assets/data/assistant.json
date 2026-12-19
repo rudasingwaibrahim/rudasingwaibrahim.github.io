@@ -1,0 +1,67 @@
+---
+layout: null
+permalink: /assets/data/assistant.json
+sitemap: false
+---
+{%- comment -%}
+  Base de connaissances de l'assistant Sigma (assets/js/sigma-assistant.js), GÉNÉRÉE à chaque publication à partir des données du site :
+  rien n'est écrit à la main ici, une classe, un chapitre, une notion, un jeu ou un outil ajouté au site y entre de lui-même.
+  cl : classes (identifiant, intitulé, niveau, tuile, précision, catégorie, adresse, anciennes adresses) — _data/classes.yml
+  ch : chapitres [classe, numéro, titre, adresse, description] — pages de classe (chapitres ou thèmes)
+  al : alias de classe des notions → identifiant ; no : notions [nom, synonymes « a|b », chapitres « alias:n »] — _data/notions.yml
+  jx : jeux Sigma Arcade [slug, titre, titre court, notion, étiquette] — _data/arcade.yml
+  ou : outils de la classe [nom, adresse, description] — page /ressources/ (groupe « vedette »)
+  pg : pages du site [titre, adresse] (présentes seulement si la page existe)
+{%- endcomment -%}
+{%- assign _res = site.pages | where: "url", "/ressources/" | first -%}
+{
+"v":1,
+"cl":[
+{%- assign _f = true -%}
+{%- for g in site.data.classes -%}{%- if g.id == "college" -%}{%- continue -%}{%- endif -%}{%- for c in g.classes -%}
+  {%- if g.id == "seconde" -%}{%- assign _pl = "Seconde" -%}{%- elsif g.id == "postbac" -%}{%- assign _pl = "BTS MEC" -%}{%- else -%}{%- assign _pl = c.niveau -%}{%- endif -%}
+  {%- if c.niveau -%}{%- assign _lib = c.court -%}{%- else -%}{%- assign _lib = c.tuile -%}{%- endif -%}
+  {%- capture _nm -%}{{ _pl }} — {{ _lib }}{%- endcapture -%}
+  {%- capture _ax -%}{%- for _o in c.anciens_ids -%}/classes/{{ _o }}/{% unless forloop.last %}{{ " " }}{% endunless %}{%- endfor -%}{%- endcapture -%}
+  {%- unless _f %},{% endunless %}{%- assign _f = false %}
+{"id":{{ c.id | jsonify }},"n":{{ _nm | jsonify }},"p":{{ _pl | jsonify }},"t":{{ c.tuile | jsonify }},"a":{{ c.aide | default: "" | jsonify }},"g":{{ g.id | jsonify }},"u":{{ c.url | jsonify }},"x":{{ _ax | jsonify }},"m":{{ c.matiere | jsonify }}}
+{%- endfor -%}{%- endfor %}
+],
+"ch":[
+{%- assign _f = true -%}
+{%- for g in site.data.classes -%}{%- if g.id == "college" -%}{%- continue -%}{%- endif -%}{%- for c in g.classes -%}
+  {%- assign _cp = site.pages | where: "url", c.url | first -%}
+  {%- assign _chs = _cp.chapitres | default: _cp.themes -%}
+  {%- for ch in _chs -%}{%- unless ch.url -%}{%- continue -%}{%- endunless -%}
+  {%- unless _f %},{% endunless %}{%- assign _f = false %}
+[{{ c.id | jsonify }},{{ ch.num | jsonify }},{{ ch.titre | jsonify }},{{ ch.url | jsonify }},{{ ch.desc | default: "" | jsonify }}]
+  {%- endfor -%}
+{%- endfor -%}{%- endfor %}
+],
+"al":{{ site.data.notions.classes | jsonify }},
+"no":[
+{%- for n in site.data.notions.notions %}
+[{{ n.nom | jsonify }},{{ n.synonymes | join: "|" | jsonify }},{{ n.chapitres | join: " " | jsonify }}]{% unless forloop.last %},{% endunless %}
+{%- endfor %}
+],
+"jx":[
+{%- for j in site.data.arcade.jeux %}
+[{{ j.slug | jsonify }},{{ j.titre | jsonify }},{{ j.court | default: j.titre | jsonify }},{{ j.notion | jsonify }},{{ j.tag | jsonify }}]{% unless forloop.last %},{% endunless %}
+{%- endfor %}
+],
+"ou":[
+{%- assign _f = true -%}
+{%- for g in _res.groupes -%}{%- unless g.vedette -%}{%- continue -%}{%- endunless -%}{%- for l in g.liens -%}
+  {%- unless _f %},{% endunless %}{%- assign _f = false %}
+[{{ l.nom | jsonify }},{{ l.url | jsonify }},{{ l.desc | jsonify }}]
+{%- endfor -%}{%- endfor %}
+],
+"pg":[
+{%- assign _f = true -%}
+{%- assign _urls = "/reviser/,/sigma-arcade/,/ressources/,/classes/,/contact/,/atelier/,/devoirs/,/en-ligne/,/histoire-des-mathematiques/,/mathematicien-de-la-semaine/,/mentions-legales/" | split: "," -%}
+{%- for u in _urls -%}{%- assign _p = site.pages | where: "url", u | first -%}{%- unless _p -%}{%- continue -%}{%- endunless -%}
+  {%- unless _f %},{% endunless %}{%- assign _f = false %}
+[{{ _p.title | jsonify }},{{ u | jsonify }}]
+{%- endfor %}
+]
+}

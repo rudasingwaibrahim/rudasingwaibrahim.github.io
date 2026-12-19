@@ -9,7 +9,11 @@ description: "Sigma Arcade : des jeux de mathématiques sans publicité ni compt
 
 {%- comment -%}
   Page Sigma Arcade (lot D5 du plan « hall of fame », 05/12/2026).
-  Ordre de la page : 1. « Mon passeport » DU NIVEAU CHOISI (décision du professeur, 19/12/2026 : pas de passeport
+  19/12/2026 : le passeport devient le « carnet de voyage » (bloc #passeport, /sigma-arcade/carnet.js et carnet.css) :
+  un carnet par classe, une page et un tampon de maîtrise par chapitre, carte de l'année, prochaine étape, semaines,
+  titres. Le carnet choisit la classe, donc le niveau des jeux ci-dessous ; le bilan des médailles du niveau est en
+  tête du catalogue. Le texte qui suit décrit l'ancien passeport (la règle des niveaux et des voies est inchangée).
+  Ancien ordre de la page : 1. « Mon passeport » DU NIVEAU CHOISI (décision du professeur, 19/12/2026 : pas de passeport
   universel ni de total tous niveaux confondus) : sélecteur discret du niveau, médailles, jeux en Or et étoiles de ce
   seul niveau, appareil, « Mon code de progression » ; 2. « à la une » (Rally) si le jeu est du niveau choisi ;
   3. jeux du passeport choisi ; 4. règles des médailles (bloc replié). Niveau ouvert : ancre (#seconde…), sinon choix
@@ -26,11 +30,14 @@ description: "Sigma Arcade : des jeux de mathématiques sans publicité ni compt
 /* Filet de sécurité : si le gabarit ne charge pas encore les feuilles du système de design (lot D1), la page les demande elle-même. */
 (function(){try{if(getComputedStyle(document.documentElement).getPropertyValue('--s-fond'))return}catch(e){}
   ['jetons.css?v=3','composants.css?v=1'].forEach(function(n){var l=document.createElement('link');l.rel='stylesheet';l.href='/assets/css/'+n;document.head.appendChild(l)})})();
-/* Sur cette page, le choix de l'appareil est proposé dans le passeport (pas de fenêtre à l'arrivée) ; les jeux le demandent toujours au premier lancement. */
+/* Sur cette page, le choix de l'appareil est proposé dans le carnet (pas de fenêtre à l'arrivée) ; les jeux le demandent toujours au premier lancement. */
 window.SIGMA_PAS_DE_CHOIX=true;
 </script>
 <script src="/assets/js/sigma-memoire.js?v=2" defer></script>
-<script src="/sigma-arcade/sigma-progression.js?v=3" defer></script>
+<script src="/sigma-arcade/sigma-progression.js?v=4" defer></script>
+<script src="/assets/js/sigma-revision.js?v=1" defer></script>
+<link rel="stylesheet" href="/sigma-arcade/carnet.css?v=1">
+<script src="/sigma-arcade/carnet.js?v=1" defer></script>
 
 <style>
 .sa{display:grid;gap:var(--s-e6);font-family:var(--s-police);color:var(--s-texte)}
@@ -42,38 +49,28 @@ window.SIGMA_PAS_DE_CHOIX=true;
 .sa-sur{display:flex;align-items:center;gap:var(--s-e2);font-size:var(--s-t-surtitre);font-weight:var(--s-g-gras);letter-spacing:var(--s-ap-surtitre);text-transform:uppercase;color:var(--s-or)}
 
 /* 1. Passeport du niveau choisi (un passeport par niveau, jamais de total tous niveaux confondus) */
-.sa-pp{position:relative;isolation:isolate;display:grid;gap:var(--s-e4);padding:var(--s-e5);border:1px solid var(--s-or-bord);border-radius:var(--s-r3);background:var(--s-surface);box-shadow:var(--s-ombre-2);overflow:hidden;scroll-margin-top:calc(var(--s-entete-h) + var(--s-e4))}
-.sa-pp::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(70% 120% at 100% 0,var(--s-or-teinte),transparent 62%)}
-.sa-pp__tete{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:var(--s-e4) var(--s-e5);align-items:center}
-.sa-pp__id{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s-e2) var(--s-e3)}
 .sa-pp__act{display:flex;flex-wrap:wrap;gap:var(--s-e2);justify-content:flex-end}
-.sa-nivsel{position:relative;display:inline-flex;align-items:center}
-.sa-nivsel select{appearance:none;-webkit-appearance:none;min-height:40px;padding:0 36px 0 var(--s-e4);border:1px solid var(--s-or-bord);border-radius:var(--s-r-pilule);background:var(--s-or-teinte);color:var(--s-texte);font:inherit;font-size:var(--s-t-petit);font-weight:var(--s-g-gras);cursor:pointer;max-width:100%}
-.sa-nivsel select:hover{border-color:var(--s-or-profond)}
-.sa-nivsel select:focus-visible{outline:2px solid var(--s-focus-ext);outline-offset:2px;box-shadow:0 0 0 2px var(--s-focus-int)}
-.sa-nivsel .s-ico{position:absolute;right:12px;pointer-events:none;color:var(--s-or)}
-.sa:not(.est-pret) .sa-nivsel{visibility:hidden}
 .sa-app{display:none;align-items:center;gap:var(--s-e2);margin:0;font-size:var(--s-t-legende);line-height:var(--s-il-legende);color:var(--s-texte-3)}
 .sa-app b{color:var(--s-texte-2);font-weight:var(--s-g-demi)}
 .sa-app .s-ico{flex:none;color:var(--s-texte-3)}
-.sa-pp[data-mode="perso"] .sa-app--perso,.sa-pp[data-mode="lycee"] .sa-app--lycee{display:flex}
+.cv[data-mode="perso"] .sa-app--perso,.cv[data-mode="lycee"] .sa-app--lycee{display:flex}
 .sa-choix{display:none;gap:var(--s-e3);padding:var(--s-e4);border:1px solid var(--s-action-bord);border-radius:var(--s-r2);background:var(--s-action-teinte)}
-.sa-pp[data-mode=""] .sa-choix{display:grid}
-.sa-pp[data-mode=""] #sa-b-app,.sa-pp:not([data-mode="lycee"]) #sa-b-eleve{display:none}
+.cv[data-mode=""] .sa-choix{display:grid}
+.cv[data-mode=""] #sa-b-app,.cv:not([data-mode="lycee"]) #sa-b-eleve{display:none}
 .sa-choix__q{font-size:var(--s-t-corps);font-weight:var(--s-g-gras)}
 .sa-choix__aide{font-size:var(--s-t-legende);line-height:var(--s-il-legende);color:var(--s-texte-2)}
 .sa-choix__b{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s-e2)}
 .sa-choix__b .s-btn{height:auto;min-height:52px;padding:8px var(--s-e3);border-radius:var(--s-r2)}
-.sa-pp__bilan{display:grid;grid-template-columns:auto minmax(0,1fr);gap:var(--s-e3) var(--s-e4);align-items:center}
-.sa-pp__med{display:flex;gap:6px}
-.sa-pp__msg{grid-column:1/-1;font-size:var(--s-t-petit);line-height:var(--s-il-petit);color:var(--s-texte-2)}
-.sa-pp .s-barre{grid-column:1/-1}
 .sa-kpi{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--s-e2);margin:0}
 .sa-kpi div{display:grid;gap:2px;padding:var(--s-e3);border:1px solid var(--s-bord);border-radius:var(--s-r2);background:var(--s-surface-2)}
 .sa-kpi dt{order:2;font-size:var(--s-t-legende);line-height:var(--s-il-legende);color:var(--s-texte-2)}
 .sa-kpi dd{margin:0;font-size:var(--s-t-h3);line-height:1.15;font-weight:var(--s-g-fort);color:var(--s-or);font-variant-numeric:tabular-nums;white-space:nowrap}
 .sa-kpi dd small{font-size:var(--s-t-legende);font-weight:var(--s-g-demi);color:var(--s-texte-3)}
 .sa-med-c{display:grid;justify-items:center;gap:2px}
+.sa-bouquet{display:grid;grid-template-columns:auto minmax(0,1fr);gap:var(--s-e2) var(--s-e4);align-items:center;margin-top:var(--s-e2)}
+.sa-pp__med{display:flex;gap:6px}
+.sa-pp__msg{grid-column:1/-1;font-size:var(--s-t-petit);line-height:var(--s-il-petit);color:var(--s-texte-2)}
+@media (max-width:599px){.sa-bouquet{grid-template-columns:minmax(0,1fr)}}
 .sa-med-n{font:var(--s-g-gras) var(--s-t-surtitre)/1.1 var(--s-police);color:var(--s-texte-2);white-space:nowrap}
 
 /* 2. Catalogue par niveau */
@@ -158,11 +155,7 @@ window.SIGMA_PAS_DE_CHOIX=true;
   .sa-defile{flex-wrap:wrap;margin:0;padding:0;overflow:visible}
 }
 @media (max-width:719px){
-  .sa-pp{padding:var(--s-e4)}
-  .sa-pp__tete{grid-template-columns:minmax(0,1fr)}
   .sa-pp__act{justify-content:stretch}
-  .sa-pp__bilan{grid-template-columns:minmax(0,1fr)}
-  .sa-pp__med{justify-content:flex-start}
   .sa-pp__act .s-btn{flex:1 1 auto}
   .sa-pp__act #sa-b-code{flex-basis:100%}
   .sa-titre{font-size:1.5rem}
@@ -189,24 +182,42 @@ window.SIGMA_PAS_DE_CHOIX=true;
   .sa-puce[aria-pressed="true"]{border:2px solid Highlight}
   .sa-meds i.on{background:Highlight;forced-color-adjust:none}
 }
-@media print{.sa-pp__act,.sa-choix,.sa-defile,.sa-nivsel .s-ico{display:none!important}}
+@media print{.sa-pp__act,.sa-choix,.sa-defile{display:none!important}}
 </style>
 
 <div class="sa" id="sa">
 
 
 {%- include arcade-niveaux.html %}
-<section class="sa-pp" id="passeport" aria-labelledby="pass-t" data-mode="">
-  <div class="sa-pp__tete">
-    <div class="sa-pp__id">
-      <h2 class="sa-titre" id="pass-t">Mon passeport</h2>
-      <label class="sa-nivsel"><span class="s-sr">Niveau du passeport</span>
-        <select id="sa-niv-sel">
-          {%- for _e in _arcade_niv %}{% assign _f = _e | split: "|" %}{% assign _nj = _f[2] | plus: 0 %}{% if _nj > 0 %}
-          <option value="{{ _f[0] }}">{{ _f[1] }}</option>{% endif %}{% endfor %}
-        </select>{% include icone.html n="chevron-bas" %}</label>
+{%- comment -%}
+  Carnet de voyage (19/12/2026) : remplace le passeport. Un carnet par CLASSE (chapitres réels : front matter « chapitres »
+  ou « themes » de classes/<classe>/index.md), une page par chapitre avec son tampon de maîtrise ; carte de l'année,
+  prochaine étape, régularité, titres. Moteur : /sigma-arcade/carnet.js ; styles : /sigma-arcade/carnet.css.
+  Les données ci-dessous (classes, chapitres, fichiers de quiz, jeux des chapitres) sont calculées au build.
+{%- endcomment -%}
+<script type="application/json" id="cv-donnees">{"classes":[
+{%- assign _cv_first = true -%}
+{%- for _g in site.data.classes -%}{%- if _g.id == "college" -%}{%- continue -%}{%- endif -%}
+{%- for _c in _g.classes -%}
+{%- assign _cp = site.pages | where: "permalink", _c.url | first -%}
+{%- assign _chs = _cp.chapitres | default: _cp.themes -%}
+{%- assign _qz = site.data.quiz.classes | where: "url", _c.url | first -%}
+{%- unless _cv_first %},{% endunless %}{%- assign _cv_first = false -%}
+{"id":{{ _c.id | jsonify }},"nom":{{ _c.nom | jsonify }},"court":{{ _c.court | default: _c.nom | jsonify }},"groupe":{{ _g.titre | jsonify }},"gid":{{ _g.id | jsonify }},"url":{{ _c.url | jsonify }},"dossier":{{ _qz.dossier | default: "" | jsonify }},"anciens":{{ _c.anciens_ids | default: _cp.anciens_ids | jsonify }},"ch":[
+{%- for _h in _chs -%}{"n":{{ _h.num | jsonify }},"t":{{ _h.titre | jsonify }},"u":{{ _h.url | jsonify }}{% if _h.statut %},"st":{{ _h.statut | jsonify }}{% endif %}}{% unless forloop.last %},{% endunless %}{%- endfor -%}]}
+{%- endfor -%}{%- endfor -%}],
+"quiz":[{%- assign _cv_q = "" -%}{%- for _f in site.static_files -%}{%- if _f.path contains "/assets/quiz/" and _f.extname == ".json" -%}{%- unless _cv_q == "" %},{% endunless %}{{ _f.path | jsonify }}{%- assign _cv_q = "x" -%}{%- endif -%}{%- endfor -%}],
+"erreurs":{{ site.data.jeux_erreurs | jsonify }},
+"jeux":[{% for j in site.data.arcade.jeux %}{"s":{{ j.slug | jsonify }},"t":{{ j.court | default: j.titre | jsonify }},"no":{{ j.notion | jsonify }},"n":{{ j.niveaux | jsonify }},"ch":{{ j.chapitres | jsonify }},"cc":{{ j.chapitres_classes | jsonify }}}{% unless forloop.last %},{% endunless %}{% endfor %}]}</script>
+
+<section class="cv" id="passeport" aria-labelledby="cv-t" data-mode="">
+  <div class="cv-tete">
+    <div class="cv-id">
+      <h2 class="cv-titre" id="cv-t">Mon carnet de voyage</h2>
+      <label class="cv-sel"><span class="s-sr">Classe du carnet</span>
+        <select id="cv-classe"></select>{% include icone.html n="chevron-bas" %}</label>
     </div>
-    <div class="sa-pp__act">
+    <div class="sa-pp__act cv-act">
       <button type="button" class="s-btn" id="sa-b-code" aria-haspopup="dialog">{% include icone.html n="code" %} Mon code de progression</button>
       <button type="button" class="s-btn s-btn--or" id="sa-b-eleve">{% include icone.html n="eleves" %} Changer d’élève</button>
       <button type="button" class="s-btn s-btn--secondaire" id="sa-b-app">Changer d’appareil</button>
@@ -221,19 +232,63 @@ window.SIGMA_PAS_DE_CHOIX=true;
     <p class="sa-choix__aide">Sur ton appareil, ta progression est gardée. Sur un ordinateur partagé, elle s’efface à la fermeture du navigateur (comme tant que tu n’as pas choisi).</p>
   </div>
   <script>try{var _m=localStorage.getItem('sigma-appareil');document.getElementById('passeport').setAttribute('data-mode',_m==='perso'||_m==='lycee'?_m:'')}catch(e){}</script>
-  <div class="sa-pp__bilan">
-    <div class="sa-pp__med" id="sa-pp-med"></div>
-    <dl class="sa-kpi" id="sa-kpi" aria-label="Bilan du passeport">
-      <div><dt>médailles</dt><dd id="sa-k-med">–</dd></div>
-      <div><dt>jeux en Or</dt><dd id="sa-k-or">–</dd></div>
-      <div><dt>étoiles</dt><dd id="sa-k-et">–</dd></div>
-    </dl>
-    <p class="sa-pp__msg" id="sa-pp-msg"></p>
-    <div class="s-barre s-barre--fine" id="sa-pp-barre" role="progressbar" aria-label="Médailles du passeport" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0"><span style="--s-valeur:0%;min-width:0"></span></div>
-    <p class="sa-suite" id="sa-pp-suite"></p>
+
+  <div class="cv-rang" id="cv-rang" aria-live="polite"></div>
+
+  <div class="cv-guide">
+    <section class="cv-etape" id="cv-etape" aria-labelledby="cv-etape-t">
+      <h3 class="cv-h3" id="cv-etape-t">Ma prochaine étape</h3>
+      <div id="cv-etape-c"></div>
+    </section>
   </div>
-  <p class="sa-app sa-app--perso">{% include icone.html n="telephone" %}<span><b>Mon téléphone</b> · sans compte, ta progression reste sur cet appareil.</span></p>
-  <p class="sa-app sa-app--lycee">{% include icone.html n="ordinateur" %}<span><b>Ordinateur du lycée</b> · tout s’efface à la fermeture du navigateur&nbsp;: garde ton code pour retrouver ta progression.</span></p>
+
+  <div class="cv-livre-zone">
+    <div class="cv-livre" id="cv-livre" role="group" aria-roledescription="carnet" aria-labelledby="cv-livre-t" tabindex="0">
+      <h3 class="s-sr" id="cv-livre-t">Carnet</h3>
+      <div class="cv-reliure" aria-hidden="true"></div>
+      <div class="cv-page cv-page--g" id="cv-pg-g"></div>
+      <div class="cv-page cv-page--d" id="cv-pg-d"></div>
+    </div>
+    <div class="cv-nav">
+      <button type="button" class="s-btn s-btn--secondaire" id="cv-prec" aria-label="Page précédente"><span aria-hidden="true">‹</span> Précédente</button>
+      <p class="cv-folio" id="cv-folio" aria-live="polite"></p>
+      <button type="button" class="s-btn s-btn--secondaire" id="cv-suiv" aria-label="Page suivante">Suivante <span aria-hidden="true">›</span></button>
+    </div>
+  </div>
+
+  <div class="cv-bas">
+  <section class="cv-carte" aria-labelledby="cv-carte-t">
+    <div class="cv-carte__tete">
+      <h3 class="cv-h3" id="cv-carte-t">La carte de l’année</h3>
+      <p class="cv-legende" id="cv-legende"></p>
+    </div>
+    <div class="cv-carte__fond" id="cv-carte"></div>
+  </section>
+  <section class="cv-regul" id="cv-regul" aria-labelledby="cv-regul-t">
+      <h3 class="cv-h3" id="cv-regul-t">Mes semaines</h3>
+      <div id="cv-regul-c"></div>
+    </section>
+  </div>
+
+  <details class="cv-regles" id="cv-regles">
+    <summary>Comment gagner un tampon&nbsp;? {% include icone.html n="chevron-bas" %}</summary>
+    <div class="cv-regles__c">
+      <p>Un tampon récompense ce que tu sais faire, pas le temps passé. Chaque page du carnet affiche ses critères et ce qu’il te manque.</p>
+      <ol>
+        <li><b>Bronze</b>&nbsp;: une première activité du chapitre réussie à 50&nbsp;% (questions flash, QCM, texte à trous) ou la médaille de Bronze d’un jeu du chapitre.</li>
+        <li><b>Argent</b>&nbsp;: le QCM intermédiaire réussi à 70&nbsp;%, ou la médaille d’Argent d’un jeu du chapitre.</li>
+        <li><b>Or</b>&nbsp;: le QCM final réussi (9 bonnes réponses sur 12 sans aide) <em>et</em> un jeu du chapitre en Or.</li>
+        <li><b>Platine</b>&nbsp;: l’Or, plus l’épreuve Platine d’un jeu du chapitre (raisonner, démontrer) et un QCM final sans faute ou l’approfondissement réussi à 80&nbsp;%.</li>
+      </ol>
+      <p>Quand un chapitre n’a pas de jeu, ou pas de quiz, seule la partie qui existe compte. Les jeux des erreurs fréquentes (Détective Erreur…) servent à réviser&nbsp;: ils ne comptent pas pour un chapitre précis.</p>
+      <p><b>Titres</b>&nbsp;: Novice dès le premier tampon, Adepte quand la moitié des chapitres sont en Argent ou mieux, Virtuose quand tous les chapitres sont en Or.</p>
+      <p><b>Aucun compte, aucune donnée envoyée</b>&nbsp;: tout est calculé dans ton navigateur.</p>
+    </div>
+  </details>
+
+  <p class="sa-app sa-app--perso">{% include icone.html n="telephone" %}<span><b>Mon téléphone</b>&nbsp;: sans compte, ta progression reste sur cet appareil.</span></p>
+  <p class="sa-app sa-app--lycee">{% include icone.html n="ordinateur" %}<span><b>Ordinateur du lycée</b>&nbsp;: tout s’efface à la fermeture du navigateur. Garde ton code pour retrouver ta progression.</span></p>
+  <noscript><p class="sa-vide">Le carnet de voyage est calculé dans ton navigateur&nbsp;: active JavaScript pour le feuilleter.</p></noscript>
 </section>
 
 <style>
@@ -261,8 +316,17 @@ window.SIGMA_PAS_DE_CHOIX=true;
 
 <section class="sa-cat" id="jeux" aria-labelledby="af-t">
   <div class="sa-cat__tete">
-    <h2 class="sa-titre" id="af-t">Les jeux du passeport<span id="af-nom"></span></h2>
-    <p class="sa-intro">Joue à ton rythme et gagne tes médailles, du Bronze au Platine&nbsp;!</p>
+    <h2 class="sa-titre" id="af-t">Les jeux<span id="af-nom"></span></h2>
+    <p class="sa-intro">Joue à ton rythme et gagne tes médailles, du Bronze au Platine&nbsp;: elles comptent pour les tampons de ton carnet.</p>
+    <div class="sa-bouquet">
+      <div class="sa-pp__med" id="sa-pp-med"></div>
+      <dl class="sa-kpi" id="sa-kpi" aria-label="Médailles des jeux du niveau">
+        <div><dt>médailles</dt><dd id="sa-k-med">–</dd></div>
+        <div><dt>jeux en Or</dt><dd id="sa-k-or">–</dd></div>
+        <div><dt>étoiles</dt><dd id="sa-k-et">–</dd></div>
+      </dl>
+      <p class="sa-pp__msg" id="sa-pp-msg"></p>
+    </div>
     {%- comment -%} ancres des niveaux (#bases, #seconde, #premiere-generale…), citées par le menu, l’accueil et la page des classes {%- endcomment -%}
     {%- for _e in _arcade_niv %}{% assign _f = _e | split: "|" %}{% assign _nj = _f[2] | plus: 0 %}{% if _nj > 0 %}<span id="{{ _f[0] }}" class="sa-ancre"></span>{% endif %}{% endfor %}
   </div>
@@ -271,7 +335,7 @@ window.SIGMA_PAS_DE_CHOIX=true;
     <p class="sa-compte" id="af-count" role="status" aria-live="polite"></p>
     <ul class="sa-grille" id="sa-grille"></ul>
     <noscript>
-      <p class="sa-vide">Les passeports, les médailles et le classement par niveau demandent JavaScript. Voici tous les jeux&nbsp;:</p>
+      <p class="sa-vide">Les médailles et le classement par niveau demandent JavaScript. Voici tous les jeux&nbsp;:</p>
       <ul class="sa-liste">{% for j in site.data.arcade.jeux %}<li><a href="/sigma-arcade/{{ j.slug }}/">{{ j.titre }}</a></li>{% endfor %}</ul>
     </noscript>
   </div>
@@ -286,7 +350,8 @@ window.SIGMA_PAS_DE_CHOIX=true;
       <li>chaque médaille ouvre la suivante&nbsp;: <b>Argent</b> après Bronze, <b>Or</b> après Argent (8 bonnes réponses sur 10 pour une médaille)&nbsp;;</li>
       <li>l’épreuve <b>Platine</b>, ouverte après l’Or, entraîne à raisonner et à démontrer.</li>
     </ol>
-    <p><b>Médaille de niveau</b>&nbsp;: Or quand tous les jeux du passeport sont en Or, Platine quand ils sont tous en Platine. Il y a un passeport par niveau, et par voie en Première et en Terminale (générale, technologique)&nbsp;; un jeu proposé dans deux niveaux, ou dans les deux voies, compte dans les deux passeports.</p>
+    <p><b>Médaille de niveau</b>&nbsp;: Or quand tous les jeux du niveau sont en Or, Platine quand ils sont tous en Platine. Les jeux sont rangés par niveau, et par voie en Première et en Terminale (générale, technologique)&nbsp;; un jeu proposé dans deux niveaux, ou dans les deux voies, compte dans les deux.</p>
+    <p><b>Carnet de voyage</b>&nbsp;: les médailles d’un jeu comptent aussi pour le tampon des chapitres où il est proposé.</p>
     <p><b>Aucun compte, aucune donnée envoyée</b>&nbsp;: pour changer d’appareil, utilise ton code de progression.</p>
   </div>
 </details>
@@ -1453,7 +1518,7 @@ window.SIGMA_PAS_DE_CHOIX=true;
   function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;')}
   function pl(n,s,p){return n+' '+(n>1?(p||s+'s'):s)}
   function start(){
-  var SP=window.SigmaProg||null, SM=window.SigmaMemoire||null, CFG=SP?SP.config:{bouquetsParChapitres:true};
+  var SP=window.SigmaProg||null, SM=window.SigmaMemoire||null, CFG=SP?SP.config:{bouquetsParChapitres:true}, CV=null;
   var TI=[['bronze','Bronze'],['argent','Argent'],['or','Or'],['platine','Platine']];
   var BY={};PATH.forEach(function(x){BY[x.g]=x});
   function lvOfClass(id){id=String(id);return /^seconde/.test(id)?'seconde':/^premiere/.test(id)?'premiere':/^(terminale|tale)/.test(id)?'terminale':/^bts/.test(id)?'bts':/^ses/.test(id)?'ses':/^snt/.test(id)?'snt':''}
@@ -1485,6 +1550,10 @@ window.SIGMA_PAS_DE_CHOIX=true;
   function idx(s){for(var i=0;i<PATH.length;i++)if(PATH[i].g===s)return i;return 999}
   LEVELS.forEach(function(l){l.g.sort(function(a,b){return idx(a)-idx(b)})});
   function info(s){var x=BY[s];if(x)return x;var j=(JEUX||[]).filter(function(y){return y.s===s})[0];return {g:s,t:j?j.t:s,d:'',lv:7}}
+  /* Carnet de voyage (carnet.js) : choisit la classe, donc le niveau des jeux ; le sélecteur du carnet ouvre le niveau ici. */
+  if(window.SigmaCarnet)try{CV=window.SigmaCarnet.init({niveaux:LI,info:function(s){return info(s)},alias:alias,
+    ouvrirNiveau:function(id,push){if(LI[id]&&id!==cur){viaAlias='';ouvrir(id,false,!!push)}else if(push)url()},
+    rendre:function(){render(false)}})}catch(e){CV=null;if(window.console)console.error(e)}
   function load(){if(SP)return SP.load();var P={games:{}};try{P=JSON.parse(localStorage.getItem('sigma-passeport-v1'))||P}catch(e){}if(!P.games)P.games={};return P}
   function med(r){var F=(r&&(r.finals||(r.final?{argent:r.final}:null)))||{};return TI.map(function(t){return !!(F[t[0]]&&F[t[0]].acquis)})}
   function etoiles(r){var st=0;if(r&&r.levels)for(var k in r.levels)st+=r.levels[k];return st}
@@ -1541,25 +1610,20 @@ window.SIGMA_PAS_DE_CHOIX=true;
     return bm>0?best:(LI.seconde?'seconde':LEVELS[0].id)}
 
   /* ---------- rendu ---------- */
-  var sel=$('sa-niv-sel'),pp=$('passeport'),fen=$('sa-code');
+  var sel=null,pp=$('passeport'),fen=$('sa-code');
   /* passeport du niveau ouvert : dénominateurs du seul niveau (aucun total tous niveaux confondus) */
-  function passeport(P){var l=LI[cur],s=stat(P,l),pc=s.medT?Math.round(100*s.med/s.medT):0;
+  function passeport(P){var l=LI[cur],s=stat(P,l);
     $('sa-pp-med').innerHTML=medalN(2,s.lvOr)+medalN(3,s.lvPt);
     $('sa-k-med').innerHTML=s.med+' <small>/ '+s.medT+'</small>';$('sa-k-or').innerHTML=s.or+' <small>/ '+s.n+'</small>';$('sa-k-et').innerHTML=s.stars+' <small>/ '+s.maxStars+'</small>';
-    $('sa-kpi').setAttribute('aria-label','Bilan du passeport '+l.nom);
-    $('sa-pp-msg').textContent=s.lvPt?'Médaille de Platine du passeport '+l.nom+' : tout le bouquet est en Platine !':s.lvOr?'Médaille d’Or du passeport '+l.nom+' obtenue ! Prochain défi : '+pl(s.n-s.pt,'jeu','jeux')+' à passer en Platine.':
-      'Médaille d’Or du passeport : encore '+pl(s.n-s.or,'jeu','jeux')+' à passer en Or.';
-    var br=$('sa-pp-barre');br.setAttribute('aria-label','Médailles du passeport '+l.nom);br.setAttribute('aria-valuemax',s.medT);br.setAttribute('aria-valuenow',s.med);
-    br.firstElementChild.setAttribute('style','--s-valeur:'+pc+'%'+(pc?'':';min-width:0'));
-    $('sa-pp-suite').innerHTML=s.next?'Prochaine étape conseillée : <a href="/sigma-arcade/'+s.next.x.g+'/">'+esc(s.next.x.t)+' →</a> pour viser '+goal[s.next.lvl]+(s.next.lvl===0?' (travaille d’abord chaque niveau du jeu jusqu’à 70 %).':'.'):'Bravo : tu as gagné toutes les médailles du passeport '+esc(l.nom)+' !';
+    $('sa-kpi').setAttribute('aria-label','Médailles des jeux '+l.nom);
+    $('sa-pp-msg').textContent=s.lvPt?'Médaille de Platine de niveau '+l.nom+' : tous les jeux sont en Platine !':s.lvOr?'Médaille d’Or de niveau '+l.nom+' obtenue ! Prochain défi : '+pl(s.n-s.pt,'jeu','jeux')+' à passer en Platine.':
+      'Médaille d’Or de niveau : encore '+pl(s.n-s.or,'jeu','jeux')+' à passer en Or.';
     pp.setAttribute('data-mode',mode()||'')}
-  /* sélecteur discret du niveau (mêmes niveaux que la règle unique) */
-  function niveaux(){if(!sel)return;
-    sel.innerHTML=LEVELS.map(function(l){return '<option value="'+l.id+'"'+(l.id===cur?' selected':'')+'>'+esc(l.nom)+'</option>'}).join('');sel.value=cur}
+  function niveaux(){}
   /* « à la une » (Rally) : seulement si le jeu appartient au niveau choisi */
   function une(){var u=$('sa-une');if(u)u.hidden=LI[cur].g.indexOf(u.getAttribute('data-jeu')||'rally')<0}
   function panneau(P,anime){var l=LI[cur];
-    $('af-nom').textContent=' '+l.nom;
+    $('af-nom').textContent=' — '+l.nom;
     /* thèmes présents dans le niveau */
     var cnt={},ord=[];l.g.forEach(function(g){(TH[g]||[]).forEach(function(t){if(!cnt[t]){cnt[t]=0;ord.push(t)}cnt[t]++})});
     ord.sort(function(a,b){var ia=Object.keys(TN).indexOf(a),ib=Object.keys(TN).indexOf(b);return (ia<0?99:ia)-(ib<0?99:ib)});
@@ -1575,10 +1639,10 @@ window.SIGMA_PAS_DE_CHOIX=true;
     $('af-count').innerHTML=pl(liste.length,'jeu','jeux')+(ft?' sur '+l.g.length:'')+' — '+esc(l.nom)+(ft?', thème « '+esc(TN[th]||th)+' »':'')+'.'+
       (autre?' Voie technologique : <a href="#'+autre.id+'">'+esc(autre.nom)+' ('+pl(autre.g.length,'jeu','jeux')+')</a>.':'')}
   function tout(P,anime){passeport(P);niveaux();panneau(P,anime);une()}
-  function render(anime){var P=load();if(!cur||!LI[cur])cur=pick(P);
+  function render(anime){var P=load();if(!cur||!LI[cur]){var cn=CV&&CV.niveau();cur=cn&&LI[cn]?cn:pick(P)}
     if(!th){var q=new URLSearchParams(location.search).get('theme')||'';if(q&&LI[cur].g.some(function(s){return (TH[s]||[]).indexOf(q)>=0}))th=q}
     tout(P,anime);celebrate(P);$('sa').classList.add('est-pret')}
-  function url(){try{history.replaceState(null,'',location.pathname+(th?'?theme='+th:'')+'#'+cur)}catch(e){}}
+  function url(){try{history.replaceState(null,'',location.pathname+(th?'?theme='+th:'')+'#'+(CV&&CV.ancre()||cur))}catch(e){}}
   function ouvrir(id,focus,push){if(!LI[id])return;cur=id;memo(id);tout(load(),true);if(push)url();if(focus&&sel)sel.focus()}
 
   var feteEnAttente=false;
@@ -1590,13 +1654,13 @@ window.SIGMA_PAS_DE_CHOIX=true;
     var fresh=[];LEVELS.forEach(function(l){var s=stat(P,l);if(s.lvOr&&seen.indexOf('niveau:'+l.id+':or')<0)fresh.push([l,'or']);if(s.lvPt&&seen.indexOf('niveau:'+l.id+':platine')<0)fresh.push([l,'platine'])});
     if(!fresh.length){if(mig){try{localStorage.setItem('sigma-celebrees',JSON.stringify(seen))}catch(e){}}return}fresh.forEach(function(f){seen.push('niveau:'+f[0].id+':'+f[1])});try{localStorage.setItem('sigma-celebrees',JSON.stringify(seen))}catch(e){}
     var top=fresh.filter(function(f){return f[1]==='platine'})[0]||fresh[0];
-    SP.celebrate(top[1],{label:'Médaille '+(top[1]==='or'?'d’Or':'de Platine')+' de niveau !',title:'Passeport '+top[0].nom,sub:top[1]==='or'?'Tous les jeux du bouquet sont en Or.':'Tous les jeux du bouquet sont en Platine.'})}
+    SP.celebrate(top[1],{label:'Médaille '+(top[1]==='or'?'d’Or':'de Platine')+' de niveau !',title:'Jeux de niveau '+top[0].nom,sub:top[1]==='or'?'Tous les jeux du niveau sont en Or.':'Tous les jeux du niveau sont en Platine.'})}
 
   /* ---------- changement de niveau ---------- */
-  if(sel)sel.addEventListener('change',function(){viaAlias='';ouvrir(sel.value,false,true)});
+
   $('sa-themes').addEventListener('click',function(e){var b=e.target.closest('[data-th]');if(!b)return;th=b.getAttribute('data-th');panneau(load(),true);url();
     var f=$('sa-themes').querySelector('[aria-pressed="true"]');if(f)f.focus()});
-  window.addEventListener('hashchange',function(){var h=parHash();if(h&&h!==cur)ouvrir(h,false,false);else if(h)panneau(load(),false);if(h){var s=$('jeux');if(s)s.scrollIntoView()}});
+  window.addEventListener('hashchange',function(){if(CV&&CV.depuisAncre()){return}var h=parHash();if(h&&h!==cur)ouvrir(h,false,false);else if(h)panneau(load(),false);if(h){var s=$('jeux');if(s)s.scrollIntoView()}});
 
   /* ---------- appareil ---------- */
   function annonce(t){if(SP&&SP.toast)SP.toast(t)}
@@ -1638,7 +1702,7 @@ window.SIGMA_PAS_DE_CHOIX=true;
     m.textContent=n?'Progression restaurée : '+d.join(', ')+'.':'Tout ce que contient ce code est déjà sur cet appareil.';
     majCode();render(false)});
 
-  window.SigmaPasseports={levels:LEVELS,render:function(){render(false)},ouvrir:function(id){ouvrir(alias(id),false,true)}};
+  window.SigmaPasseports={levels:LEVELS,render:function(){render(false);if(CV)CV.rendre()},ouvrir:function(id){ouvrir(alias(id),false,true)},niveau:function(){return cur}};
   render(true);
   var versJeux=!!(parHash()||th);
   (window.requestAnimationFrame||setTimeout)(function(){

@@ -47,62 +47,8 @@
 
 <div class="cl" data-sc-classe="{{ page.url }}">
 
-{%- if page.programme %}
-<p class="cl-programme">{{ page.programme }}</p>
-{%- endif %}
-
-<ol class="cl-methode{% if _etapes3 %} cl-methode--3{% endif %}" aria-label="Comment travailler un chapitre">
-  {%- if _etapes3 %}
-  <li class="cl-methode__etape cl-methode__etape--c"><span class="cl-methode__n" aria-hidden="true">1</span><span><b>Comprendre</b> les dossiers</span></li>
-  <li class="cl-methode__etape cl-methode__etape--e"><span class="cl-methode__n" aria-hidden="true">2</span><span><b>S'entraîner</b> sur les exercices</span></li>
-  <li class="cl-methode__etape cl-methode__etape--v"><span class="cl-methode__n" aria-hidden="true">3</span><span><b>Vérifier</b> ses acquis</span></li>
-  {%- elsif page.classe == "snt" %}
-  <li class="cl-methode__etape cl-methode__etape--c"><span class="cl-methode__n" aria-hidden="true">1</span><span><b>Comprendre</b> le cours</span></li>
-  <li class="cl-methode__etape cl-methode__etape--e"><span class="cl-methode__n" aria-hidden="true">2</span><span><b>S'entraîner</b> avec les activités</span></li>
-  <li class="cl-methode__etape cl-methode__etape--j"><span class="cl-methode__n" aria-hidden="true">3</span><span><b>Jouer</b> avec Sigma Arcade</span></li>
-  <li class="cl-methode__etape cl-methode__etape--v"><span class="cl-methode__n" aria-hidden="true">4</span><span><b>Vérifier</b> ses acquis</span></li>
-  {%- else %}
-  <li class="cl-methode__etape cl-methode__etape--c"><span class="cl-methode__n" aria-hidden="true">1</span><span><b>Comprendre</b> le cours</span></li>
-  <li class="cl-methode__etape cl-methode__etape--e"><span class="cl-methode__n" aria-hidden="true">2</span><span><b>S'entraîner</b> sur les planches</span></li>
-  <li class="cl-methode__etape cl-methode__etape--j"><span class="cl-methode__n" aria-hidden="true">3</span><span><b>Jouer</b> avec Sigma Arcade</span></li>
-  <li class="cl-methode__etape cl-methode__etape--v"><span class="cl-methode__n" aria-hidden="true">4</span><span><b>Vérifier</b> avec les DS blancs</span></li>
-  {%- endif %}
-</ol>
-
-{%- if _is_seconde %}
-<section class="revoir" aria-labelledby="t-revoir">
-  <h2 id="t-revoir">Revoir les bases du collège</h2>
-  <p>Un calcul qui bloque&nbsp;? Reprends la notion en jouant, puis reviens au chapitre.</p>
-  <div class="games">
-    {%- for j in site.data.arcade.jeux %}{% if j.remise_a_niveau %}
-    <a class="game" href="/sigma-arcade/{{ j.slug }}/"><span class="game-sym{% if j.symbole.size < 3 %} game-sym--big{% endif %}" style="--gc:{{ j.couleur }}" aria-hidden="true">{{ j.symbole }}</span><span><b>{{ j.court }}</b><small>{{ j.notion }}</small><span class="lvl">Jouer →</span></span></a>
-    {%- endif %}{% endfor %}
-  </div>
-</section>
-{%- endif %}
-
-{%- comment -%} Flash révisions : classes de la table _data/quiz.yml dont au moins un chN.json existe. {%- endcomment -%}
-{%- if _qdir %}
-{%- assign _qlist = "" | split: "" -%}
-{%- for _n in (1..30) -%}
-  {%- capture _qp -%}/assets/quiz/{{ _qdir }}/ch{{ _n }}.json{%- endcapture -%}
-  {%- if _sf contains _qp -%}{%- assign _qlist = _qlist | push: _qp -%}{%- endif -%}
-{%- endfor -%}
-{%- if _qlist.size > 0 %}
-<section class="qz-revisions" data-quiz="liste" data-quiz-dir="{{ _qdir }}" data-quiz-list="{{ _qlist | join: ',' }}" data-qz-block aria-labelledby="t-qzrev">
-  <span class="qz-ico qz-ico--flash" aria-hidden="true">⚡</span>
-  <div>
-    <h2 id="t-qzrev">Flash révisions</h2>
-    <p>10 questions tirées au hasard dans les chapitres déjà vus, en 5&nbsp;minutes. <span class="qz-best" data-qz-best="flash"></span></p>
-  </div>
-  <button class="btn btn--gold" type="button" data-qz-open="flash">Lancer les questions flash</button>
-</section>
-<script src="/assets/js/quiz.js?v=12" defer></script>
-{%- endif %}
-{%- endif %}
-
 <section class="cl-chapitres" aria-labelledby="t-chapitres">
-  <h2 id="t-chapitres">{{ page.titre_chapitres | default: "Les chapitres" }}</h2>
+  <h2 class="s-sr" id="t-chapitres">{{ page.titre_chapitres | default: "Les chapitres" }}</h2>
 
   {%- comment %} Bloc « Ma progression » affiché dès le premier rendu (place réservée : aucun décalage quand sigma-classe.js
      le remplit) ; masqué sans JavaScript. {% endcomment %}
@@ -116,6 +62,9 @@
     </div>
     <a class="s-btn cl-bilan__suite est-reserve" href="#t-chapitres" data-sc-bilan-suite tabindex="-1" aria-hidden="true">Commencer</a>
   </div>
+  {%- comment %} Avant le premier affichage : sans aucune étape cochée dans cette classe, la ligne « Ma progression » ne s'affiche pas
+     (les chapitres arrivent tout en haut) ; lecture seule des deux stockages, aucun décalage ensuite. {% endcomment %}
+  <script>(function(){var b=document.querySelector('[data-sc-bilan]'),p=['{{ page.url }}'{% for _a in page.anciens_ids %},'/classes/{{ _a }}/'{% endfor %}],v=false;['localStorage','sessionStorage'].forEach(function(n){try{var q=JSON.parse(window[n].getItem('sigma-progression-v1'));if(q&&q.ch)Object.keys(q.ch).forEach(function(u){var r=q.ch[u]||{};if((r.c||r.e||r.v)&&p.some(function(x){return u.indexOf(x)===0}))v=true})}catch(e){}});if(!v)b.classList.add('est-vide')})();</script>
 
   {%- assign _part = "" %}
   {%- for ch in _unites %}
@@ -195,7 +144,45 @@
   </ul>
     {%- endif %}
   {%- endfor %}
+  <p class="cl-legende">L'anneau de chaque {{ _unite | downcase }} se remplit quand tu coches ses étapes&nbsp;: <span class="cl-legende__e cl-legende__e--c">comprendre</span>, <span class="cl-legende__e cl-legende__e--e">s'entraîner</span>{% unless _etapes3 %}, <span class="cl-legende__e cl-legende__e--j">jouer</span>{% endunless %}, <span class="cl-legende__e cl-legende__e--v">vérifier</span>.</p>
 </section>
+
+{%- comment -%} Flash révisions : classes de la table _data/quiz.yml dont au moins un chN.json existe. {%- endcomment -%}
+{%- if _qdir %}
+{%- assign _qlist = "" | split: "" -%}
+{%- for _n in (1..30) -%}
+  {%- capture _qp -%}/assets/quiz/{{ _qdir }}/ch{{ _n }}.json{%- endcapture -%}
+  {%- if _sf contains _qp -%}{%- assign _qlist = _qlist | push: _qp -%}{%- endif -%}
+{%- endfor -%}
+{%- if _qlist.size > 0 %}
+<section class="qz-revisions" data-quiz="liste" data-quiz-dir="{{ _qdir }}" data-quiz-list="{{ _qlist | join: ',' }}" data-qz-block aria-labelledby="t-qzrev">
+  <span class="qz-ico qz-ico--flash" aria-hidden="true">⚡</span>
+  <div>
+    <h2 id="t-qzrev">Flash révisions</h2>
+    <p>10 questions tirées au hasard dans les chapitres déjà vus, en 5&nbsp;minutes. <span class="qz-best" data-qz-best="flash"></span></p>
+  </div>
+  <button class="btn btn--gold" type="button" data-qz-open="flash">Lancer les questions flash</button>
+</section>
+<script src="/assets/js/quiz.js?v=12" defer></script>
+{%- endif %}
+{%- endif %}
+
+{%- if _is_seconde %}
+{%- assign _nrev = 0 -%}{%- for j in site.data.arcade.jeux -%}{%- if j.remise_a_niveau -%}{%- assign _nrev = _nrev | plus: 1 -%}{%- endif -%}{%- endfor %}
+<details class="revoir revoir--repli">
+  <summary class="revoir__titre"><span class="revoir__ico" aria-hidden="true">{% include icone.html n="manette" %}</span><span><b>Revoir les bases du collège</b> <span class="revoir__nb">· {{ _nrev }}&nbsp;jeux</span></span>{% include icone.html n="chevron-bas" c="revoir__chevron" %}</summary>
+  <p>Un calcul qui bloque&nbsp;? Reprends la notion en jouant, puis reviens au chapitre.</p>
+  <div class="games">
+    {%- for j in site.data.arcade.jeux %}{% if j.remise_a_niveau %}
+    <a class="game" href="/sigma-arcade/{{ j.slug }}/"><span class="game-sym{% if j.symbole.size < 3 %} game-sym--big{% endif %}" style="--gc:{{ j.couleur }}" aria-hidden="true">{{ j.symbole }}</span><span><b>{{ j.court }}</b><small>{{ j.notion }}</small><span class="lvl">Jouer →</span></span></a>
+    {%- endif %}{% endfor %}
+  </div>
+</details>
+{%- endif %}
+
+{%- if page.programme %}
+<p class="cl-programme">{{ page.programme }}</p>
+{%- endif %}
 
 <template id="cl-gabarit-coche">{% include icone.html n="coche" %}</template>
 </div>

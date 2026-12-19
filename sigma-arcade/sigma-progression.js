@@ -77,7 +77,22 @@
   /* ---------------- Passeport ---------------- */
   var KEY = 'sigma-passeport-v1';
   function load() { try { var p = JSON.parse(rawGet(store(), KEY)); return p && p.games ? p : { games: {} }; } catch (e) { return { games: {} }; } }
-  function save(p) { rawSet(store(), KEY, JSON.stringify(p)); }
+  function save(p) { rawSet(store(), KEY, JSON.stringify(p)); noterJour(); }
+  /* Carnet de voyage (sigma-arcade/carnet.js) : jour d'activité noté dans « sigma-memoire-voyage » (données d'élève :
+     même stockage que le passeport, effacé par « Changer d'élève »). Jours comptés depuis le 1er janvier 2026, comme
+     les révisions. Aucun autre contenu ; liste limitée aux 400 derniers jours actifs. */
+  var JOURNAL = 'sigma-memoire-voyage';
+  function noterJour() {
+    try {
+      var t = Date.now(), j = Math.floor((t - new Date(t).getTimezoneOffset() * 60000) / 864e5) - Date.UTC(2026, 0, 1) / 864e5;
+      var st = store(), o = null; try { o = JSON.parse(rawGet(st, JOURNAL)); } catch (e) {}
+      if (!o || typeof o !== 'object') o = { v: 1 };
+      var a = Array.isArray(o.j) ? o.j : (o.j = []);
+      if (a.indexOf(j) >= 0) return;
+      a.push(j); a.sort(function (x, y) { return x - y; }); if (a.length > 400) a.splice(0, a.length - 400);
+      rawSet(st, JOURNAL, JSON.stringify(o));
+    } catch (e) {}
+  }
   var TIER_IDS = ['bronze', 'argent', 'or', 'platine'];
   function finalsOf(r) { return (r && (r.finals || (r.final ? { argent: r.final } : null))) || {}; }
   function medals(r) { var F = finalsOf(r), o = {}; TIER_IDS.forEach(function (t) { o[t] = !!(F[t] && F[t].acquis); }); return o; }

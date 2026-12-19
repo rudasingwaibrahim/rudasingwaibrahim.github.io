@@ -1,10 +1,10 @@
 ---
-title: Première techno — Tronc commun
+title: Première techno — Maths (tous les élèves)
 permalink: /classes/premiere-techno-tronc-commun/
 classe: premiere-techno-tronc-commun
-hero_title: Première techno — Tronc commun
+hero_title: Première techno — Maths (tous les élèves)
 hero_subtitle: "Mathématiques · Cours, exercices, devoirs et corrigés"
-description: "Première technologique — Tronc commun (programme 2026) — Cours, exercices et corrigés de mathématiques de M. Rudasingwa."
+description: "Première technologique — Maths pour tous les élèves (programme 2026) — Cours, exercices et corrigés de mathématiques de M. Rudasingwa."
 chapitres:
 - num: 1
   titre: Suites numériques (modes de génération, représentation)

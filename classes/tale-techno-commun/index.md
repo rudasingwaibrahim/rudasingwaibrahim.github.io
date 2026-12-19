@@ -1,10 +1,10 @@
 ---
-title: Terminale techno — Tronc commun
+title: Terminale techno — Maths (tous les élèves)
 permalink: /classes/tale-techno-commun/
 classe: tale-techno-commun
-hero_title: Terminale techno — Tronc commun
+hero_title: Terminale techno — Maths (tous les élèves)
 hero_subtitle: "Mathématiques · Cours, exercices, devoirs et corrigés"
-description: "Terminale techno — Tronc commun — Cours, exercices et corrigés de mathématiques de M. Rudasingwa."
+description: "Terminale techno — Maths (tous les élèves) — Cours, exercices et corrigés de mathématiques de M. Rudasingwa."
 chapitres:
 - num: 1
   titre: Suites

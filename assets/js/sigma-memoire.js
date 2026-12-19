@@ -108,7 +108,7 @@
   var CLE_MODE = 'sigma-appareil';
   var K_CH = 'sigma-progression-v1', K_QZ = 'sigma-quiz-v1', K_PP = 'sigma-passeport-v1', K_MEM = 'sigma-memoire-v1';
   /* Données d'élève (à cloisonner, à effacer au changement d'élève). */
-  var ELEVE = /^(sigma-progression-v1$|sigma-quiz-v1$|sigma-passeport-v1$|sigma-memoire-v|sigma-encouragements-v1$|sigma-celebrees$|sigma-revision-|sigma-examen-|gt-best-|asl-best-|asc-best-|de-prog-|sigma-atelier-v1:|sigma-atelier-ident$|sigma-guide-v1$|sigma-devoir-v1:|sigma-devoirs-ident$|sigma-snt-html-|cat-)/;
+  var ELEVE = /^(sigma-progression-v1$|sigma-quiz-v1$|sigma-passeport-v1$|sigma-memoire-v|sigma-encouragements-v1$|sigma-celebrees$|sigma-revision-|sigma-examen-|gt-best-|asl-best-|asc-best-|de-prog-|sigma-atelier-v1:|sigma-atelier-ident$|sigma-guide-v1$|sigma-devoir-v1:|sigma-devoirs-ident$|sigma-snt-html-|sigma-ma-classe$|sigma-memoire-voyage$|cat-)/;
   /* Réglages de l'appareil (jamais effacés par défaut, jamais dans le code). */
   var REGLAGE = /^(sigma-appareil$|sigma-theme$|sigma-fanfare$|asc-son$|sigma-musique$|sigma-musique-style-)/;
   var REGLAGE_SON = /^(sigma-fanfare$|asc-son$|sigma-musique$|sigma-musique-style-)/;
@@ -316,9 +316,9 @@
   var NOMS = { seconde220: 'Seconde 220', seconde219: 'Seconde 219', seconde: 'Seconde', ses: 'SES — Seconde', snt: 'SNT — Seconde',
     'premiere-spe-maths': 'Première — Spécialité maths', 'premiere-enseignement-scientifique': 'Première — Enseignement scientifique',
     'terminale-spe-maths': 'Terminale — Spécialité maths', 'terminale-maths-complementaires': 'Terminale — Maths complémentaires',
-    'terminale-maths-expertes': 'Terminale — Maths expertes', 'premiere-techno-tronc-commun': 'Première techno — Tronc commun',
-    'premiere-techno-spe': 'Première techno — Physique-chimie et mathématiques (STI2D/STL)', 'tale-techno-commun': 'Terminale techno — Tronc commun',
-    'tale-techno-spe': 'Terminale techno — Physique-chimie et mathématiques (STI2D/STL)',
+    'terminale-maths-expertes': 'Terminale — Maths expertes', 'premiere-techno-tronc-commun': 'Première techno — Maths (tous les élèves)',
+    'premiere-techno-spe': 'Première techno — Physique-chimie et mathématiques (STI2D, STL)', 'tale-techno-commun': 'Terminale techno — Maths (tous les élèves)',
+    'tale-techno-spe': 'Terminale techno — Physique-chimie et mathématiques (STI2D, STL)',
     'bts-mec1': 'BTS MEC — Management économique de la construction — 1re année', 'bts-mec2': 'BTS MEC — Management économique de la construction — 2e année' };
   /* Copie conforme du registre de sigma-arcade/sigma-progression.js (vérifiée par les tests). */
   var JEUX = ['ascenseur-relatifs', 'sacs-surprise', 'machine-abracadabra', 'carreleur-malin', 'ascenseur-litteral', 'balance-equations', 'le-cartographe',

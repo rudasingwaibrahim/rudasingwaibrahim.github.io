@@ -1,10 +1,10 @@
 ---
-title: Terminale techno — Physique-chimie et mathématiques (STI2D/STL)
+title: Terminale techno — Physique-chimie et mathématiques (STI2D, STL)
 permalink: /classes/tale-techno-spe/
 classe: tale-techno-spe
-hero_title: Terminale techno — Physique-chimie et mathématiques (STI2D/STL)
+hero_title: Terminale techno — Physique-chimie et mathématiques (STI2D, STL)
 hero_subtitle: "Partie mathématique de la spécialité · Cours, exercices, devoirs et corrigés"
-description: "Terminale techno — Physique-chimie et mathématiques (STI2D/STL) — partie mathématique de la spécialité : cours, exercices et corrigés de M. Rudasingwa."
+description: "Terminale techno — Physique-chimie et mathématiques (STI2D, STL) — partie mathématique de la spécialité : cours, exercices et corrigés de M. Rudasingwa."
 chapitres:
 - num: 1
   titre: "Intégration (1) : intégrale et aire"
