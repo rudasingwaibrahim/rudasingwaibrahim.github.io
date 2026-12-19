@@ -24,21 +24,21 @@ planches:
   correction: bts-mec1-ch2-planche-02-corrige.pdf
 dm:
 - num: 1
-  contenu: "Boucles · Fonctions · Programmes à corriger"
+  contenu: "Boucles for et while · Fonctions · Programmes à lire, à compléter et à corriger"
   duree: "1 semaine"
   pdf: bts-mec1-ch2-dm-01-sujet.pdf
 - num: 2
-  contenu: "Fonctions · Listes · Requêtes SQL"
+  contenu: "Fonction et diagramme circulaire · Listes construites par une boucle · Requêtes SQL sur la base « chantiers »"
   duree: "1 semaine"
   pdf: bts-mec1-ch2-dm-02-sujet.pdf
 ds_blancs:
 - num: 1
-  contenu: "CCF situation n° 1 · Types, fonctions, conditions, boucles"
+  contenu: "CCF situation n° 1 · Formule d'Euler (fonction, types) · Lire et écrire des programmes (for, if, while)"
   duree: "55 min · /10"
   pdf: bts-mec1-ch2-dsblanc-01-sujet.pdf
   correction: bts-mec1-ch2-dsblanc-01-corrige.pdf
 - num: 2
-  contenu: "CCF situation n° 1 · Bases de données, listes"
+  contenu: "CCF situation n° 1 · Requêtes SQL sur la base « chantiers » · Listes (fonction indice, listes construites par une boucle)"
   duree: "55 min · /10"
   pdf: bts-mec1-ch2-dsblanc-02-sujet.pdf
   correction: bts-mec1-ch2-dsblanc-02-corrige.pdf
@@ -62,13 +62,25 @@ python:
   duree: "40 min"
   contenu: "SELECT … FROM · WHERE avec AND, OR, NOT · ORDER BY ASC / DESC · Jointure sur clé étrangère · Montant d'une commande"
 erreurs:
-- "Oublier l'indentation : le bloc d'un if, d'un for ou d'une fonction doit être décalé"
-- "Confondre = (affectation) et == (test d'égalité)"
+- "Oublier l'indentation : le bloc d'un if, d'un for, d'un while ou d'une fonction doit être décalé de quatre espaces"
+- "Confondre = (affectation : la variable reçoit une valeur) et == (test d'égalité)"
+- "Écrire un nombre à virgule avec une virgule : en Python, 7,90 s'écrit 7.90"
+- "Additionner un texte et un nombre : \"8\" + 2 provoque une erreur, alors que int(\"8\") + 2 vaut 10"
+- "Oublier que la division / donne toujours un flottant : 12 / 4 vaut 3.0 ; le quotient entier s'obtient avec //"
 - "Croire que range(1, 5) va jusqu'à 5 : il s'arrête à 4"
+- "Oublier de modifier, dans une boucle while, la variable de la condition : la boucle ne s'arrête jamais"
+- "Confondre print (affiche) et return (renvoie la valeur d'une fonction)"
 - "Oublier que les indices d'une liste commencent à 0 : le premier élément est L[0]"
-- "Additionner une chaîne et un nombre : \"12\" + 3 provoque une erreur, int(\"12\") + 3 vaut 15"
-- "Oublier de convertir input() avec int() ou float()"
 - "En SQL, oublier la condition de jointure ON clé étrangère = clé primaire"
+- "En SQL, croire que ORDER BY trie par ordre décroissant : sans précision, il trie par ordre croissant (ASC)"
+# Liens externes : au niveau du chapitre, sans compte. Les exercices en ligne du chapitre sont le carnet numérique,
+# les activités en ligne et les quiz de cette page.
+liens:
+- nom: Basthon — Console Python
+  desc: "Console et éditeur Python en ligne, sans installation : tester un programme du cours, une fonction, une boucle"
+  url: "https://basthon.fr"
+  ico: 🐍
+  cat: calcul
 ---
 {% include cours-cards.html %}
 

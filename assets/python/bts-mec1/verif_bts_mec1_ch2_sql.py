@@ -406,10 +406,10 @@ def _compare(r, nom, attendu_sql, ordre, conseils):
 
 
 def _test_r1(r1):
-    n = _compare(r1, "r1", "SELECT nom, delai_jours FROM fournisseur ORDER BY delai_jours", True,
-                 {"ordre": "Sans ORDER BY, la base rend les lignes dans un ordre quelconque ; avec ORDER BY delai_jours, elles sont triées "
-                           "par ordre croissant (ASC, par défaut). DESC trierait du plus long au plus court."})
-    return "4 fournisseurs, du plus rapide (Quincaillerie Centrale, 1 jour) au plus lent (IsolTech, 7 jours)."
+    n = _compare(r1, "r1", "SELECT designation, prix_unitaire FROM materiau ORDER BY prix_unitaire", True,
+                 {"ordre": "Sans ORDER BY, la base rend les lignes dans un ordre quelconque ; avec ORDER BY prix_unitaire, elles sont triées "
+                           "par ordre croissant (ASC, par défaut). DESC trierait du plus cher au moins cher."})
+    return "8 matériaux, du moins cher (Parpaing 20x20x50, 1,45 €) au plus cher (Béton prêt à l'emploi, 118 €)."
 
 
 def verifier_r1():
