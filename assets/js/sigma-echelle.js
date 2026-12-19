@@ -14,7 +14,7 @@
      6 exercice jumeau à refaire seul.
    Outils : python (mode « fonction » : appels comparés à la solution ; mode « sortie » : affichage comparé à celui
    de la solution), tableur (tableur Sigma, porté de π Pi : colonnes vérifiées), calculatrice (calculatrice Sigma,
-   portée de π Pi : réponse et historique), nombre (réponse seule).
+   portée de π Pi : réponse et historique ; touches sin, cos, tan et réciproques, en degrés, si « trigo: true »), nombre (réponse seule).
    Le nombre d'essais, le niveau d'aide atteint et le jumeau sont enregistrés dans le travail rendu.
    API : window.SigmaEchelle = { monterCarnet(), evaluerX(expr, x) }.
    ═══════════════════════════════════════════════════════════════════ */
@@ -305,13 +305,18 @@
       '<label class="sr-only" for="' + id + '-calc">Calcul à effectuer</label>' +
       '<input class="calc-saisie" id="' + id + '-calc" data-calc-saisie type="text" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" enterkeyhint="done" placeholder="Écris ou tape ton calcul">' +
       '<p class="calc-res" data-calc-res role="status" aria-live="polite"></p></div>' +
+      /* touches de trigonométrie (en degrés), seulement si le carnet le demande : outil { type: calculatrice, trigo: true } */
+      (b.trigo ? '<div class="calc-claviers"><div class="calc-clavier calc-clavier--trigo" role="group" aria-label="Touches de trigonométrie, en degrés" style="grid-template-columns:repeat(3,minmax(0,1fr));margin-bottom:6px">' +
+        k('sin', 'sin(', 'calc-k--f', 'sinus, angle en degrés') + k('cos', 'cos(', 'calc-k--f', 'cosinus, angle en degrés') + k('tan', 'tan(', 'calc-k--f', 'tangente, angle en degrés') +
+        k('sin⁻¹', 'sin⁻¹(', 'calc-k--f', 'sinus inverse, résultat en degrés') + k('cos⁻¹', 'cos⁻¹(', 'calc-k--f', 'cosinus inverse, résultat en degrés') + k('tan⁻¹', 'tan⁻¹(', 'calc-k--f', 'tangente inverse, résultat en degrés') +
+        '</div>' : '') +
       '<div class="calc-clavier" role="group" aria-label="Clavier de la calculatrice">' +
       k('√', '√(', 'calc-k--f', 'racine carrée') + k('x²', '²', 'calc-k--f', 'au carré') + k('xⁿ', '^', 'calc-k--f', 'puissance') + k('π', 'π', 'calc-k--f') + k('rép', 'rép', 'calc-k--f', 'résultat précédent') +
       k('7', '7') + k('8', '8') + k('9', '9') + k('(', '(', 'calc-k--f') + k(')', ')', 'calc-k--f') +
       k('4', '4') + k('5', '5') + k('6', '6') + k('×', '×', 'calc-k--op', 'multiplié par') + k('÷', '÷', 'calc-k--op', 'divisé par') +
       k('1', '1') + k('2', '2') + k('3', '3') + k('+', '+', 'calc-k--op', 'plus') + k('−', '−', 'calc-k--op', 'moins') +
       k('0', '0') + k(',', ',', '', 'virgule') + k('⌫', 'DEL', 'calc-k--del', 'Effacer le dernier caractère') + k('AC', 'AC', 'calc-k--del', 'Tout effacer') + k('=', 'EXE', 'calc-k--exe', 'Calculer') +
-      '</div></div><div class="ech-btns"><button class="btn btn--ghost btn--sm" type="button" data-calc-vider>Effacer l\'historique</button></div>' +
+      '</div>' + (b.trigo ? '</div>' : '') + '</div><div class="ech-btns"><button class="btn btn--ghost btn--sm" type="button" data-calc-vider>Effacer l\'historique</button></div>' +
       '<textarea data-calc-code hidden aria-hidden="true" tabindex="-1"></textarea>';
     return s;
   }
