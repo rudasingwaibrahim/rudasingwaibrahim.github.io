@@ -4,30 +4,39 @@
    état dans le champ [data-calc-code] (événement « calc-restaure »), montage à la demande : SigmaCalculatrice.monter(section).
    Une calculatrice de collège, dans la page : clavier à l'écran (et clavier de l'ordinateur), virgule décimale,
    priorités opératoires, parenthèses, puissances (^ et ²), racine carrée √, π, « rép » (résultat précédent),
-   et, si le carnet le demande (bloc « trigo: true »), sin, cos, tan et leurs réciproques, en degrés.
+   et, si le carnet le demande (bloc « trigo: true »), sin, cos, tan et leurs réciproques, en degrés ;
+   avec « analyse: true » (chapitres d'analyse du BTS) : touches ln et eˣ (exp), et, avec « trigo: true », un commutateur
+   DEG/RAD (DEG au départ ; le mode choisi est gardé dans l'état, les calculs trigonométriques faits en RAD sont marqués « [rad] »).
    L'historique des calculs (expression = résultat) fait partie du travail de l'élève : il est enregistré par le carnet
    (champ [data-calc-code], JSON { h: [[expression, résultat], …] }) et lisible dans le fichier rendu au professeur.
    Rien n'est envoyé : tout se calcule sur l'appareil.
-   API : window.SigmaCalculatrice.calculer(texte, rep) → nombre (lève une erreur lisible) ; format(nombre) ; historiqueHTML(json).
+   API : window.SigmaCalculatrice.calculer(texte, rep, { rad }) → nombre (lève une erreur lisible) ; format(nombre) ; historiqueHTML(json).
    ═══════════════════════════════════════════════════════════════════ */
 (function () {
   'use strict';
   var doc = document;
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function Err(m) { this.message = m; }
-  var DEG = Math.PI / 180;
+  var DEG = Math.PI / 180, U = DEG; /* U : unité d'angle du calcul en cours (degré par défaut, 1 en mode radian) */
   var FN = {
-    sin: function (x) { return arr(Math.sin(x * DEG)); }, cos: function (x) { return arr(Math.cos(x * DEG)); }, tan: function (x) { if (Math.abs(((x % 180) + 180) % 180 - 90) < 1e-12) throw new Err('Hors domaine : tan(90°) n\'existe pas.'); return arr(Math.tan(x * DEG)); },
-    asin: function (x) { if (x < -1 || x > 1) throw new Err('Hors domaine : sin⁻¹ demande un nombre entre −1 et 1.'); return Math.asin(x) / DEG; },
-    acos: function (x) { if (x < -1 || x > 1) throw new Err('Hors domaine : cos⁻¹ demande un nombre entre −1 et 1.'); return Math.acos(x) / DEG; },
-    atan: function (x) { return Math.atan(x) / DEG; },
-    rac: function (x) { if (x < 0) throw new Err('Hors domaine : pas de racine carrée d\'un nombre négatif.'); return Math.sqrt(x); }
+    sin: function (x) { return arr(Math.sin(x * U)); }, cos: function (x) { return arr(Math.cos(x * U)); },
+    tan: function (x) {
+      if (U === DEG ? Math.abs(((x % 180) + 180) % 180 - 90) < 1e-12 : Math.abs(Math.cos(x)) < 1e-12) throw new Err(U === DEG ? 'Hors domaine : tan(90°) n\'existe pas.' : 'Hors domaine : tan(π/2) n\'existe pas.');
+      return arr(Math.tan(x * U));
+    },
+    asin: function (x) { if (x < -1 || x > 1) throw new Err('Hors domaine : sin⁻¹ demande un nombre entre −1 et 1.'); return Math.asin(x) / U; },
+    acos: function (x) { if (x < -1 || x > 1) throw new Err('Hors domaine : cos⁻¹ demande un nombre entre −1 et 1.'); return Math.acos(x) / U; },
+    atan: function (x) { return Math.atan(x) / U; },
+    rac: function (x) { if (x < 0) throw new Err('Hors domaine : pas de racine carrée d\'un nombre négatif.'); return Math.sqrt(x); },
+    ln: function (x) { if (x <= 0) throw new Err('Hors domaine : ln demande un nombre strictement positif.'); return Math.log(x); },
+    exp: function (x) { return Math.exp(x); }
   };
   function arr(v) { return Math.abs(v) < 1e-13 ? 0 : Math.round(v * 1e13) / 1e13; }
 
   /* expression (écriture de la calculatrice) → nombre */
-  function calculer(src, rep) {
-    var s = String(src || '').replace(/\s+/g, '').replace(/×|\*/g, '*').replace(/÷|:/g, '/').replace(/[−–]/g, '-')
+  function calculer(src, rep, opt) {
+    U = opt && opt.rad ? 1 : DEG;
+    var s = String(src || '').replace(/\s+/g, '').replace(/ln/gi, 'L').replace(/eˣ|exp/gi, 'E').replace(/×|\*/g, '*').replace(/÷|:/g, '/').replace(/[−–]/g, '-')
       .replace(/sin⁻¹|arcsin|asin/gi, 'A').replace(/cos⁻¹|arccos|acos/gi, 'B').replace(/tan⁻¹|arctan|atan/gi, 'C')
       .replace(/sin/gi, 'S').replace(/cos/gi, 'O').replace(/tan/gi, 'T').replace(/√|racine/gi, 'R').replace(/π|pi/gi, 'P').replace(/rép|rep|ans/gi, 'Q');
     if (!s) throw new Err('Écris un calcul.');
@@ -37,7 +46,7 @@
       if ((m = /^\d+(?:[.,]\d+)?|^[.,]\d+/.exec(r))) { t.push({ k: 'n', v: parseFloat(m[0].replace(',', '.')) }); i += m[0].length; if (/^[.,]/.test(s.slice(i))) throw new Err('Erreur de syntaxe : un nombre ne peut avoir qu\'une virgule.'); continue; }
       var c = s[i];
       if ('+-*/^()²%'.indexOf(c) >= 0) { t.push({ k: c }); i++; continue; }
-      if ('ABCSOTR'.indexOf(c) >= 0) { t.push({ k: 'f', v: { A: 'asin', B: 'acos', C: 'atan', S: 'sin', O: 'cos', T: 'tan', R: 'rac' }[c] }); i++; continue; }
+      if ('ABCSOTRLE'.indexOf(c) >= 0) { t.push({ k: 'f', v: { A: 'asin', B: 'acos', C: 'atan', S: 'sin', O: 'cos', T: 'tan', R: 'rac', L: 'ln', E: 'exp' }[c] }); i++; continue; }
       if (c === 'P') { t.push({ k: 'n', v: Math.PI }); i++; continue; }
       if (c === 'Q') { if (rep == null) throw new Err('« rép » : aucun résultat précédent.'); t.push({ k: 'n', v: rep }); i++; continue; }
       throw new Err('Erreur de syntaxe : « ' + c + ' » inattendu.');
@@ -96,15 +105,27 @@
     this.sec = sec; this.ta = sec.querySelector('[data-calc-code]');
     this.inp = sec.querySelector('[data-calc-saisie]'); this.res = sec.querySelector('[data-calc-res]'); this.hist = sec.querySelector('[data-calc-hist]');
     this.etat = lire(this.ta.value); this.rep = null;
+    /* commutateur DEG/RAD (présent seulement si le carnet le demande) : DEG au départ */
+    this.bAng = sec.querySelector('[data-calc-angle]');
+    if (this.bAng) this.bAng.addEventListener('click', function () { self.etat.m = self.etat.m === 'rad' ? 'deg' : 'rad'; self.ecrire(); self.peindreAngle(); });
     if (window.matchMedia && matchMedia('(hover: none) and (pointer: coarse)').matches) this.inp.setAttribute('inputmode', 'none');
     sec.querySelectorAll('[data-calc-k]').forEach(function (b) {
       b.addEventListener('click', function () { self.touche(b.getAttribute('data-calc-k')); });
     });
     this.inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); self.exe(); } });
     this.hist.addEventListener('click', function (e) { var li = e.target.closest('[data-calc-reprendre]'); if (li) { self.inserer(li.getAttribute('data-calc-reprendre')); } });
-    this.ta.addEventListener('calc-restaure', function () { self.etat = lire(self.ta.value); self.peindre(); });
-    this.peindre();
+    this.ta.addEventListener('calc-restaure', function () { self.etat = lire(self.ta.value); self.peindre(); self.peindreAngle(); });
+    this.peindre(); this.peindreAngle();
   }
+  Calc.prototype.rad = function () { return !!this.bAng && this.etat.m === 'rad'; };
+  Calc.prototype.peindreAngle = function () {
+    if (!this.bAng) return;
+    var r = this.rad();
+    this.bAng.textContent = r ? 'RAD' : 'DEG';
+    this.bAng.setAttribute('aria-pressed', r ? 'true' : 'false');
+    this.bAng.setAttribute('aria-label', 'Unité d\'angle : ' + (r ? 'radians' : 'degrés') + '. Touche pour passer en ' + (r ? 'degrés' : 'radians') + '.');
+    this.sec.setAttribute('data-calc-mode', r ? 'rad' : 'deg');
+  };
   Calc.prototype.inserer = function (t) {
     var i = this.inp, a = i.selectionStart == null ? i.value.length : i.selectionStart, b = i.selectionEnd == null ? a : i.selectionEnd;
     i.value = i.value.slice(0, a) + t + i.value.slice(b);
@@ -125,16 +146,16 @@
     var e = this.inp.value.trim();
     if (!e) return;
     try {
-      var v = calculer(e, this.rep), f = format(v);
+      var r = this.rad(), v = calculer(e, this.rep, { rad: r }), f = format(v);
       this.rep = v; this.res.textContent = '= ' + f; this.res.className = 'calc-res calc-res--ok';
-      this.etat.h.push([e, f]); if (this.etat.h.length > 80) this.etat.h.shift();
+      this.etat.h.push([e + (r && /sin|cos|tan/i.test(e) ? ' [rad]' : ''), f]); if (this.etat.h.length > 80) this.etat.h.shift();
       this.ecrire(); this.peindre(); this.inp.value = ''; this.vientDeCalculer = true;
     } catch (x) {
       this.res.textContent = x.message || 'Erreur'; this.res.className = 'calc-res calc-res--err';
     }
   };
   Calc.prototype.ecrire = function () { this.ta.value = JSON.stringify(this.etat); this.ta.dispatchEvent(new Event('input', { bubbles: true })); };
-  Calc.prototype.effacerHistorique = function () { this.etat = { h: [] }; this.ecrire(); this.peindre(); };
+  Calc.prototype.effacerHistorique = function () { this.etat = this.etat.m ? { h: [], m: this.etat.m } : { h: [] }; this.ecrire(); this.peindre(); };
   Calc.prototype.peindre = function () {
     var h = this.etat.h;
     this.hist.innerHTML = h.length ? h.map(function (x) {
