@@ -18,9 +18,11 @@ planches:
 - num: 1
   themes: "Forme algébrique · Opérations · Inverse · Équations az = b"
   pdf: terminale-expertes-ch1-planche-01.pdf
+  correction: terminale-expertes-ch1-planche-01-corrige.pdf
 - num: 2
   themes: "Conjugué · Équations en z et z̄ · Formule du binôme"
   pdf: terminale-expertes-ch1-planche-02.pdf
+  correction: terminale-expertes-ch1-planche-02-corrige.pdf
 dm:
 - num: 1
   contenu: "Calcul algébrique · Fonction dans ℂ · Entiers de Gauss"
