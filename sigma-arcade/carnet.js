@@ -22,9 +22,8 @@
    Les jeux y notent leurs jours de jeu (sigma-progression.js) ; le carnet y ajoute les jours qu'il observe
    (visites de chapitres, quiz datés, médailles datées, révisions). Rien n'est envoyé.
 
-   Classe ouverte : ancre (#<classe> ou ancien #<niveau>), sinon « Ma classe » (localStorage « sigma-ma-classe »,
-   identifiant de _data/classes.yml), sinon choix enregistré (« sigma-arcade-carnet », ancien « sigma-arcade-niveau »),
-   sinon classe du dernier chapitre ouvert, sinon Seconde.
+   Classe ouverte : ancre (#<classe> ou ancien #<niveau>), sinon choix enregistré du carnet (« sigma-arcade-carnet »,
+   ancien « sigma-arcade-niveau »), sinon classe du dernier chapitre ouvert, sinon Seconde (« Ma classe » supprimée le 20/12/2026).
 
    API : window.SigmaCarnet.init(o) (appelé par le script du catalogue) → { niveau(), ancre(), depuisAncre(), rendre() } ;
    SigmaCarnet.etat() (tests) : classe, titre, tampons, prochaine étape, semaines.
@@ -36,7 +35,7 @@
   var doc = document, win = window;
   var TIERS = ['bronze', 'argent', 'or', 'platine'], NOMS_T = ['Bronze', 'Argent', 'Or', 'Platine'];
   var NB = '\u00a0';
-  var K_J = 'sigma-memoire-voyage', K_CL = 'sigma-arcade-carnet', K_NIV = 'sigma-arcade-niveau', K_MA = 'sigma-ma-classe';
+  var K_J = 'sigma-memoire-voyage', K_CL = 'sigma-arcade-carnet', K_NIV = 'sigma-arcade-niveau';
   var EPOQUE = Date.UTC(2026, 0, 1) / 864e5, INTERV = [1, 3, 7, 14, 30];
   var reduit = false; try { reduit = matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
 
@@ -394,19 +393,6 @@
   var livre, pgG, pgD;
   function memo(v) { try { var st = mode() === 'perso' ? localStorage : sessionStorage; if (v === undefined) return st.getItem(K_CL); st.setItem(K_CL, v); } catch (e) {} return null; }
   function memoNiv() { try { var st = mode() === 'perso' ? localStorage : sessionStorage; return st.getItem(K_NIV); } catch (e) { return null; } }
-  function maClasse() {
-    var v = null, MC = win.SigmaMaClasse;
-    if (MC && MC.lire) { try { v = MC.lire(); } catch (e) {} }          // module « Ma classe » (assets/js/sigma-ma-classe.js)
-    if (!v) {                                                           // sinon, même lecture que ce module
-      var lyc = mode() === 'lycee';
-      try { v = (lyc ? sessionStorage : localStorage).getItem(K_MA); } catch (e) {}
-      if (!v && !lyc) { try { v = sessionStorage.getItem(K_MA); } catch (e) {} }
-    }
-    if (!v) return null;
-    try { var o = JSON.parse(v); if (o && typeof o === 'object') v = o.id || o.classe || ''; else if (typeof o === 'string') v = o; } catch (e) {}
-    v = String(v || '').trim(); if (ANC[v]) v = ANC[v];
-    return CL[v] ? v : null;
-  }
   function classeDernierChapitre() {
     var u = (lireCh() || {}).last, m = /^\/(?:classes\/)?([a-z0-9-]+)\/chapitre\d+/.exec(u || ''); if (!m) return null;
     var id = ANC[m[1]] || m[1]; return CL[id] ? id : null;
@@ -414,7 +400,7 @@
   function classesDuNiveau(v) { return ORDRE.concat(LI.bases ? ['bases'] : []).filter(function (id) { return niveauDe(id) === v; }); }
   function classePourNiveau(v) {
     var L = classesDuNiveau(v); if (!L.length) return null;
-    var pref = [maClasse(), memo(), classeDernierChapitre()];
+    var pref = [memo(), classeDernierChapitre()];
     for (var i = 0; i < pref.length; i++) if (pref[i] && L.indexOf(pref[i]) >= 0) return pref[i];
     return L[0];
   }
@@ -428,7 +414,6 @@
   }
   function choisir() {
     var h = depuisHash(); if (h) { choixExplicite = true; return h; }
-    var m = maClasse(); if (m) return m;
     var s = memo(); if (s && existe(s)) return s;
     var nv = memoNiv(); if (nv && LI[nv]) { var c = classePourNiveau(nv); if (c) return c; }
     var d = classeDernierChapitre(); if (d) return d;
@@ -717,10 +702,8 @@
     win.addEventListener('sigma-appareil', plusTard);
     win.addEventListener('pageshow', function (e) { if (e.persisted) rendre(); });
     win.addEventListener('storage', function (e) {
-      if (e.key === K_MA && !choixExplicite) { var m = maClasse(); if (m && m !== cur) changerClasse(m, false); }
-      else if (e.key && /^sigma-/.test(e.key)) plusTard();
+      if (e.key && /^sigma-/.test(e.key)) plusTard();
     });
-    win.addEventListener('sigma-ma-classe', function () { var m = maClasse(); if (m && m !== cur) changerClasse(m, false); });
     var lw = innerWidth, tr = 0;
     win.addEventListener('resize', function () {
       clearTimeout(tr); tr = setTimeout(function () {

@@ -108,7 +108,7 @@
   var CLE_MODE = 'sigma-appareil';
   var K_CH = 'sigma-progression-v1', K_QZ = 'sigma-quiz-v1', K_PP = 'sigma-passeport-v1', K_MEM = 'sigma-memoire-v1';
   /* Données d'élève (à cloisonner, à effacer au changement d'élève). */
-  var ELEVE = /^(sigma-progression-v1$|sigma-quiz-v1$|sigma-passeport-v1$|sigma-memoire-v|sigma-encouragements-v1$|sigma-celebrees$|sigma-revision-|sigma-examen-|gt-best-|asl-best-|asc-best-|de-prog-|sigma-atelier-v1:|sigma-atelier-ident$|sigma-guide-v1$|sigma-devoir-v1:|sigma-devoirs-ident$|sigma-snt-html-|sigma-ma-classe$|sigma-memoire-voyage$|cat-)/;
+  var ELEVE = /^(sigma-progression-v1$|sigma-quiz-v1$|sigma-passeport-v1$|sigma-memoire-v|sigma-encouragements-v1$|sigma-celebrees$|sigma-revision-|sigma-examen-|gt-best-|asl-best-|asc-best-|de-prog-|sigma-atelier-v1:|sigma-atelier-ident$|sigma-guide-v1$|sigma-devoir-v1:|sigma-devoirs-ident$|sigma-snt-html-|sigma-memoire-voyage$|cat-)/;
   /* Réglages de l'appareil (jamais effacés par défaut, jamais dans le code). */
   var REGLAGE = /^(sigma-appareil$|sigma-theme$|sigma-fanfare$|asc-son$|sigma-musique$|sigma-musique-style-)/;
   var REGLAGE_SON = /^(sigma-fanfare$|asc-son$|sigma-musique$|sigma-musique-style-)/;
@@ -139,6 +139,8 @@
     try { for (var i = 0; i < st.length; i++) { var k = natif(st) ? oKey.call(st, i) : st.key(i); if (k != null && (!re || re.test(k))) a.push(k); } } catch (e) {}
     return a;
   }
+  /* « Ma classe » supprimée (décision du 20/12/2026) : la classe n'est plus mémorisée ; l'ancienne clé est effacée une fois. */
+  effacerBrut(LS, 'sigma-ma-classe'); effacerBrut(SS, 'sigma-ma-classe');
   function json(st, k) { try { return JSON.parse(lireBrut(st, k)); } catch (e) { return null; } }
 
   /* ---------------- appareil ---------------- */

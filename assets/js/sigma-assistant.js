@@ -1,7 +1,7 @@
 /* Σ Sigma — assistant « Sigma » : bulle d'aide sur toutes les pages, sans IA en ligne ni envoi.
    Base générée à chaque publication (/assets/data/assistant.json), chargée à la première ouverture.
-   Moteur testable hors navigateur (SigmaAssistantMoteur.preparer / analyser) ; interface : bouton « Aide »,
-   fenêtre non modale, journal aria-live, Échap ; styles /assets/css/assistant.css. Dictée : service du navigateur. */
+   Moteur testable hors navigateur (SigmaAssistantMoteur.preparer / analyser) ; interface : Maki (mascotte SVG), lanceur rond,
+   fenêtre de discussion non modale, journal aria-live, Échap ; aucun historique gardé ; styles /assets/css/assistant.css. */
 (function (root) {
   'use strict';
 
@@ -184,7 +184,8 @@
         if (NOMBRES[av] && /(ieme|premier)$/.test(av)) return NOMBRES[av];
       }
       if (attendChapitre) {
-        var seuls = t.filter(function (w) { return valeur(w) || NOMBRES[w]; });
+        // « un jeu », « une calculatrice » : « un/une » est ici un article, pas le chiffre 1.
+        var seuls = t.filter(function (w) { return valeur(w) || (NOMBRES[w] && !(t.length > 1 && (w === 'un' || w === 'une'))); });
         if (seuls.length === 1 && t.length <= 3) return valeur(seuls[0]) || NOMBRES[seuls[0]];
       }
       return 0;
@@ -291,7 +292,7 @@
         R.liens = [{ t: 'π Pi, le site du collège', s: 'De la 6e à la 3e', u: 'https://pi.ibrahim-rudasingwa.fr/', ext: true }]; return R;
       }
       if (ids.length === 1) {
-        if (ids[0] !== classe) { R.classe = ids[0]; pre = 'C’est noté : ' + nomCl(ids[0]) + '. '; }
+        if (ids[0] !== classe) { R.classe = ids[0]; pre = 'D’accord, ' + nomCl(ids[0]) + '. '; }
         classe = ids[0];
       } else if (ids.length > 1 && ids.indexOf(classe) < 0) {
         R.texte = 'D’accord ! Laquelle de ces classes est la tienne ?'; R.choix = choixClasses(ids);
@@ -317,7 +318,7 @@
       if (num) {
         if (!classe) { R.texte = 'Avec plaisir ! D’abord, tu es en quelle classe ?'; R.choix = choixNiveaux(); R.attente = { quoi: 'classe', n: num, sec: sec }; return R; }
         var o = chDe(classe, num);
-        if (o) { R.texte = pre + (sec ? 'Voilà ce que tu cherches :' : 'Voilà ton chapitre :'); R.liens = [lienCh(o, sec)]; if (sec) R.liens.push(lienCh(o)); R.chapitre = o.u; return R; }
+        if (o) { R.texte = pre + (sec ? 'Voilà ce que tu cherches :' : 'Voilà ton chapitre :'); R.liens = [lienCh(o, sec)]; if (sec) { var lt = lienCh(o); lt.t = 'Toute la page du chapitre ' + o.n; R.liens.push(lt); } R.chapitre = o.u; return R; }
         var nb = B.ch.filter(function (x) { return x.c === classe; }).length;
         R.texte = pre + 'Je ne trouve pas de chapitre ' + num + ' en ' + nomCl(classe) + (nb ? ' : il y en a ' + nb + '.' : '.');
         R.liens = [{ t: 'Tous les chapitres de ma classe', s: nomCl(classe), u: (B.cl[classe] || {}).u || '/classes/' }]; return R;
@@ -344,7 +345,18 @@
 
       if (sec) {
         var ici = ctx.page && ctx.page.u ? chDeUrl(ctx.page.u) : null, der = ctx.dernier ? chDeUrl(ctx.dernier) : null;
-        if (sec === '#jouer' && !ici) { R.texte = pre + 'Voici les jeux :'; R.liens = [lienPage('/sigma-arcade/', SOUS['/sigma-arcade/'])]; if (der && der.c === classe) R.liens.unshift(lienCh(der, '#jouer')); return R; }
+        if (sec === '#jouer' && !ici) {
+          // Un jeu sans chapitre précisé : tous les jeux de la classe, le dernier chapitre en raccourci, et le choix du chapitre.
+          R.texte = pre + (classe ? 'Les jeux de quel chapitre ? Touche son numéro, ou ouvre tous les jeux de ta classe.' : 'Voici les jeux :');
+          R.liens = [lienPage('/sigma-arcade/' + (classe ? '#' + classe : ''), classe ? 'Tous les jeux · ' + nomCl(classe) : SOUS['/sigma-arcade/'])];
+          R.liens[0].t = 'Tous les jeux de ma classe';
+          if (der && der.c === classe) { var lj = lienCh(der, '#jouer'); lj.s = 'Ton dernier chapitre · ' + lj.s; R.liens.push(lj); }
+          if (classe) {
+            R.choix = B.ch.filter(function (x) { return x.c === classe; }).map(function (x) { return { t: (x.c === 'snt' ? 'Thème ' : 'Ch. ') + x.n, dit: 'chapitre ' + x.n, titre: x.t }; });
+            R.attente = { quoi: 'chapitre', sec: sec };
+          }
+          return R;
+        }
         if (ici && (!classe || ici.c === classe || !ctx.ma)) { R.texte = pre + 'Dans ce chapitre :'; R.liens = [lienCh(ici, sec)]; R.chapitre = ici.u; return R; }
         if (!classe) { R.texte = 'D’accord ! Tu es en quelle classe ?'; R.choix = choixNiveaux(); R.attente = { quoi: 'classe', sec: sec }; return R; }
         R.texte = pre + 'Pour quel chapitre ? Touche son numéro ou écris son nom.';
@@ -369,30 +381,62 @@
       else R.choix = choixNiveaux();
       return R;
     }
-    return { preparer: preparer, analyser: analyser, norm: norm, dist: dist, lire: lire, traits: traits, classesDe: classesDe, choixNiveaux: choixNiveaux };
+    /* Classe d'une adresse (anciennes comprises) : seule source de la classe, rien n'est stocké. */
+    function classeDeUrl(u) {
+      if (!B || !u) return null;
+      for (var id in B.cl) { var c = B.cl[id]; if ([c.u].concat(c.x ? c.x.split(' ') : []).some(function (b) { return b && u.indexOf(b) === 0; })) return id; }
+      return null;
+    }
+    return { classeDeUrl: classeDeUrl, classe: function (id) { return B && B.cl[id] || null; }, preparer: preparer, analyser: analyser, norm: norm, dist: dist, lire: lire, traits: traits, classesDe: classesDe, choixNiveaux: choixNiveaux };
   })();
   root.SigmaAssistantMoteur = Moteur;
   if (typeof module !== 'undefined' && module.exports) { module.exports = Moteur; return; }
   if (typeof document === 'undefined') return;
 
   /* ═══════════════════════ 2. INTERFACE ═══════════════════════ */
+  /* Maki (maki de Mayotte, dessin original). Aucun historique : rien n'est gardé, chaque ouverture repart à vide.
+     Pas de dictée (19/12/2026) : la voix pourrait partir vers un service extérieur. */
   var d = document, w = window;
   if (w.SigmaAssistant || /^\/(devoirs|offline|design)\//.test(location.pathname) || d.querySelector('.dv-bar, [data-sans-assistant]')) return;
-  var BASE = '/assets/data/assistant.json?v=1', CSS = '/assets/css/assistant.css?v=1';
-  var ctx = { classe: null, page: null, dernier: null, attente: null, ma: false }, pret = null, ouvert = false, el = {}, CHOIX = [];
+  var BASE = '/assets/data/assistant.json?v=1', CSS = '/assets/css/assistant.css?v=2', NOM = 'Maki', VU = 'sigma-assistant-salue';
+  var STATUT = 'En ligne · répond tout de suite';
+  var ctx = { classe: null, page: null, dernier: null, attente: null, ma: false }, pret = null, ouvert = false, el = {}, CHOIX = [], file = null, tour = 0, minuteur = 0;
   var MOT_SEC = { '#verifier': 'quiz', '#ds-blancs': 'ds blanc', '#comprendre': 'cours', '#entrainer': 'exercices', '#jouer': 'jeu', '#echauffement': 'questions flash', '#erreurs': 'erreurs' };
 
   function h(tag, cls, txt) { var e = d.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; }
   var ICO = {
-    bulle: '<path d="M5 5h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-7l-4.5 3.5V17H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z"/><path d="M8 11h.01M12 11h.01M16 11h.01"/>',
-    fermer: '<path d="M6 6l12 12M18 6 6 18"/>', envoyer: '<path d="M4 12h15M13 6l6 6-6 6"/>',
-    micro: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/>',
-    suite: '<path d="m9 6 6 6-6 6"/>', ouvrir: '<path d="M14 4h6v6M20 4l-9 9M18 14v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4"/>', cherche: '<circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.4-4.4"/>'
+    fermer: '<path d="M6 6l12 12M18 6 6 18"/>', envoyer: '<path d="M12 19V5M6 11l6-6 6 6"/>', bas: '<path d="m6 9 6 6 6-6"/>',
+    suite: '<path d="m9 6 6 6-6 6"/>', ouvrir: '<path d="M7 17 17 7M8 7h9v9"/>', cherche: '<circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.4-4.4"/>',
+    livre: '<path d="M5 4h14v16H8a3 3 0 0 1-3-3zM5 17a3 3 0 0 1 3-3h11"/>',
+    jeu: '<rect x="2.5" y="7" width="19" height="11" rx="5.5"/><path d="M7.5 10.5v4M5.5 12.5h4M15.5 11.5h.01M18 13.5h.01"/>',
+    reprendre: '<circle cx="12" cy="12" r="9"/><path d="m10 8.5 5 3.5-5 3.5z"/>', page: '<path d="M6 3h8l4 4v14H6zM14 3v4h4M9 13h6"/>'
   };
   function ico(k) { return '<svg class="sa-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">' + ICO[k] + '</svg>'; }
-  function MC() { return w.SigmaMaClasse || null; }
+  /* Humeurs : accueil, reflexion, contente, desolee. */
+  function maki(hum) {
+    var s = '<span class="sa-av" aria-hidden="true"><svg viewBox="0 0 64 64" focusable="false"><circle class="sa-av__f" cx="32" cy="32" r="32"/>' +
+      '<path fill="#e7b57a" d="M9 30 3 33l6 5-6 5 8 3-4 6 10-1 4 6 11-3 11 3 4-6 10 1-4-6 8-3-6-5 6-5-6-3-3-6H12z"/>' +
+      '<path fill="#6d5747" d="M14.5 25c-3-6-1-11 4-11.5 3-.3 5 2.5 5.5 6zM49.5 25c3-6 1-11-4-11.5-3-.3-5 2.5-5.5 6z"/>' +
+      '<path fill="#e7b57a" d="M17 21.5c-1.5-3.5 0-5.5 2.5-5.3l2 3.3zM47 21.5c1.5-3.5 0-5.5-2.5-5.3l-2 3.3z"/>' +
+      '<ellipse cx="32" cy="33" rx="19.5" ry="18.5" fill="#8b7563"/>' +
+      '<path fill="#332823" d="M14.5 32c0-7 6.5-10.5 12-7.5 2.2 1.2 3.5 2.6 5.5 2.6s3.3-1.4 5.5-2.6c5.5-3 12 .5 12 7.5 0 5-4 8-8.5 8.8L38.2 49c-1 3.2-3.2 4.6-6.2 4.6s-5.2-1.4-6.2-4.6l-2-8.2c-4.5-.8-8.5-3.8-8.5-8.8z"/>';
+    if (hum === 'contente') s += '<path d="M20.5 33q4.5-6 9 0M34.5 33q4.5-6 9 0" fill="none" stroke="#f5a93a" stroke-width="3.2" stroke-linecap="round"/>';
+    else {
+      var x = hum === 'reflexion' ? 1.7 : 0, y = hum === 'reflexion' ? -1.9 : hum === 'desolee' ? 1.7 : 0;
+      s += '<circle cx="25" cy="32" r="6" fill="#f5a93a"/><circle cx="39" cy="32" r="6" fill="#f5a93a"/><g fill="#160f0c"><circle cx="' + (25 + x) + '" cy="' + (32.4 + y) + '" r="3"/><circle cx="' + (39 + x) + '" cy="' + (32.4 + y) + '" r="3"/></g>' +
+        '<g fill="#fff"><circle cx="' + (23.6 + x) + '" cy="' + (30.6 + y) + '" r="1.2"/><circle cx="' + (37.6 + x) + '" cy="' + (30.6 + y) + '" r="1.2"/></g>';
+    }
+    s += '<path d="' + ({ reflexion: 'M20 24q5-1.5 9 .5M35 22q4-3.5 9-.5', contente: 'M20 23q5-3.5 9 0M35 23q4-3.5 9 0', desolee: 'M20.5 25.5 28.5 22.5M43.5 25.5 35.5 22.5' }[hum] || 'M20 23.5q5-3 9 0M35 23.5q4-3 9 0') +
+      '" fill="none" stroke="#d9c2ab" stroke-width="2" stroke-linecap="round"/><ellipse cx="32" cy="47.2" rx="2.8" ry="1.9" fill="#0f0a08"/>';
+    s += hum === 'contente' ? '<path d="M27.6 50q4.4 6 8.8 0z" fill="#e9d6c2"/><path d="M29.4 51.6q2.6 2.6 5.2 0z" fill="#d9776a"/>'
+      : '<path d="' + ({ reflexion: 'M30 52h4.5', desolee: 'M28.8 53q3.2-2.4 6.4 0' }[hum] || 'M28.5 51.2q3.5 2.6 7 0') + '" fill="none" stroke="#e9d6c2" stroke-width="1.8" stroke-linecap="round"/>';
+    return s + '</svg></span>';
+  }
+  function reduit() { return !!(w.matchMedia && w.matchMedia('(prefers-reduced-motion: reduce)').matches); }
+  function heure() { var t = new Date(); return ('0' + t.getHours()).slice(-2) + ':' + ('0' + t.getMinutes()).slice(-2); }
+  /* Contexte en mémoire vive : classe de la page, ou choisie dans la discussion. */
   function lireContexte() {
-    var m = MC(); ctx.classe = m ? m.lire() : null; ctx.ma = !!ctx.classe;
+    ctx.classe = Moteur.classeDeUrl(location.pathname); ctx.ma = false; ctx.attente = null; ctx.dernier = null;
     try { var P = w.SigmaMemoire && w.SigmaMemoire.chapitres.lire(); ctx.dernier = (P && P.last) || null; } catch (e) {}
   }
   function charger() {
@@ -407,21 +451,20 @@
   }
 
   function construire() {
-    var lanceur = h('button', 'sa-lanceur'); lanceur.type = 'button';
+    var lanceur = h('button', 'sa-lanceur sa-th'); lanceur.type = 'button';
     lanceur.setAttribute('aria-expanded', 'false'); lanceur.setAttribute('aria-controls', 'sa-fenetre');
-    lanceur.innerHTML = ico('bulle') + '<span class="sa-lanceur__txt">Aide</span><span class="s-sr"> : trouver une page avec l’assistant Sigma</span>';
-    var f = h('section', 'sa-fenetre'); f.id = 'sa-fenetre'; f.hidden = true;
+    lanceur.innerHTML = maki('accueil') + ico('bas') + '<span class="sa-lanceur__pastille" aria-hidden="true"></span><span class="s-sr">Aide : ' + NOM + ', l’assistant de Sigma, trouve ta page</span>';
+    var f = h('section', 'sa-fenetre sa-th'); f.id = 'sa-fenetre'; f.hidden = true;
     f.setAttribute('role', 'dialog'); f.setAttribute('aria-modal', 'false'); f.setAttribute('aria-labelledby', 'sa-titre');
-    f.innerHTML = '<header class="sa-tete"><span class="sa-avatar" aria-hidden="true">Σ</span><div class="sa-tete__txt"><h2 class="sa-titre" id="sa-titre" tabindex="-1">Sigma t’aide</h2><p class="sa-sous">Je trouve ta page. Rien ne quitte cet appareil.</p></div>' +
+    f.innerHTML = '<span class="sa-poignee" aria-hidden="true"></span><header class="sa-tete"><span class="sa-tete__av">' + maki('accueil') + '</span><div class="sa-tete__txt"><h2 class="sa-titre" id="sa-titre" tabindex="-1">' + NOM + '<span class="s-sr">, l’assistant de Sigma</span></h2><p class="sa-sous" id="sa-sous">' + STATUT + '</p></div>' +
       '<button class="sa-fermer" type="button" aria-label="Fermer l’assistant">' + ico('fermer') + '</button></header>' +
-      '<ol class="sa-fil" role="log" aria-live="polite" aria-relevant="additions" aria-label="Conversation avec Sigma"></ol>' +
-      '<p class="sa-note" hidden></p>' +
-      '<form class="sa-saisie" autocomplete="off"><label class="s-sr" for="sa-champ">Écris ta question</label>' +
+      '<ol class="sa-fil" role="log" aria-live="polite" aria-relevant="additions" aria-label="Conversation avec ' + NOM + '"></ol>' +
+      '<form class="sa-saisie" autocomplete="off"><label class="s-sr" for="sa-champ">Écris ta question</label><div class="sa-champ-zone">' +
       '<input id="sa-champ" class="sa-champ" type="text" enterkeyhint="send" autocapitalize="off" autocomplete="off" spellcheck="false" maxlength="140" placeholder="Écris ici… ex. : chapitre 4">' +
-      '<button class="sa-micro" type="button" hidden aria-pressed="false" aria-label="Dicter ta question">' + ico('micro') + '</button>' +
-      '<button class="sa-envoyer" type="submit" aria-label="Envoyer">' + ico('envoyer') + '</button></form>';
+      '<button class="sa-envoyer" type="submit" aria-label="Envoyer">' + ico('envoyer') + '</button></div></form>' +
+      '<p class="sa-pied">Réponses calculées sur ton appareil. Rien n’est envoyé ni gardé.</p>';
     d.body.appendChild(lanceur); d.body.appendChild(f);
-    el = { lanceur: lanceur, f: f, fil: f.querySelector('.sa-fil'), champ: f.querySelector('.sa-champ'), form: f.querySelector('.sa-saisie'), micro: f.querySelector('.sa-micro'), note: f.querySelector('.sa-note'), titre: f.querySelector('.sa-titre') };
+    el = { lanceur: lanceur, f: f, fil: f.querySelector('.sa-fil'), champ: f.querySelector('.sa-champ'), form: f.querySelector('.sa-saisie'), titre: f.querySelector('.sa-titre'), sous: f.querySelector('.sa-sous'), tav: f.querySelector('.sa-tete__av') };
     lanceur.addEventListener('click', function () { basculer(!ouvert, true); });
     f.querySelector('.sa-fermer').addEventListener('click', function () { basculer(false, true); });
     el.form.addEventListener('submit', function (e) { e.preventDefault(); var v = el.champ.value.trim(); if (!v) { el.champ.focus(); return; } el.champ.value = ''; dire(v); });
@@ -431,40 +474,100 @@
       if (a && !a.target) setTimeout(function () { basculer(false); }, 0);
       var b = e.target.closest('[data-sa-i]'); if (b) choisir(b);
     });
-    micro();
-    w.addEventListener('sigma-ma-classe', lireContexte);
+    glisser(f.querySelector('.sa-tete'));
+    teaser();
   }
+  /* Téléphone : glisser l'en-tête vers le bas ferme la feuille. */
+  function glisser(zone) {
+    var y0 = null, dy = 0;
+    zone.addEventListener('touchstart', function (e) { if (w.innerWidth < 600 && !e.target.closest('button')) { y0 = e.touches[0].clientY; dy = 0; } }, { passive: true });
+    zone.addEventListener('touchmove', function (e) { if (y0 == null) return; dy = Math.max(0, e.touches[0].clientY - y0); el.f.style.transform = 'translateY(' + dy + 'px)'; }, { passive: true });
+    zone.addEventListener('touchend', function () { if (y0 == null) return; y0 = null; el.f.style.transform = ''; if (dy > 90) basculer(false, true); });
+  }
+  function teaser() {
+    var vu = '1'; try { vu = localStorage.getItem(VU); } catch (e) {}
+    if (vu) return;
+    setTimeout(function () {
+      if (ouvert || d.body.classList.contains('menu-open')) return;
+      var t = h('div', 'sa-teaser sa-th'); t.setAttribute('role', 'note');
+      t.innerHTML = '<button class="sa-teaser__msg" type="button"><strong>Salut, moi c’est ' + NOM + ' !</strong>Je t’aide à trouver un cours, un quiz ou un jeu.</button><button class="sa-teaser__x" type="button" aria-label="Masquer le message de ' + NOM + '">' + ico('fermer') + '</button>';
+      d.body.appendChild(t); el.teaser = t;
+      try { localStorage.setItem(VU, '1'); } catch (e) {}
+      t.firstChild.addEventListener('click', function () { basculer(true); });
+      t.lastChild.addEventListener('click', function () { cacherTeaser(); el.lanceur.focus(); });
+      setTimeout(cacherTeaser, 12000);
+    }, 1800);
+  }
+  function cacherTeaser() { if (el.teaser) { el.teaser.remove(); el.teaser = null; } }
+  function humeur(hm) { el.tav.innerHTML = maki(hm); }
   function basculer(o, rendre) {
-    ouvert = o; el.f.hidden = !o; el.lanceur.setAttribute('aria-expanded', o ? 'true' : 'false');
+    if (o === ouvert) return;
+    ouvert = o; el.lanceur.setAttribute('aria-expanded', o ? 'true' : 'false');
     d.documentElement.classList.toggle('sa-ouvert', o);
+    var f = el.f; f.classList.remove('sa-entre', 'sa-sort'); clearTimeout(minuteur);
     if (o) {
-      lireContexte();
-      if (!el.fil.children.length) accueil();
+      cacherTeaser();
+      // Aucun historique : chaque ouverture repart d'une discussion vide.
+      tour++; file = null; el.fil.textContent = ''; CHOIX = []; f.classList.remove('sa-anim'); humeur('accueil'); el.sous.textContent = STATUT;
+      f.hidden = false; if (!reduit()) { void f.offsetWidth; f.classList.add('sa-entre'); }
+      var n = tour; (pret || charger()).then(function () { if (n === tour) { lireContexte(); accueil(); } });
       var tactile = w.matchMedia && w.matchMedia('(hover: none)').matches;
       (tactile ? el.titre : el.champ).focus({ preventScroll: true });
-    } else if (rendre) el.lanceur.focus();
+    } else {
+      tour++;
+      if (reduit()) f.hidden = true;
+      else { f.classList.add('sa-sort'); minuteur = setTimeout(function () { f.hidden = true; f.classList.remove('sa-sort'); }, 150); }
+      if (rendre) el.lanceur.focus();
+    }
   }
 
-  function bulle(qui, texte) {
-    var li = h('li', 'sa-msg sa-msg--' + qui), p = h('p', 'sa-bulle', texte);
-    p.insertBefore(h('span', 's-sr', qui === 'moi' ? 'Toi : ' : 'Sigma : '), p.firstChild);
-    li.appendChild(p); el.fil.appendChild(li); return li;
+  function ligne(qui) {
+    var li = h('li', 'sa-msg sa-msg--' + qui), corps = h('div', 'sa-msg__corps');
+    if (qui !== 'moi') li.insertAdjacentHTML('afterbegin', maki(qui === 'ecrit' ? 'reflexion' : qui));
+    li.appendChild(corps); return li;
   }
+  function bulle(qui, texte, hm) {
+    var li = ligne(qui === 'moi' ? 'moi' : hm || 'accueil'); if (qui !== 'moi') li.className = 'sa-msg sa-msg--sigma';
+    var p = h('p', 'sa-bulle', texte);
+    p.insertBefore(h('span', 's-sr', qui === 'moi' ? 'Toi : ' : NOM + ' : '), p.firstChild);
+    li.lastChild.appendChild(p); el.fil.appendChild(li); defiler(); return li;
+  }
+  function defiler() { requestAnimationFrame(function () { el.fil.scrollTop = el.fil.scrollHeight; }); }
+  function pied(li) { var t = h('span', 'sa-heure', heure()); t.setAttribute('aria-hidden', 'true'); li.lastChild.appendChild(t); }
+  /* File des réponses : « Maki écrit… » ≤ 600 ms (aucun si mouvement réduit), puis la réponse. */
   function repondre(R) {
-    var li = bulle('sigma', R.texte || '');
+    var n = tour, prec = file || Promise.resolve();
+    file = prec.then(function () {
+      if (n !== tour) return;
+      if (reduit()) return afficher(R);
+      return new Promise(function (ok) {
+        var e = ligne('ecrit'); e.className = 'sa-msg sa-ecrit'; e.setAttribute('aria-hidden', 'true');
+        e.lastChild.innerHTML = '<p class="sa-bulle"><i></i><i></i><i></i></p>';
+        el.fil.appendChild(e); defiler(); humeur('reflexion'); el.sous.textContent = NOM + ' écrit…';
+        setTimeout(function () { e.remove(); if (n === tour) afficher(R); ok(); }, Math.min(600, 320 + String(R.texte || '').length * 2));
+      });
+    });
+  }
+  function typeLien(l) { return l.recherche ? 'cherche' : l.ext ? 'ext' : /^\/sigma-arcade\//.test(l.u) ? 'jeu' : /^Continuer/.test(l.t) ? 'reprendre' : /^\/classes\//.test(l.u) ? 'livre' : 'page'; }
+  function afficher(R) {
+    var trouve = R.liens && R.liens.some(function (l) { return l && !l.recherche; }), hm = R.incompris ? 'desolee' : trouve || /^Avec plaisir/.test(R.texte || '') ? 'contente' : 'accueil';
+    el.f.classList.toggle('sa-anim', !reduit());
+    var li = bulle('sigma', R.texte || '', hm), corps = li.lastChild;
+    humeur(hm); el.sous.textContent = STATUT;
     if (R.liens && R.liens.length) {
       var ul = h('ul', 'sa-liens');
       R.liens.forEach(function (l) {
         if (!l) return;
-        var it = h('li'), a;
+        var it = h('li'), a, k = typeLien(l);
         if (l.recherche) { a = h('button', 'sa-lien sa-lien--cherche'); a.type = 'button'; a.setAttribute('data-sa-i', CHOIX.push({ recherche: l.recherche }) - 1); }
-        else { a = h('a', 'sa-lien'); a.href = l.u; if (l.ext) { a.target = '_blank'; a.rel = 'noopener'; } }
+        else { a = h('a', 'sa-lien sa-lien--' + k); a.href = l.u; if (l.ext) { a.target = '_blank'; a.rel = 'noopener'; } }
+        a.innerHTML = '<span class="sa-lien__ico">' + ico(k === 'ext' ? 'page' : k) + '</span>';
         var c = h('span', 'sa-lien__txt'); c.appendChild(h('span', 'sa-lien__t', l.t)); if (l.s) c.appendChild(h('span', 'sa-lien__s', l.s));
         if (l.ext) c.appendChild(h('span', 's-sr', ' (nouvel onglet)'));
-        a.appendChild(c); a.insertAdjacentHTML('beforeend', ico(l.recherche ? 'cherche' : l.ext ? 'ouvrir' : 'suite'));
+        a.appendChild(c); a.insertAdjacentHTML('beforeend', '<span class="sa-lien__fl">' + ico(l.recherche ? 'cherche' : l.ext ? 'ouvrir' : 'suite') + '</span>');
         it.appendChild(a); ul.appendChild(it);
       });
-      li.appendChild(ul);
+      corps.appendChild(ul);
     }
     if (R.choix && R.choix.length) {
       var box = h('div', 'sa-choix' + (R.choix.length > 8 ? ' sa-choix--serre' : ''));
@@ -474,25 +577,25 @@
         if (c.titre) { b.setAttribute('aria-label', c.t + ' : ' + c.titre); b.title = c.titre; }
         b.setAttribute('data-sa-i', CHOIX.push(c) - 1); box.appendChild(b);
       });
-      li.appendChild(box);
+      corps.appendChild(box);
     }
-    requestAnimationFrame(function () { el.fil.scrollTop = el.fil.scrollHeight; });
+    pied(li); defiler();
   }
   function accueil() {
-    var c = ctx.classe && MC() && MC().classe(ctx.classe);
+    var c = ctx.classe && Moteur.classe(ctx.classe), R = { texte: 'Bonjour, moi c’est ' + NOM + ' ! ', liens: [] };
     if (c) {
-      var R = { texte: 'Bonjour ! Tu es en ' + c.n + '. Quel chapitre cherches-tu ?', liens: [], choix: [{ t: 'Le cours', dit: 'le cours' }, { t: 'Le quiz', dit: 'le quiz' }, { t: 'Le DS blanc', dit: 'le ds blanc' }, { t: 'Un jeu', dit: 'un jeu' }, { t: 'Une calculatrice', dit: 'calculatrice' }, { t: 'Changer de classe', dit: 'changer de classe' }] };
-      if (ctx.dernier && ctx.dernier.indexOf(c.u) === 0) {
-        var lib = ''; try { lib = w.SigmaMemoire.chapitres.libelle(ctx.dernier); } catch (e) {}
-        R.liens.push({ t: 'Continuer mon chapitre', s: lib || '', u: ctx.dernier });
-      }
+      R.texte += 'Tu es sur ' + c.n + '. Quel chapitre cherches-tu ?';
+      R.choix = [{ t: 'Le cours', dit: 'le cours' }, { t: 'Le quiz', dit: 'le quiz' }, { t: 'Le DS blanc', dit: 'le ds blanc' }, { t: 'Un jeu', dit: 'un jeu' }, { t: 'Une calculatrice', dit: 'calculatrice' }, { t: 'Une autre classe', dit: 'changer de classe' }];
       ctx.attente = { quoi: 'chapitre' };
-      repondre(R);
     } else {
-      ctx.attente = { quoi: 'classe' };
-      repondre({ texte: 'Bonjour ! Tu es en quelle classe ?', choix: Moteur.choixNiveaux() });
+      R.texte += 'Écris un chapitre, une notion ou un outil : je te donne la page.';
+      R.choix = [{ t: 'Un jeu', dit: 'un jeu' }, { t: 'Réviser', dit: 'réviser' }, { t: 'Une calculatrice', dit: 'calculatrice' }, { t: 'GeoGebra', dit: 'geogebra' }, { t: 'Choisir ma classe', dit: 'changer de classe' }];
     }
-    charger();
+    if (ctx.dernier && (!c || Moteur.classeDeUrl(ctx.dernier) === ctx.classe)) {
+      var lib = ''; try { lib = w.SigmaMemoire.chapitres.libelle(ctx.dernier); } catch (e) {}
+      R.liens.push({ t: 'Continuer mon chapitre', s: lib || '', u: ctx.dernier });
+    }
+    repondre(R);
   }
   function choisir(b) {
     var c = CHOIX[+b.getAttribute('data-sa-i')]; if (!c) return;
@@ -504,15 +607,14 @@
     }
     if (c.act && c.act.classe) {
       bulle('moi', c.t);
-      var m = MC(), id = c.act.classe, reste = ctx.attente && (ctx.attente.n || ctx.attente.sec) ? ctx.attente : null;
-      if (m) m.choisir(id);
+      var id = c.act.classe, reste = ctx.attente && (ctx.attente.n || ctx.attente.sec) ? ctx.attente : null;
       ctx.classe = id; ctx.ma = true;
       (pret || charger()).then(function () {
-        var R, nom = (m && m.classe(id) || {}).n || c.t;
+        var R, k = Moteur.classe(id) || {}, nom = k.n || c.t;
         if (reste) {
           R = Moteur.analyser((reste.n ? 'chapitre ' + reste.n + ' ' : '') + (reste.sec ? MOT_SEC[reste.sec] : ''), ctx);
-          R.texte = 'C’est noté : ' + nom + '. ' + R.texte;
-        } else R = { texte: 'C’est noté : ' + nom + '. Quel chapitre cherches-tu ? Écris son numéro ou son nom.', liens: [{ t: 'Tous les chapitres de ma classe', s: nom, u: (m && m.classe(id) || {}).u || '/classes/' }], attente: { quoi: 'chapitre' } };
+          R.texte = 'D’accord, ' + nom + '. ' + R.texte;
+        } else R = { texte: 'D’accord, ' + nom + '. Quel chapitre cherches-tu ? Écris son numéro ou son nom.', liens: [{ t: 'Tous les chapitres de ma classe', s: nom, u: k.u || '/classes/' }], attente: { quoi: 'chapitre' } };
         if (R.chapitre) ctx.dernier = R.chapitre;
         ctx.attente = R.attente || null; repondre(R);
       });
@@ -530,38 +632,12 @@
     bulle('moi', affiche || v);
     (pret || charger()).then(function (ok) {
       if (!ok) { repondre({ texte: 'Je n’arrive pas à ouvrir mes fiches pour le moment. Le menu des classes et la recherche restent là.', liens: [{ t: 'Toutes les classes', u: '/classes/' }, { t: 'Chercher dans le site', recherche: v }] }); return; }
-      var R = Moteur.analyser(v, ctx), m = MC();
-      if (R.oublier) { if (m) m.oublier(); ctx.classe = null; ctx.ma = false; }
-      if (R.classe) { if (m) m.choisir(R.classe); ctx.classe = R.classe; ctx.ma = true; }
+      var R = Moteur.analyser(v, ctx);
+      if (R.oublier) { ctx.classe = null; ctx.ma = false; }
+      if (R.classe) { ctx.classe = R.classe; ctx.ma = true; }
       if (R.chapitre) ctx.dernier = R.chapitre;
       ctx.attente = R.attente || null;
       repondre(R);
-    });
-  }
-
-  function micro() {
-    // Dictée désactivée (décision du 19/12/2026) : la reconnaissance vocale des navigateurs peut envoyer la voix
-    // à un service extérieur ; Sigma promet que rien n'est envoyé. Mettre DICTEE à true pour la réactiver.
-    var DICTEE = false;
-    var SR = DICTEE && (w.SpeechRecognition || w.webkitSpeechRecognition), b = el.micro, rec = null;
-    if (!SR) return;
-    b.hidden = false;
-    b.addEventListener('click', function () {
-      if (rec) { try { rec.stop(); } catch (e) {} return; }
-      el.note.textContent = 'Dictée : ton navigateur transforme ta voix en texte ; selon l’appareil, ce service passe par Internet.'; el.note.hidden = false;
-      var fin = '';
-      try {
-        rec = new SR(); rec.lang = 'fr-FR'; rec.interimResults = true; rec.maxAlternatives = 1;
-        if ('processLocally' in rec) { try { rec.processLocally = true; } catch (e) {} }
-      } catch (e) { rec = null; return; }
-      rec.onresult = function (e) {
-        var tx = ''; for (var i = 0; i < e.results.length; i++) { tx += e.results[i][0].transcript; if (e.results[i].isFinal) fin = tx; }
-        el.champ.value = tx;
-      };
-      rec.onerror = function (e) { if (/not-allowed|service-not-allowed|language-not-supported/.test(e.error)) el.note.textContent = 'La dictée n’est pas disponible ici : écris ta question.'; };
-      rec.onend = function () { b.setAttribute('aria-pressed', 'false'); b.classList.remove('est-actif'); rec = null; if (fin.trim()) { el.champ.value = ''; dire(fin.trim()); } };
-      b.setAttribute('aria-pressed', 'true'); b.classList.add('est-actif');
-      try { rec.start(); } catch (e) { rec = null; b.setAttribute('aria-pressed', 'false'); b.classList.remove('est-actif'); }
     });
   }
 

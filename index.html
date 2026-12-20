@@ -13,7 +13,7 @@ jeux_vedettes: [ascenseur-relatifs, balance-equations, planche-rasante, aire-lib
 {%- endcomment -%}
 <link rel="stylesheet" href="/assets/css/accueil.css?v=4">
 <link rel="stylesheet" href="/assets/css/ma-classe.css?v=1">
-<div class="s-page ac" id="accueil">
+<div class="s-page ac" id="accueil" data-mc-etat="choix">
 
 <div class="ac-hero">
   <canvas class="ac-hero__ciel" id="ac-ciel" aria-hidden="true"></canvas>
@@ -38,149 +38,11 @@ jeux_vedettes: [ascenseur-relatifs, balance-equations, planche-rasante, aire-lib
   </div>
 </div>
 <script>
-/* Accueil : « Ma classe » (choix de la classe, puis sa classe à chaque visite) et recherche. Exécuté pendant la lecture de la page,
-   avant le premier affichage : aucun bloc ne se déplace ensuite. Écrit une seule clé, « sigma-ma-classe », quand l'élève touche sa classe
-   (même rangement que assets/js/sigma-ma-classe.js : session en mode « Ordinateur du lycée », sinon stockage permanent). */
+/* Accueil : la grille « Tu es en quelle classe ? » est faite de liens ordinaires ; aucune classe n'est mémorisée
+   (décision du 20/12/2026). Ce script ne gère que la recherche. */
 (function () {
   'use strict';
   var d = document, w = window, $ = function (i) { return d.getElementById(i); };
-  var racine = $('accueil'), boite = $('classe'), choix = $('mc-choix'), mienne = $('mc-mienne'), annonce = $('mc-annonce');
-  var CLE = 'sigma-ma-classe', R = {}, ETAPES = [['c', 'Comprendre'], ['e', 'S’entraîner'], ['v', 'Vérifier']];
-  try { R = JSON.parse($('sigma-classes').textContent) || {}; } catch (e) {}
-
-  /* ── Mémoire : même règle que sigma-ma-classe.js (le module, chargé plus tard, prend le relais s'il est là). ── */
-  function lycee() { try { return localStorage.getItem('sigma-appareil') === 'lycee'; } catch (e) { return false; } }
-  function connu(id) {
-    if (id && R[id]) return id;
-    for (var k in R) if (id && R[k].x && (' ' + R[k].x + ' ').indexOf(' /classes/' + id + '/ ') >= 0) return k;
-    return null;
-  }
-  function lireClasse() {
-    if (w.SigmaMaClasse) return w.SigmaMaClasse.lire();
-    var v = null;
-    try { v = (lycee() ? sessionStorage : localStorage).getItem(CLE); } catch (e) {}
-    if (!v && !lycee()) { try { v = sessionStorage.getItem(CLE); } catch (e) {} }
-    return connu(v);
-  }
-  function ecrireClasse(id) {
-    if (w.SigmaMaClasse) return w.SigmaMaClasse.choisir(id);
-    try { (lycee() ? sessionStorage : localStorage).setItem(CLE, id); } catch (e) {}
-    try { w.dispatchEvent(new CustomEvent('sigma-ma-classe', { detail: { id: id } })); } catch (e) {}
-    return true;
-  }
-  /* Progression des chapitres : sigma-memoire.js s'il est chargé, sinon lecture seule de la clé historique (deux stockages). */
-  function progression() {
-    var M = w.SigmaMemoire, P = { ch: {} };
-    if (M && M.chapitres) { try { return M.chapitres.lire() || P; } catch (e) {} }
-    ['localStorage', 'sessionStorage'].forEach(function (n) {
-      try {
-        var q = JSON.parse(w[n].getItem('sigma-progression-v1'));
-        if (!q || !q.ch) return;
-        Object.keys(q.ch).forEach(function (u) { if (!P.ch[u] || (q.ch[u].t || 0) > (P.ch[u].t || 0)) P.ch[u] = q.ch[u]; });
-        if (q.last && (!P.last || ((q.ch[q.last] || {}).t || 0) > ((P.ch[P.last] || {}).t || 0))) P.last = q.last;
-      } catch (e) {}
-    });
-    return P;
-  }
-  function bases(c) { return [c.u].concat(c.x ? c.x.split(' ') : []); }
-  function dansClasse(u, c) { return bases(c).some(function (b) { return u.indexOf(b) === 0; }); }
-  /* Un chapitre d'une ancienne classe fusionnée garde son numéro : /classes/seconde220/chapitre3/ ↔ /classes/seconde/chapitre3/. */
-  function actuelle(u, c) { var b = bases(c).filter(function (x) { return u.indexOf(x) === 0; })[0]; return b ? c.u + u.slice(b.length) : u; }
-  function etapes(r) { return r ? (r.c ? 1 : 0) + (r.e ? 1 : 0) + (r.v ? 1 : 0) : 0; }
-
-  /* ── Affichage ── */
-  var etat = '', courant = null;
-  function montrer(e) {
-    etat = e; racine.setAttribute('data-mc-etat', e);
-    choix.hidden = e !== 'choix'; mienne.hidden = e !== 'mienne';
-  }
-  function peindreChoix() {
-    var P = progression(), dern = P.last && P.ch && P.ch[P.last] ? P.last : '';
-    [].forEach.call(boite.querySelectorAll('.mc-tuile[data-mc-id]'), function (a) {
-      var id = a.getAttribute('data-mc-id'), c = R[id], m = a.querySelector('.mc-tuile__marque'), txt = '';
-      // Décision du professeur (19/12/2026) : l'accueil reste la grille des classes, sans marquer de classe.
-      m.textContent = txt; m.hidden = !txt; a.classList.toggle('est-marquee', !!txt);
-    });
-    $('mc-annuler').hidden = true;
-  }
-  function peindreMienne() {
-    var c = R[courant]; if (!c) return;
-    var t = $('mc-t-' + courant), liste = $('mc-liste'), P = progression(), unite = (t && t.getAttribute('data-unite')) || 'chapitre';
-    boite.className = 'mc cat--' + c.g;
-    $('mc-signe').innerHTML = c.s;
-    $('mc-nom').textContent = c.n;
-    $('mc-page').href = c.u;
-    $('mc-ch-titre').textContent = unite === 'thème' ? 'Mes thèmes' : 'Mes chapitres';
-    liste.textContent = '';
-    if (t) liste.appendChild(d.importNode(t.content, true));
-    /* Progression de la classe : dernier chapitre ouvert et étapes cochées (anciennes adresses comprises). */
-    var vus = {}, dernier = null, drec = null, tmax = -1;
-    Object.keys(P.ch || {}).forEach(function (u) {
-      if (!/^\/[^\/\\]/.test(u) || !dansClasse(u, c)) return;
-      var r = P.ch[u] || {}, v = actuelle(u, c), o = vus[v] || { n: 0 };
-      o.n = Math.max(o.n, etapes(r)); vus[v] = o;
-      if ((r.t || 0) > tmax) { dernier = v; drec = r; tmax = r.t || 0; }
-    });
-    if (P.last && P.ch && P.ch[P.last] && dansClasse(P.last, c)) { dernier = actuelle(P.last, c); drec = P.ch[P.last]; }
-    var liens = [].slice.call(liste.querySelectorAll('.mc-ch'));
-    liens.forEach(function (a) {
-      var u = a.getAttribute('href'), o = vus[u], e = a.querySelector('.mc-ch__etat');
-      a.classList.toggle('est-fini', !!o && o.n === 3);
-      a.classList.toggle('est-commence', !!o && o.n < 3);
-      a.classList.toggle('est-dernier', u === dernier);
-      e.textContent = !o ? '' : o.n === 3 ? 'Terminé' : o.n ? o.n + ' sur 3' : 'Ouvert';
-      if (u === dernier) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current');
-    });
-    var cont = $('mc-continuer'), quoi = '', titre = 'Continuer mon ' + unite;
-    var cible = liens.filter(function (a) { return a.getAttribute('href') === dernier; })[0];
-    if (cible) {
-      var n = (vus[dernier] || {}).n || 0, suite = '';
-      ETAPES.forEach(function (x) { if (!suite && !(drec || {})[x[0]]) suite = x[1]; });
-      quoi = cible.querySelector('.mc-ch__t').textContent.replace(/\s+/g, ' ').trim() + ' · ' + (n === 3 ? 'terminé, bravo !' : (n ? n + ' étape' + (n > 1 ? 's' : '') + ' sur 3, ' : '') + 'à suivre : ' + (suite || 'Vérifier'));
-      cont.href = dernier;
-    } else if (liens[0]) {
-      titre = 'Commencer mon premier ' + unite;
-      quoi = liens[0].querySelector('.mc-ch__t').textContent.replace(/\s+/g, ' ').trim();
-      cont.href = liens[0].getAttribute('href');
-    } else { titre = 'Ouvrir ma classe'; quoi = c.n; cont.href = c.u; }
-    $('mc-continuer-titre').textContent = titre;
-    $('mc-continuer-quoi').textContent = quoi;
-  }
-  function peindre() {
-    courant = lireClasse();
-    // L'accueil (logo Sigma, « Accueil ») revient toujours à la grille « Tu es en quelle classe ? ».
-    boite.className = 'mc'; montrer('choix'); peindreChoix();
-  }
-  function dire(t) { annonce.textContent = ''; setTimeout(function () { annonce.textContent = t; }, 60); }
-  function sansAncre() { if (location.hash === '#choisir-ma-classe') { try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { location.hash = ''; } } }
-
-  boite.addEventListener('click', function (e) {
-    var a = e.target.closest('.mc-tuile');
-    if (!a || e.ctrlKey || e.metaKey || e.shiftKey || e.button > 0) return;
-    var id = a.getAttribute('data-mc-id');
-    if (!R[id]) return;
-    ecrireClasse(id); return;  // la tuile ouvre directement la page de la classe
-    e.preventDefault();
-    ecrireClasse(id); sansAncre(); peindre();
-    boite.scrollIntoView && boite.getBoundingClientRect().top < 0 && boite.scrollIntoView({ block: 'start' });
-    $('mc-nom').focus({ preventScroll: true });
-    dire('C’est noté : ta classe est ' + R[id].n + '.');
-  });
-  $('mc-changer').addEventListener('click', function () {
-    montrer('choix'); peindreChoix(); $('mc-q').focus({ preventScroll: true });
-    var r = boite.getBoundingClientRect(); if (r.top < 0) boite.scrollIntoView({ block: 'start' });
-  });
-  $('mc-garder').addEventListener('click', function () { sansAncre(); peindre(); $('mc-nom').focus({ preventScroll: true }); });
-  w.addEventListener('hashchange', function () { if (location.hash === '#choisir-ma-classe') { montrer('choix'); peindreChoix(); $('mc-q').focus(); } });
-
-  peindre();
-  if (location.hash === '#choisir-ma-classe') d.addEventListener('DOMContentLoaded', function () { $('mc-q').focus({ preventScroll: true }); });
-  function rafraichir() { if (etat === 'mienne') peindreMienne(); else if (etat === 'choix') peindreChoix(); }
-  d.addEventListener('DOMContentLoaded', rafraichir);
-  w.addEventListener('sigma-memoire', rafraichir);
-  w.addEventListener('storage', function (e) { if (e.key === CLE) peindre(); else rafraichir(); });
-  w.addEventListener('sigma-ma-classe', function () { peindre(); });           // choix fait dans l'assistant ou sur une page de classe
-  w.addEventListener('pageshow', function (e) { if (e.persisted) peindre(); });
 
   /* ── Recherche : le champ de l'accueil passe la main, dès la première lettre, à la recherche du site (sigma.js),
         qui interroge l'index réel /search.json. Sans script, l'envoi du formulaire ouvre /?q=…, que sigma.js lit aussi. ── */
