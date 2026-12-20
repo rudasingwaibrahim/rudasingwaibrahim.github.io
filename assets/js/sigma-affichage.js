@@ -4,6 +4,10 @@
       espacement, animations, règle de lecture, lecture à voix haute, « Tout réinitialiser ».
       Chaque choix s'applique tout de suite et reste sur l'appareil (localStorage « sigma-affichage »,
       rien n'est envoyé). Les mêmes attributs sont posés avant l'affichage par _includes/affichage-tete.html.
+      Continuité avec π Pi (pi.ibrahim-rudasingwa.fr) : le même réglage est aussi écrit dans un cookie de préférence
+      « sigma-affichage » du domaine parent (1 an, SameSite=Lax, Secure en https), lu en priorité par les deux sites.
+      Cookie strictement fonctionnel (aucun traçage, jamais exploité par un serveur) ; « Tout réinitialiser » l'écrit
+      vide, pour que l'autre site revienne aussi à l'affichage habituel. Même code dans π Pi (assets/pi-affichage.js).
    2. Règle de lecture : bande claire qui suit le pointeur, le doigt ou le focus clavier ; le reste s'assombrit.
    3. Lecture à voix haute (speechSynthesis du navigateur, voix française) : la sélection, un paragraphe
       touché, ou la page à partir du haut. Voix installée sur l'appareil choisie en priorité (localService) ;
@@ -18,12 +22,34 @@
 
   /* ── Réglages ─────────────────────────────────────────────────────── */
   var TAILLES = [100, 115, 130, 150, 175, 200];
-  function lire() { try { var a = JSON.parse(localStorage.getItem(CLE) || 'null'); return a && typeof a === 'object' ? a : {}; } catch (e) { return {}; } }
+  /* Cookie partagé avec π Pi : domaine parent en production, cookie de l'hôte ailleurs (aperçu local). */
+  function biscuit() { var m = d.cookie.match(/(?:^|;\s*)sigma-affichage=([^;]*)/); if (!m) return null; try { return decodeURIComponent(m[1]); } catch (e) { return null; } }
+  function poserBiscuit(v) {
+    var h = location.hostname, dom = /(^|\.)ibrahim-rudasingwa\.fr$/.test(h) ? '; Domain=ibrahim-rudasingwa.fr' : '';
+    try { d.cookie = CLE + '=' + encodeURIComponent(v) + '; Path=/; Max-Age=31536000; SameSite=Lax' + dom + (location.protocol === 'https:' ? '; Secure' : ''); } catch (e) {}
+    return biscuit() === v;
+  }
+  function analyser(t) { try { var a = JSON.parse(t || 'null'); return a && typeof a === 'object' ? a : {}; } catch (e) { return {}; } }
+  var vuBiscuit = biscuit();
+  function lire() {
+    var c = biscuit();
+    if (c !== null) { var a = analyser(c); try { if (Object.keys(a).length) localStorage.setItem(CLE, c); else localStorage.removeItem(CLE); } catch (e) {} return a; }
+    try { return analyser(localStorage.getItem(CLE)); } catch (e) { return {}; }
+  }
   var A = lire();
   function garder() {
-    var propre = {}, k, vide = true;
-    for (k in A) if (A[k]) { propre[k] = A[k]; if (k !== 'vok' && k !== 'vit') vide = false; }
-    try { if (vide && !propre.vok && !propre.vit) localStorage.removeItem(CLE); else localStorage.setItem(CLE, JSON.stringify(propre)); return true; } catch (e) { return false; }
+    var propre = {}, k, ok = true;
+    for (k in A) if (A[k]) propre[k] = A[k];
+    if (!propre.c) delete propre.cp;
+    var j = JSON.stringify(propre);
+    try { if (j === '{}') localStorage.removeItem(CLE); else localStorage.setItem(CLE, j); } catch (e) { ok = false; }
+    var okb = poserBiscuit(j); vuBiscuit = biscuit();
+    return ok || okb;
+  }
+  /* Le réglage a pu changer sur π Pi (retour arrière, autre onglet) : on le relit quand la page redevient visible. */
+  function relire() {
+    var c = biscuit(); if (c === null || c === vuBiscuit) return;
+    vuBiscuit = c; A = lire(); appliquer(); if (A.c && A.cp) poserTheme(A.cp === 'blanc' ? 'light' : 'dark'); synchro();
   }
   function attr(n, v) { if (v === false || v == null || v === '') html.removeAttribute(n); else html.setAttribute(n, v === true ? '' : String(v)); }
   function appliquer() {
@@ -82,7 +108,7 @@
     var h = '<div class="aff__tete"><h2 id="aff-titre">' + ico('acces') + 'Affichage adapté</h2>' +
       '<button class="aff__fermer" type="button" data-aff-fermer aria-label="Fermer l\'affichage adapté">' + ico('fermer') + '</button></div>' +
       '<div class="aff__corps">' +
-      '<p class="aff__intro" id="aff-intro">Choisis comment Sigma s\'affiche. Chaque choix s\'applique tout de suite, sur toutes les pages.</p>' +
+      '<p class="aff__intro" id="aff-intro">Choisis comment Sigma s\'affiche. Chaque choix s\'applique tout de suite, sur toutes les pages de Sigma et de π Pi, le site du collège.</p>' +
       '<fieldset class="aff-groupe"><legend>Taille du texte</legend><div class="aff-tailles">';
     TAILLES.forEach(function (t, i) {
       h += choix('aff-t', t, '<span class="aff-lettre" aria-hidden="true" style="font-size:' + (1 + i * .22).toFixed(2) + 'rem">A</span><span class="aff-pc">' + t + '&nbsp;%</span>');
@@ -107,7 +133,7 @@
       '</div></div></div>' +
       '<div class="aff__pied"><button class="s-btn s-btn--secondaire" type="button" data-aff-raz>Tout réinitialiser</button>' +
       '<a href="/accessibilite/">Aide et limites</a>' +
-      '<p class="aff__confid">' + ico('cadenas') + '<span>Tes réglages restent sur cet appareil. Rien n\'est envoyé.</span></p>' +
+      '<p class="aff__confid">' + ico('cadenas') + '<span>Tes réglages restent sur cet appareil, pour Sigma et π Pi, et ne servent qu\'à l\'affichage.</span></p>' +
       '<p class="aff__statut" role="status" aria-live="polite"></p></div>';
     dlg = d.createElement('dialog');
     dlg.className = 'aff'; dlg.id = 'affichage-adapte';
@@ -121,7 +147,7 @@
       if (n === 'aff-t') A.t = +t.value === 100 ? 0 : +t.value;
       else if (n === 'aff-p') A.p = t.value === 'std' ? 0 : t.value;
       else if (n === 'aff-c') {
-        A.c = t.value === 'site' ? 0 : 1;
+        A.c = t.value === 'site' ? 0 : 1; A.cp = A.c ? t.value : 0;
         if (t.value === 'blanc') poserTheme('light'); else if (t.value === 'noir') poserTheme('dark'); else poserTheme(theme());
       }
       else if (/^aff-[emrv]$/.test(n)) A[n.slice(4)] = t.checked ? 1 : 0;
@@ -176,7 +202,10 @@
   }
   function fermer() { if (!dlg) return; if (typeof dlg.close === 'function' && dlg.open) dlg.close(); else { dlg.removeAttribute('open'); if (retour) retour.focus(); } }
   /* Thème changé par le bouton lune / soleil : le choix « Noir sur blanc / Blanc sur noir » suit. */
-  new MutationObserver(function () { synchro(); poserMeta(); }).observe(html, { attributes: true, attributeFilter: ['data-theme'] });
+  new MutationObserver(function () {
+    if (A.c) { var cp = theme() === 'light' ? 'blanc' : 'noir'; if (A.cp !== cp) { A.cp = cp; garder(); } }   /* bouton lune / soleil : le sens du contraste suit, sur les deux sites */
+    synchro(); poserMeta();
+  }).observe(html, { attributes: true, attributeFilter: ['data-theme'] });
   function poserMeta() { if (!A.c) return; var m = d.querySelector('meta[name="theme-color"]'); if (m) m.content = theme() === 'light' ? '#ffffff' : '#000000'; }
 
   /* ── 2. Règle de lecture ──────────────────────────────────────────── */
@@ -494,7 +523,13 @@
 
   /* ── Démarrage ────────────────────────────────────────────────────── */
   function init() {
+    /* Réglage d'avant le cookie partagé : recopié une fois, pour que π Pi le retrouve. */
+    if (biscuit() === null && Object.keys(A).length) garder();
+    if (A.c && A.cp && theme() !== (A.cp === 'blanc' ? 'light' : 'dark')) poserTheme(A.cp === 'blanc' ? 'light' : 'dark');
+    else if (A.c && !A.cp) { A.cp = theme() === 'light' ? 'blanc' : 'noir'; garder(); }
     appliquer();
+    w.addEventListener('pageshow', function (e) { if (e.persisted) relire(); });
+    d.addEventListener('visibilitychange', function () { if (d.visibilityState === 'visible') relire(); });
     plusTard(); w.addEventListener('load', plusTard); w.addEventListener('resize', plusTard);
     new MutationObserver(plusTard).observe(html, { attributes: true, attributeFilter: ['data-a-t', 'data-a-p', 'data-a-e'] });
     if (d.fonts && d.fonts.ready) d.fonts.ready.then(plusTard);
