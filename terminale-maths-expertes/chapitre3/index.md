@@ -18,9 +18,11 @@ planches:
 - num: 1
   themes: "Diviseurs · Équations en entiers · Division euclidienne"
   pdf: terminale-expertes-ch3-planche-01.pdf
+  correction: terminale-expertes-ch3-planche-01-corrige.pdf
 - num: 2
   themes: "Congruences · Séries de restes · Critères de divisibilité"
   pdf: terminale-expertes-ch3-planche-02.pdf
+  correction: terminale-expertes-ch3-planche-02-corrige.pdf
 dm:
 - num: 1
   contenu: "Terminaisons décimales · Rep-units"
