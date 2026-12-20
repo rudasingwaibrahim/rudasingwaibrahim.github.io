@@ -18,9 +18,11 @@ planches:
 - num: 1
   themes: "PGCD · Algorithme d'Euclide · Couples de Bézout"
   pdf: terminale-expertes-ch7-planche-01.pdf
+  correction: terminale-expertes-ch7-planche-01-corrige.pdf
 - num: 2
   themes: "Gauss · Équations diophantiennes · Chiffrement"
   pdf: terminale-expertes-ch7-planche-02.pdf
+  correction: terminale-expertes-ch7-planche-02-corrige.pdf
 dm:
 - num: 1
   contenu: "Restes chinois · Suite et PGCD"

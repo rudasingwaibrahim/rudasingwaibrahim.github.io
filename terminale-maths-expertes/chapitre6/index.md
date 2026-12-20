@@ -18,9 +18,11 @@ planches:
 - num: 1
   themes: "Formules d'addition et de duplication · Arguments et opérations"
   pdf: terminale-expertes-ch6-planche-01.pdf
+  correction: terminale-expertes-ch6-planche-01-corrige.pdf
 - num: 2
   themes: "Forme exponentielle · Puissances · Formules de Moivre et d'Euler"
   pdf: terminale-expertes-ch6-planche-02.pdf
+  correction: terminale-expertes-ch6-planche-02-corrige.pdf
 dm:
 - num: 1
   contenu: "Valeurs exactes en 5π/12 · Sommes de puissances conjuguées"
