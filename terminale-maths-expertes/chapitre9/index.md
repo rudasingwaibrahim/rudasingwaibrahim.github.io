@@ -18,9 +18,11 @@ planches:
 - num: 1
   themes: "Primalité · Crible · Décomposition · Diviseurs"
   pdf: terminale-expertes-ch9-planche-01.pdf
+  correction: terminale-expertes-ch9-planche-01-corrige.pdf
 - num: 2
   themes: "Gauss (cas premier) · Diviseurs · Petit théorème de Fermat"
   pdf: terminale-expertes-ch9-planche-02.pdf
+  correction: terminale-expertes-ch9-planche-02-corrige.pdf
 dm:
 - num: 1
   contenu: "Suite et nombres premiers · Différence de carrés"

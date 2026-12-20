@@ -18,9 +18,11 @@ planches:
 - num: 1
   themes: "Alignement · Orthogonalité · Nature de figures"
   pdf: terminale-expertes-ch8-planche-01.pdf
+  correction: terminale-expertes-ch8-planche-01-corrige.pdf
 - num: 2
   themes: "Ensembles de points · Racines de l'unité · Polygones réguliers"
   pdf: terminale-expertes-ch8-planche-02.pdf
+  correction: terminale-expertes-ch8-planche-02-corrige.pdf
 dm:
 - num: 1
   contenu: "Carré · Triangle et cercle circonscrit (Bac)"
@@ -32,7 +34,7 @@ dm:
   pdf: terminale-expertes-ch8-dm-02-sujet.pdf
 ds_blancs:
 - num: 1
-  contenu: "QCM · Ensembles de points · Hexagone régulier"
+  contenu: "QCM · Ensembles de points · Octogone régulier"
   duree: "55 min"
   pdf: terminale-expertes-ch8-dsblanc-01-sujet.pdf
   correction: terminale-expertes-ch8-dsblanc-01-corrige.pdf

@@ -10,6 +10,8 @@
   'use strict';
   var A = window.Atelier, M = window.Mosaique;
   var U = 60;
+  /* « Arrêter les animations » (Affichage adapté du site, clé m de « sigma-affichage ») vaut comme prefers-reduced-motion */
+  try { var aff = JSON.parse(localStorage.getItem('sigma-affichage') || 'null'); if (aff && aff.m) { A.reduit = true; document.documentElement.setAttribute('data-a-m', ''); } } catch (e) {}
   var NIA = {
     debut: ['Les clients arrivent ! Glisse les carreaux dans le cadre.', 'Un carreau n’entre que si ses côtés suivent les lettres du cadre.', 'Plusieurs recettes marchent. La plus courte rapporte le plus.'],
     maitre: ['Recette du maître ! Rien de trop, rien qui manque.', 'Parfait, et en un minimum de carreaux.', 'Superbe : c’est exactement l’identité.'],
@@ -95,12 +97,17 @@
     var defs = A.svg('defs', {}, svg);
     defs.innerHTML = '<pattern id="mo-hach" patternUnits="userSpaceOnUse" width="12" height="12" patternTransform="rotate(45)"><rect width="12" height="12" class="mo-hach-fond"/><line x1="0" y1="0" x2="0" y2="12" class="mo-hach-trait"/></pattern>' +
       '<pattern id="mo-fant" patternUnits="userSpaceOnUse" width="9" height="9" patternTransform="rotate(-45)"><line x1="0" y1="0" x2="0" y2="9" class="mo-fant-trait"/></pattern>' +
-      '<filter id="mo-lueur" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="6"/></filter>';
-    var gGrille = A.svg('g', { class: 'mo-joints' }, svg), gCadres = A.svg('g', {}, svg), gTuiles = A.svg('g', {}, svg), gNet = A.svg('g', { class: 'mo-net' }, svg), gFant = A.svg('g', {}, svg), gCotes = A.svg('g', { class: 'mo-cotes' }, svg), gExpl = A.svg('g', { class: 'mo-expl' }, svg), gGhost = A.svg('g', { class: 'mo-ghost' }, svg);
+      '<filter id="mo-lueur" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="6"/></filter>' +
+      /* zone à couvrir : teinte légère et trame de points (or ; bleu pour une commande à rendre) */
+      '<pattern id="mo-cible" patternUnits="userSpaceOnUse" width="18" height="18"><rect width="18" height="18" class="mo-cible-fond"/><circle cx="9" cy="9" r="2" class="mo-cible-pt"/></pattern>' +
+      '<pattern id="mo-cible-r" patternUnits="userSpaceOnUse" width="18" height="18"><rect width="18" height="18" class="mo-cible-fond r"/><circle cx="9" cy="9" r="2" class="mo-cible-pt r"/></pattern>';
+    var gGrille = A.svg('g', { class: 'mo-joints' }, svg), gCadres = A.svg('g', {}, svg), gTuiles = A.svg('g', {}, svg), gNet = A.svg('g', { class: 'mo-net' }, svg), gFant = A.svg('g', {}, svg), gCotes = A.svg('g', { class: 'mo-cotes' }, svg), gReg = A.svg('g', { class: 'mo-reperes', 'aria-hidden': 'true' }, svg), gExpl = A.svg('g', { class: 'mo-expl' }, svg), gGhost = A.svg('g', { class: 'mo-ghost' }, svg);
     plan.appendChild(svg);
     var brume = L.boss && L.chrono ? A.el('div', 'v4-brume', '', { 'aria-hidden': 'true' }) : null; if (brume) plan.appendChild(brume);
     var lettres = A.el('div', 'mo-lettres');
-    etabli.appendChild(hud); etabli.appendChild(plan); etabli.appendChild(lettres);
+    /* légende des repères : n'apparaît que si la commande a un côté avec un segment retranché (ou des fantômes à assembler) */
+    var legende = A.el('p', 'mo-legende'); legende.hidden = true;
+    etabli.appendChild(hud); etabli.appendChild(plan); etabli.appendChild(legende); etabli.appendChild(lettres);
     var ticket = A.el('div', 'mo-ticket', '', { 'aria-live': 'polite' });
     var nia = A.el('div', 'v3-nia'); nia.innerHTML = A.nia('calme') + '<div class="at-bulle" aria-live="polite"></div>';
     var stockEl = A.el('div', 'mo-stock', '', { role: 'group', 'aria-label': 'Carreaux disponibles' });
@@ -146,7 +153,8 @@
     }
 
     /* ----- géométrie de l'établi ----- */
-    var vue = { x0: 0, y0: 0, w: 10, h: 10 }, cadres = [];
+    var vue = { x0: 0, y0: 0, w: 10, h: 10 }, cadres = [], kPx = 1;
+    var livre = null;   /* la commande livrée (résultat du contrôle) : plus rien « à couvrir », plus de hachures */
     function bornesCommande() {
       var b = [0, 0, 0, 0], sol = an.choix && an.choix[ci] ? an.choix[ci].pose : [];
       function vu(x, y, w, h) { b[0] = Math.min(b[0], x); b[1] = Math.max(b[1], x + w); b[2] = Math.min(b[2], y); b[3] = Math.max(b[3], y + h); }
@@ -156,32 +164,187 @@
       sol.forEach(function (t) { vu(M.val(t.x, PMAX), M.val(t.y, PMAX), M.val(t.w, PMAX), M.val(t.h, PMAX)); });
       if (C.type === 'assembler' && an.choix && an.choix[ci] && an.choix[ci].w) vu(0, 0, M.val(abs(an.choix[ci].w), PMAX), M.val(abs(an.choix[ci].h), PMAX));
       if (C.type === 'assembler') { var c = Math.max(b[1] - b[0], b[3] - b[2]) * 1.12 + 1; b[1] = b[0] + c; b[3] = b[2] + c; }
+      /* marges : place des repères des côtés (une rangée de plus au-dessus / à gauche s'il y a un segment retranché) */
       var m = 0.35, mh = 0.95;
-      vue = { x0: b[0] - mh, y0: b[2] - mh, w: b[1] - b[0] + mh + m, h: b[3] - b[2] + mh + m };
+      var moinsHaut = cadres.some(function (f) { return aMoins(f.w); }), rendre = cadres.some(function (f) { return f.s < 0; });
+      var mHaut = moinsHaut ? 1.25 : mh, mBas = m;
+      var moinsG = cadres.length && aMoins(cadres[0].h), moinsD = cadres.length > 1 && cadres.slice(1).some(function (f) { return aMoins(f.h); });
+      var mGauche = moinsG ? 1.7 : mh;
+      var mDroite = cadres.length > 1 ? (moinsD ? 1.7 : mh) : m;
+      /* la 2e rangée de repères (segment retranché) et la mention « à rendre » ne doivent jamais être rognées :
+         leur place dépend de la taille des noms à l'écran (plus grands, en unités du dessin, sur un petit écran) */
+      for (var it = 0; it < 2 && (moinsHaut || rendre || moinsG || moinsD); it++) {
+        var fs = fsReperes(b[1] - b[0] + mGauche + mDroite, b[3] - b[2] + mHaut + mBas);
+        if (moinsHaut) mHaut = Math.max(1.25, (56 + 0.62 * fs + 6) / U);
+        if (moinsG) mGauche = Math.max(1.7, (72 + 0.75 * fs + 6) / U);
+        if (moinsD) mDroite = Math.max(1.7, (72 + 0.75 * fs + 6) / U);
+        if (rendre) mBas = Math.max(m, (10 + 0.7 * fs * 1.25 + 6) / U);
+      }
+      vue = { x0: b[0] - mGauche, y0: b[2] - mHaut, w: b[1] - b[0] + mGauche + mDroite, h: b[3] - b[2] + mHaut + mBas };
       A.attr(svg, { viewBox: (vue.x0 * U) + ' ' + (vue.y0 * U) + ' ' + (vue.w * U) + ' ' + (vue.h * U) });
       plan.style.setProperty('--ratio', (vue.w / vue.h).toFixed(4));
       gGrille.innerHTML = '';
       A.svg('rect', { x: vue.x0 * U, y: vue.y0 * U, width: vue.w * U, height: vue.h * U, class: 'mo-fond' }, gGrille);
+      majTailleReperes();
     }
+    /* taille (en unités du dessin) que prendront les noms des repères pour une vue w × h (en carreaux unité) : voir majTailleReperes */
+    function fsReperes(w, h) {
+      var cw = plan.clientWidth || svg.clientWidth; if (!cw) return 64;
+      var ch = window.innerWidth < 900 ? Math.min(cw * h / w, window.innerHeight * 0.62) : (plan.clientHeight || cw * h / w);
+      var k = Math.min(cw / (w * U), ch / (h * U));
+      return Math.max(28, Math.min(64, 19 / k));
+    }
+    var roPlan = window.ResizeObserver ? new ResizeObserver(function () { majTailleReperes(); }) : null;
+    if (roPlan) roPlan.observe(svg);
     function R(x, y, w, h) { return { x: x * U, y: y * U, w: w * U, h: h * U }; }
 
     /* ----- dessin ----- */
+    /* le cadre : zone à couvrir teintée et tramée (sous les carreaux), contour net avec un liseré (par-dessus les carreaux) */
     function dessinerCadres() {
       gCadres.innerHTML = ''; gCotes.innerHTML = '';
       cadres.forEach(function (f, i) {
         var x = M.val(f.x, P), y = M.val(f.y, P), w = M.val(f.w, P), h = M.val(f.h, P), r = R(x, y, w, h);
-        A.svg('rect', { x: r.x, y: r.y, width: Math.max(0, r.w), height: Math.max(0, r.h), class: 'mo-cadre-fond' + (f.s < 0 ? ' rendre' : '') }, gCadres);
-        f.el = A.svg('rect', { x: r.x, y: r.y, width: Math.max(0, r.w), height: Math.max(0, r.h), class: 'mo-cadre' + (f.s < 0 ? ' rendre' : '') }, gCotes);
-        /* cotes : longueur en lettres au-dessus et à gauche */
-        var ty = r.y - 0.42 * U, lx = r.x - 0.42 * U;
-        A.svg('path', { d: 'M' + r.x + ' ' + (r.y - 0.2 * U) + 'h' + r.w + 'M' + r.x + ' ' + (r.y - 0.3 * U) + 'v20M' + (r.x + r.w) + ' ' + (r.y - 0.3 * U) + 'v20', class: 'mo-cote-l' }, gCotes);
-        A.svg('path', { d: 'M' + (r.x - 0.2 * U) + ' ' + r.y + 'v' + r.h + 'M' + (r.x - 0.3 * U) + ' ' + r.y + 'h20M' + (r.x - 0.3 * U) + ' ' + (r.y + r.h) + 'h20', class: 'mo-cote-l' }, gCotes);
-        var t1 = A.svg('foreignObject', { x: r.x, y: ty - 24, width: Math.max(r.w, 2 * U), height: 40 }, gCotes);
-        var t2 = A.svg('foreignObject', { x: -r.h / 2 - r.y, y: r.x - 0.42 * U - 24, width: Math.max(r.h, 2 * U), height: 40, transform: 'rotate(-90)' }, gCotes);
-        A.attr(t2, { x: -(r.y + r.h), width: r.h });
-        t1.innerHTML = '<div xmlns="http://www.w3.org/1999/xhtml" class="mo-cote mo-cote-h">' + A.m(txtLongueur(f.w, L)) + '</div>';
-        t2.innerHTML = '<div xmlns="http://www.w3.org/1999/xhtml" class="mo-cote mo-cote-h mo-cote-v">' + A.m(txtLongueur(f.h, L)) + '</div>';
-        if (f.s < 0) { var b = A.svg('foreignObject', { x: r.x + r.w / 2 - 70, y: r.y + r.h + 6, width: 140, height: 34 }, gCotes); b.innerHTML = '<div xmlns="http://www.w3.org/1999/xhtml" class="mo-rendre">à rendre : en négatif</div>'; }
+        var at = { x: r.x, y: r.y, width: Math.max(0, r.w), height: Math.max(0, r.h) };
+        A.svg('rect', Object.assign({ class: 'mo-cadre-fond' + (f.s < 0 ? ' rendre' : '') + (livre ? ' fait' : '') }, at), gCadres);
+        A.svg('rect', Object.assign({ class: 'mo-cadre-halo' }, at), gCotes);
+        f.el = A.svg('rect', Object.assign({ class: 'mo-cadre' + (f.s < 0 ? ' rendre' : '') + (livre ? ' or' : '') }, at), gCotes);
+        if (f.s < 0) {
+          /* sous le cadre, mais aussi sous les carreaux qui peuvent en dépasser (fantômes par-dessus, côtés signés) : jamais sur un carreau */
+          var yb = y + Math.max(h, M.val(f.h.map(Math.abs), P)), x1 = x + Math.max(w, M.val(f.w.map(Math.abs), P));
+          var sol = an.choix && an.choix[ci] ? an.choix[ci].pose : [];
+          sol.forEach(function (t) { var tx = M.val(t.x, P), tw = M.val(t.w, P); if (tx < x1 - 1e-6 && tx + tw > x + 1e-6) yb = Math.max(yb, M.val(t.y, P) + M.val(t.h, P)); });
+          if (yb * U > r.y + r.h + 12) A.svg('path', { d: 'M' + (r.x + r.w / 2).toFixed(1) + ' ' + (r.y + r.h).toFixed(1) + 'V' + (yb * U + 6).toFixed(1), class: 'mo-reg-guide' }, gCotes);   /* fil qui relie la mention à son cadre */
+          var b = A.svg('text', { x: r.x + r.w / 2, y: yb * U + 10, 'text-anchor': 'middle', 'dominant-baseline': 'hanging', class: 'mo-rendre' }, gCotes); b.textContent = 'à rendre : en négatif';
+        }
+      });
+    }
+
+    /* ----- repères des côtés : une graduation à chaque limite de segment, le nom de chaque segment ;
+       un segment retranché (a − b) est tracé en pointillés bleus, avec une flèche qui revient en arrière
+       (fantômes posés par-dessus) ou à la suite, compté en négatif (côtés signés) ----- */
+    function nomLettre(i) { return i === 0 ? (L.noms && L.noms.a || 'x') : (L.noms && L.noms.b || 'b'); }
+    function segments(l) {
+      var pos = [], neg = [];
+      [0, 1, 2].forEach(function (i) {
+        var c = l[i]; if (!c) return;
+        var n = Math.abs(c), v = i === 2 ? n : n * (i === 0 ? P.a : P.b), tx;
+        if (i === 2) tx = String(n);
+        else if (L.fixe) tx = (n === 1 ? '' : n + '×') + L.fixe.a;
+        else tx = (n === 1 ? '' : String(n)) + nomLettre(i);
+        (c > 0 ? pos : neg).push({ v: v, tx: tx, sub: i < 2 && n > 1 && n <= 6 ? n : 1 });
+      });
+      return { pos: pos, neg: neg };
+    }
+    function aMoins(l) { return l[0] < 0 || l[1] < 0 || l[2] < 0; }
+    /* o : { d: 'h'|'v', u0 (début, le long du côté), base (bord du cadre), sens (−1 : au-dessus / à gauche ; +1 : à droite),
+            segs, mode ('dessus' | 'signes'), finCadre (u de l'autre bord du cadre, ou null) } */
+    function graduer(o) {
+      var H = o.d === 'h', A1 = H ? 22 : 30, B1 = H ? 56 : 72;
+      function pt(u, t) { return H ? u.toFixed(1) + ' ' + t.toFixed(1) : t.toFixed(1) + ' ' + u.toFixed(1); }
+      function rang(off) { return o.base + o.sens * off; }
+      function trait(u1, u2, t, cls) { A.svg('path', { d: 'M' + pt(u1, t) + 'L' + pt(u2, t), class: cls }, gReg); }
+      function tic(u, t, k, cls) { A.svg('path', { d: 'M' + pt(u, t - k) + 'L' + pt(u, t + k), class: cls || 'mo-reg-tic' }, gReg); }
+      function eti(u, t, tx, cls) {
+        var p = H ? { x: u, y: t } : { x: t, y: u };
+        var e = A.svg('text', { x: p.x.toFixed(1), y: p.y.toFixed(1), 'dominant-baseline': 'central', 'text-anchor': 'middle', class: 'mo-reg-eti' + (cls ? ' ' + cls : '') }, gReg);
+        e.innerHTML = svgM(tx);
+      }
+      function fleche(u, t, sens) {   /* pointe vers le sens du tracé, le long du côté */
+        var a = 13, b = 7;
+        A.svg('path', { d: 'M' + pt(u, t) + 'L' + pt(u - sens * a, t - b) + 'L' + pt(u - sens * a, t + b) + 'Z', class: 'mo-reg-fl' }, gReg);
+      }
+      var tA = rang(A1), tB = rang(B1), u = o.u0, s = o.segs;
+      /* la limite (bord du cadre) en vue par-dessus : un nom de segment ne s'y pose jamais */
+      var uLim = null; if (s.neg.length && o.mode !== 'signes') { uLim = o.u0; s.pos.forEach(function (g) { uLim += g.v * U; }); s.neg.forEach(function (g) { uLim -= g.v * U; }); }
+      tic(u, tA, 10);
+      s.pos.forEach(function (g) {
+        var L2 = g.v * U, um = u + L2 / 2;
+        trait(u, u + L2, tA, 'mo-reg-l');
+        for (var q = 1; q < g.sub; q++) tic(u + L2 * q / g.sub, tA, 5, 'mo-reg-tic fin');
+        if (uLim !== null && Math.abs(um - uLim) < 26 && uLim > u && uLim < u + L2) um = uLim - u > 40 ? (u + uLim) / 2 : (uLim + u + L2) / 2;
+        eti(um, tA, g.tx);
+        u += L2; tic(u, tA, 10);
+      });
+      if (!s.neg.length) return;
+      if (o.mode === 'signes') {
+        /* côtés signés : la bande fantôme continue le côté, comptée en négatif */
+        s.neg.forEach(function (g) { var L2 = g.v * U; trait(u, u + L2, tA, 'mo-reg-l moins'); eti(u + L2 / 2, tA, '-' + g.tx, 'moins'); u += L2; tic(u, tA, 10, 'mo-reg-tic moins'); });
+        return;
+      }
+      /* par-dessus : on recule depuis le bout du segment positif ; le bout de la flèche est le bord du cadre */
+      A.svg('path', { d: 'M' + pt(u, tA) + 'L' + pt(u, tB), class: 'mo-reg-guide' }, gReg);
+      s.neg.forEach(function (g) {
+        var L2 = g.v * U;
+        trait(u, u - L2 + 12, tB, 'mo-reg-l moins'); tic(u, tB, 8, 'mo-reg-tic moins');
+        eti(u - L2 / 2, tB, '-' + g.tx, 'moins');
+        u -= L2; fleche(u, tB, -1);
+      });
+      /* la limite : du bout de la flèche jusqu'au bord du cadre */
+      A.svg('path', { d: 'M' + pt(u, tB) + 'L' + pt(u, o.base), class: 'mo-reg-limite' }, gReg);
+    }
+    function legendeMoins(mode, assembler) {
+      var ico = mode === 'signes' || assembler
+        ? '<svg viewBox="0 0 44 14" aria-hidden="true"><path d="M2 7H42" class="mo-reg-l moins"/><path d="M2 1V13M42 1V13" class="mo-reg-tic moins"/></svg>'
+        : '<svg viewBox="0 0 44 14" aria-hidden="true"><path d="M42 7H12" class="mo-reg-l moins"/><path d="M2 7L15 1V13Z" class="mo-reg-fl"/><path d="M42 1V13" class="mo-reg-tic moins"/></svg>';
+      var txt;
+      if (assembler) txt = 'Côtés lus du rectangle : un segment en pointillés bleus compte en négatif.';
+      else {
+        /* l'exemple est pris sur la commande : premier côté qui contient un segment retranché */
+        var l = null; cadres.forEach(function (f) { if (!l && aMoins(f.w)) l = f.w; if (!l && aMoins(f.h)) l = f.h; });
+        var pos = l.map(function (c) { return Math.max(c, 0); }), neg = l.map(function (c) { return Math.max(-c, 0); });
+        var tp = txtLongueur(pos, L), tn = txtLongueur(neg, L);
+        txt = mode === 'signes'
+          ? 'Côtés signés : la bande fantôme continue le côté et compte en négatif, $' + tp + '+(-' + tn + ')=' + txtLongueur(l, L) + '$.'
+          : 'Segment retranché : du bout de $' + tp + '$, on recule de $' + tn + '$ ; la pointe de la flèche marque le bord du cadre.';
+      }
+      legende.innerHTML = ico + '<span>' + A.fmt(txt) + '</span>';
+    }
+    function dessinerReperes(mode) {
+      gReg.innerHTML = '';
+      if (!C) return;
+      if (C.type === 'assembler') {
+        /* assembler : pas de cadre ; on lit les côtés du rectangle obtenu, segment par segment */
+        if (!poses.length) return;
+        var Lm = M.lireMosaique(poses.map(pTuile), P), K = Lm.comps.length === 1 ? Lm.comps[0] : null;
+        if (!K || !K.sep) return;
+        function lus(tr) { var o = { pos: [], neg: [] }; tr.forEach(function (t) { var s1 = segments(t.l), g = s1.pos.concat(s1.neg); o.pos.push({ v: Math.abs(M.val(t.l, P)), tx: (t.s < 0 ? '-' : '') + (g.length === 1 ? g[0].tx : txtLongueur(t.l, L)), sub: 1, moins: t.s < 0 }); }); return o; }
+        var x0 = M.val(K.x0, P) * U, y0 = M.val(K.y0, P) * U;
+        regleLue({ d: 'h', u0: x0, base: y0, sens: -1, tr: lus(K.colonnes) });
+        regleLue({ d: 'v', u0: y0, base: x0, sens: -1, tr: lus(K.rangees) });
+        return;
+      }
+      cadres.forEach(function (f, i) {
+        var x = M.val(f.x, P) * U, y = M.val(f.y, P) * U, w = M.val(f.w, P) * U;
+        graduer({ d: 'h', u0: x, base: y, sens: -1, segs: segments(f.w), mode: mode });
+        if (i === 0) { graduer({ d: 'v', u0: y, base: x, sens: -1, segs: segments(f.h), mode: mode }); return; }
+        /* le 2e cadre (et les suivants) : repères à droite, juste après ce que les carreaux peuvent occuper
+           (le côté positif par-dessus, le côté complet en côtés signés), reliés au cadre par un fil */
+        var sg = segments(f.w), ext = 0;
+        sg.pos.forEach(function (g) { ext += g.v; }); if (mode === 'signes') sg.neg.forEach(function (g) { ext += g.v; });
+        var xb = x + Math.max(w, ext * U);
+        if (xb > x + w + 1) A.svg('path', { d: 'M' + (x + w).toFixed(1) + ' ' + y.toFixed(1) + 'H' + (xb + 30).toFixed(1), class: 'mo-reg-fil' }, gReg);
+        graduer({ d: 'v', u0: y, base: xb, sens: 1, segs: segments(f.h), mode: mode });
+      });
+    }
+    /* taille des noms de segments : au moins 15 px à l'écran, quelle que soit l'échelle du dessin */
+    function majTailleReperes() {
+      var cw = svg.clientWidth, ch = svg.clientHeight; if (!cw || !ch) return;
+      var k = Math.min(cw / (vue.w * U), ch / (vue.h * U)), fs = Math.max(28, Math.min(64, 19 / k));
+      if (Math.abs(k - kPx) > 1e-4) { kPx = k; if (C) { dessinerTuiles(); dessinerNet(); redresser(); } }
+      svg.style.setProperty('--mo-reg-fs', fs.toFixed(1) + 'px');
+    }
+    /* côté lu (assembler) : chaque tranche avec son signe, à la suite */
+    function regleLue(o) {
+      var H = o.d === 'h', tA = o.base + o.sens * (H ? 22 : 30), u = o.u0;
+      function pt(u1, t) { return H ? u1.toFixed(1) + ' ' + t.toFixed(1) : t.toFixed(1) + ' ' + u1.toFixed(1); }
+      function tic(u1, cls) { A.svg('path', { d: 'M' + pt(u1, tA - 10) + 'L' + pt(u1, tA + 10), class: cls || 'mo-reg-tic' }, gReg); }
+      tic(u);
+      o.tr.pos.forEach(function (g) {
+        var L2 = g.v * U;
+        A.svg('path', { d: 'M' + pt(u, tA) + 'L' + pt(u + L2, tA), class: 'mo-reg-l' + (g.moins ? ' moins' : '') }, gReg);
+        var p = H ? { x: u + L2 / 2, y: tA } : { x: tA, y: u + L2 / 2 };
+        var e = A.svg('text', { x: p.x.toFixed(1), y: p.y.toFixed(1), 'dominant-baseline': 'central', 'text-anchor': 'middle', class: 'mo-reg-eti' + (g.moins ? ' moins' : '') }, gReg); e.innerHTML = svgM(g.tx);
+        u += L2; tic(u, g.moins ? 'mo-reg-tic moins' : null);
       });
     }
     function poserRect(g, x, y, w, h) {
@@ -189,6 +352,8 @@
       A.attr(q.corps, { x: r.x + 1.2, y: r.y + 1.2, width: Math.max(0, r.w - 2.4), height: Math.max(0, r.h - 2.4) });
       if (q.reflet) A.attr(q.reflet, { x: r.x + 4, y: r.y + 4, width: Math.max(0, r.w - 8), height: Math.max(0, Math.min(r.h * 0.2, 10, r.h - 8)) });
       var lg = Math.max(2, q.lg), fs = Math.max(13, Math.min(40, Math.min(r.w, r.h) * 0.36, r.w * 1.5 / lg));
+      /* au moins 14 px à l'écran quand le carreau a la place (petit écran, grande commande) */
+      fs = Math.max(fs, Math.min(14 / kPx, Math.min(r.w, r.h) * 0.66, r.w * 1.6 / lg));
       A.attr(q.eti, { x: r.x + r.w / 2, y: r.y + r.h / 2 + fs * 0.34, 'font-size': fs.toFixed(1) });
       q.eti.style.display = Math.min(r.w, r.h) < 18 ? 'none' : '';
     }
@@ -202,22 +367,69 @@
     }
     function svgMath(s) { return svgM(s); }
     function dessinerTuiles() { poses.forEach(function (p) { poserRect(p.el, M.val(p.x, P), M.val(p.y, P), M.val(p.t.w, P), M.val(p.t.h, P)); }); }
+    /* un carreau émaillé dont le centre est sous un fantôme : son nom va dans la plus grande partie restée découverte */
+    function placerEtiquettes() {
+      function rect(p) { var x = M.val(p.x, P) * U, y = M.val(p.y, P) * U; return { x0: x, y0: y, x1: x + M.val(p.t.w, P) * U, y1: y + M.val(p.t.h, P) * U }; }
+      var Gh = poses.filter(function (p) { return p.t.s < 0; }).map(rect);
+      function sous(x, y) { return Gh.some(function (g) { return x > g.x0 + 0.5 && x < g.x1 - 0.5 && y > g.y0 + 0.5 && y < g.y1 - 0.5; }); }
+      poses.forEach(function (p) {
+        if (p.t.s < 0) return;
+        if (p.el.__deplace) { p.el.__deplace = false; poserRect(p.el, M.val(p.x, P), M.val(p.y, P), M.val(p.t.w, P), M.val(p.t.h, P)); }
+        if (!Gh.length) return;
+        var r = rect(p);
+        var mx = (r.x0 + r.x1) / 2, my = (r.y0 + r.y1) / 2;   /* centre sous un fantôme, ou sur son bord */
+        if (!Gh.some(function (g) { return mx > g.x0 - 0.5 && mx < g.x1 + 0.5 && my > g.y0 - 0.5 && my < g.y1 + 0.5; })) return;
+        var xs = [r.x0, r.x1], ys = [r.y0, r.y1], best = null;
+        Gh.forEach(function (g) { [g.x0, g.x1].forEach(function (v) { if (v > r.x0 + 1 && v < r.x1 - 1) xs.push(v); }); [g.y0, g.y1].forEach(function (v) { if (v > r.y0 + 1 && v < r.y1 - 1) ys.push(v); }); });
+        xs.sort(function (a, b) { return a - b; }); ys.sort(function (a, b) { return a - b; });
+        for (var i = 0; i + 1 < xs.length; i++) for (var j = 0; j + 1 < ys.length; j++) {
+          var w = xs[i + 1] - xs[i], h = ys[j + 1] - ys[j];
+          if (w < 2 || h < 2 || sous(xs[i] + w / 2, ys[j] + h / 2)) continue;
+          if (!best || Math.min(w, h) > Math.min(best.w, best.h)) best = { x: xs[i], y: ys[j], w: w, h: h };
+        }
+        if (!best) return;
+        var q = p.el.__parts, lg = Math.max(2, q.lg), fs = Math.max(13, Math.min(40, Math.min(best.w, best.h) * 0.36, best.w * 1.5 / lg));
+        fs = Math.max(fs, Math.min(14 / kPx, Math.min(best.w, best.h) * 0.66, best.w * 1.6 / lg));
+        A.attr(q.eti, { x: best.x + best.w / 2, y: best.y + best.h / 2 + fs * 0.34, 'font-size': fs.toFixed(1) });
+        q.eti.style.display = Math.min(best.w, best.h) < 18 ? 'none' : '';
+        p.el.__deplace = true;
+      });
+    }
     function dessinerNet() {
       gNet.innerHTML = '';
+      placerEtiquettes();
       /* côtés signés : des fantômes juxtaposés, sans aucun chevauchement. Rien n'y est « en trop » : on ne hachure pas. */
       var cs0 = M.cellules(poses.map(pTuile), C.type === 'assembler' ? null : cadres, P), jux = poses.some(function (p) { return p.t.s < 0; }) && cs0.every(function (c) { return c.couv <= 1; });
+      var mode = jux ? 'signes' : 'dessus';
+      dessinerReperes(mode);
+      if (!legende.hidden && C.type !== 'assembler' && legende.__mode !== mode) { legende.__mode = mode; legendeMoins(mode, false); }
       if (jux) return;
+      /* commande livrée : la mosaïque est juste, même posée hors du cadre (le contrôle lit le rectangle obtenu).
+         On ne hachure plus rien ; les paires annulées restent effacées et le rectangle lu est entouré d'or. */
+      if (livre) {
+        cs0.forEach(function (c) { if (c.net === 0 && c.couv > 0) A.svg('rect', { x: c.x0 * U, y: c.y0 * U, width: (c.x1 - c.x0) * U, height: (c.y1 - c.y0) * U, class: 'mo-efface' }, gNet); });
+        (livre.morceaux || []).forEach(function (K) {
+          var x0 = M.val(K.x0, P), x1 = M.val(K.x1, P), y0 = M.val(K.y0, P), y1 = M.val(K.y1, P);
+          A.svg('rect', { x: x0 * U, y: y0 * U, width: (x1 - x0) * U, height: (y1 - y0) * U, class: 'mo-lu' }, gNet);
+        });
+        return;
+      }
       if (C.type === 'assembler') {
-        cs0.forEach(function (c) { if (c.net < 0 || c.net > 1) A.svg('rect', { x: c.x0 * U, y: c.y0 * U, width: (c.x1 - c.x0) * U, height: (c.y1 - c.y0) * U, class: 'mo-faux' }, gNet); });
+        cs0.forEach(function (c) {
+          if (c.net < 0 || c.net > 1) A.svg('rect', { x: c.x0 * U, y: c.y0 * U, width: (c.x1 - c.x0) * U, height: (c.y1 - c.y0) * U, class: 'mo-faux' }, gNet);
+          else if (c.net === 0 && c.couv > 0) A.svg('rect', { x: c.x0 * U, y: c.y0 * U, width: (c.x1 - c.x0) * U, height: (c.y1 - c.y0) * U, class: 'mo-efface' }, gNet);   /* paire annulée */
+        });
         return;
       }
       cs0.forEach(function (c) {
         var manque = (c.cible === 1 && c.net === 0) || (c.cible === -1 && c.net === 0);
         if (c.net !== c.cible && !manque) A.svg('rect', { x: c.x0 * U, y: c.y0 * U, width: (c.x1 - c.x0) * U, height: (c.y1 - c.y0) * U, class: 'mo-faux' }, gNet);
         else if (c.net === 0 && c.cible === 0 && c.couv > 0) A.svg('rect', { x: c.x0 * U, y: c.y0 * U, width: (c.x1 - c.x0) * U, height: (c.y1 - c.y0) * U, class: 'mo-efface' }, gNet);
+        /* reste à couvrir, alors que des carreaux s'y croisent (un fantôme a effacé ce qu'il fallait garder) : la trame réapparaît par-dessus */
+        else if (manque && c.couv > 0) A.svg('rect', { x: c.x0 * U, y: c.y0 * U, width: (c.x1 - c.x0) * U, height: (c.y1 - c.y0) * U, class: 'mo-acouvrir' + (c.cible < 0 ? ' r' : '') }, gNet);
       });
     }
-    function dessiner() { dessinerCadres(); dessinerTuiles(); dessinerNet(); if (choisi && ghost) majGhostClavier(); if (explication) explication(); sync3d(); }
+    function dessiner() { dessinerCadres(); dessinerTuiles(); dessinerNet(); if (choisi && ghost) majGhostClavier(); if (explication) explication(); sync3d(); redresser(); }
     function pTuile(p) { return { x: p.x, y: p.y, w: p.t.w, h: p.t.h, s: p.t.s }; }
 
     /* ----- stock (puces) ----- */
@@ -285,6 +497,7 @@
       if (!ghost || ghost.__k !== k2 || ghost.__o !== pl.o || !!ghost.__imp !== !!pl.impossible) { effGhost(); ghost = creerTuileSVG(gGhost, { w: pl.w, h: pl.h, s: t.s }, 'ghost'); ghost.__k = k2; ghost.__o = pl.o; ghost.__imp = !!pl.impossible; if (pl.impossible) ghost.classList.add('impossible'); }
       poserRect(ghost, M.val(pl.x, P), M.val(pl.y, P), M.val(pl.w, P), M.val(pl.h, P));
       ghost.__pl = pl;
+      if (v3d) redresser();
     }
     function effGhost() { gGhost.innerHTML = ''; ghost = null; }
 
@@ -316,7 +529,7 @@
       vol.style.left = ev.clientX + 'px'; vol.style.top = ev.clientY + 'px';
       var r = svg.getBoundingClientRect(), dedans = ev.clientX >= r.left && ev.clientX <= r.right && ev.clientY >= r.top && ev.clientY <= r.bottom;
       vol.classList.toggle('sur', dedans);
-      if (dedans) { var pt = A.ptSVG(svg, ev.clientX, ev.clientY); montrerGhost(glisse.k, meilleur(glisse.k, { x: pt.x / U, y: pt.y / U })); } else effGhost();
+      if (dedans) { var pt = ptPlan(ev.clientX, ev.clientY); montrerGhost(glisse.k, meilleur(glisse.k, { x: pt.x / U, y: pt.y / U })); } else effGhost();
     }
     function lache(ev) {
       if (!glisse || ev.pointerId !== glisse.id) return;
@@ -337,12 +550,12 @@
     /* toucher l'établi en mode « carreau choisi » */
     svg.addEventListener('pointerdown', function (ev) {
       if (!choisi) return;
-      var pt = A.ptSVG(svg, ev.clientX, ev.clientY), pl = meilleur(choisi, { x: pt.x / U, y: pt.y / U });
+      var pt = ptPlan(ev.clientX, ev.clientY), pl = meilleur(choisi, { x: pt.x / U, y: pt.y / U });
       if (pl) { var k2 = choisi; poser(k2, pl, null); if (stockCourant()[k2] && stockCourant()[k2].n > 0) { choisi = k2; dessinerStock(); } else choisir(null); }
     });
     svg.addEventListener('pointermove', function (ev) {
       if (!choisi || glisse || ev.pointerType === 'touch') return;
-      var pt = A.ptSVG(svg, ev.clientX, ev.clientY); montrerGhost(choisi, meilleur(choisi, { x: pt.x / U, y: pt.y / U }));
+      var pt = ptPlan(ev.clientX, ev.clientY); montrerGhost(choisi, meilleur(choisi, { x: pt.x / U, y: pt.y / U }));
     });
     /* clavier : flèches = candidat voisin, R = pivoter, Entrée = poser, Échap = lâcher */
     function majGhostClavier() {
@@ -433,7 +646,7 @@
     /* ----- contrôle (en lettres, sur plusieurs valeurs) ----- */
     var verifT = null;
     function verifier() {
-      dessinerNet();
+      dessinerNet(); redresser();
       clearTimeout(verifT);
       verifT = setTimeout(function () {
         if (enFacture || fini) return;
@@ -509,6 +722,7 @@
     /* ----- commande livrée : facture, identité, score, combo ----- */
     function commandeLivree(rect) {
       enFacture = true; choisir(null); bPivot.disabled = true; actions.hidden = true; regle.hidden = true;
+      livre = rect; dessinerCadres(); dessinerNet(); sync3d(); redresser();
       if (tChrono) tChrono.pause = true;
       var n = poses.length, min = an.mins[ci], maitre = n <= min;
       utilises[ci] = n;
@@ -643,10 +857,14 @@
 
     /* ----- une commande ----- */
     function commande(anime) {
-      C = L.commandes[ci]; poses = []; histo = []; gTuiles.innerHTML = ''; gFant.innerHTML = ''; effGhost(); verifier.dits = {};
+      C = L.commandes[ci]; poses = []; histo = []; gTuiles.innerHTML = ''; gFant.innerHTML = ''; effGhost(); verifier.dits = {}; livre = null;
       cadres = C.type === 'assembler' ? [] : C.cadres;
       if (C.type === 'assembler') { C.sacStock = {}; for (var k2 in C.sac) C.sacStock[k2] = { t: C.sac[k2].t, n: C.sac[k2].n }; C.pairesPrises = 0; }
       bornesCommande();
+      /* légende des segments retranchés : seulement si la commande en a */
+      legende.__mode = null;
+      if (C.type === 'assembler') { var fa = C.paires.length > 0; for (var k3 in C.sac) if (C.sac[k3].t.s < 0) fa = true; legende.hidden = !fa; if (fa) legendeMoins(null, true); }
+      else legende.hidden = !cadres.some(function (f) { return aMoins(f.w) || aMoins(f.h); });
       var ex = expressionCommande(C, L);
       ticket.innerHTML = '<div class="mo-client"><span class="mo-avatar f-' + ['a2', 'ab', 'b2'][ci % 3] + '" aria-hidden="true">' + A.esc((C.client || 'N')[0]) + '</span><span><b>' + A.esc(C.client || 'Client') + '</b><small>' + (C.type === 'assembler' ? 'apporte ses carreaux' : C.malin ? 'calcul malin' : 'commande') + '</small></span></div>' +
         '<p class="mo-dit">' + A.fmt(C.dit || (C.type === 'assembler' ? 'Forme un rectangle avec tous mes carreaux.' : C.malin ? 'Pave, puis calcule de tête :' : C.cadres.length > 1 ? 'Les deux mosaïques, et la facture totale :' : 'Il me faut cette surface :')) + '</p>' +
@@ -664,18 +882,73 @@
     function sync3d() {
       if (!v3d || !C) return;
       v3d.sync({ bornes: { x0: vue.x0 * U, y0: vue.y0 * U, w: vue.w * U, h: vue.h * U },
-        cadres: cadres.map(function (f) { return { x: M.val(f.x, P) * U, y: M.val(f.y, P) * U, w: M.val(f.w, P) * U, h: M.val(f.h, P) * U, s: f.s }; }),
+        cadres: cadres.map(function (f) { return { x: M.val(f.x, P) * U, y: M.val(f.y, P) * U, w: M.val(f.w, P) * U, h: M.val(f.h, P) * U, s: f.s, fait: !!livre }; }),
         tuiles: poses.map(function (p) { return { id: p.id, x: M.val(p.x, P) * U + 1.2, y: M.val(p.y, P) * U + 1.2, w: Math.max(1, M.val(p.t.w, P) * U - 2.4), h: Math.max(1, M.val(p.t.h, P) * U - 2.4), fam: M.famille(p.t), fantome: p.t.s < 0, el: p.el }; }) });
+    }
+    /* vue inclinée : chaque étiquette (carreaux, repères, mentions) est redressée face à l'écran, à la taille qu'elle a
+       en vue de face : on lui applique l'inverse de la dérivée locale de la projection, autour de son centre */
+    function redresser() {
+      var incl = v3d && v3d.incline();
+      [].forEach.call(svg.querySelectorAll('text.eti, text.mo-reg-eti, text.mo-rendre, text.mo-expl-eti'), function (e) {
+        if (!incl) { if (e.__red) { e.removeAttribute('transform'); e.__red = false; } return; }
+        var x = +e.getAttribute('x'), y = +e.getAttribute('y'), fs = +(e.getAttribute('font-size') || 0);
+        if (e.classList.contains('eti') || e.classList.contains('mo-expl-eti')) y -= fs * 0.34; 
+        var g = e.closest('.mo-tuile'), j;
+        j = v3d.jac(x, y); if (!j) return;
+        var det = j[0] * j[3] - j[1] * j[2]; if (Math.abs(det) < 1e-9) return;
+        var kl = Math.sqrt(Math.abs(det)) / j[4], f = Math.max(0.85, Math.min(1.6, kl)) * j[4] / det;
+        var m = [j[3] * f, -j[2] * f, -j[1] * f, j[0] * f];
+        e.setAttribute('transform', 'translate(' + x.toFixed(2) + ' ' + y.toFixed(2) + ') matrix(' + m.map(function (q) { return q.toFixed(5); }).join(' ') + ' 0 0) translate(' + (-x).toFixed(2) + ' ' + (-y).toFixed(2) + ')');
+        e.__red = true;
+      });
+    }
+    /* point de l'établi visé par le pointeur : en vue inclinée, par l'homographie exacte de la vue 3D */
+    function ptPlan(cx, cy) { var p = v3d && v3d.incline() ? v3d.pt(cx, cy) : null; return p || A.ptSVG(svg, cx, cy); }
+    /* commandes de la vue (dans la barre du haut de l'établi, seulement en 3D) */
+    var ICV = {
+      face: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4.5" y="4.5" width="15" height="15" rx="1.5"/><path d="M4.5 12h15M12 4.5v15" opacity=".5"/></svg>',
+      persp: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.5 6h9l4 13h-17z"/><path d="M5.6 12.5h12.8M12 6v13" opacity=".5"/></svg>',
+      plus: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 7h8l3.5 11h-15z"/><path d="M12 1.5v4M10 3.5l2-2 2 2"/></svg>',
+      moins: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="8" width="14" height="11" rx="1"/><path d="M12 6V1.5M10 4l2 2 2-2"/></svg>',
+      gauche: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12a7 7 0 1 0 2.1-5"/><path d="M7.5 2.5v4.6H3"/></svg>',
+      droite: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12a7 7 0 1 1-2.1-5"/><path d="M16.5 2.5v4.6H21"/></svg>'
+    };
+    var vueBarre = A.el('div', 'mo-vue3d', '', { role: 'group', 'aria-label': 'Angle de vue de l’établi' }); vueBarre.hidden = true;
+    var bFace = A.bouton(ICV.face + '<span class="mo-vue-txt">De face</span>', 'mo-vue-b mo-vue-face', function () { if (!v3d) return; var f = !v3d.vue().face; v3d.face(f, true); A.annoncer(f ? 'Vue de face, à plat.' : 'Vue en perspective.'); }, { 'aria-pressed': 'false' });
+    var bIncl = A.bouton(ICV.plus + '<span class="at-vh">Incliner davantage</span>', 'mo-vue-b', function () { regVue(function (v) { return { incl: v.incl + 8 }; }); }, { title: 'Incliner davantage' });
+    var bRed = A.bouton(ICV.moins + '<span class="at-vh">Redresser</span>', 'mo-vue-b', function () { regVue(function (v) { return { incl: v.incl - 8 }; }); }, { title: 'Redresser' });
+    var bTg = A.bouton(ICV.gauche + '<span class="at-vh">Tourner vers la gauche</span>', 'mo-vue-b mo-vue-rot', function () { regVue(function (v) { return { rot: v.rot + 10, incl: v.face ? 24 : v.incl }; }); }, { title: 'Tourner vers la gauche' });
+    var bTd = A.bouton(ICV.droite + '<span class="at-vh">Tourner vers la droite</span>', 'mo-vue-b mo-vue-rot', function () { regVue(function (v) { return { rot: v.rot - 10, incl: v.face ? 24 : v.incl }; }); }, { title: 'Tourner vers la droite' });
+    [bFace, bRed, bIncl, bTg, bTd].forEach(function (b) { vueBarre.appendChild(b); });
+    hud.insertBefore(vueBarre, hFile);
+    function regVue(f) { if (!v3d) return; var v = v3d.vue(), nv = f(v); v3d.regler(nv, true); var r = Object.assign({}, v, nv); A.annoncer(r.incl < 0.5 && Math.abs(r.rot) < 0.5 ? 'Vue de face.' : 'Vue inclinée de ' + Math.round(Math.max(0, Math.min(56, r.incl))) + ' degrés.'); }
+    function majVueBarre(v) {
+      if (!v) return;
+      bFace.setAttribute('aria-pressed', v.face ? 'true' : 'false');
+      bFace.innerHTML = (v.face ? ICV.persp + '<span class="mo-vue-txt">De face</span>' : ICV.face + '<span class="mo-vue-txt">De face</span>');
+      bFace.title = v.face ? 'Vue de face (à plat) : revenir à la perspective' : 'Passer en vue de face, à plat';
+      bRed.disabled = v.incl < 0.5; bIncl.disabled = v.incl > 55.5;
     }
     function init3d() {
       if (v3d || !A.vue3d || !A.vue3d.actif() || !window.Mosaique3D) return;
       v3dMort = false;
-      window.Mosaique3D.creer({ hote: plan, svg: svg, monde: ctx.monde || 0, etabli: function () { return (ctx.choix || {}).etabli; }, annule: function () { return v3dMort || fini; } }).then(function (V) {
+      window.Mosaique3D.creer({ hote: plan, svg: svg, monde: ctx.monde || 0, etabli: function () { return (ctx.choix || {}).etabli; }, annule: function () { return v3dMort || fini; },
+        surVue: function (v, k) {
+          majVueBarre(Object.assign({ face: v.incl < 0.05 && Math.abs(v.rot) < 0.05 && Math.abs(v.zoom - 1) < 0.002 }, v));
+          redresser();
+        },
+        surGeste: function (v) { A.annoncer('Vue inclinée de ' + Math.round(v.incl) + ' degrés.'); },
+        /* le contexte WebGL est perdu (pilote, mémoire) : on repasse en 2D sans rien perdre de la partie */
+        perdu: function () {
+          quitter3d(); A.annoncer('La vue en relief s’est interrompue : vue à plat.');
+          var sg = document.querySelector('.mo-seg'); if (sg) { sg.firstChild.classList.add('on'); sg.lastChild.classList.remove('on'); }   /* la bascule montre ce qui est affiché */
+        } }).then(function (V) {
         if (!V) return; if (v3dMort || fini) { V.detruire(); return; }
-        v3d = V; z.classList.add('mo-3d'); sync3d();
+        v3d = V; z.classList.add('mo-3d'); vueBarre.hidden = false; sync3d(); majVueBarre(V.vue());
+        V.gestes(function (ev) { return !choisi && !glisse && !enFacture && !fini && !(ev.target.closest && ev.target.closest('.mo-tuile.posee')); });
       });
     }
-    function quitter3d() { v3dMort = true; if (v3d) { v3d.detruire(); v3d = null; } z.classList.remove('mo-3d'); poses.forEach(function (p) { p.el.removeAttribute('transform'); p.el.style.opacity = ''; }); }
+    function quitter3d() { v3dMort = true; if (v3d) { v3d.detruire(); v3d = null; } redresser(); z.classList.remove('mo-3d'); vueBarre.hidden = true; poses.forEach(function (p) { p.el.removeAttribute('transform'); p.el.style.opacity = ''; }); }
     function sur3d(e) { if (e.detail && e.detail.actif) { v3dMort = false; init3d(); } else quitter3d(); }
     function surTheme() { if (v3d) { v3d.couleurs(); v3d.etabli(); } }
     document.addEventListener('atelier-3d', sur3d); document.addEventListener('atelier-theme', surTheme);
@@ -742,7 +1015,7 @@
         cel = M.cellulesExplication({ type: 'paver', cadres: [cad] }, L);
         explication = function () { dessinerExpl(cel, diff, [cad]); };
       } else { cel = M.cellulesExplication(C, L); explication = function () { dessinerExpl(cel, diff, null); }; }
-      explication();
+      explication(); redresser();
     }
     function dessinerExpl(cel, diff, cadresV) {
       gExpl.innerHTML = '';
@@ -788,6 +1061,7 @@
       timers.forEach(clearTimeout); clearTimeout(verifT);
       document.removeEventListener('keydown', clavierGlobal);
       document.removeEventListener('atelier-3d', sur3d); document.removeEventListener('atelier-theme', surTheme); quitter3d();
+      if (roPlan) roPlan.disconnect();
     };
   }
 
@@ -903,4 +1177,12 @@
     ],
     source: 'Jeu original sous licence CC BY-SA 3.0, d’après le cours de Seconde (BO n° 14 du 2 avril 2026). Aucune donnée personnelle : la progression reste sur cet appareil.'
   });
+  /* bascule 2D / 3D de la barre du haut : les deux modes sont écrits, celui qui est affiché est surligné */
+  (function () {
+    var b = document.querySelector('.v4-bascule3d'); if (!b || !A.vue3d) return;
+    var seg = A.el('span', 'mo-seg', '<span class="mo-seg-2d">2D</span><span class="mo-seg-3d">3D</span>', { 'aria-hidden': 'true' });
+    b.appendChild(seg); b.classList.add('mo-bascule');
+    function maj() { var on = A.vue3d.actif(); seg.firstChild.classList.toggle('on', !on); seg.lastChild.classList.toggle('on', on); }
+    maj(); document.addEventListener('atelier-3d', function () { setTimeout(maj, 0); });
+  })();
 })();
