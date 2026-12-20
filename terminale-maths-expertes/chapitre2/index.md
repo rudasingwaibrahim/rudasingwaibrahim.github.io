@@ -18,9 +18,11 @@ planches:
 - num: 1
   themes: "Notion de matrice · Somme · Produit · Puissances"
   pdf: terminale-expertes-ch2-planche-01.pdf
+  correction: terminale-expertes-ch2-planche-01-corrige.pdf
 - num: 2
   themes: "Matrice inverse · Systèmes linéaires · Translations et rotations"
   pdf: terminale-expertes-ch2-planche-02.pdf
+  correction: terminale-expertes-ch2-planche-02-corrige.pdf
 dm:
 - num: 1
   contenu: "Matrices qui commutent · Interpolation polynomiale · Matrices magiques"
