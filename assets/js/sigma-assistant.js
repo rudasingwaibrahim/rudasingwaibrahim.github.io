@@ -296,7 +296,7 @@
         classe = ids[0];
       } else if (ids.length > 1 && ids.indexOf(classe) < 0) {
         R.texte = 'D’accord ! Laquelle de ces classes est la tienne ?'; R.choix = choixClasses(ids);
-        R.attente = { quoi: 'classe', n: numero(L, false), sec: section(L) }; return R;
+        R.attente = { quoi: 'classe', n: numero(L, false) || (att && att.n) || 0, sec: section(L) || (att && att.sec) || null }; return R;
       }
 
       var outs = outil(L), pg = pageVoulue(L), sec = section(L);
@@ -354,6 +354,11 @@
           if (classe) {
             R.choix = B.ch.filter(function (x) { return x.c === classe; }).map(function (x) { return { t: (x.c === 'snt' ? 'Thème ' : 'Ch. ') + x.n, dit: 'chapitre ' + x.n, titre: x.t }; });
             R.attente = { quoi: 'chapitre', sec: sec };
+          } else {
+            // Classe inconnue : on la demande, et la réponse continue avec les jeux de cette classe.
+            R.texte = 'Avec plaisir ! Tu es en quelle classe ? Je te montre ses jeux.';
+            R.liens[0].t = 'Tous les jeux de Sigma Arcade';
+            R.choix = choixNiveaux(); R.attente = { quoi: 'classe', sec: sec };
           }
           return R;
         }
