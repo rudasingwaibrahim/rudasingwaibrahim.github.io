@@ -6,6 +6,8 @@
     cours, planches, dm, ds_blancs, ds (champs pdf, correction, num, titre, sub, themes, contenu, duree,
     dossier, fichier, label) ; dossier_pdf ; dm_published, dsblancs_published, ds_published ;
     erreurs ; liens (nom, desc, url, ico, cat) ; jeux (liste de slugs Sigma Arcade, facultatif) ;
+    jeux_activites (jeux du chapitre hors Sigma Arcade : titre, url, notion, accroche, symbole ; bloc en tête de « Jouer »,
+    étape « jeux » du parcours guidé), jeux_sommaire (sommaire des jeux, facultatif) ;
     python (carnets Jupyter ouverts dans Basthon : titre, fichier, module, duree, contenu ; facultatif) ;
     sections (facultatif, ex. [cours, planches, ds]) ;
     sans_jeu (pas d'étape « Jouer »), libelle_unite (« thème » en SNT ; « chapitre » par défaut), titre_activites, activites_note, libelle_chapitres, titre_ds_blancs, titre_ds, cahier (renvoi au cahier, texte),
@@ -379,7 +381,32 @@
 {%- comment -%} ── 3 JOUER ── {%- endcomment -%}
 {%- unless _nojeu %}
 <section class="step step--jouer" id="jouer" aria-labelledby="t-jouer">
-  <div class="step-head"><span class="n" aria-hidden="true">3</span><div><h2 id="t-jouer">Jouer</h2><p>{% if _n_games > 0 %}Rejoue les notions du chapitre avec Sigma Arcade, jusqu'à la médaille d'or.{% else %}Pas encore de jeu pour ce chapitre : les jeux de Sigma Arcade restent ouverts pour revoir les bases.{% endif %}</p></div></div>
+  <div class="step-head"><span class="n" aria-hidden="true">3</span><div><h2 id="t-jouer">Jouer</h2><p>{% if page.jeux_activites %}Commence par les jeux du chapitre, puis rejoue les notions avec Sigma Arcade, jusqu'à la médaille d'or.{% elsif _n_games > 0 %}Rejoue les notions du chapitre avec Sigma Arcade, jusqu'à la médaille d'or.{% else %}Pas encore de jeu pour ce chapitre : les jeux de Sigma Arcade restent ouverts pour revoir les bases.{% endif %}</p></div></div>
+  {%- comment -%} Jeux du chapitre (front matter jeux_activites : titre, url, notion, accroche, symbole ; jeux_sommaire facultatif). {%- endcomment -%}
+  {%- if page.jeux_activites %}
+  <div class="block" id="jeux-chapitre">
+    <h3 class="block-title">Les jeux du chapitre <span class="count">{{ page.jeux_activites | size }} jeux, en relief ou à plat, sans compte</span></h3>
+    <ul style="list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:var(--s-e3)">
+      {%- for _j in page.jeux_activites %}
+      <li style="display:grid;grid-template-columns:64px minmax(0,1fr);gap:14px;align-items:start;padding:16px var(--s-e4);border-radius:var(--s-r3);background:var(--s-or-teinte);border:1px solid var(--s-or-bord)">
+        <span class="game-sym" aria-hidden="true">{{ _j.symbole | default: "Σ" }}</span>
+        <span style="display:grid;gap:6px;min-width:0">
+          <b style="font-size:var(--s-t-corps);line-height:1.25">{{ _j.titre }}</b>
+          {%- if _j.notion %}<small style="color:var(--s-texte-3);font-size:var(--s-t-legende)">{{ _j.notion }}</small>{% endif %}
+          {%- if _j.accroche %}<span style="color:var(--s-texte-2);font-size:var(--s-t-petit);line-height:1.45">{{ _j.accroche }}</span>{% endif %}
+          <a class="btn btn--gold btn--sm" href="{{ _j.url }}" style="justify-self:start;margin-top:4px">Jouer<span class="sr-only"> : {{ _j.titre }}</span>{% include icone.html n="fleche-droite" c="s-ico--p" %}</a>
+        </span>
+      </li>
+      {%- endfor %}
+    </ul>
+    {%- if page.jeux_sommaire %}
+    <p style="margin:var(--s-e3) 0 0;font-size:var(--s-t-petit)"><a href="{{ page.jeux_sommaire }}">L'histoire des deux jeux : l'atelier de Nia, à Tessel</a></p>
+    {%- endif %}
+  </div>
+  {%- if _n_games > 0 %}
+  <h3 class="block-title" style="margin-top:var(--s-e2)">Sigma Arcade <span class="count">{{ _n_games }} jeu{% if _n_games > 1 %}x{% endif %} pour rejouer les notions</span></h3>
+  {%- endif %}
+  {%- endif %}
   {%- if _n_games > 0 %}
   <div class="games">
     {%- for j in _games %}

@@ -36,6 +36,19 @@ activites:
 - titre: Activités — Version professeur
   pdf: seconde-ch1-activites-prof.pdf
 ds_published: false
+# Jeux du chapitre (/jeux/seconde-ch1/) : bloc en tête de l'étape « Jouer » et étape « Jeux » du parcours guidé (_data/parcours.yml).
+jeux_activites:
+- titre: "Mosaïque"
+  url: /jeux/seconde-ch1/mosaique/
+  notion: "Identités remarquables : développer, factoriser, calcul malin"
+  accroche: "Pave les commandes avec un stock limité de carreaux : la recette la plus courte, c'est l'identité remarquable."
+  symbole: "(a+b)²"
+- titre: "La course de Mateo"
+  url: /jeux/seconde-ch1/chariot/
+  notion: "Expressions fractionnaires : valeurs interdites, une seule fraction"
+  accroche: "Cours sur la courbe et pose un escabeau sur chaque valeur interdite avant d'y arriver."
+  symbole: "x≠a"
+jeux_sommaire: /jeux/seconde-ch1/
 ds:
 - num: 1
   pdf: seconde-ch1-ds-01-sujet.pdf

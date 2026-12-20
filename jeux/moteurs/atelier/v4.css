@@ -1,0 +1,174 @@
+/* ═══════════════════════════════════════════════════════════════════
+   Σ Sigma — L'atelier v4 : relief (3D), histoire suivie (théâtre de papier), devis et diagnostic.
+   S'ajoute à atelier.css et v3.css. Jamais de rouge : « à revoir » = ambre ; or = réussite.
+   ═══════════════════════════════════════════════════════════════════ */
+
+/* ── bascule 3D / 2D (barre du haut) ── */
+.v4-bascule3d { min-width: 44px; font-weight: 800; letter-spacing: .02em; font-size: .92rem; }
+.v4-bascule3d .v4-3d-txt { display: inline-block; min-width: 2.1ch; }
+.v4-bascule3d[aria-pressed="true"] { color: var(--s-or); }
+
+/* ── la vue en relief : le canevas sous le dessin SVG ── */
+.v4-hote3d { position: relative; }
+.v4-canvas3d { position: absolute; z-index: 0; pointer-events: none; display: block; }
+.v4-hote3d > svg { position: relative; z-index: 1; }
+.v4-en-2d .v4-canvas3d { display: none; }
+
+/* Mosaïque en relief : l'établi, le cadre et le corps des carreaux sont en 3D ; les étiquettes restent en SVG */
+.mo-3d .mo-fond, .mo-3d .mo-cadre-fond { fill: transparent; }
+.mo-3d .mo-cadre { stroke: transparent; }
+.mo-3d .mo-tuile.posee .corps, .mo-3d .mo-tuile.posee .reflet { fill: transparent; stroke: transparent; }
+.mo-3d .mo-tuile.posee.fantome .corps { fill: transparent; }
+.mo-3d .mo-tuile.posee .eti { paint-order: stroke; stroke: rgba(255, 255, 255, .38); stroke-width: 2.4px; stroke-linejoin: round; }
+.mo-3d .mo-tuile.posee.fantome .eti { stroke: rgba(255, 255, 255, .7); stroke-width: 3px; }
+.mo-3d .mo-cote { text-shadow: 0 0 6px var(--s-fond), 0 0 2px var(--s-fond); }
+
+/* Chariot en relief : ciel, rails et chariot en 3D ; repère, règle, balises, valeurs et bulles en SVG */
+.ch-3d .ch-ciel { fill: transparent; }
+.ch-3d .ch-rail, .ch-3d .ch-rail-ombre, .ch-3d .ch-trav, .ch-3d .ch-chariot { visibility: hidden; }
+.ch-3d .ch-boite { background: transparent; }
+.ch-svg > g { transition: opacity .3s ease; }
+.v4-suivi .ch-svg > g:not(.ch-bulle):not(.ch-diag) { opacity: 0; }
+
+/* ── la brume des boss (monte avec le chrono) ── */
+.v4-brume { position: absolute; inset: 0; z-index: 2; pointer-events: none; opacity: 0; border-radius: var(--s-r2);
+  background: radial-gradient(ellipse at 50% 55%, transparent 52%, rgba(207, 216, 238, .55) 82%, rgba(207, 216, 238, .85) 100%); transition: opacity 1s linear; }
+[data-theme="light"] .v4-brume { background: radial-gradient(ellipse at 50% 55%, transparent 52%, rgba(120, 132, 168, .35) 82%, rgba(120, 132, 168, .6) 100%); }
+.mo-plan-boite, .ch-scene { position: relative; }
+
+/* ── personnages dans la bulle ── */
+.v4-qui { display: block; font-size: var(--s-t-legende); color: var(--s-texte-2); font-weight: 700; margin-bottom: 2px; }
+.v4-averifier { display: inline-block; margin-left: 6px; padding: 0 7px; border-radius: var(--s-r-pilule); border: 1px dashed var(--s-revoir); color: var(--s-revoir); font-weight: 600; font-size: .78rem; }
+.v3-nia.brouillon .at-bulle { border-style: dashed; }
+.v4-intro { display: block; margin-top: 6px; padding-top: 6px; border-top: 1px solid var(--s-bord); color: var(--s-texte); }
+.v4-recurrente { display: block; margin-top: 6px; font-weight: 600; color: var(--s-or); }
+
+/* ── le devis (Mosaïque) ── */
+.mo-devis { display: flex; flex-direction: column; gap: 10px; padding: 12px; border: 1px solid var(--s-or-bord); border-radius: var(--s-r2); background: var(--s-or-teinte); }
+.mo-devis-q { margin: 0; display: flex; flex-direction: column; gap: 4px; }
+.mo-devis-q span { font-size: 1.2rem; }
+.mo-devis-ops { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.mo-devis-op { min-height: 52px; font-size: 1.12rem; padding: 6px 8px; background: var(--s-surface); border: 2px solid var(--s-bord-fort); border-radius: var(--s-r2); color: var(--s-texte); cursor: pointer; }
+.mo-devis-op:hover:not(:disabled) { border-color: var(--s-or); }
+.mo-devis-op.revoir { border-color: var(--s-revoir); background: var(--s-revoir-teinte); opacity: .75; cursor: default; }
+.mo-devis-op.juste { border-color: var(--s-or); background: var(--s-or-plein); color: var(--s-sur-or); }
+.mo-devis-op.indice:not(.juste) { box-shadow: 0 0 0 3px var(--s-or); animation: v4-indice 1.2s ease-in-out infinite; }
+@keyframes v4-indice { 50% { box-shadow: 0 0 0 6px var(--s-or-teinte); } }
+.mo-devis-aide { margin: 0; font-size: var(--s-t-legende); color: var(--s-texte-2); }
+
+/* explication sur la figure : les cases dont le monôme diffère clignotent en ambre */
+.mo-expl-cadre { fill: none; stroke: var(--s-revoir); stroke-width: 3; stroke-dasharray: 10 7; vector-effect: non-scaling-stroke; }
+.mo-expl-cel rect { fill: rgba(255, 255, 255, .06); stroke: var(--s-texte-3); stroke-width: 1.5; stroke-dasharray: 5 5; vector-effect: non-scaling-stroke; animation: v4-entree .5s ease both; animation-delay: calc(var(--i) * 70ms); }
+.mo-expl-cel.faux rect { fill: var(--s-revoir-teinte); fill-opacity: .7; stroke: var(--s-revoir); stroke-width: 3; stroke-dasharray: none; animation: v4-entree .5s ease both, v4-pulse 1.1s ease-in-out .5s 3; animation-delay: calc(var(--i) * 70ms), calc(.5s + var(--i) * 70ms); }
+.mo-expl-sub { stroke: var(--s-revoir); stroke-width: 2; stroke-dasharray: 6 4; vector-effect: non-scaling-stroke; }
+.mo-expl-eti { font-family: var(--at-maths); fill: var(--s-texte); paint-order: stroke; stroke: var(--s-fond); stroke-width: 4px; pointer-events: none; }
+.mo-expl-cel.faux .mo-expl-eti { fill: var(--s-revoir); font-weight: 700; }
+.mo-expl { pointer-events: none; }
+@keyframes v4-entree { from { opacity: 0; } }
+@keyframes v4-pulse { 50% { fill-opacity: .15; } }
+
+/* diagnostic du chariot sur la figure */
+.ch-diag { pointer-events: none; }
+.ch-diag-rond { fill: none; stroke: var(--s-revoir); stroke-width: 4; animation: v4-rond 1s ease-in-out 4; transform-box: fill-box; transform-origin: center; }
+.ch-diag-col { stroke: var(--s-revoir); stroke-width: 2; stroke-dasharray: 6 6; }
+.ch-diag-t { fill: var(--s-revoir); font-weight: 700; font-size: 22px; paint-order: stroke; stroke: var(--s-fond); stroke-width: 5px; }
+.ch-diag-fleche { fill: none; stroke: var(--s-revoir); stroke-width: 4; stroke-linecap: round; stroke-dasharray: 600; stroke-dashoffset: 600; animation: v4-trace .8s ease forwards; }
+@keyframes v4-rond { 50% { transform: scale(1.35); } }
+@keyframes v4-trace { to { stroke-dashoffset: 0; } }
+
+/* ── fin de partie : séance ciblée proposée ── */
+.v4-propose { display: grid; grid-template-columns: 54px 1fr; gap: 12px; text-align: left; margin: 14px 0 0; padding: 12px; border-radius: var(--s-r2); border: 1px solid var(--s-or-bord); background: var(--s-or-teinte); font-size: var(--s-t-petit); }
+.v4-propose .at-nia { width: 54px; height: 54px; }
+.v4-propose p { margin: 4px 0 0; color: var(--s-texte-2); }
+.v4-seance-etat { font-weight: 700; color: var(--s-texte-2); margin: 8px 0 0; }
+.v4-seance-ok { color: var(--s-or); font-weight: 600; margin: 4px 0 0; }
+.v4-mode-points.alerte .v3-mode-txt small { color: var(--s-or); font-weight: 600; }
+
+/* ── Mes points à travailler ── */
+.v4-points { max-width: 880px; margin: 0 auto; }
+.v4-points-intro { color: var(--s-texte-2); max-width: 70ch; margin: 0 0 var(--s-e5); }
+.v4-points-vide { padding: 14px; border: 1px dashed var(--s-bord-fort); border-radius: var(--s-r2); color: var(--s-texte-2); }
+.v4-points-liste { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.v4-point { padding: 14px 16px; border: 1px solid var(--s-bord); border-radius: 8px; background: var(--s-surface); display: grid; grid-template-columns: 1fr auto; gap: 6px 16px; align-items: center; }
+.v4-point.recurrente { border-color: var(--s-revoir-bord); box-shadow: inset 4px 0 0 var(--s-revoir); }
+.v4-point.jamais { opacity: .72; }
+.v4-point-tete { display: flex; align-items: center; gap: 10px; grid-column: 1; }
+.v4-etiq { font-size: .75rem; font-weight: 700; padding: 1px 8px; border-radius: var(--s-r-pilule); background: var(--s-revoir-teinte); color: var(--s-revoir); border: 1px solid var(--s-revoir-bord); }
+.v4-point-expl { grid-column: 1; margin: 0; color: var(--s-texte-2); font-size: var(--s-t-petit); }
+.v4-point-chiffres { grid-column: 1; margin: 0; display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; font-size: var(--s-t-legende); color: var(--s-texte-3); font-variant-numeric: tabular-nums; }
+.v4-point > button { grid-column: 2; grid-row: 1 / span 3; }
+.v4-jauge { width: 90px; height: 8px; border-radius: 4px; background: var(--s-surface-3); overflow: hidden; display: inline-block; }
+.v4-jauge i { display: block; height: 100%; background: var(--s-revoir); }
+.v4-points-act { margin-top: var(--s-e5); }
+@media (max-width: 899px) { .v4-point { grid-template-columns: 1fr; } .v4-point > button { grid-column: 1; grid-row: auto; justify-self: start; } }
+
+/* ═════ le théâtre de papier (scènes) ═════ */
+.hi-scene { position: fixed; inset: 0; z-index: 960; background: #070b18; display: grid; grid-template-rows: 1fr auto auto; animation: v3-fondu .25s ease; color: #fff; }
+.hi-scene.part { opacity: 0; transition: opacity .2s; }
+.hi-theatre { position: relative; overflow: hidden; cursor: pointer; min-height: 0; }
+.hi-decor { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.hi-decor.entre .hi-couche.loin { animation: hi-loin 9s ease-out both; }
+.hi-decor.entre .hi-couche.proche { animation: hi-proche 9s ease-out both; }
+@keyframes hi-loin { from { transform: translateX(-14px); opacity: .4; } to { transform: none; opacity: 1; } }
+@keyframes hi-proche { from { transform: translateX(26px); } to { transform: none; } }
+.hi-braise { animation: hi-braise 2.6s ease-in-out infinite; animation-delay: var(--d); }
+@keyframes hi-braise { 50% { transform: translateY(-14px); opacity: .3; } }
+.hi-acteurs { position: absolute; left: 0; right: 0; bottom: 0; height: 64%; pointer-events: none; }
+.hi-acteur { position: absolute; bottom: -6%; left: var(--x); width: min(30vh, 26vw); transform: translateX(-50%) scale(.86); transform-origin: 50% 100%; filter: drop-shadow(0 10px 12px rgba(0, 0, 0, .45)) saturate(.7) brightness(.75); transition: transform .35s var(--s-courbe-ressort), filter .3s; }
+.hi-acteur.parle { transform: translateX(-50%) scale(1); filter: drop-shadow(0 14px 16px rgba(0, 0, 0, .5)); z-index: 2; animation: hi-souffle 3.2s ease-in-out infinite; }
+@keyframes hi-souffle { 50% { transform: translateX(-50%) translateY(-6px) scale(1); } }
+.hi-acteur .at-nia { width: 100%; height: auto; display: block; }
+.hi-titre { position: absolute; top: 14px; left: 18px; margin: 0; font-weight: 800; font-size: .95rem; letter-spacing: .01em; color: #e8c766; background: rgba(7, 11, 24, .6); padding: 4px 12px; border-radius: var(--s-r-pilule); }
+.hi-soustitre { margin: 0 auto; width: min(980px, calc(100% - 28px)); padding: 14px 18px 4px; font-size: clamp(1.05rem, 2.4vw, 1.4rem); line-height: 1.45; min-height: 4.6em; text-wrap: pretty; }
+.hi-qui { display: block; color: #e8c766; font-size: .82em; font-weight: 800; margin-bottom: 2px; }
+.hi-texte .m { color: #fff; }
+.hi-bas { display: flex; align-items: center; gap: 10px; justify-content: flex-end; width: min(980px, calc(100% - 28px)); margin: 0 auto; padding: 8px 0 max(16px, env(safe-area-inset-bottom)); }
+.hi-points { display: flex; gap: 6px; margin-right: auto; }
+.hi-points i { width: 22px; height: 4px; border-radius: 2px; background: rgba(255, 255, 255, .22); }
+.hi-points i.vu { background: rgba(232, 199, 102, .55); } .hi-points i.on { background: #e8c766; }
+.hi-scene .at-b.discret, .hi-scene button.discret { color: #d6ddf0; }
+.hi-suivant { min-width: 150px; }
+
+/* ═════ la carte de l'atelier ═════ */
+.hi-carte { max-width: 1080px; margin: 0 auto; }
+.hi-carte-intro { color: var(--s-texte-2); max-width: 70ch; margin: 0 0 var(--s-e4); }
+.hi-plan { position: relative; width: 100%; aspect-ratio: 1000 / 560; border-radius: 10px; overflow: hidden; border: 1px solid var(--s-bord); }
+.hi-plan-svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.hi-plan-mer { fill: #142247; } [data-theme="light"] .hi-plan-mer { fill: #dfe8f7; }
+.hi-passerelle { fill: none; stroke: var(--s-texte-3); stroke-width: 3; stroke-dasharray: 2 10; stroke-linecap: round; opacity: .5; }
+.hi-passerelle.ouverte { stroke: var(--s-or); stroke-dasharray: none; opacity: .85; stroke-width: 4; }
+.hi-cadran-fond { fill: var(--s-surface-2); stroke: var(--s-or-bord); stroke-width: 3; }
+.hi-cadran-coeur { fill: var(--s-or-teinte); stroke: var(--s-or); stroke-width: 2; }
+.hi-eclat { fill: var(--s-surface-3); stroke: var(--s-bord-fort); }
+.hi-eclat.partiel { fill: var(--s-or-teinte); stroke: var(--s-or); }
+.hi-eclat.fait { fill: var(--s-or-plein); stroke: var(--s-or); }
+.hi-lieu { position: absolute; transform: translate(-50%, -50%); display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 6px 10px; min-width: 44px; min-height: 44px; border-radius: 10px; border: 1px dashed var(--s-bord-fort); background: color-mix(in srgb, var(--s-surface) 82%, transparent); color: var(--s-texte-3); font: inherit; font-size: var(--s-t-legende); cursor: not-allowed; }
+.hi-lieu.ouvert { border-style: solid; border-color: var(--s-or-bord); color: var(--s-texte); cursor: pointer; box-shadow: var(--s-ombre-1); }
+.hi-lieu.ouvert:hover { border-color: var(--s-or); }
+.hi-lieu-ico { font-size: 1.1rem; line-height: 1; }
+.hi-lieu.ouvert.jeu-mosaique .hi-lieu-ico { color: var(--at-a2); } .hi-lieu.ouvert.jeu-chariot .hi-lieu-ico { color: var(--s-or); }
+.hi-lieu-nom { font-weight: 650; white-space: nowrap; }
+.hi-annee { margin-top: var(--s-e5); }
+.hi-annee summary { cursor: pointer; font-weight: 700; padding: 6px 0; }
+.hi-eclats { columns: 2 320px; margin: 8px 0 0; padding-left: 1.4em; color: var(--s-texte-2); font-size: var(--s-t-petit); }
+.hi-eclats li { margin: 2px 0; break-inside: avoid; }
+.hi-eclats li.fait { color: var(--s-or); font-weight: 600; }
+@media (max-width: 899px) { .hi-lieu { padding: 4px 6px; } .hi-lieu-nom { font-size: .72rem; white-space: normal; text-align: center; max-width: 92px; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .hi-decor.entre .hi-couche, .hi-acteur.parle, .hi-braise, .mo-expl-cel rect, .mo-expl-cel.faux rect, .ch-diag-rond, .mo-devis-op.indice, .hi-scene { animation: none !important; }
+  .ch-diag-fleche { animation: none; stroke-dashoffset: 0; }
+  .v4-brume, .ch-svg > g, .hi-acteur { transition: none; }
+}
+
+/* téléphone : pendant le devis, la remarque de Nia passe juste au-dessus des options */
+@media (max-width: 899px) {
+  .mo-jeu.devis-ouvert .v3-nia { order: 0; }
+  .mo-devis { order: 0; }
+  .mo-devis-op { min-height: 48px; font-size: 1.05rem; }
+}
+.hi-ile .ombre { fill: #000; opacity: .22; }
+.hi-ile .terre { fill: var(--s-surface-2); stroke: var(--s-bord-fort); stroke-width: 2; stroke-dasharray: 6 6; }
+.hi-ile.ouverte .terre { stroke-dasharray: none; stroke: var(--s-or-bord); }
+.hi-ile.ouverte.jeu-mosaique .terre { fill: color-mix(in srgb, var(--at-a2) 16%, var(--s-surface-2)); }
+.hi-ile.ouverte.jeu-chariot .terre { fill: color-mix(in srgb, var(--s-or) 14%, var(--s-surface-2)); }
