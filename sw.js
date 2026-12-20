@@ -33,7 +33,7 @@ const PDF_MAX_FILES = 40;
 const PDF_MAX_BYTES = 8 * 1024 * 1024;   // un PDF plus lourd n'est pas gardé automatiquement
 // Versions ?v= identiques à celles de _layouts/default.html et des gabarits de chapitre et de classe (à modifier ensemble).
 const PRECACHE = ['/', '/offline/', '/assets/css/fonts.css?v=2', '/assets/css/jetons.css?v=3', '/assets/css/style.css?v=13',
-  '/assets/css/composants.css?v=1', '/assets/css/affichage.css?v=1', '/assets/js/sigma-affichage.js?v=1', '/assets/js/sigma-memoire.js?v=4', '/assets/js/sigma-memoire.js?v=2', '/assets/js/sigma.js?v=7', '/assets/js/sigma-assistant.js?v=5', '/assets/css/assistant.css?v=3', '/assets/js/sigma-recherche.js?v=1',
+  '/assets/css/composants.css?v=1', '/assets/css/affichage.css?v=2', '/assets/js/sigma-affichage.js?v=1', '/assets/js/sigma-memoire.js?v=4', '/assets/js/sigma-memoire.js?v=2', '/assets/js/sigma.js?v=7', '/assets/js/sigma-assistant.js?v=5', '/assets/css/assistant.css?v=3', '/assets/js/sigma-recherche.js?v=1',
   '/assets/css/chapitre.css?v=3', '/assets/js/sigma-parcours.js?v=2', '/assets/js/sigma-horsligne.js?v=3', '/assets/css/guide.css?v=2', '/assets/js/sigma-guide.js?v=2', '/assets/css/echelle.css?v=2',
   '/assets/css/classe.css?v=5', '/assets/js/sigma-classe.js?v=3',
   '/assets/css/accueil.css?v=4', '/assets/css/ma-classe.css?v=1', '/assets/js/accueil-ciel.js?v=2', '/assets/js/quiz.js?v=12',
