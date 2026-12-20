@@ -18,9 +18,11 @@ planches:
 - num: 1
   themes: "Modéliser par un graphe · Degrés · Graphe complet"
   pdf: terminale-expertes-ch5-planche-01.pdf
+  correction: terminale-expertes-ch5-planche-01-corrige.pdf
 - num: 2
   themes: "Matrice d'adjacence · Graphe associé · Chemins de longueur n"
   pdf: terminale-expertes-ch5-planche-02.pdf
+  correction: terminale-expertes-ch5-planche-02-corrige.pdf
 dm:
 - num: 1
   contenu: "Itinéraires de randonnée · Puissances de matrices en Python"

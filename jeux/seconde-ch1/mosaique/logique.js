@@ -3,8 +3,9 @@
    Une longueur est une forme linéaire [coef de a (ou x), coef de b, constante].
    Une tuile est un rectangle de côtés « purs » (k·a, k·b ou un nombre) et de signe ±1
    (tuile émaillée ou tuile fantôme). Une mosaïque est juste quand, pour TOUTES les valeurs
-   des lettres, l'épaisseur nette en chaque point vaut 1 dans le cadre et 0 dehors :
-   on la contrôle sur plusieurs valeurs génériques des lettres (positions repérées en lettres).
+   des lettres, elle forme le rectangle voulu, fantômes posés « par-dessus » (épaisseur nette 1 dans
+   le cadre, 0 dehors) ou « à côté » (côtés signés : a + (−b) = a − b) ; voir verifierMosaique.
+   On la contrôle sur plusieurs valeurs génériques des lettres, puis en polynômes.
    ═══════════════════════════════════════════════════════════════════ */
 (function (racine) {
   'use strict';
@@ -184,6 +185,174 @@
     return { ok: true, w: sub(R[1], R[0]), h: sub(R[3], R[2]) };
   }
   M.verifierRectangle = verifierRectangle;
+
+  /* ═════════════ v5 : deux conventions pour les carreaux fantômes ═════════════
+     1. « par-dessus » (épaisseur nette) : un fantôme posé sur un carreau l'efface ; ce qui reste vaut 1 dans le rectangle.
+     2. « côtés signés » (tuiles algébriques usuelles) : les carreaux sont juxtaposés en une grille ; chaque colonne et
+        chaque rangée a un signe, et chaque carreau porte le signe (colonne) × (rangée). Le côté lu est la somme signée
+        des longueurs : a + (−b) = a − b. L'aire nette vaut alors (somme signée des colonnes) × (somme signée des rangées).
+     Critère commun : sur le plus petit rectangle qui contient la surface non nulle, l'épaisseur nette vaut c(x)·r(y),
+     avec c et r égaux à +1 ou −1. Il contient les deux conventions (et leurs mélanges), et n'accepte rien de faux :
+     l'aire nette est alors exactement le produit des deux côtés signés, contrôlé en polynômes. */
+  function axe(tuiles, P, cle, dim) {
+    var l = [];
+    tuiles.forEach(function (t) { l.push(t[cle], add(t[cle], t[dim])); });
+    l = l.map(function (f) { return { v: val(f, P), l: f }; }).sort(function (p, q) { return p.v - q.v; });
+    var out = [], coinc = false;
+    l.forEach(function (e) {
+      var d = out[out.length - 1];
+      if (d && e.v - d.v <= EPS) { if (!eq(d.l, e.l)) coinc = true; return; }
+      out.push(e);
+    });
+    return { b: out, coinc: coinc };
+  }
+  function signeLin(l) { for (var i = 0; i < 3; i++) if (l[i]) return l[i] > 0 ? 1 : -1; return 0; }
+  function oppLin(l) { return [-l[0], -l[1], -l[2]]; }
+  /* colonnes (ou rangées) d'un morceau, avec leur signe : [{ l: longueur, s: ±1 }] */
+  function tranches(bords, signes, i0, i1) {
+    var out = [];
+    for (var i = i0; i <= i1; i++) out.push({ l: sub(bords[i + 1].l, bords[i].l), s: signes[i] });
+    return out;
+  }
+  function sommeSignee(tr) { var s = ZERO; tr.forEach(function (t) { s = t.s > 0 ? add(s, t.l) : sub(s, t.l); }); return s; }
+  /* lecture d'une mosaïque pour des valeurs P des lettres */
+  function lireMosaique(tuiles, P) {
+    var AX = axe(tuiles, P, 'x', 'w'), AY = axe(tuiles, P, 'y', 'h'), X = AX.b, Y = AY.b, nx = X.length - 1, ny = Y.length - 1;
+    var net = [], couv = [], maxCouv = 0, epais = false, negatif = false, i, j;
+    var T = tuiles.map(function (t) { var x = val(t.x, P), y = val(t.y, P); if (t.s < 0) negatif = true; return { x0: x, y0: y, x1: x + val(t.w, P), y1: y + val(t.h, P), s: t.s }; });
+    for (i = 0; i < nx; i++) {
+      net.push([]); couv.push([]);
+      var cx = (X[i].v + X[i + 1].v) / 2;
+      for (j = 0; j < ny; j++) {
+        var cy = (Y[j].v + Y[j + 1].v) / 2, n = 0, c = 0;
+        T.forEach(function (r) { if (cx > r.x0 && cx < r.x1 && cy > r.y0 && cy < r.y1) { n += r.s; c++; } });
+        net[i].push(n); couv[i].push(c); if (c > maxCouv) maxCouv = c; if (Math.abs(n) > 1) epais = true;
+      }
+    }
+    /* morceaux : cases d'épaisseur nette non nulle, reliées par un côté */
+    var vu = [], comps = [];
+    for (i = 0; i < nx; i++) { vu.push([]); for (j = 0; j < ny; j++) vu[i].push(false); }
+    for (i = 0; i < nx; i++) for (j = 0; j < ny; j++) {
+      if (vu[i][j] || !net[i][j]) continue;
+      var pile = [[i, j]], b = [i, i, j, j], nb = 0; vu[i][j] = true;
+      while (pile.length) {
+        var q = pile.pop(); nb++;
+        b[0] = Math.min(b[0], q[0]); b[1] = Math.max(b[1], q[0]); b[2] = Math.min(b[2], q[1]); b[3] = Math.max(b[3], q[1]);
+        [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(function (d) {
+          var u = q[0] + d[0], v = q[1] + d[1];
+          if (u >= 0 && v >= 0 && u < nx && v < ny && !vu[u][v] && net[u][v]) { vu[u][v] = true; pile.push([u, v]); }
+        });
+      }
+      comps.push({ i0: b[0], i1: b[1], j0: b[2], j1: b[3], nb: nb });
+    }
+    comps.forEach(function (K) {
+      K.plein = K.nb === (K.i1 - K.i0 + 1) * (K.j1 - K.j0 + 1);
+      for (var u = K.i0; u <= K.i1 && K.plein; u++) for (var v = K.j0; v <= K.j1; v++) if (Math.abs(net[u][v]) !== 1) { K.plein = false; break; }
+      K.x0 = X[K.i0].l; K.x1 = X[K.i1 + 1].l; K.y0 = Y[K.j0].l; K.y1 = Y[K.j1 + 1].l;
+      if (!K.plein) return;
+      var c = [], r = [];
+      for (u = K.i0; u <= K.i1; u++) c[u] = net[u][K.j0];
+      for (v = K.j0; v <= K.j1; v++) r[v] = net[K.i0][v] * c[K.i0];
+      K.sep = true;
+      for (u = K.i0; u <= K.i1 && K.sep; u++) for (v = K.j0; v <= K.j1; v++) if (net[u][v] !== c[u] * r[v]) { K.sep = false; break; }
+      if (!K.sep) return;
+      var tc = tranches(X, c, K.i0, K.i1), tr = tranches(Y, r, K.j0, K.j1), W = sommeSignee(tc), H = sommeSignee(tr);
+      /* un seul choix de signes à l'échelle près de (−1)·(−1) : le côté horizontal est écrit avec un premier terme positif */
+      if (signeLin(W) < 0) { W = oppLin(W); H = oppLin(H); tc.forEach(function (t) { t.s = -t.s; }); tr.forEach(function (t) { t.s = -t.s; }); }
+      K.w = W; K.h = H; K.colonnes = tc; K.rangees = tr;
+      K.signe = tc.some(function (t) { return t.s < 0; }) || tr.some(function (t) { return t.s < 0; });
+    });
+    return { comps: comps, epais: epais, maxCouv: maxCouv, negatif: negatif, jux: negatif && maxCouv <= 1, coinc: AX.coinc || AY.coinc };
+  }
+  M.lireMosaique = lireMosaique;
+  function aireTuiles(tuiles) { var a = {}; tuiles.forEach(function (t) { a = padd(a, aireTuile(t)); }); return a; }
+  function aireLin(w, h) { return pmul(polyLin(w), polyLin(h)); }
+  /* un morceau (côtés signés W, H) réalise-t-il le cadre f ? mêmes côtés, à l'ordre et au facteur (−1)·(−1) près */
+  function realise(K, f) {
+    var s = f.s || 1, ok = false;
+    [[f.w, f.h], [f.h, f.w]].forEach(function (p) {
+      [1, -1].forEach(function (sg) {
+        var a = sg > 0 ? p[0] : oppLin(p[0]), b = sg * s > 0 ? p[1] : oppLin(p[1]);
+        if (eq(K.w, a) && eq(K.h, b)) ok = true;
+      });
+    });
+    return ok;
+  }
+  function apparier(comps, cadres) {
+    if (comps.length !== cadres.length) return false;
+    var pris = [];
+    function rec(k) {
+      if (k === comps.length) return true;
+      for (var q = 0; q < cadres.length; q++) if (!pris[q] && realise(comps[k], cadres[q])) { pris[q] = 1; if (rec(k + 1)) return true; pris[q] = 0; }
+      return false;
+    }
+    return rec(0);
+  }
+  /* contrôle complet. tuiles : [{ x, y, w, h, s }] ; cadres : commande à paver, ou null (assemblage) ;
+     cible : polynôme de l'aire demandée ; Ps : valeurs d'essai (la première sert au diagnostic : c'est ce que l'élève voit).
+     Réponse : { ok, w, h, mode, morceaux } ou { ok: false, diag, ... } avec diag parmi
+     valeurs | epaisseur | morceaux | trous | signes | aire | cotes | incomplet */
+  function verifierMosaique(tuiles, cadres, cible, Ps) {
+    if (!tuiles.length) return { ok: false, diag: 'incomplet' };
+    var assemblage = !cadres, lectures = [], valides = [], sig0 = null, stable = true, k;
+    for (k = 0; k < Ps.length; k++) {
+      var P = Ps[k], Lm = lireMosaique(tuiles, P), v = false, sig = null;
+      if (assemblage) {
+        if (Lm.comps.length === 1 && Lm.comps[0].sep) { v = true; sig = Lm.comps[0].w.join() + '/' + Lm.comps[0].h.join(); }
+      } else {
+        var cs = cellules(tuiles, cadres, P), sup = true;
+        for (var i = 0; i < cs.length; i++) if (cs[i].net !== cs[i].cible) { sup = false; break; }
+        if (sup) { v = true; sig = 'sup'; }
+        else if (Lm.comps.length && Lm.comps.every(function (K) { return K.sep; }) && apparier(Lm.comps, cadres)) { v = true; sig = Lm.comps.map(function (K) { return K.w.join() + '/' + K.h.join(); }).join(';'); }
+      }
+      lectures.push(Lm); valides.push(v);
+      /* les côtés lus doivent être les mêmes pour toutes les valeurs génériques (une valeur où deux bords distincts coïncident ne compte pas) */
+      if (v && !Lm.coinc) { if (sig0 === null) sig0 = sig; else if (sig !== sig0) stable = false; }
+    }
+    var tous = valides.every(Boolean), aucun = !valides.some(Boolean), L0 = lectures[0];
+    var base = { epais: L0.epais, jux: L0.jux, maxCouv: L0.maxCouv };
+    function rep(o) { for (var q in base) if (!(q in o)) o[q] = base[q]; return o; }
+    if (tous && stable) {
+      var ref = null; for (k = 0; k < lectures.length; k++) if (!lectures[k].coinc) { ref = lectures[k]; break; }
+      ref = ref || L0;
+      var aire = aireTuiles(tuiles);
+      if (!peq(aire, cible)) return rep({ ok: false, diag: 'aire', aire: aire });   /* garde-fou : ne peut pas arriver si la lecture est juste */
+      var mode = ref.maxCouv > 1 ? (ref.comps.some(function (K) { return K.signe; }) ? 'mixte' : 'superposition') : (ref.comps.some(function (K) { return K.signe; }) ? 'signes' : 'simple');
+      if (assemblage) {
+        var K0 = ref.comps[0];
+        if (!peq(aireLin(K0.w, K0.h), cible)) return rep({ ok: false, diag: 'aire', aire: aire });
+        return rep({ ok: true, w: K0.w, h: K0.h, mode: mode, morceaux: ref.comps });
+      }
+      if (sig0 === 'sup') mode = ref.maxCouv > 1 ? 'superposition' : 'simple';
+      return rep({ ok: true, mode: mode, morceaux: sig0 === 'sup' ? [] : ref.comps });
+    }
+    if (!aucun) {   /* juste pour certaines valeurs : vrai, et seulement dans ce cas */
+      for (k = 0; k < valides.length; k++) if (!valides[k]) break;
+      return rep({ ok: false, diag: 'valeurs', P: Ps[Math.min(k, Ps.length - 1)] });
+    }
+    /* diagnostic sur ce que l'élève voit */
+    var comps = L0.comps, aireT = aireTuiles(tuiles), aireOk = peq(aireT, cible);
+    if (L0.epais) return rep({ ok: false, diag: 'epaisseur', aireOk: aireOk });
+    if (!comps.length) return rep({ ok: false, diag: assemblage ? 'trous' : 'incomplet', aireOk: aireOk });
+    if (assemblage && comps.length > 1) return rep({ ok: false, diag: 'morceaux', aireOk: aireOk });
+    if (comps.some(function (K) { return !K.plein; })) return rep({ ok: false, diag: assemblage ? 'trous' : 'incomplet', aireOk: aireOk });
+    if (comps.some(function (K) { return !K.sep; })) return rep({ ok: false, diag: 'signes', aireOk: aireOk });
+    if (!aireOk) return rep({ ok: false, diag: 'aire', aire: aireT, morceaux: comps, aireOk: false });
+    if (!assemblage && comps.length !== cadres.length) return rep({ ok: false, diag: 'morceaux', aireOk: true, morceaux: comps });
+    return rep({ ok: false, diag: 'cotes', morceaux: comps, aireOk: true });
+  }
+  M.verifierMosaique = verifierMosaique;
+  M.aireTuiles = aireTuiles;
+  /* écriture d'un côté lu avec ses signes : a+(−b) = a−b */
+  M.txtCoteSigne = function (tr, noms) {
+    var t = tr.map(function (x, i) {
+      var e = txtLin(x.l, noms); if (!pur(x.l)) e = '(' + e + ')';
+      if (x.s > 0) return (i ? '+' : '') + e;
+      return i ? '+(-' + e + ')' : '-' + e;
+    }).join('');
+    var r = txtLin(sommeSignee(tr), noms);
+    return t === r ? r : t + '=' + r;
+  };
 
   /* ---------- recettes : découpages des côtés en segments signés ---------- */
   function partitions(n, lens, max) {

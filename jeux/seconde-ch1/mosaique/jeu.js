@@ -4,6 +4,7 @@
    (a², ab, b², x², bandes, nombres, carreaux fantômes). Plusieurs pavages conviennent ;
    la recette la plus courte — l'identité remarquable — rapporte le plus.
    Règle : la mosaïque doit tenir pour TOUTES les valeurs des lettres (contrôle en lettres).
+   Fantômes : deux conventions acceptées, « par-dessus » (épaisseur nette) et « côtés signés » (juxtaposés).
    ═══════════════════════════════════════════════════════════════════ */
 (function () {
   'use strict';
@@ -13,11 +14,19 @@
     debut: ['Les clients arrivent ! Glisse les carreaux dans le cadre.', 'Un carreau n’entre que si ses côtés suivent les lettres du cadre.', 'Plusieurs recettes marchent. La plus courte rapporte le plus.'],
     maitre: ['Recette du maître ! Rien de trop, rien qui manque.', 'Parfait, et en un minimum de carreaux.', 'Superbe : c’est exactement l’identité.'],
     livre: ['Livré ! Une recette plus courte existait : de plus grands carreaux ?', 'Commande honorée. Tu peux faire plus court la prochaine fois.'],
-    trop: ['Ça déborde : un carreau fantôme efface ce qui dépasse.', 'Hachures ambre : il y a une épaisseur en trop à cet endroit.'],
+    trop: ['Ça déborde du cadre : un fantôme posé par-dessus efface ce qui dépasse… ou, posé à côté, une bande fantôme se lit en négatif.', 'Hachures ambre : ce qui dépasse du cadre. Efface-le avec un fantôme par-dessus, ou continue en côtés signés avec des fantômes à côté.'],
     vide: ['Plus de carreaux de ce genre. Une autre recette, peut-être ?', 'Stock épuisé pour ce carreau : combine des petits !'],
     presse: ['Les clients s’impatientent… on accélère !'],
     rate: ['Le chrono a sonné et les carreaux se sont fait la malle. On recommence ?'],
-    ratage: ['Ta mosaïque tient pour certaines valeurs seulement : regarde quand la lettre change.']
+    /* diagnostics (logique.js, verifierMosaique) : chacun n'est dit que s'il est vrai */
+    valeurs: ['Ta mosaïque tient pour ces valeurs-là seulement : regarde ce qui se décale quand la lettre change.'],
+    epaisseur: ['Hachures ambre : à cet endroit, deux carreaux de même sorte s’empilent. Un fantôme posé sur un carreau émaillé l’efface ; deux émaillés (ou deux fantômes) s’additionnent.'],
+    morceaux: ['Ta mosaïque est en plusieurs morceaux : rapproche-les pour n’en faire qu’un seul rectangle.'],
+    morceauxP: ['Tu as plus de morceaux que de cadres : chaque cadre se pave d’un seul tenant.'],
+    morceauxM: ['Tu as moins de morceaux que de cadres : chaque cadre se pave à part, d’un seul tenant.'],
+    envers: ['Hachures ambre : dans le cadre, l’épaisseur nette n’a pas encore le bon signe. Un fantôme seul compte en négatif, un carreau émaillé seul en positif.'],
+    trous: ['Tous les carreaux sont posés, mais ils ne forment pas encore un rectangle plein : déplace-les pour supprimer le creux ou le coin qui dépasse.'],
+    signes: ['Le rectangle est complet : il reste à régler les signes. Avec des côtés signés, chaque carreau prend le signe de sa colonne fois celui de sa rangée : les fantômes forment des rangées ou des colonnes entières, et au croisement de deux bandes fantômes le carreau est émaillé, car $(-1)\\times(-1)=+1$.']
   };
   /* écriture d'une étiquette de carreau en SVG : lettres en italique, exposants */
   function svgM(s) {
@@ -97,13 +106,24 @@
     var stockEl = A.el('div', 'mo-stock', '', { role: 'group', 'aria-label': 'Carreaux disponibles' });
     var devisEl = A.el('div', 'mo-devis', '', { role: 'group', 'aria-label': 'Le devis' }); devisEl.hidden = true;
     var aide = A.el('p', 'mo-aide', 'Glisse un carreau sur l’établi, ou touche-le puis touche l’établi. Clavier : Entrée pour prendre, flèches pour déplacer, R pour pivoter, Entrée pour poser.', { id: 'mo-aide' });
+    /* les deux façons de poser un fantôme (affiché seulement quand il y a des fantômes) */
+    var regle = A.el('details', 'mo-regle');
+    regle.innerHTML = '<summary>Carreaux fantômes : deux façons de les poser</summary>' +
+      '<p>' + A.fmt('**Par-dessus.** Un fantôme posé sur un carreau émaillé l’efface : seul compte ce qui reste découvert.') + '</p>' +
+      '<p>' + A.fmt('**À côté (côtés signés).** Une bande de fantômes compte en négatif, et le côté se lit avec ses signes : $a+(-b)=a-b$. Chaque carreau prend le signe de sa colonne fois celui de sa rangée : là où deux bandes fantômes se croisent, le carreau est émaillé, car $(-b)\\times(-b)=b^2$.') + '</p>' +
+      '<p>' + A.fmt('Les deux façons sont justes : l’aire nette est la même.') + '</p>';
+    function fantomes() {
+      var S = stockCourant(); for (var q in S) if (S[q].t.s < 0) return true;
+      return !!(C && C.type === 'assembler' && C.paires && C.paires.length);
+    }
+    function majRegle() { regle.hidden = !C || !fantomes() || !devisEl.hidden; }
     var facture = A.el('div', 'mo-facture', '', { 'aria-live': 'polite' });
     var actions = A.el('div', 'mo-actions');
     var bAnnuler = A.bouton('Annuler le coup', '', annuler, { 'aria-keyshortcuts': 'Control+Z' });
     var bVider = A.bouton('Vider le cadre', 'discret', vider);
     var bPivot = A.bouton('Pivoter', '', function () { pivoter(); }, { 'aria-keyshortcuts': 'R' });
     actions.appendChild(bAnnuler); actions.appendChild(bPivot); actions.appendChild(bVider);
-    comptoir.appendChild(ticket); comptoir.appendChild(nia); comptoir.appendChild(devisEl); comptoir.appendChild(stockEl); comptoir.appendChild(aide); comptoir.appendChild(facture); comptoir.appendChild(actions);
+    comptoir.appendChild(ticket); comptoir.appendChild(nia); comptoir.appendChild(devisEl); comptoir.appendChild(stockEl); comptoir.appendChild(aide); comptoir.appendChild(regle); comptoir.appendChild(facture); comptoir.appendChild(actions);
     z.appendChild(etabli); z.appendChild(comptoir);
     var hScore = hud.querySelector('.h-score'), hCombo = hud.querySelector('.h-combo'), hCoups = hud.querySelector('.h-coups'), hChrono = hud.querySelector('.h-chrono'), hFile = hud.querySelector('.mo-file');
 
@@ -130,8 +150,11 @@
     function bornesCommande() {
       var b = [0, 0, 0, 0], sol = an.choix && an.choix[ci] ? an.choix[ci].pose : [];
       function vu(x, y, w, h) { b[0] = Math.min(b[0], x); b[1] = Math.max(b[1], x + w); b[2] = Math.min(b[2], y); b[3] = Math.max(b[3], y + h); }
-      cadres.forEach(function (f) { vu(M.val(f.x, PMAX), M.val(f.y, PMAX), M.val(f.w, PMAX), M.val(f.h, PMAX)); });
+      /* place pour la convention des côtés signés : la grille juxtaposée mesure |a| + |b| là où le cadre mesure a − b */
+      function abs(l) { return [Math.abs(l[0]), Math.abs(l[1]), Math.abs(l[2])]; }
+      cadres.forEach(function (f) { vu(M.val(f.x, PMAX), M.val(f.y, PMAX), M.val(f.w, PMAX), M.val(f.h, PMAX)); vu(M.val(f.x, PMAX), M.val(f.y, PMAX), M.val(abs(f.w), PMAX), M.val(abs(f.h), PMAX)); });
       sol.forEach(function (t) { vu(M.val(t.x, PMAX), M.val(t.y, PMAX), M.val(t.w, PMAX), M.val(t.h, PMAX)); });
+      if (C.type === 'assembler' && an.choix && an.choix[ci] && an.choix[ci].w) vu(0, 0, M.val(abs(an.choix[ci].w), PMAX), M.val(abs(an.choix[ci].h), PMAX));
       if (C.type === 'assembler') { var c = Math.max(b[1] - b[0], b[3] - b[2]) * 1.12 + 1; b[1] = b[0] + c; b[3] = b[2] + c; }
       var m = 0.35, mh = 0.95;
       vue = { x0: b[0] - mh, y0: b[2] - mh, w: b[1] - b[0] + mh + m, h: b[3] - b[2] + mh + m };
@@ -181,12 +204,14 @@
     function dessinerTuiles() { poses.forEach(function (p) { poserRect(p.el, M.val(p.x, P), M.val(p.y, P), M.val(p.t.w, P), M.val(p.t.h, P)); }); }
     function dessinerNet() {
       gNet.innerHTML = '';
+      /* côtés signés : des fantômes juxtaposés, sans aucun chevauchement. Rien n'y est « en trop » : on ne hachure pas. */
+      var cs0 = M.cellules(poses.map(pTuile), C.type === 'assembler' ? null : cadres, P), jux = poses.some(function (p) { return p.t.s < 0; }) && cs0.every(function (c) { return c.couv <= 1; });
+      if (jux) return;
       if (C.type === 'assembler') {
-        var cs = M.cellules(poses.map(pTuile), null, P);
-        cs.forEach(function (c) { if (c.net < 0 || c.net > 1) A.svg('rect', { x: c.x0 * U, y: c.y0 * U, width: (c.x1 - c.x0) * U, height: (c.y1 - c.y0) * U, class: 'mo-faux' }, gNet); });
+        cs0.forEach(function (c) { if (c.net < 0 || c.net > 1) A.svg('rect', { x: c.x0 * U, y: c.y0 * U, width: (c.x1 - c.x0) * U, height: (c.y1 - c.y0) * U, class: 'mo-faux' }, gNet); });
         return;
       }
-      M.cellules(poses.map(pTuile), cadres, P).forEach(function (c) {
+      cs0.forEach(function (c) {
         var manque = (c.cible === 1 && c.net === 0) || (c.cible === -1 && c.net === 0);
         if (c.net !== c.cible && !manque) A.svg('rect', { x: c.x0 * U, y: c.y0 * U, width: (c.x1 - c.x0) * U, height: (c.y1 - c.y0) * U, class: 'mo-faux' }, gNet);
         else if (c.net === 0 && c.cible === 0 && c.couv > 0) A.svg('rect', { x: c.x0 * U, y: c.y0 * U, width: (c.x1 - c.x0) * U, height: (c.y1 - c.y0) * U, class: 'mo-efface' }, gNet);
@@ -412,20 +437,53 @@
       clearTimeout(verifT);
       verifT = setTimeout(function () {
         if (enFacture || fini) return;
-        var tu = poses.map(pTuile), ok = false, rect = null;
+        var tu = poses.map(pTuile);
+        if (!tu.length) return;
+        /* deux conventions acceptées : fantômes « par-dessus » (épaisseur nette) ou « côtés signés » (juxtaposés) */
+        var v = M.verifierMosaique(tu, C.type === 'assembler' ? null : cadres, aireCommande(C), [P].concat(ES));
+        if (v.ok) { commandeLivree(v); return; }
         if (C.type === 'assembler') {
           var S = C.sacStock, tout = true; for (var k2 in S) if (S[k2].n !== 0) tout = false;
-          if (tout && tu.length) { var v = M.verifierRectangle(tu, ES); if (v.ok) { ok = true; rect = v; } else if (v.P) indiceLettres(v); }
-        } else {
-          var cs = M.cellules(tu, cadres, P), plein = cs.every(function (c) { return c.net === c.cible; });
-          if (plein) { var r = M.verifierPavage(cadres, tu, ES.concat([P])); if (r.ok) ok = true; else indiceLettres(r); }
-          else if (cs.some(function (c) { return c.net !== c.cible && !(c.net === 0 && c.cible !== 0); })) { if (!verifier.dit) { dire(hasard(NIA.trop), 'reflexion'); verifier.dit = 1; } }
+          if (tout) diagnostic(v);   /* pendant la construction, un chevauchement peut être voulu (coin retiré deux fois) : on attend */
+          return;
         }
-        if (ok) commandeLivree(rect);
+        /* commande à paver : on ne parle que d'une mosaïque terminée (ou qui en a l'air), jamais pendant la construction */
+        var fini2 = tu.length >= an.mins[ci];
+        if (v.diag === 'valeurs' || v.diag === 'signes' || v.diag === 'cotes' || v.diag === 'morceaux' || (v.diag === 'aire' && v.jux && fini2)) { diagnostic(v); return; }
+        var cs = M.cellules(tu, cadres, P);
+        var faux = cs.filter(function (c) { return c.net !== c.cible && !(c.net === 0 && c.cible !== 0); });
+        /* chaque conseil n'est dit que s'il est vrai : hors du cadre (ça déborde), dans le cadre (épaisseur en trop, ou mauvais signe) */
+        if (!v.jux && faux.length) {
+          if (faux.some(function (c) { return c.cible === 0; })) signaler('trop', NIA.trop);
+          else if (faux.some(function (c) { return Math.abs(c.net) > 1; })) signaler('epaisseur', NIA.epaisseur);
+          else signaler('envers', NIA.envers);
+        }
       }, 60);
     }
+    /* un conseil donné une fois par commande et par sorte (pas de répétition à chaque carreau) */
+    function signaler(cle, l, h) {
+      verifier.dits = verifier.dits || {};
+      if (verifier.dits[cle]) return; verifier.dits[cle] = 1;
+      dire(hasard(l), h || 'reflexion');
+    }
+    function diagnostic(v) {
+      var noms = L.noms, d = v.diag;
+      if (d === 'valeurs') { indiceLettres(v); return; }
+      if (d === 'epaisseur') { signaler('epaisseur', NIA.epaisseur); return; }
+      if (d === 'morceaux') { signaler('morceaux', C.type === 'assembler' ? NIA.morceaux : (v.morceaux || []).length < cadres.length ? NIA.morceauxM : NIA.morceauxP); return; }
+      if (d === 'trous') { signaler('trous', NIA.trous); return; }
+      if (d === 'signes') { signaler('signes', NIA.signes); return; }
+      var Ks = v.morceaux || [], lu = Ks.length === 1 ? 'Ton rectangle a pour côtés $' + M.txtLin(Ks[0].w, noms) + '$ et $' + M.txtLin(Ks[0].h, noms) + '$' : Ks.length > 1 ? 'Tes rectangles ont pour côtés ' + Ks.map(function (q) { return '$' + M.txtLin(q.w, noms) + '$ et $' + M.txtLin(q.h, noms) + '$'; }).join(', puis ') : 'Ta mosaïque';
+      if (d === 'aire') { var cle = 'aire:' + M.txtPoly(v.aire, noms); if (verifier.dits && verifier.dits[cle]) return; signaler(cle, [lu + (Ks.length > 1 ? ' : leur aire totale vaut $' : ' : son aire vaut $') + M.txtPoly(v.aire, noms) + '$, et la commande demande $' + M.txtPoly(aireCommande(C), noms) + '$.']); return; }
+      if (d === 'cotes') {
+        var c2 = 'cotes:' + (v.morceaux || []).map(function (q) { return q.w + '/' + q.h; }).join(';'), dem = cadres.map(function (f) { return '$' + M.txtLin(f.w, noms) + '$ sur $' + M.txtLin(f.h, noms) + '$'; }).join(', puis ');
+        signaler(c2, [lu + ' : l’aire est juste, mais la commande demande ' + dem + '. Une même aire peut venir de plusieurs rectangles : garde ceux du cadre.']);
+      }
+    }
     function indiceLettres(r) {
-      dire(hasard(NIA.ratage), 'surprise');
+      verifier.dits = verifier.dits || {};
+      if (!verifier.dits.valeurs) { verifier.dits.valeurs = 1; dire(hasard(NIA.valeurs), 'surprise'); }
+      if (!r.P) return;
       var de = P.a, a = r.P.a;
       A.tween(900, function (t) { P.a = de + (a - de) * Math.sin(Math.PI * t * 0.5); if (curs.a) curs.a.fixer(P.a, true); dessiner(); }, function () {
         setTimeout(function () { A.tween(700, function (t) { P.a = a + (de - a) * t; if (curs.a) curs.a.fixer(P.a, true); dessiner(); }); }, 700);
@@ -450,7 +508,7 @@
 
     /* ----- commande livrée : facture, identité, score, combo ----- */
     function commandeLivree(rect) {
-      enFacture = true; choisir(null); bPivot.disabled = true; actions.hidden = true;
+      enFacture = true; choisir(null); bPivot.disabled = true; actions.hidden = true; regle.hidden = true;
       if (tChrono) tChrono.pause = true;
       var n = poses.length, min = an.mins[ci], maitre = n <= min;
       utilises[ci] = n;
@@ -479,8 +537,9 @@
       if (C.type === 'assembler') ctx.tampon(C.paires.length ? 'paire' : 'factoriser');
       if (C.malin) ctx.tampon('malin');
       if (C.cadres && C.cadres.some(function (f) { return f.s < 0; })) ctx.tampon('rendre');
-      if (C.type === 'assembler' && rect && !M.eq(rect.w, rect.h) && (rect.w[2] === 0 || rect.h[2] === 0)) ctx.tampon('commun');
+      if (C.type === 'assembler' && rect && rect.w && !M.eq(rect.w, rect.h) && (monome(rect.w) || monome(rect.h))) ctx.tampon('commun');   /* un côté d'un seul terme : 3x(x+2), pas (a+b)(a−b) */
     }
+    function monome(l) { return (l[0] !== 0) + (l[1] !== 0) + (l[2] !== 0) === 1; }
     function montrerFacture(rect, maitre, n, min) {
       facture.innerHTML = '';
       facture.classList.add('on');
@@ -515,12 +574,17 @@
       h += '<p class="mo-brut">' + A.m(brut) + '</p>' + (brut !== red ? '<p class="mo-reduit">' + A.m('=' + red) + '</p>' : '');
       var id = C.type === 'assembler' ? M.txtPoly(aire, L.noms) + '=' + M.txtCadre({ w: rect.w, h: rect.h }, L.noms) : expressionCommande(C, L) + '=' + red;
       if (expressionCommande(C, L) !== red || C.type === 'assembler') h += '<p class="mo-identite">' + A.m(id) + '</p>';
+      /* côtés signés : on montre la lecture des côtés, somme des longueurs avec leurs signes */
+      ((rect && rect.morceaux) || []).forEach(function (K) {
+        if (!K.signe) return;
+        h += '<p class="mo-signes">' + A.fmt('Côtés lus avec leurs signes : $' + M.txtCoteSigne(K.colonnes, L.noms) + '$ et $' + M.txtCoteSigne(K.rangees, L.noms) + '$.') + '</p>';
+      });
       h += '<p class="mo-bilan">' + (maitre ? '<b>Recette du maître</b> : ' + n + ' carreau' + (n > 1 ? 'x' : '') + '.' : n + ' carreaux ; la recette la plus courte en utilise ' + min + '.') + '</p>';
       facture.innerHTML = h;
       var idEl = facture.querySelector('.mo-identite'); if (!A.reduit && idEl) { idEl.classList.add('tampon'); setTimeout(function () { A.son.jouer('tampon'); }, 650); }
       suivantBouton();
     }
-    function voirFacture() { if (window.innerWidth < 900) try { facture.scrollIntoView({ block: 'center' }); } catch (e) {} }
+    function voirFacture() { try { facture.scrollIntoView(window.innerWidth < 900 ? { block: 'center' } : { block: 'nearest' }); } catch (e) {} }
     function suivantBouton() {
       setTimeout(voirFacture, 120);
       var dernier = ci + 1 >= L.commandes.length;
@@ -579,7 +643,7 @@
 
     /* ----- une commande ----- */
     function commande(anime) {
-      C = L.commandes[ci]; poses = []; histo = []; gTuiles.innerHTML = ''; gFant.innerHTML = ''; effGhost(); verifier.dit = 0;
+      C = L.commandes[ci]; poses = []; histo = []; gTuiles.innerHTML = ''; gFant.innerHTML = ''; effGhost(); verifier.dits = {};
       cadres = C.type === 'assembler' ? [] : C.cadres;
       if (C.type === 'assembler') { C.sacStock = {}; for (var k2 in C.sac) C.sacStock[k2] = { t: C.sac[k2].t, n: C.sac[k2].n }; C.pairesPrises = 0; }
       bornesCommande();
@@ -590,7 +654,7 @@
       if (anime && !A.reduit) { ticket.classList.remove('arrive'); void ticket.offsetWidth; ticket.classList.add('arrive'); A.son.jouer('piece'); }
       hFile.innerHTML = L.commandes.map(function (c, i) { return '<i class="' + (i < ci ? 'f' : i === ci ? 'c' : '') + '"></i>'; }).join('');
       hFile.setAttribute('aria-label', 'Commande ' + (ci + 1) + ' sur ' + L.commandes.length);
-      dessinerStock(); dessiner();
+      dessinerStock(); dessiner(); majRegle();
       A.annoncer((C.client || 'Client') + ' : ' + ex.replace(/\^2/g, ' au carré').replace(/\\times/g, ' fois'));
       ouvrirDevis();
     }
@@ -626,8 +690,8 @@
     }
     function ouvrirDevis() {
       var d = devisPour(); devisCourant = d;
-      if (!d) { z.classList.remove('devis-ouvert'); devisEl.hidden = true; stockEl.hidden = false; aide.hidden = false; actions.hidden = false; return; }
-      stockEl.hidden = true; aide.hidden = true; actions.hidden = true; devisEl.hidden = false; z.classList.add('devis-ouvert');
+      if (!d) { z.classList.remove('devis-ouvert'); devisEl.hidden = true; stockEl.hidden = false; aide.hidden = false; actions.hidden = false; majRegle(); return; }
+      stockEl.hidden = true; aide.hidden = true; regle.hidden = true; actions.hidden = true; devisEl.hidden = false; z.classList.add('devis-ouvert');
       if (tChrono) tChrono.pause = true;
       var erreurs = 0, vus = {}, boutonJuste = null;
       devisEl.innerHTML = '<p class="mo-devis-q"><b>' + A.esc(d.question) + '</b>' + (d.expression ? '<span>' + A.m(d.expression) + '</span>' : '') + '</p>';
@@ -655,7 +719,7 @@
       devisEl.appendChild(A.el('p', 'mo-devis-aide', 'Choisis avant de paver : chaque mauvaise réponse correspond à une erreur précise, et Nia te montre laquelle sur la figure.'));
       setTimeout(function () { try { g.firstChild.focus({ preventScroll: true }); } catch (e) {} }, 60);
     }
-    function fermerDevis() { z.classList.remove('devis-ouvert'); devisEl.hidden = true; devisEl.innerHTML = ''; stockEl.hidden = false; aide.hidden = false; actions.hidden = false; devisCourant = null; explication = null; gExpl.innerHTML = ''; if (tChrono && !enFacture) tChrono.pause = false; var b = stockEl.querySelector('button:not(.vide)'); if (b) try { b.focus({ preventScroll: true }); } catch (e) {} }
+    function fermerDevis() { z.classList.remove('devis-ouvert'); devisEl.hidden = true; devisEl.innerHTML = ''; stockEl.hidden = false; aide.hidden = false; actions.hidden = false; majRegle(); devisCourant = null; explication = null; gExpl.innerHTML = ''; if (tChrono && !enFacture) tChrono.pause = false; var b = stockEl.querySelector('button:not(.vide)'); if (b) try { b.focus({ preventScroll: true }); } catch (e) {} }
     /* monômes où l'option diffère de la bonne réponse, en mots */
     function ecarts(o, d) {
       var keys = {}, k, out = [];
