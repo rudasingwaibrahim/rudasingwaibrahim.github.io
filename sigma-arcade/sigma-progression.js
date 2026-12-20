@@ -39,6 +39,27 @@
   'use strict';
   if (window.SigmaProg) return;
 
+  /* Affichage adapté du site (accessibilité, 20/12/2026) : « Arrêter les animations », choisi dans le panneau
+     du site (localStorage « sigma-affichage », clé m), vaut aussi dans les jeux. Ce fichier étant chargé avant
+     les scripts du jeu, la requête « prefers-reduced-motion » leur répond « reduce » (comme un réglage du système),
+     et les animations CSS vont directement à leur état final. Rien d'autre n'est modifié dans les jeux. */
+  (function () {
+    var a = null; try { a = JSON.parse(window.localStorage.getItem('sigma-affichage') || 'null'); } catch (e) {}
+    if (!a || !a.m) return;
+    var de = document.documentElement, mm = window.matchMedia;
+    de.setAttribute('data-a-m', '');
+    if (mm && !mm.sigmaCalme) {
+      var f = function (q) {
+        if (/prefers-reduced-motion/.test(q)) { var r = !/no-preference/.test(q); return { matches: r, media: q, onchange: null, addListener: function () {}, removeListener: function () {}, addEventListener: function () {}, removeEventListener: function () {}, dispatchEvent: function () { return false; } }; }
+        return mm.call(window, q);
+      };
+      f.sigmaCalme = true; window.matchMedia = f;
+    }
+    var st = document.createElement('style');
+    st.textContent = 'html[data-a-m] *,html[data-a-m] *::before,html[data-a-m] *::after{animation-duration:.001ms!important;animation-delay:0s!important;animation-iteration-count:1!important;transition-duration:.001ms!important;transition-delay:0s!important;scroll-behavior:auto!important}';
+    (document.head || de).appendChild(st);
+  })();
+
   /* ------------------------------------------------------------------
      RÉGLAGES CENTRAUX — modifier ici, jamais dans les jeux.
      (Un test peut aussi définir window.SIGMA_ARCADE_CONFIG avant ce script.)
