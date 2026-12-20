@@ -398,7 +398,7 @@
      Pas de dictée (19/12/2026) : la voix pourrait partir vers un service extérieur. */
   var d = document, w = window;
   if (w.SigmaAssistant || /^\/(devoirs|offline|design)\//.test(location.pathname) || d.querySelector('.dv-bar, [data-sans-assistant]')) return;
-  var BASE = '/assets/data/assistant.json?v=1', CSS = '/assets/css/assistant.css?v=2', NOM = 'Maki', VU = 'sigma-assistant-salue';
+  var BASE = '/assets/data/assistant.json?v=1', CSS = '/assets/css/assistant.css?v=3', NOM = 'Maki', VU = 'sigma-assistant-salue';
   var STATUT = 'En ligne · répond tout de suite';
   var ctx = { classe: null, page: null, dernier: null, attente: null, ma: false }, pret = null, ouvert = false, el = {}, CHOIX = [], file = null, tour = 0, minuteur = 0;
   var MOT_SEC = { '#verifier': 'quiz', '#ds-blancs': 'ds blanc', '#comprendre': 'cours', '#entrainer': 'exercices', '#jouer': 'jeu', '#echauffement': 'questions flash', '#erreurs': 'erreurs' };
@@ -591,10 +591,7 @@
       R.texte += 'Écris un chapitre, une notion ou un outil : je te donne la page.';
       R.choix = [{ t: 'Un jeu', dit: 'un jeu' }, { t: 'Réviser', dit: 'réviser' }, { t: 'Une calculatrice', dit: 'calculatrice' }, { t: 'GeoGebra', dit: 'geogebra' }, { t: 'Choisir ma classe', dit: 'changer de classe' }];
     }
-    if (ctx.dernier && (!c || Moteur.classeDeUrl(ctx.dernier) === ctx.classe)) {
-      var lib = ''; try { lib = w.SigmaMemoire.chapitres.libelle(ctx.dernier); } catch (e) {}
-      R.liens.push({ t: 'Continuer mon chapitre', s: lib || '', u: ctx.dernier });
-    }
+    // Pas de carte « Continuer mon chapitre » à l'accueil de la discussion (décision du professeur, 20/12/2026).
     repondre(R);
   }
   function choisir(b) {
