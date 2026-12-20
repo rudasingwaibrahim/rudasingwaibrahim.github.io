@@ -18,9 +18,11 @@ planches:
 - num: 1
   themes: "Affixes de points et de vecteurs · Module · Distances"
   pdf: terminale-expertes-ch4-planche-01.pdf
+  correction: terminale-expertes-ch4-planche-01-corrige.pdf
 - num: 2
   themes: "Arguments · Forme trigonométrique · Ensembles de points"
   pdf: terminale-expertes-ch4-planche-02.pdf
+  correction: terminale-expertes-ch4-planche-02-corrige.pdf
 dm:
 - num: 1
   contenu: "Suite de points et module · Orthogonalité"
