@@ -103,7 +103,7 @@
     var decorCourant = null;
     function decor(nom) {
       if (nom === decorCourant) return; decorCourant = nom;
-      var D = DECORS[nom] || DECORS.atelier, id = 'hi-g-' + nom;
+      var D = DECORS[nom] || (A.decorsSup && A.decorsSup[nom]) || DECORS.atelier, id = 'hi-g-' + nom; /* A.decorsSup : décors ajoutés par un chapitre */
       svg.innerHTML = '<defs><linearGradient id="' + id + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + D.ciel[0] + '"/><stop offset="1" stop-color="' + D.ciel[1] + '"/></linearGradient>' +
         '<filter id="hi-papier" x="-5%" y="-5%" width="110%" height="120%"><feDropShadow dx="0" dy="6" stdDeviation="5" flood-color="#000" flood-opacity=".35"/></filter></defs>' +
         '<rect width="1200" height="675" fill="url(#' + id + ')"/><g class="hi-couche loin" filter="url(#hi-papier)">' + D.loin + '</g><g class="hi-couche proche" filter="url(#hi-papier)">' + D.proche + '</g>';
@@ -167,7 +167,7 @@
     etat.lieux.forEach(function (l) {
       var b = A.el('button', 'hi-lieu' + (l.ouvert ? ' ouvert' : '') + ' jeu-' + l.jeu, '<span class="hi-lieu-ico" aria-hidden="true">' + (l.ouvert ? (l.jeu === 'mosaique' ? '◆' : '●') : '?') + '</span><span class="hi-lieu-nom">' + A.esc(l.ouvert ? l.nom : 'Dans la brume') + '</span>', { type: 'button' });
       b.style.left = (l.x / 10) + '%'; b.style.top = (l.y / 5.6) + '%';
-      b.setAttribute('aria-label', l.ouvert ? l.nom + ' : revoir les scènes' : 'Lieu encore dans la brume : termine le monde ' + (l.monde + 1) + ' de ' + (l.jeu === 'mosaique' ? 'Mosaïque' : 'La course de Mateo'));
+      b.setAttribute('aria-label', l.ouvert ? l.nom + ' : revoir les scènes' : 'Lieu encore dans la brume : termine le monde ' + (l.monde + 1) + ' de ' + (l.nomJeu || (l.jeu === 'mosaique' ? 'Mosaïque' : 'La course de Mateo')));
       if (!l.ouvert) b.setAttribute('aria-disabled', 'true');
       b.addEventListener('click', function () { if (!l.ouvert) { A.secouer(b); return; } rejouer(l); });
       plan.appendChild(b);

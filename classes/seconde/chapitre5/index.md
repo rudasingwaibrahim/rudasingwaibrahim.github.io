@@ -44,6 +44,19 @@ activites:
 - titre: Activités — Version professeur
   pdf: seconde-ch5-activites-prof.pdf
 ds_published: false
+# Jeux du chapitre (/jeux/seconde-ch5/) : bloc en tête de l'étape « Jouer » et étape « Jeux » du parcours guidé (_data/parcours.yml).
+jeux_activites:
+- titre: "Les bateaux-moulins"
+  url: /jeux/seconde-ch5/moulins/
+  notion: "Coordonnées, produit par un réel, somme, milieu, distance, colinéarité, base"
+  accroche: "Un bateau ne bouge que d'un vecteur : règle la voile, la roue à aubes et le vent pour accoster exactement au quai."
+  symbole: "xu+yv"
+- titre: "La traversée de Leilani"
+  url: /jeux/seconde-ch5/traversee/
+  notion: "Coordonnées de AB, vent, k·u, milieu, alignement, colinéarité"
+  accroche: "La barque ne s'arrête pas : règle la route de la bouée suivante avant d'arriver, la course accélère."
+  symbole: "B−A"
+jeux_sommaire: /jeux/seconde-ch5/
 ds:
 - num: 1
   pdf: seconde-ch5-ds-01-sujet.pdf

@@ -1,0 +1,254 @@
+/* ═══════════════════════════════════════════════════════════════════
+   Σ Sigma — Seconde, chapitre 5 : la Rose des vents (port de Tessel). Carte marine : eau profonde la nuit,
+   papier de carte au jour. Or = la route juste ; rose = u ; vert = v ; violet = le vent ; ambre = « à revoir ».
+   Jamais de rouge.
+   ═══════════════════════════════════════════════════════════════════ */
+.vx { --vx-eau: #0c2c42; --vx-eau2: #10384f; --vx-vague: rgba(150, 205, 235, .10); --vx-grille: rgba(160, 210, 240, .22); --vx-axe: rgba(220, 238, 255, .62);
+  --vx-texte: #e8f2ff; --vx-route: #e8c766; --vx-u: #f08bd3; --vx-v: #5fd3a0; --vx-w: #b3a4ff; --vx-cible: #cfe6f5; --vx-bois: #8a5a3c; --vx-bois2: #6d4429;
+  --vx-coque: #f3ead8; --vx-coque2: #b9a37a; --vx-cabine: #3b6e9a; --vx-voile: #fff7e3; --vx-roue: #7a4f30; --vx-brume: #c9d4ec; --vx-roc: #5c6178; --vx-roc2: #3f4358; }
+[data-theme="light"] .vx { --vx-eau: #dcecf2; --vx-eau2: #cfe4ec; --vx-vague: rgba(40, 100, 140, .10); --vx-grille: rgba(30, 90, 140, .22); --vx-axe: rgba(16, 40, 70, .7);
+  --vx-texte: #10223a; --vx-route: #8a6a00; --vx-u: #b02a86; --vx-v: #0f7a50; --vx-w: #5a45c8; --vx-cible: #2a5a80; --vx-brume: #ffffff; --vx-roc: #8b8fa6; --vx-roc2: #6e7290; --vx-coque2: #9c8458; }
+
+/* ── écriture mathématique du chapitre ── */
+.vx-vv { display: inline-block; position: relative; padding-top: .34em; line-height: 1; vertical-align: baseline; text-align: center; }
+.vx-vv::before { content: ''; position: absolute; left: .04em; right: .2em; top: .17em; border-top: .075em solid currentColor; }
+.vx-vv::after { content: ''; position: absolute; right: 0; top: .055em; border-left: .3em solid currentColor; border-top: .135em solid transparent; border-bottom: .135em solid transparent; }
+.vx-vv-l { display: inline-block; }
+.vx-vec { min-width: .78em; }
+.vx-vec .vx-vv-l { padding: 0 .1em; }
+.vx-col { display: inline-flex; align-items: center; vertical-align: middle; margin: 0 .1em; }
+.vx-par { display: none; }
+.vx-col-in { display: inline-flex; flex-direction: column; align-items: center; line-height: 1.08; font-size: .9em; padding: .04em .3em; border-left: .085em solid currentColor; border-right: .085em solid currentColor; border-radius: .55em / 1.1em; }
+.vx-rac { display: inline-flex; align-items: flex-start; white-space: nowrap; }
+.vx-rac-s { font-size: 1.08em; line-height: 1; margin-right: .02em; }
+.vx-rac-in { border-top: .07em solid currentColor; padding: .02em .1em 0 .06em; line-height: 1.05; }
+.m sub { font-size: .7em; vertical-align: -.25em; }
+
+/* ── mise en page du jeu ── */
+.vx-ecran { max-width: none; padding: 0; }
+.vx-jeu { overflow-x: clip; display: grid; grid-template-columns: minmax(0, 1fr) 400px; height: calc(100dvh - 56px); min-height: 560px; }
+.vx-scene { min-width: 0; display: flex; flex-direction: column; gap: 8px; padding: 10px 12px 12px 16px; }
+.vx-boite { position: relative; flex: 1; min-height: 0; border-radius: var(--s-r2); overflow: hidden; contain: paint; background: var(--vx-eau); outline: 1px solid var(--s-bord); outline-offset: -1px; display: grid; place-items: center; }
+.vx-boite > .vx-carte { width: 100%; height: 100%; display: block; position: relative; z-index: 1; }
+.vx-panneau { display: flex; flex-direction: column; gap: 10px; padding: 12px 16px 14px 6px; overflow-y: auto; min-height: 0; }
+.vx-hud { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; min-height: 40px; }
+.vx-h { display: inline-flex; align-items: center; gap: 5px; height: 34px; padding: 0 12px; border-radius: var(--s-r-pilule); background: var(--s-surface-2); color: var(--s-texte-2); font-size: .92rem; font-variant-numeric: tabular-nums; border: 1px solid var(--s-bord); }
+.vx-h b { color: var(--s-texte); font-weight: 750; }
+.vx-h.or { background: var(--s-or-plein); color: var(--s-sur-or); border-color: var(--s-or-bord); } .vx-h.or b { color: var(--s-sur-or); }
+.vx-h .coque { display: inline-block; width: 15px; height: 9px; border-radius: 0 0 8px 8px; background: var(--s-or); margin-left: 2px; }
+.vx-h .coque.perdue { background: transparent; border: 1.5px solid var(--s-texte-3); }
+.vx-etapes { display: inline-flex; gap: 4px; margin-left: 2px; } .vx-etapes i { width: 9px; height: 9px; border-radius: 50%; background: var(--s-bord); } .vx-etapes i.fait { background: var(--s-or); } .vx-etapes i.en { background: var(--s-texte-2); }
+
+.vx-fiche { padding: 12px 14px; border-radius: var(--s-r2); background: var(--s-surface); border: 1px solid var(--s-bord); }
+.vx-fiche-tete { margin: 0 0 6px; font-size: .86rem; color: var(--s-texte-2); font-weight: 650; display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; }
+.vx-fiche-tete .boss { padding: 1px 8px; border-radius: var(--s-r-pilule); background: var(--s-or-plein); color: var(--s-sur-or); font-size: .76rem; font-weight: 750; }
+.vx-enonce { margin: 0; font-size: 1.12rem; line-height: 1.55; }
+.vx-enonce .m { font-size: 1.12em; }
+.vx-bulle { display: grid; grid-template-columns: 50px minmax(0, 1fr); gap: 10px; align-items: start; padding: 10px 12px; border-radius: var(--s-r2); background: var(--s-surface); border: 1px solid var(--s-bord); }
+.vx-bulle[hidden] { display: none; }
+.vx-bulle-av svg { width: 50px; height: 50px; display: block; }
+.vx-bulle-t { font-size: .97rem; line-height: 1.5; overflow-wrap: anywhere; }
+.vx-qui { display: block; font-size: .82rem; color: var(--s-texte-2); margin-bottom: 2px; }
+.vx-bulle.brouillon, .vx-bulle.revoir { border-color: var(--s-revoir-bord); background: var(--s-revoir-teinte); }
+.vx-ctrl { display: flex; flex-direction: column; gap: 10px; }
+.vx-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.vx-actions .pri { min-width: 132px; min-height: 48px; font-size: 1.05rem; }
+.vx-actions .discret { margin-left: auto; }
+.vx-lire { margin: 0; font-size: 1.02rem; color: var(--s-texte-2); min-height: 1.6em; }
+.vx-lire .m { color: var(--s-texte); font-size: 1.1em; }
+.vx-lire.juste .m { color: var(--s-reussite); }
+
+/* ── saisies ── */
+.vx-saisie { display: flex; flex-direction: column; gap: 8px; }
+.vx-saisie-ligne { display: flex; align-items: center; gap: 10px; font-size: 1.25rem; }
+.vx-saisie-nom { white-space: nowrap; display: inline-flex; align-items: center; gap: 6px; } .vx-egal { color: var(--s-texte-2); }
+.vx-saisie-col { display: inline-flex; align-items: stretch; gap: 2px; }
+.vx-pile { display: inline-flex; flex-direction: column; gap: 6px; }
+.vx-par-g, .vx-par-d { width: 12px; border: 2.5px solid var(--s-texte-2); border-radius: 50% / 14%; }
+.vx-par-g { border-right: 0; } .vx-par-d { border-left: 0; }
+.vx-saisie-pt { display: inline-flex; align-items: center; gap: 6px; } .vx-par-pt { font-size: 1.6rem; color: var(--s-texte-2); } .vx-pv { font-size: 1.3rem; color: var(--s-texte-2); }
+.vx-champ-l { display: block; }
+.vx-champ { width: 6.2em; height: 46px; font: 700 1.25rem var(--s-police); text-align: center; padding: 0 8px; border-radius: var(--s-r2); border: 2px solid var(--s-bord-champ); background: var(--s-surface); color: var(--s-texte); font-variant-numeric: tabular-nums; }
+.vx-champ.actif { border-color: var(--s-action); }
+.vx-champ:focus { outline: none; border-color: var(--s-focus-ext); box-shadow: 0 0 0 3px var(--s-action-teinte); }
+.vx-champ.faux { border-color: var(--s-revoir); background: var(--s-revoir-teinte); }
+.vx-champ:disabled { opacity: .7; }
+.vx-pave { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
+.vx-pave.deux { grid-template-columns: repeat(8, minmax(0, 1fr)); }
+.vx-touche { height: 44px; padding: 0; font-size: 1.12rem; font-weight: 700; font-variant-numeric: tabular-nums; min-width: 0; }
+.vx-treuils { display: flex; flex-direction: column; gap: 8px; }
+.vx-treuil { display: grid; grid-template-columns: minmax(64px, auto) 46px minmax(56px, 1fr) 46px 34px auto; align-items: center; gap: 6px; padding: 6px 8px; border-radius: var(--s-r2); background: var(--s-surface-2); border: 1px solid var(--s-bord); }
+.vx-treuil.u { box-shadow: inset 4px 0 0 var(--vx-u); } .vx-treuil.v { box-shadow: inset 4px 0 0 var(--vx-v); }
+.vx-treuil-nom { font-size: 1.15rem; }
+.vx-tr-b { height: 44px; padding: 0; font-size: 1.4rem; font-weight: 700; }
+.vx-treuil-val { text-align: center; font-size: 1.4rem; font-weight: 700; }
+.vx-treuil-roue svg { width: 30px; height: 30px; display: block; transform: rotate(var(--r, 0deg)); transition: transform .25s var(--s-courbe); }
+.vx-treuil-roue circle { fill: none; stroke: var(--vx-bois); stroke-width: 2.4; } .vx-treuil-roue path { stroke: var(--vx-bois); stroke-width: 1.8; }
+.vx-ordre { min-height: 40px; font-size: .92rem; }
+.vx-options { display: flex; flex-direction: column; gap: 8px; }
+.vx-opt { display: flex; align-items: center; gap: 12px; text-align: left; min-height: 56px; padding: 8px 14px; font-size: 1.15rem; }
+.vx-opt .vx-opt-ico { width: 34px; height: 34px; flex: none; }
+.vx-opt.ecarte { opacity: .55; border-style: dashed; }
+.vx-opt.bonne { border-color: var(--s-or); box-shadow: 0 0 0 2px var(--s-or) inset; background: var(--s-or-teinte); }
+.vx-opt[aria-pressed="true"] { border-color: var(--s-action); box-shadow: 0 0 0 2px var(--s-action) inset; }
+.vx-corrige { margin: 0; padding: 10px 12px 10px 14px; border-left: 3px solid var(--s-or); background: var(--s-or-teinte); border-radius: 0 var(--s-r2) var(--s-r2) 0; font-size: .98rem; line-height: 1.6; }
+.vx-corrige p { margin: 0 0 4px; } .vx-corrige p:last-child { margin: 0; }
+.vx-retenir { padding: 10px 14px; border-radius: var(--s-r2); border: 1px solid var(--s-or-bord); background: var(--s-surface); font-size: 1rem; line-height: 1.55; }
+.vx-retenir b { display: block; color: var(--s-or); font-size: .85rem; margin-bottom: 2px; }
+
+/* ── la carte ── */
+.vx-carte { user-select: none; -webkit-user-select: none; touch-action: none; }
+.vx-eau { fill: var(--vx-eau); } .vx-vague { fill: none; stroke: var(--vx-vague); stroke-width: 2; }
+.vx-grille { fill: none; stroke: var(--vx-grille); stroke-width: 1; shape-rendering: crispEdges; }
+.vx-grille-u, .vx-grille-v { shape-rendering: auto; } .vx-grille-u { stroke: color-mix(in srgb, var(--vx-u) 40%, transparent); } .vx-grille-v { stroke: color-mix(in srgb, var(--vx-v) 40%, transparent); }
+.vx-axe { fill: none; stroke: var(--vx-axe); stroke-width: 1.6; }
+.vx-grad { fill: var(--vx-axe); font: 600 12px var(--s-police); }
+.vx-fo { overflow: visible; pointer-events: none; }
+.vx-f-lab, .vx-et-ij { display: flex; justify-content: center; align-items: center; height: 34px; color: var(--vx-texte); font-size: 17px; white-space: nowrap; }
+.vx-f-lab .m { padding: 0 5px; border-radius: 6px; background: color-mix(in srgb, var(--vx-eau) 78%, transparent); }
+.vx-et-ij { justify-content: flex-start; font-size: 15px; color: var(--vx-axe); }
+.vx-fleche .vx-f-trait { fill: none; stroke-width: 3.2; stroke-linecap: round; stroke: currentColor; }
+.vx-fleche .vx-f-tete { fill: currentColor; stroke: currentColor; stroke-width: 1; stroke-linejoin: round; }
+.vx-fleche { color: var(--vx-route); }
+.vx-fleche.vx-ij { color: var(--vx-axe); } .vx-fleche.vx-ij .vx-f-trait { stroke-width: 2; }
+.vx-fleche.vx-vec-u { color: var(--vx-u); } .vx-fleche.vx-vec-v { color: var(--vx-v); } .vx-fleche.vx-vent { color: var(--vx-w); }
+.vx-fleche.vx-vent .vx-f-trait { stroke-dasharray: 7 5; }
+.vx-fleche.vx-cible-f { color: var(--vx-cible); opacity: .75; } .vx-fleche.vx-cible-f .vx-f-trait { stroke-dasharray: 2 6; stroke-width: 2.4; }
+.vx-fleche.vx-faux { color: var(--s-revoir); } .vx-fleche.vx-faux .vx-f-trait { stroke-dasharray: 9 5; }
+.vx-fleche.vx-pas .vx-f-trait { stroke-width: 2.6; } .vx-fleche.vx-pas { opacity: .9; }
+.vx-fleche.vx-fin { color: var(--vx-route); filter: drop-shadow(0 0 4px color-mix(in srgb, var(--vx-route) 60%, transparent)); }
+.vx-fleche.vx-base .vx-f-trait { stroke-width: 3.6; }
+.vx-pt { fill: var(--vx-texte); stroke: var(--vx-eau); stroke-width: 1.5; }
+.vx-pt-nom { fill: var(--vx-texte); font: 700 15px var(--s-police); font-style: italic; paint-order: stroke; stroke: var(--vx-eau); stroke-width: 4px; stroke-linejoin: round; }
+.vx-pt-o .vx-pt { fill: var(--vx-axe); }
+.vx-quai-bois { fill: var(--vx-bois); stroke: var(--vx-bois2); stroke-width: 2; } .vx-quai-latte { stroke: var(--vx-bois2); stroke-width: 1.5; }
+.vx-quai-bitte { fill: var(--s-or-plein); stroke: #6b5a26; stroke-width: 2; } .vx-quai-c { fill: #3a2c08; }
+.vx-quai.atteint .vx-quai-bitte { fill: var(--s-reussite); }
+.vx-bouee-c { fill: var(--s-or-plein); stroke: #6b5a26; stroke-width: 2; } .vx-bouee-b { stroke: #fff7e3; stroke-width: 4; } .vx-bouee-pt { fill: #2a2006; }
+.vx-bouee.lanterne .vx-bouee-c { fill: #ffe9a8; filter: drop-shadow(0 0 6px #ffd76a); }
+.vx-bouee.revoir .vx-bouee-c { fill: var(--s-revoir); }
+.vx-roc { fill: var(--vx-roc); stroke: var(--vx-roc2); stroke-width: 2; } .vx-roc-l { fill: none; stroke: var(--vx-roc2); stroke-width: 1.4; }
+.vx-recif-zone { fill: none; stroke: none; } .vx-recif.danger .vx-recif-zone { stroke: var(--s-revoir); stroke-width: 3; stroke-dasharray: 5 4; }
+.vx-chaine { stroke: var(--vx-axe); stroke-width: 2; stroke-dasharray: 2 5; stroke-linecap: round; opacity: .8; }
+.vx-droite { stroke: #ffe9a8; stroke-width: 2; opacity: .55; }
+.vx-droite.faisceau { stroke-width: 10; opacity: .14; stroke-linecap: round; }
+.vx-droite.cd { stroke: var(--vx-v); }
+.vx-bateau { pointer-events: none; }
+.vx-bt-ombre { fill: rgba(0, 0, 0, .28); }
+.vx-bt-coque { fill: var(--vx-coque); stroke: var(--vx-coque2); stroke-width: 1.6; }
+.vx-bt-pont { fill: #d8c49e; } .vx-bt-roue rect { fill: var(--vx-roue); stroke: #4d2f1a; stroke-width: 1; }
+.vx-bt-cabine { fill: var(--vx-cabine); stroke: #22415f; stroke-width: 1; } .vx-bt-toit { stroke: #22415f; stroke-width: 1.2; }
+.vx-bt-voile { fill: var(--vx-voile); stroke: #c9b98e; stroke-width: 1; }
+.vx-bt-mat { fill: var(--s-or-plein); stroke: #3a2c08; stroke-width: 1.4; }
+.vx-bateau.second .vx-bt-cabine { fill: #7a3f6a; } .vx-bateau.fantome { opacity: .55; } .vx-bateau.fantome .vx-bt-coque { stroke: var(--s-revoir); stroke-dasharray: 3 2; }
+.vx-poignee { cursor: grab; outline: none; } .vx-poignee.tire { cursor: grabbing; }
+.vx-pg-zone { fill: transparent; } .vx-pg-anneau { fill: color-mix(in srgb, var(--vx-route) 25%, transparent); stroke: var(--vx-route); stroke-width: 2.5; } .vx-pg-c { fill: var(--vx-route); }
+.vx-poignee:focus-visible .vx-pg-anneau { stroke: var(--s-focus-ext); stroke-width: 4; }
+.vx-poignee.tire .vx-pg-anneau { stroke-width: 3.5; }
+.vx-en-brume .vx-grille-g, .vx-en-brume .vx-axes-g { opacity: 0; transition: opacity .6s; }
+.vx-grille-g, .vx-axes-g { transition: opacity .6s; }
+.vx-brume-voile { fill: var(--vx-brume); opacity: .16; pointer-events: none; }
+.vx-masque .vx-obj .vx-point, .vx-masque .vx-obj .vx-bouee { opacity: 0; }
+.vx-coord { fill: var(--vx-texte); font: 650 13px var(--s-police); paint-order: stroke; stroke: var(--vx-eau); stroke-width: 4px; }
+
+/* ── la Rose (emblème) ── */
+.vx-rose .br { fill: var(--s-or-plein); } .vx-rose .br2 { fill: color-mix(in srgb, var(--s-or-plein) 50%, var(--vx-eau)); }
+.vx-rose .cercle { fill: none; stroke: var(--s-or-profond); stroke-width: 1.5; }
+
+/* ── fin de niveau ── */
+.vx-fin { position: absolute; inset: 0; z-index: 5; display: grid; place-items: center; padding: 14px; background: color-mix(in srgb, var(--s-fond) 55%, transparent); }
+.vx-fin-c { max-width: 440px; width: 100%; padding: 18px 20px; border-radius: var(--s-r3, 16px); background: var(--s-surface); border: 1px solid var(--s-or-bord); box-shadow: 0 18px 50px rgba(0, 0, 0, .35); text-align: center; }
+.vx-fin-c h2 { margin: 6px 0 4px; font-size: 1.5rem; }
+.vx-fin-c .at-etoiles { justify-content: center; }
+.vx-fin-act { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-top: 12px; }
+
+/* ── accueil ── */
+.vx-sous { margin: -10px 0 12px; font-size: 1.3rem; font-weight: 650; color: var(--s-or); }
+.vx-vitrine svg { width: 100%; height: auto; display: block; border-radius: 18px; }
+.vx-vit-fond { fill: var(--vx-eau); }
+
+/* ── relief : les dessins 2D cèdent la place à la 3D ── */
+.vx-3d .vx-boite .d2 { display: none; }
+.vx-3d .vx-boite { background: transparent; }
+.vx-3d .vx-bt-corps { display: none; }
+.vx-boite .v4-canvas3d { position: absolute; z-index: 0; }
+
+/* ── téléphone ── */
+@media (max-width: 899px) {
+  .vx-jeu { grid-template-columns: 1fr; height: auto; min-height: 0; }
+  .vx-scene { padding: 4px 8px 0; gap: 5px; }
+  .vx-boite { flex: none; height: clamp(250px, 42dvh, 370px); }
+  .vx-hud { gap: 4px; min-height: 32px; }
+  .vx-h { height: 30px; padding: 0 9px; font-size: .84rem; }
+  .vx-panneau { padding: 6px 8px 10px; gap: 8px; overflow: visible; }
+  .vx-fiche { padding: 8px 10px; }
+  .vx-enonce { font-size: 1rem; }
+  .vx-bulle { grid-template-columns: 38px minmax(0, 1fr); padding: 6px 10px; }
+  .vx-bulle-av svg { width: 38px; height: 38px; }
+  .vx-bulle-t { font-size: .88rem; }
+  .vx-champ { height: 44px; width: 5.4em; }
+  .vx-pave { gap: 5px; } .vx-touche { height: 42px; font-size: 1.05rem; }
+  .vx-treuil { grid-template-columns: minmax(54px, auto) 44px minmax(44px, 1fr) 44px 28px; }
+  .vx-actions { position: sticky; bottom: 0; padding: 8px 0 calc(6px + env(safe-area-inset-bottom)); background: var(--s-fond); z-index: 3; }
+}
+@media (prefers-reduced-motion: reduce) { .vx-treuil-roue svg { transition: none; } }
+
+/* ── la traversée ── */
+.tr-boite { display: block; }
+.tr-boite > .vx-carte { position: absolute; inset: 0; }
+.tr-regle { position: absolute; z-index: 3; pointer-events: none; font: 650 12px var(--s-police); color: var(--vx-axe); font-variant-numeric: tabular-nums; }
+.tr-regle.x { left: 0; right: 0; bottom: 0; height: 22px; background: linear-gradient(transparent, color-mix(in srgb, var(--vx-eau) 80%, transparent)); }
+.tr-regle.y { top: 0; bottom: 0; left: 0; width: 30px; background: linear-gradient(90deg, color-mix(in srgb, var(--vx-eau) 80%, transparent), transparent); }
+.tr-regle span { position: absolute; transform: translate(-50%, 0); bottom: 3px; }
+.tr-regle.y span { left: 4px; bottom: auto; transform: translate(0, -50%); }
+.tr-cache { opacity: 0; }
+.tr-t.passe { opacity: .35; }
+.vx-pt-faux .vx-pt { fill: var(--s-revoir); stroke: none; }
+.vx-bouee.phare .vx-bouee-c { fill: #fff7e3; }
+.tr-brume-jauge { position: absolute; z-index: 4; right: 10px; top: 10px; bottom: 10px; width: 8px; border-radius: 4px; background: color-mix(in srgb, var(--vx-brume) 18%, transparent); opacity: 0; transition: opacity .3s; pointer-events: none; overflow: hidden; }
+.tr-brume-jauge.monte { opacity: 1; }
+.tr-brume-jauge i { position: absolute; inset: 0; background: var(--vx-brume); transform-origin: bottom; transform: scaleY(0); }
+.tr-jeu.en-pause .vx-boite { filter: saturate(.4) brightness(.8); }
+.tr-fiche .vx-enonce { font-size: 1.05rem; }
+.cr-lent.on { background: var(--s-info-teinte); border-color: var(--s-info-bord); }
+.cr-lent svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; }
+.cr-pause svg { width: 18px; height: 18px; fill: currentColor; }
+.cr-pause { margin-left: auto; width: 40px; height: 36px; padding: 0; display: grid; place-items: center; }
+.vx-code { font-family: var(--s-mono); letter-spacing: .04em; }
+.vx-amarre.tendue { filter: drop-shadow(0 0 3px color-mix(in srgb, var(--vx-route) 60%, transparent)); }
+@media (max-width: 899px) { .tr-boite { height: clamp(240px, 36dvh, 330px); } }
+.vx-traversee .vx-ij, .vx-traversee .vx-ij-lab { display: none; }
+.tr-t.sans-nom .vx-pt-nom, .tr-t.sans-nom .vx-fo { display: none; } /* noms (points et vecteurs) des seules routes de la question en cours : jamais deux « u » à l’écran */
+.tr-a .vx-pt { fill: var(--vx-route); }
+/* fin de partie centrée ; flottille ; volutes de brume ; repères */
+.vx .v3-fin-ecran { display: grid; place-items: center; align-content: center; min-height: calc(100dvh - 64px); padding: 16px; }
+.vx .v3-fin { margin: 0 auto; }
+.vx .v3-fin .at-etoiles-fin { display: flex; justify-content: center; margin-bottom: 6px; }
+.vx .v3-fin .vx-retenir { text-align: left; margin-top: 12px; }
+.vx-pastille { width: 44px; height: 30px; display: grid; place-items: center; }
+.vx-pastille svg { width: 44px; height: 26px; }
+.vx .v3-cosm { grid-template-columns: 46px 1fr; }
+.vx-volutes ellipse { fill: var(--vx-brume); opacity: .13; }
+.vx-pt-tour .vx-pt { r: 3; fill: var(--vx-texte); stroke: var(--vx-eau); }
+.vx-pt-ref .vx-pt { fill: var(--vx-axe); r: 3; }
+.vx-fleche.vx-ref { opacity: .95; }
+/* téléphone : carte à la proportion du port, textes de la carte lisibles, traversée compacte (la barque ne s'arrête pas) */
+@media (max-width: 899px) {
+  .vx-moulins .vx-boite { height: auto; aspect-ratio: 15.7 / 11.7; max-height: 46dvh; }
+  .vx-moulins .vx-grad { font-size: 19px; }
+  .vx-moulins .vx-pt-nom { font-size: 22px; }
+  .vx-moulins .vx-f-lab, .vx-moulins .vx-et-ij { font-size: 24px; height: 40px; }
+  .tr-jeu .vx-bulle-t { font-size: .82rem; max-height: 3.1em; overflow-y: auto; }
+  .tr-jeu .vx-bulle { padding: 5px 8px; }
+  .tr-jeu .vx-fiche-tete { margin-bottom: 2px; }
+  .tr-jeu .vx-enonce { font-size: .95rem; line-height: 1.45; }
+  .tr-jeu .vx-champ { height: 38px; font-size: 1.1rem; }
+  .tr-jeu .vx-pile { gap: 4px; }
+  .tr-jeu .vx-touche { height: 40px; }
+  .tr-jeu .vx-pave { gap: 5px; }
+  .tr-jeu .vx-actions { position: static; padding: 4px 0 8px; }
+  .tr-jeu .vx-corrige { display: none; }
+  .tr-jeu .vx-saisie-ligne { font-size: 1.05rem; }
+  .tr-boite { height: clamp(210px, 30dvh, 280px); }
+  .tr-jeu .vx-panneau { gap: 6px; }
+}
