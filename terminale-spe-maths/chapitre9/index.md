@@ -11,28 +11,32 @@ cours:
 planches:
 - num: 1
   pdf: terminale-spe-ch9-planche-01.pdf
+  correction: terminale-spe-ch9-planche-01-corrige.pdf
 - num: 2
   pdf: terminale-spe-ch9-planche-02.pdf
+  correction: terminale-spe-ch9-planche-02-corrige.pdf
 dm_published: true
 dm:
 - num: 1
-  contenu: Suites bornées · Convergence monotone
+  contenu: Suite récurrente · Majoration et gendarmes · Seuil en Python · Limite d'une suite convergente
   duree: 1 semaine
   pdf: terminale-spe-ch9-dm-01-sujet.pdf
 - num: 2
-  contenu: Suites géométriques · Arithmético-géométriques
+  contenu: Modèle logistique de Verhulst · Suite récurrente · Convergence monotone
   duree: 1 semaine
   pdf: terminale-spe-ch9-dm-02-sujet.pdf
 dsblancs_published: true
 ds_blancs:
 - num: 1
-  contenu: Récurrence · Suite auxiliaire géométrique · Sommes
-  duree: 2 h
+  contenu: Limites · Récurrence et comparaison · Convergence monotone
+  duree: 55 min
   pdf: terminale-spe-ch9-dsblanc-01-sujet.pdf
+  correction: terminale-spe-ch9-dsblanc-01-corrige.pdf
 - num: 2
-  contenu: Convergence monotone · Algorithme de seuil
-  duree: 2 h
+  contenu: Suites et probabilités · Suite géométrique auxiliaire · Convergence monotone
+  duree: 55 min
   pdf: terminale-spe-ch9-dsblanc-02-sujet.pdf
+  correction: terminale-spe-ch9-dsblanc-02-corrige.pdf
 activites:
 - titre: Activités — Version élève
   pdf: terminale-spe-ch9-activites.pdf

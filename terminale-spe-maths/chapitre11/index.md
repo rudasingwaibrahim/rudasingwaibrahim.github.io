@@ -11,28 +11,32 @@ cours:
 planches:
 - num: 1
   pdf: terminale-spe-ch11-planche-01.pdf
+  correction: terminale-spe-ch11-planche-01-corrige.pdf
 - num: 2
   pdf: terminale-spe-ch11-planche-02.pdf
+  correction: terminale-spe-ch11-planche-02-corrige.pdf
 dm_published: true
 dm:
 - num: 1
-  contenu: Orthogonalité dans un cube · Vecteur normal
+  contenu: Orthogonalité dans le cube (trois méthodes) · Tétraèdre et triangles rectangles
   duree: 1 semaine
   pdf: terminale-spe-ch11-dm-01-sujet.pdf
 - num: 2
-  contenu: Plans perpendiculaires · Projeté orthogonal
+  contenu: Tétraèdre dans un cube, aire variable · Bicoin
   duree: 1 semaine
   pdf: terminale-spe-ch11-dm-02-sujet.pdf
 dsblancs_published: true
 ds_blancs:
 - num: 1
-  contenu: Orthogonalité droite/plan · Distance point-droite · Projeté
-  duree: 4 h
+  contenu: Tétraèdre régulier (hauteur, volume) · Produits scalaires · Angle
+  duree: 55 min
   pdf: terminale-spe-ch11-dsblanc-01-sujet.pdf
+  correction: terminale-spe-ch11-dsblanc-01-corrige.pdf
 - num: 2
-  contenu: Symétrie orthogonale · Projeté orthogonal
-  duree: 4 h
+  contenu: Droites orthogonales dans le cube · Angle de la molécule de méthane
+  duree: 55 min
   pdf: terminale-spe-ch11-dsblanc-02-sujet.pdf
+  correction: terminale-spe-ch11-dsblanc-02-corrige.pdf
 activites:
 - titre: Activités — Version élève
   pdf: terminale-spe-ch11-activites.pdf
@@ -49,7 +53,7 @@ ds:
 erreurs:
 - 'Confondre droites orthogonales et droites perpendiculaires : dans l''espace, deux droites orthogonales ne sont pas forcément sécantes'
 - 'Croire qu''un vecteur orthogonal à un seul vecteur d''un plan est normal à ce plan : il faut deux vecteurs non colinéaires du plan'
-- Penser que deux plans perpendiculaires ont toutes leurs droites orthogonales deux à deux
+- 'Écrire $\overrightarrow{AB}\cdot\overrightarrow{AC}=AB\times AH$ sans regarder le sens : si $\overrightarrow{AH}$ et $\overrightarrow{AB}$ sont de sens contraires, le produit scalaire vaut $-AB\times AH$'
 - Oublier de vérifier que $H$ appartient au plan avant d'affirmer que $H$ est le projeté orthogonal de $A$
 - Conclure à la colinéarité de $\overrightarrow{AH}$ et $\vec{n}$ sans vérifier que les trois rapports de coordonnées sont égaux
 - Utiliser $\vec{u}\cdot\vec{v}=xx'+yy'+zz'$ dans un repère qui n'est pas orthonormé
