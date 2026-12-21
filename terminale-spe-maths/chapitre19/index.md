@@ -11,28 +11,32 @@ cours:
 planches:
 - num: 1
   pdf: terminale-spe-ch19-planche-01.pdf
+  correction: terminale-spe-ch19-planche-01-corrige.pdf
 - num: 2
   pdf: terminale-spe-ch19-planche-02.pdf
+  correction: terminale-spe-ch19-planche-02-corrige.pdf
 dm_published: true
 dm:
 - num: 1
-  contenu: Inégalité de Bienaymé-Tchebychev en situation
+  contenu: Bienaymé-Tchebychev et loi binomiale · Simulation d'échantillons au tableur, écart type des sommes
   duree: 1 semaine
   pdf: terminale-spe-ch19-dm-01-sujet.pdf
 - num: 2
-  contenu: Inégalité de concentration · Taille d'échantillon
+  contenu: Marche aléatoire (Python) · Bienaymé-Tchebychev et score d'un QCM · Minorer une variance
   duree: 1 semaine
   pdf: terminale-spe-ch19-dm-02-sujet.pdf
 dsblancs_published: true
 ds_blancs:
 - num: 1
-  contenu: Bienaymé-Tchebychev · Concentration · Loi des grands nombres
-  duree: 2 h
+  contenu: Bienaymé-Tchebychev · Concentration · Loi des grands nombres · Loi binomiale
+  duree: 55 min
   pdf: terminale-spe-ch19-dsblanc-01-sujet.pdf
+  correction: terminale-spe-ch19-dsblanc-01-corrige.pdf
 - num: 2
-  contenu: Concentration · Taille d'échantillon · Loi des grands nombres
-  duree: 2 h
+  contenu: Concentration · Taille d'échantillon · Espérance et variance
+  duree: 55 min
   pdf: terminale-spe-ch19-dsblanc-02-sujet.pdf
+  correction: terminale-spe-ch19-dsblanc-02-corrige.pdf
 activites:
 - titre: Activités — Version élève
   pdf: terminale-spe-ch19-activites.pdf
@@ -56,6 +60,6 @@ erreurs:
 - 'Oublier le facteur $n$ : l''inégalité de concentration donne $P(|M_n - \mu| \geq \delta) \leq \dfrac{V}{n\delta^2}$'
 - 'Mal traduire un intervalle : $M_n \in\, ]\mu - \delta ; \mu + \delta[ \iff |M_n - \mu| < \delta$, événement contraire de $|M_n - \mu| \geq \delta$'
 - 'Croire que la majoration donne la probabilité exacte : l''inégalité est universelle mais souvent très large (une borne supérieure à 1 ne renseigne pas)'
-- Pour une taille d'échantillon, résoudre $\dfrac{V}{n\delta^2} \leq \alpha$ et prendre le plus petit entier $n \geq \dfrac{V}{\alpha\delta^2}$
+- 'Croire que la taille d''échantillon trouvée est la plus petite possible : $n \geq \dfrac{V}{\alpha\delta^2}$ est une condition suffisante donnée par l''inégalité de concentration, pas nécessaire'
 ---
 {% include cours-cards.html %}
