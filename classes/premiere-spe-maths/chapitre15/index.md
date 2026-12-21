@@ -12,28 +12,32 @@ cours:
 planches:
 - num: 1
   pdf: premiere-spe-ch15-planche-01.pdf
+  correction: premiere-spe-ch15-planche-01-corrige.pdf
 - num: 2
   pdf: premiere-spe-ch15-planche-02.pdf
+  correction: premiere-spe-ch15-planche-02-corrige.pdf
 dm_published: true
 dm:
 - num: 1
-  contenu: "Variable aléatoire · Loi de probabilité · Jeux"
+  contenu: "Loi de probabilité · Espérance et linéarité · Comparer deux jeux · Simulation"
   duree: "1 semaine"
   pdf: premiere-spe-ch15-dm-01-sujet.pdf
 - num: 2
-  contenu: "Espérance · Variance · Écart type"
+  contenu: "Espérance · Variance · Étude de x ↦ E((X − x)²) · Simulation"
   duree: "1 semaine"
   pdf: premiere-spe-ch15-dm-02-sujet.pdf
 dsblancs_published: true
 ds_blancs:
 - num: 1
-  contenu: "Loi de probabilité · Espérance"
+  contenu: "Automatismes · Loi de probabilité · Espérance · Jeu avec paramètre"
   duree: "55 min"
   pdf: premiere-spe-ch15-dsblanc-01-sujet.pdf
+  correction: premiere-spe-ch15-dsblanc-01-corrige.pdf
 - num: 2
   contenu: "Variance · Écart type · Linéarité de l'espérance"
   duree: "55 min"
   pdf: premiere-spe-ch15-dsblanc-02-sujet.pdf
+  correction: premiere-spe-ch15-dsblanc-02-corrige.pdf
 activites:
 - titre: Activités — Version élève
   pdf: premiere-spe-ch15-activites.pdf
@@ -56,9 +60,9 @@ python:
 erreurs:
 - Confondre la variable aléatoire $X$ et ses valeurs $x_i$
 - "Oublier que la somme des probabilités d'une loi vaut 1"
-- "Se tromper de formule : $E(X) = \\sum x_i\\,P(X = x_i)$, pas la moyenne simple des $x_i$"
+- "Se tromper de formule : $E(X) = x_1p_1 + x_2p_2 + \\cdots + x_np_n$ (moyenne pondérée par les probabilités), pas la moyenne simple des $x_i$"
 - "Confondre variance et écart type : $\\sigma(X) = \\sqrt{V(X)}$"
-- "Oublier la formule de König-Huygens : $V(X) = E(X^2) - E(X)^2$"
+- "Confondre $E(X^2)$ et $V(X)$ : par la formule de König-Huygens, $V(X) = E(X^2) - \\big(E(X)\\big)^2$"
 - "Écrire $E(aX + b) = aE(X) + bE(X)$ : c'est faux, $E(aX + b) = aE(X) + b$"
 liens:
 - nom: Jaicompris — Variables aléatoires
