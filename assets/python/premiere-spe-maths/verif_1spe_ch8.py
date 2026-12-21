@@ -5,11 +5,11 @@ quand on ouvre le carnet depuis le site (paramètre d'adresse module=) ; la
 première cellule du carnet l'importe avec : from verif_1spe_ch8 import *
 
 L'élève n'a pas besoin de le lire. Chaque cellule « Vérification » du carnet
-appelle une seule fonction, par exemple verifier_perimetre_inscrit(), qui affiche
+appelle une seule fonction, par exemple verifier_cote_double(), qui affiche
 « ✔ Juste : ... » ou un conseil précis pour corriger.
 """
 
-__all__ = ['verifier_perimetre_inscrit', 'verifier_perimetre_exinscrit', 'verifier_cotes_necessaires']
+__all__ = ['verifier_cote_double', 'verifier_cote_circonscrit', 'verifier_archimede']
 
 # ─────────────────────────────────────────────────────────────────────────────
 # Mécanique commune des vérifications (elle ne concerne pas l'élève).
@@ -298,85 +298,103 @@ def _ecrire(x, chiffres=6):
 # ─────────────────────────────────────────────────────────────────────────────
 # Vérifications du carnet (une fonction par cellule « Vérification »).
 # ─────────────────────────────────────────────────────────────────────────────
-def _p(N):
-    return 2 * N * _math.sin(_math.pi / N)
+# Les références n'utilisent que des racines carrées (cours, propriété 3.2) : jamais la valeur de π.
+def _h(c):
+    return _math.sqrt(1 - c ** 2 / 4)
 
 
-def _q(N):
-    return _p(N) / _math.cos(_math.pi / N)
+def _double(c):
+    return _math.sqrt(2 - 2 * _h(c))
 
 
-def _test_perimetre_inscrit(perimetre_inscrit):
-    r = perimetre_inscrit(6)
-    _nombre_attendu(r, "perimetre_inscrit(6)")
-    if _proche(r, 3, 1e-9):
-        _faux("perimetre_inscrit(6) renvoie 3 : c'est le demi-périmètre. Le périmètre est 2N sin(π/N) : 2 * N * sin(pi / N).")
-    if _proche(r, 2 * 6 * _math.sin(6 / _math.pi), 1e-9):
-        _faux("perimetre_inscrit(6) renvoie " + _ecrire(r) + " : l'angle est π/N, donc sin(pi / N) (et non sin(N / pi)).")
-    if _proche(r, 2 * 6 * _math.sin(30), 1e-9):
-        _faux("perimetre_inscrit(6) renvoie " + _ecrire(r) + " : en Python, sin attend un angle en radians. L'angle est π/N : "
-              "sin(pi / N).")
-    if not _proche(r, 6, 1e-9):
-        _faux("l'hexagone inscrit a 6 côtés de longueur 1 : perimetre_inscrit(6) doit renvoyer 6. Ta fonction renvoie "
-              + _montre(r) + ".")
-    if not _proche(perimetre_inscrit(4), 4 * _math.sqrt(2), 1e-9) or not _proche(perimetre_inscrit(96), _p(96), 1e-9):
-        _faux("perimetre_inscrit(4) doit renvoyer 4√2 ≈ 5,657 et perimetre_inscrit(96) environ 6,28206.")
-    return "perimetre_inscrit(6) = 6, perimetre_inscrit(4) = 4√2 ≈ 5,657 et perimetre_inscrit(96) ≈ 6,28206."
-
-
-def verifier_perimetre_inscrit():
-    """Vérifie la fonction perimetre_inscrit."""
-    _verifier(_test_perimetre_inscrit, ["perimetre_inscrit"])
-
-
-def _test_perimetre_exinscrit(perimetre_exinscrit):
-    r = perimetre_exinscrit(6)
-    _nombre_attendu(r, "perimetre_exinscrit(6)")
-    if _proche(r, 6 * _math.cos(_math.pi / 6), 1e-9):
-        _faux("perimetre_exinscrit(6) renvoie " + _ecrire(r) + ", moins que le périmètre inscrit : on divise par cos(π/N), "
-              "on ne multiplie pas.")
-    if not _proche(r, 4 * _math.sqrt(3), 1e-9):
-        _faux("q₆ = 6 / cos(π/6) = 6 / (√3/2) = 4√3 ≈ 6,928. Ta fonction renvoie " + _montre(r)
-              + ". Écris perimetre_inscrit(N) / cos(pi / N).")
-    if not _proche(perimetre_exinscrit(4), 8, 1e-9):
-        _faux("le carré exinscrit au cercle de rayon 1 a pour côté 2 : perimetre_exinscrit(4) doit renvoyer 8.")
-    return "perimetre_exinscrit(6) = 4√3 ≈ 6,928 et perimetre_exinscrit(4) = 8."
-
-
-def verifier_perimetre_exinscrit():
-    """Vérifie la fonction perimetre_exinscrit."""
-    _verifier(_test_perimetre_exinscrit, ["perimetre_exinscrit"],
-              aide={"division": "cos(π/N) n'est nul que pour N = 2 : teste ta fonction avec N ≥ 3."})
-
-
-def _cotes(e):
-    N = 6
-    while _q(N) / 2 - _p(N) / 2 >= e:
+def _archimede(k):
+    N, c = 6, 1
+    for i in range(k):
+        c = _double(c)
         N = 2 * N
-    return N
+    return N, N * c / 2, N * c / _h(c) / 2
 
 
-def _test_cotes_necessaires(cotes_necessaires):
-    r = cotes_necessaires(0.01)
-    if r == 6:
-        _faux("cotes_necessaires(0.01) renvoie 6 : la boucle ne tourne pas. On double N tant que l'amplitude est trop grande : "
-              "la condition est ... >= e.")
-    if r == 42:
-        _faux("cotes_necessaires(0.01) renvoie 42 : N doit être doublé à chaque étape (6, 12, 24, 48, ...) : N = 2 * N.")
-    if r != 48:
-        _faux("les amplitudes valent environ 0,464 (N = 6), 0,110 (12), 0,027 (24) puis 0,0067 (48) : cotes_necessaires(0.01) "
-              "doit renvoyer 48. Ta fonction renvoie " + _montre(r) + ".")
-    for e in [0.5, 0.001, 0.0001]:
-        if cotes_necessaires(e) != _cotes(e):
-            _faux("cotes_necessaires(" + str(e) + ") doit renvoyer " + str(_cotes(e)) + ". Ta fonction renvoie "
-                  + _montre(cotes_necessaires(e)) + ".")
-    return "cotes_necessaires(0.01) = 48, cotes_necessaires(0.001) = 192 et cotes_necessaires(0.0001) = 768."
+def _test_cote_double(cote_double):
+    r = cote_double(_math.sqrt(3))
+    _nombre_attendu(r, "cote_double(sqrt(3))")
+    if _proche(r, _math.sqrt(1.5), 1e-9):
+        _faux("cote_double(sqrt(3)) renvoie " + _ecrire(r) + " : h est une racine carrée, h = sqrt(1 - c**2/4) ; "
+              "tu as utilisé 1 - c**2/4 sans la racine.")
+    if not _proche(r, 1, 1e-9):
+        _faux("le triangle équilatéral inscrit a des côtés de longueur √3 ; en doublant, on obtient l'hexagone régulier inscrit, "
+              "de côté 1 : cote_double(sqrt(3)) doit renvoyer 1. Ta fonction renvoie " + _montre(r) + ".")
+    r2 = cote_double(_math.sqrt(2))
+    if _proche(r2, 2 - _math.sqrt(2), 1e-9):
+        _faux("cote_double(sqrt(2)) renvoie " + _ecrire(r2) + " = 2 - 2h : c' est la racine carrée de 2 - 2h "
+              "(propriété 3.2), sqrt(2 - 2*h).")
+    if not _proche(r2, _double(_math.sqrt(2)), 1e-9):
+        _faux("le carré inscrit a des côtés de longueur √2 : cote_double(sqrt(2)) doit renvoyer √(2 - √2) ≈ 0,765 "
+              "(côté de l'octogone régulier inscrit). Ta fonction renvoie " + _montre(r2) + ".")
+    return "cote_double(sqrt(3)) = 1 (triangle → hexagone) et cote_double(sqrt(2)) = √(2 - √2) ≈ 0,765 (carré → octogone)."
 
 
-def verifier_cotes_necessaires():
-    """Vérifie la fonction cotes_necessaires."""
-    _verifier(_test_cotes_necessaires, ["cotes_necessaires"],
-              aide={"boucle": "N doit grandir à chaque tour (N = 2 * N) et la condition doit comparer l'amplitude à e."})
+def verifier_cote_double():
+    """Vérifie la fonction cote_double."""
+    _verifier(_test_cote_double, ["cote_double"])
+
+
+def _test_cote_circonscrit(cote_circonscrit):
+    r = cote_circonscrit(_math.sqrt(2))
+    _nombre_attendu(r, "cote_circonscrit(sqrt(2))")
+    if _proche(r, _math.sqrt(2) * _h(_math.sqrt(2)), 1e-9):
+        _faux("cote_circonscrit(sqrt(2)) renvoie " + _ecrire(r) + ", moins que le côté inscrit : on divise c par h, "
+              "on ne multiplie pas (propriété 3.2).")
+    if _proche(r, _math.sqrt(2) / (1 - 2 / 4), 1e-9):
+        _faux("cote_circonscrit(sqrt(2)) renvoie " + _ecrire(r) + " : h = sqrt(1 - c**2/4), avec la racine carrée.")
+    if not _proche(r, 2, 1e-9):
+        _faux("le carré circonscrit au cercle de rayon 1 a des côtés de longueur 2 : cote_circonscrit(sqrt(2)) doit "
+              "renvoyer 2. Ta fonction renvoie " + _montre(r) + ".")
+    r3 = cote_circonscrit(_math.sqrt(3))
+    if not _proche(r3, 2 * _math.sqrt(3), 1e-9):
+        _faux("pour le triangle équilatéral (c = √3), h = 1/2 : cote_circonscrit(sqrt(3)) doit renvoyer 2√3 ≈ 3,464. "
+              "Ta fonction renvoie " + _montre(r3) + ".")
+    return "cote_circonscrit(sqrt(2)) = 2 (carré) et cote_circonscrit(sqrt(3)) = 2√3 ≈ 3,464 (triangle équilatéral)."
+
+
+def verifier_cote_circonscrit():
+    """Vérifie la fonction cote_circonscrit."""
+    _verifier(_test_cote_circonscrit, ["cote_circonscrit"],
+              aide={"division": "h ne vaut 0 que si c = 2 : teste ta fonction avec un côté c < 2."})
+
+
+def _test_archimede(archimede):
+    r = archimede(0)
+    if not isinstance(r, tuple) or len(r) != 3:
+        _faux("archimede(0) doit renvoyer trois nombres séparés par des virgules (return N, ..., ...). "
+              "Ta fonction renvoie " + _montre(r) + ".")
+    N, a, b = r
+    if N != 6:
+        _faux("archimede(0) part de l'hexagone sans doubler : le nombre de côtés renvoyé doit être 6. Ta fonction renvoie "
+              + _montre(N) + ".")
+    if _proche(a, 6, 1e-9) or _proche(b, 4 * _math.sqrt(3), 1e-9):
+        _faux("archimede(0) renvoie les périmètres : il faut les demi-périmètres, N*c/2 et N*c/h/2, "
+              "car p_N/2 < π < q_N/2 (3.1).")
+    if not (_proche(a, 3, 1e-9) and _proche(b, 2 * _math.sqrt(3), 1e-9)):
+        _faux("pour l'hexagone (c = 1), les demi-périmètres valent 3 et 2√3 ≈ 3,464 : archimede(0) doit renvoyer "
+              "(6, 3.0, 3.464...). Ta fonction renvoie " + _montre(r) + ".")
+    for k in [1, 2, 3, 4, 6]:
+        rk = archimede(k)
+        ok = isinstance(rk, tuple) and len(rk) == 3 and rk[0] == _archimede(k)[0] \
+            and _proche(rk[1], _archimede(k)[1], 1e-9) and _proche(rk[2], _archimede(k)[2], 1e-9)
+        if not ok:
+            if isinstance(rk, tuple) and len(rk) == 3 and rk[0] != 6 * 2 ** k:
+                _faux("archimede(" + str(k) + ") doit renvoyer le nombre de côtés 6 × 2^" + str(k) + " = "
+                      + str(6 * 2 ** k) + " : N doit être doublé à chaque tour de boucle (N = 2 * N).")
+            _faux("archimede(" + str(k) + ") ne donne pas les bons demi-périmètres. Dans la boucle, remplace c par "
+                  "cote_double(c) ; après la boucle, calcule h avec le dernier côté c.")
+    return "archimede(0) = (6, 3, 2√3) et archimede(4) = (96, 3,141031..., 3,142714...), comme dans le cours (3.3)."
+
+
+def verifier_archimede():
+    """Vérifie la fonction archimede."""
+    _verifier(_test_archimede, ["archimede"],
+              aide={"boucle": "La boucle for i in range(k) fait exactement k doublements."})
 
 
 print("Vérifications prêtes. Tu peux commencer.")
