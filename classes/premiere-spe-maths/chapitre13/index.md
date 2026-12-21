@@ -12,28 +12,32 @@ cours:
 planches:
 - num: 1
   pdf: premiere-spe-ch13-planche-01.pdf
+  correction: premiere-spe-ch13-planche-01-corrige.pdf
 - num: 2
   pdf: premiere-spe-ch13-planche-02.pdf
+  correction: premiere-spe-ch13-planche-02-corrige.pdf
 dm_published: true
 dm:
 - num: 1
-  contenu: "Définition · Propriétés algébriques · Somme de puissances de e"
+  contenu: "Caractériser exp par f(x + y) = f(x)f(y) · Factorisations et équation · Somme de puissances de e"
   duree: "1 semaine"
   pdf: premiere-spe-ch13-dm-01-sujet.pdf
 - num: 2
-  contenu: "Dérivée · Études de fonctions exponentielles · Modélisation"
+  contenu: "Portail : dérivée, variations, programme · Fonction impaire et position relative · Fonction « satisfaction »"
   duree: "1 semaine"
   pdf: premiere-spe-ch13-dm-02-sujet.pdf
 dsblancs_published: true
 ds_blancs:
 - num: 1
-  contenu: "Calculs · Équations et inéquations exponentielles"
+  contenu: "Automatismes (sans calculatrice) : puissances, développements, QCM · Inéquations et signe · Soldes et placement"
   duree: "55 min"
   pdf: premiere-spe-ch13-dsblanc-01-sujet.pdf
+  correction: premiere-spe-ch13-dsblanc-01-corrige.pdf
 - num: 2
-  contenu: "Dérivée · Variations · Tangente"
+  contenu: "Automatismes (sans calculatrice) : dérivées, QCM · Étude de fonction, tangente, position relative · Bénéfice maximal d’une usine"
   duree: "55 min"
   pdf: premiere-spe-ch13-dsblanc-02-sujet.pdf
+  correction: premiere-spe-ch13-dsblanc-02-corrige.pdf
 activites:
 - titre: Activités — Version élève
   pdf: premiere-spe-ch13-activites.pdf
