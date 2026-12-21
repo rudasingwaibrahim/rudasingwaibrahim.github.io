@@ -3,7 +3,7 @@ title: Chapitre 1 — Second degré (Partie 1)
 permalink: /classes/premiere-spe-maths/chapitre1/
 dossier_pdf: premiere-spe-maths
 hero_title: Chapitre 1
-hero_subtitle: "Second degré — Forme canonique, racines, factorisation"
+hero_subtitle: "Second degré — Forme canonique, variations, parabole"
 cours:
 - titre: Cours — Version élève
   pdf: premiere-spe-ch1-cours-eleve.pdf
@@ -12,8 +12,10 @@ cours:
 planches:
 - num: 1
   pdf: premiere-spe-ch1-planche-01.pdf
+  correction: premiere-spe-ch1-planche-01-corrige.pdf
 - num: 2
   pdf: premiere-spe-ch1-planche-02.pdf
+  correction: premiere-spe-ch1-planche-02-corrige.pdf
 dm_published: true
 dm:
 - num: 1
@@ -30,10 +32,12 @@ ds_blancs:
   contenu: QCM · Bénéfice d'une entreprise · Problème
   duree: "55 min"
   pdf: premiere-spe-ch1-dsblanc-01-sujet.pdf
+  correction: premiere-spe-ch1-dsblanc-01-corrige.pdf
 - num: 2
-  contenu: Automatismes · Sommet et axe · Bénéfice maximal
+  contenu: Automatismes · Vrai ou faux · Sommet et axe · Bénéfice maximal
   duree: "55 min"
   pdf: premiere-spe-ch1-dsblanc-02-sujet.pdf
+  correction: premiere-spe-ch1-dsblanc-02-corrige.pdf
 activites:
 - titre: Activités — Version élève
   pdf: premiere-spe-ch1-activites.pdf
@@ -50,10 +54,10 @@ ds:
 erreurs:
 - Confondre forme développée $ax^2 + bx + c$ et forme canonique $a(x - \alpha)^2 + \beta$
 - "Se tromper de signe sur $\\alpha$ dans la forme canonique : $\\alpha = -\\dfrac{b}{2a}$"
-- "Oublier que si $\\Delta < 0$, le trinôme n'a pas de racine réelle et ne se factorise pas"
-- "Se tromper dans le signe du trinôme : il est du signe de $a$ à l'extérieur des racines"
-- Confondre les racines (solutions de $ax^2 + bx + c = 0$) et le sommet de la parabole
-- "Croire que le discriminant donne directement les racines : il faut encore appliquer $x = \\dfrac{-b \\pm \\sqrt{\\Delta}}{2a}$"
+- "Oublier de factoriser par $a$ avant de compléter le carré quand $a \\neq 1$"
+- "Oublier de retrancher le carré ajouté : $x^2 + 6x = (x + 3)^2 - 9$, et non $(x + 3)^2$"
+- "Confondre l'abscisse $\\alpha$ du sommet et l'extremum $\\beta = f(\\alpha)$"
+- "Étudier un problème sur $\\mathbb{R}$ sans tenir compte de l'intervalle : un extremum sur $[0\\,;52]$ peut être atteint à une borne"
 liens:
 - nom: Jaicompris — Second degré
   desc: Méthodes pas à pas avec exercices corrigés en vidéo
