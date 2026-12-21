@@ -12,28 +12,32 @@ cours:
 planches:
 - num: 1
   pdf: premiere-spe-ch14-planche-01.pdf
+  correction: premiere-spe-ch14-planche-01-corrige.pdf
 - num: 2
   pdf: premiere-spe-ch14-planche-02.pdf
+  correction: premiere-spe-ch14-planche-02-corrige.pdf
 dm_published: true
 dm:
 - num: 1
-  contenu: Tangentes à un cercle
+  contenu: Tangente à un cercle en un point · Les deux tangentes issues d'un point (système, second degré)
   duree: "1 semaine"
   pdf: premiere-spe-ch14-dm-01-sujet.pdf
 - num: 2
-  contenu: Hauteurs, médiatrices, droite d'Euler
+  contenu: Hauteurs et orthocentre · Centre de gravité · Médiatrices, centre, rayon et équation du cercle circonscrit
   duree: "1 semaine"
   pdf: premiere-spe-ch14-dm-02-sujet.pdf
 dsblancs_published: true
 ds_blancs:
 - num: 1
-  contenu: Droites, projetés et cercles
+  contenu: Perpendiculaire, projeté, cercle de diamètre, aire · Cercles tangents intérieurement
   duree: "55 min"
   pdf: premiere-spe-ch14-dsblanc-01-sujet.pdf
+  correction: premiere-spe-ch14-dsblanc-01-corrige.pdf
 - num: 2
-  contenu: Projetés, distances et cercles
+  contenu: Droites perpendiculaires, projetés et distances (bissectrice) · Projeté du centre d'un cercle
   duree: "55 min"
   pdf: premiere-spe-ch14-dsblanc-02-sujet.pdf
+  correction: premiere-spe-ch14-dsblanc-02-corrige.pdf
 activites:
 - titre: Activités — Version élève
   pdf: premiere-spe-ch14-activites.pdf
@@ -53,7 +57,8 @@ erreurs:
 - "Se tromper de signe sur le centre : le cercle $(x - a)^2 + (y - b)^2 = r^2$ a pour centre $(a\\,;b)$, pas $(-a\\,;-b)$"
 - "Oublier de compléter les carrés : $x^2 - 4x = (x - 2)^2 - 4$ pour trouver le centre et le rayon d'un cercle"
 - "Oublier d'extraire le rayon : si $r^2 = 9$, alors $r = 3$ et non 9"
-- "Oublier qu'un point $M$ est sur le cercle de diamètre $[AB]$ si et seulement si $\\overrightarrow{MA}\\cdot\\overrightarrow{MB} = 0$"
+- "Pour la perpendiculaire à $d : ax + by + c = 0$ passant par $A$, reprendre le vecteur normal $(a\\,;b)$ de $d$ comme vecteur normal : c'est un vecteur directeur $(-b\\,;a)$ de $d$ qui est normal à la perpendiculaire"
+- "Conclure qu'une équation est celle d'un cercle sans regarder le signe de $k$ dans $(x - \\alpha)^2 + (y - \\beta)^2 = k$ : si $k = 0$, c'est un point ; si $k < 0$, l'ensemble est vide"
 liens:
 - nom: Jaicompris — Équations de droite
   desc: Méthodes pour déterminer une équation cartésienne
@@ -61,7 +66,7 @@ liens:
   ico: 🎯
   cat: methode
 - nom: GeoGebra — Droites et cercles
-  desc: Tracez équations cartésiennes et paramétriques en direct
+  desc: Trace des droites et des cercles à partir de leurs équations cartésiennes
   url: "https://www.geogebra.org/graphing"
   ico: 📐
   cat: calcul
