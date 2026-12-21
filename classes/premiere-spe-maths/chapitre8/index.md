@@ -12,28 +12,32 @@ cours:
 planches:
 - num: 1
   pdf: premiere-spe-ch8-planche-01.pdf
+  correction: premiere-spe-ch8-planche-01-corrige.pdf
 - num: 2
   pdf: premiere-spe-ch8-planche-02.pdf
+  correction: premiere-spe-ch8-planche-02-corrige.pdf
 dm_published: true
 dm:
 - num: 1
-  contenu: Radian · Enroulement · Longueurs d'arc
+  contenu: Symétries sur le cercle · Coder un message
   duree: "1 semaine"
   pdf: premiere-spe-ch8-dm-01-sujet.pdf
 - num: 2
-  contenu: Approximation de π (Archimède) · Python
+  contenu: Approximation de π (Archimède) · Tableur et Python
   duree: "1 semaine"
   pdf: premiere-spe-ch8-dm-02-sujet.pdf
 dsblancs_published: true
 ds_blancs:
 - num: 1
-  contenu: Placer et lire sur le cercle
+  contenu: QCM sur le cercle · Lire des réels · Réels associés à un même point
   duree: "55 min"
   pdf: premiere-spe-ch8-dsblanc-01-sujet.pdf
+  correction: premiere-spe-ch8-dsblanc-01-corrige.pdf
 - num: 2
-  contenu: Radian et enroulement
+  contenu: Un phare (angle, aire balayée) · Même point-image
   duree: "55 min"
   pdf: premiere-spe-ch8-dsblanc-02-sujet.pdf
+  correction: premiere-spe-ch8-dsblanc-02-corrige.pdf
 activites:
 - titre: Activités — Version élève
   pdf: premiere-spe-ch8-activites.pdf
@@ -52,13 +56,13 @@ python:
   fichier: /assets/python/premiere-spe-maths/ch8-archimede-pi.ipynb
   module: /assets/python/premiere-spe-maths/verif_1spe_ch8.py
   duree: "30 min"
-  contenu: "Périmètre du polygone inscrit · Polygone exinscrit · Encadrement de π · Nombre de côtés pour une précision"
+  contenu: "Doubler le nombre de côtés (Pythagore) · Polygone circonscrit (Thalès) · Encadrement de π avec 96 côtés, sans la valeur de π"
 erreurs:
 - "Confondre radians et degrés : $\\pi$ rad correspond à $180^\\circ$, mais $\\pi \\neq 180$"
-- "Se tromper de signe : $\\sin x < 0$ quand le point associé est sous l'axe des abscisses"
+- "Partir dans le mauvais sens : un réel négatif se place en tournant dans le sens indirect (celui des aiguilles d'une montre), par exemple $-\\dfrac{\\pi}{6}$ sous l'axe des abscisses"
 - "Croire que deux réels associés au même point du cercle sont égaux : ils diffèrent d'un multiple de $2\\pi$, par exemple $\\dfrac{\\pi}{3}$ et $\\dfrac{7\\pi}{3}$"
-- "Confondre $\\cos(\\pi - x) = -\\cos x$ et $\\sin(\\pi - x) = \\sin x$ : s'aider du cercle trigonométrique"
-- "Croire que $\\cos^2 x$ signifie $\\cos(\\cos x)$ : c'est $(\\cos x)^2$"
+- "Ajouter $2\\pi$ au seul numérateur : $\\dfrac{\\pi}{6}+2\\pi=\\dfrac{13\\pi}{6}$, et non $\\dfrac{3\\pi}{6}$ ; réduire d'abord au même dénominateur"
+- "Calculer une longueur d'arc $\\ell = R\\theta$ avec $\\theta$ en degrés : la formule n'est valable qu'en radians"
 - "Oublier l'orientation : le sens direct (trigonométrique) est le sens contraire des aiguilles d'une montre"
 liens:
 - nom: Jaicompris — Trigonométrie
@@ -66,14 +70,9 @@ liens:
   url: "https://www.jaicompris.com/lycee/math/trigonometrie/trigonometrie.php"
   ico: 🎯
   cat: cours
-- nom: Khan Academy — Cercle unité
-  desc: Définition de sin et cos sur le cercle trigonométrique
-  url: "https://fr.khanacademy.org/math/trigonometry/trig-with-general-triangles"
-  ico: 🎬
-  cat: cours
-- nom: GeoGebra — Cercle trigonométrique interactif
-  desc: "Faites varier l'angle et observez sin, cos, tan en direct"
-  url: "https://www.geogebra.org/m/Au7gYUEM"
+- nom: GeoGebra — Enroulement de la droite des réels
+  desc: "Fais varier le réel x et observe son image sur le cercle trigonométrique"
+  url: "https://www.geogebra.org/m/gf6ZAKfg"
   ico: 📐
   cat: calcul
 - nom: Lumni — Trigonométrie au lycée
@@ -81,10 +80,5 @@ liens:
   url: "https://www.lumni.fr/programme/trigonometrie"
   ico: 🎬
   cat: cours
-- nom: "Exo7 — Fiches d'exercices trigonométrie"
-  desc: Exercices classiques (universitaires) avec corrections détaillées
-  url: "http://exo7.emath.fr/ficpdf/fic00003.pdf"
-  ico: 📝
-  cat: entrainement
 ---
 {% include cours-cards.html %}
