@@ -11,16 +11,18 @@ cours:
 planches:
 - num: 1
   pdf: terminale-spe-ch6-planche-01.pdf
+  correction: terminale-spe-ch6-planche-01-corrige.pdf
 - num: 2
   pdf: terminale-spe-ch6-planche-02.pdf
+  correction: terminale-spe-ch6-planche-02-corrige.pdf
 dm_published: true
 dm:
 - num: 1
-  contenu: Dérivées de composées · Tangentes
+  contenu: Racine d'un trinôme · Exponentielle composée · Schéma de composition
   duree: 1 semaine
   pdf: terminale-spe-ch6-dm-01-sujet.pdf
 - num: 2
-  contenu: Études complètes de fonctions
+  contenu: Inverse d'une racine · Composées et exponentielle · Tangente
   duree: 1 semaine
   pdf: terminale-spe-ch6-dm-02-sujet.pdf
 dsblancs_published: true
@@ -31,11 +33,15 @@ activites:
   pdf: terminale-spe-ch6-activites-prof.pdf
 ds_blancs:
 - num: 1
+  contenu: Exponentielle d'une fonction · Images par une composée · Études de composées
   duree: "55 min"
   pdf: terminale-spe-ch6-dsblanc-01-sujet.pdf
+  correction: terminale-spe-ch6-dsblanc-01-corrige.pdf
 - num: 2
+  contenu: Exponentielle d'un quotient · Dérivée d'un produit · Parité et dérivée
   duree: "55 min"
   pdf: terminale-spe-ch6-dsblanc-02-sujet.pdf
+  correction: terminale-spe-ch6-dsblanc-02-corrige.pdf
 ds_published: false
 ds:
 - num: 1
