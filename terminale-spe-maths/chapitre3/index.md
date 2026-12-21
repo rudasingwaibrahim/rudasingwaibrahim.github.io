@@ -11,28 +11,32 @@ cours:
 planches:
 - num: 1
   pdf: terminale-spe-ch3-planche-01.pdf
+  correction: terminale-spe-ch3-planche-01-corrige.pdf
 - num: 2
   pdf: terminale-spe-ch3-planche-02.pdf
+  correction: terminale-spe-ch3-planche-02-corrige.pdf
 dm_published: true
 dm:
 - num: 1
-  contenu: Permutations · Listes d'éléments distincts
+  contenu: Arbre et k-uplets · Mains de cartes (combinaisons) · Tableau à double entrée
   duree: 1 semaine
   pdf: terminale-spe-ch3-dm-01-sujet.pdf
 - num: 2
-  contenu: Combinaisons · Relation de Pascal
+  contenu: Mots et k-uplets · Codes · Podiums (k-uplets d'éléments distincts)
   duree: 1 semaine
   pdf: terminale-spe-ch3-dm-02-sujet.pdf
 dsblancs_published: true
 ds_blancs:
 - num: 1
-  contenu: Cartes, urnes, anagrammes
-  duree: 2 h
+  contenu: Tableau à double entrée · Principe multiplicatif · Mains de poker · QCM
+  duree: 55 min
   pdf: terminale-spe-ch3-dsblanc-01-sujet.pdf
+  correction: terminale-spe-ch3-dsblanc-01-corrige.pdf
 - num: 2
-  contenu: Combinatoire et probabilités
-  duree: 2 h
+  contenu: Diagramme · Tirages simultanés, successifs, avec remise · QCM
+  duree: 55 min
   pdf: terminale-spe-ch3-dsblanc-02-sujet.pdf
+  correction: terminale-spe-ch3-dsblanc-02-corrige.pdf
 activites:
 - titre: Activités — Version élève
   pdf: terminale-spe-ch3-activites.pdf
