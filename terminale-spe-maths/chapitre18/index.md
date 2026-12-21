@@ -11,28 +11,32 @@ cours:
 planches:
 - num: 1
   pdf: terminale-spe-ch18-planche-01.pdf
+  correction: terminale-spe-ch18-planche-01-corrige.pdf
 - num: 2
   pdf: terminale-spe-ch18-planche-02.pdf
+  correction: terminale-spe-ch18-planche-02-corrige.pdf
 dm_published: true
 dm:
 - num: 1
-  contenu: Intégrale et aire · Linéarité, Chasles · Encadrement
+  contenu: Intégrale par une primitive · Aire sous une parabole · Valeur moyenne d'un coût
   duree: 1 semaine
   pdf: terminale-spe-ch18-dm-01-sujet.pdf
 - num: 2
-  contenu: Aire entre deux courbes · Encadrement par des intégrales
+  contenu: Aire sous une courbe et unicité d'un paramètre · Primitive par identification · Valeurs moyennes
   duree: 1 semaine
   pdf: terminale-spe-ch18-dm-02-sujet.pdf
 dsblancs_published: true
 ds_blancs:
 - num: 1
-  contenu: Intégrale de ln · Aire entre courbes · Somme harmonique
-  duree: 4 h
+  contenu: QCM · Intégrales trigonométriques · Forme u'u² · Fonction définie par une intégrale
+  duree: 55 min
   pdf: terminale-spe-ch18-dsblanc-01-sujet.pdf
+  correction: terminale-spe-ch18-dsblanc-01-corrige.pdf
 - num: 2
-  contenu: Propriétés de l'intégrale · Aire · Suite d'intégrales
-  duree: 4 h
+  contenu: Fonction logistique · Intégrales d'une fonction affine par morceaux · Dérivées de fonctions intégrales
+  duree: 55 min
   pdf: terminale-spe-ch18-dsblanc-02-sujet.pdf
+  correction: terminale-spe-ch18-dsblanc-02-corrige.pdf
 activites:
 - titre: Activités — Version élève
   pdf: terminale-spe-ch18-activites.pdf
