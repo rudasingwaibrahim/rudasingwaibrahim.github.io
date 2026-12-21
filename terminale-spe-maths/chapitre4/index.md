@@ -11,28 +11,32 @@ cours:
 planches:
 - num: 1
   pdf: terminale-spe-ch4-planche-01.pdf
+  correction: terminale-spe-ch4-planche-01-corrige.pdf
 - num: 2
   pdf: terminale-spe-ch4-planche-02.pdf
+  correction: terminale-spe-ch4-planche-02-corrige.pdf
 dm_published: true
 dm:
 - num: 1
-  contenu: Composée · Comparaison · Gendarmes
+  contenu: Exponentielle · Seuil au tableur · Famille de fonctions
   duree: 1 semaine
   pdf: terminale-spe-ch4-dm-01-sujet.pdf
 - num: 2
-  contenu: Exponentielle · Croissances comparées
+  contenu: Croissances comparées · Études de fonctions · Fonction périodique
   duree: 1 semaine
   pdf: terminale-spe-ch4-dm-02-sujet.pdf
 dsblancs_published: true
 ds_blancs:
 - num: 1
-  contenu: Gendarmes · Étude avec exponentielle
-  duree: 2 h
+  contenu: Exponentielle et modélisation · Limites · Composition
+  duree: 55 min
   pdf: terminale-spe-ch4-dsblanc-01-sujet.pdf
+  correction: terminale-spe-ch4-dsblanc-01-corrige.pdf
 - num: 2
-  contenu: Étude complète de fonctions
-  duree: 2 h
+  contenu: Croissances comparées · Algorithme de seuil · Changement de variable
+  duree: 55 min
   pdf: terminale-spe-ch4-dsblanc-02-sujet.pdf
+  correction: terminale-spe-ch4-dsblanc-02-corrige.pdf
 activites:
 - titre: Activités — Version élève
   pdf: terminale-spe-ch4-activites.pdf
