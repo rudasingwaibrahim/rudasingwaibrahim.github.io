@@ -12,28 +12,32 @@ cours:
 planches:
 - num: 1
   pdf: premiere-spe-ch12-planche-01.pdf
+  correction: premiere-spe-ch12-planche-01-corrige.pdf
 - num: 2
   pdf: premiere-spe-ch12-planche-02.pdf
+  correction: premiere-spe-ch12-planche-02-corrige.pdf
 dm_published: true
 dm:
 - num: 1
-  contenu: Orthogonalité avec et sans coordonnées
+  contenu: Deux carrés · Orthogonalité avec et sans coordonnées
   duree: "1 semaine"
   pdf: premiere-spe-ch12-dm-01-sujet.pdf
 - num: 2
-  contenu: Projeté orthogonal · Perpendicularité
+  contenu: Projeté orthogonal (en repère) · Perpendicularité dans un carré
   duree: "1 semaine"
   pdf: premiere-spe-ch12-dm-02-sujet.pdf
 dsblancs_published: true
 ds_blancs:
 - num: 1
-  contenu: Démontrer une orthogonalité
+  contenu: Démontrer une orthogonalité · Triangle rectangle et carré
   duree: "55 min"
   pdf: premiere-spe-ch12-dsblanc-01-sujet.pdf
+  correction: premiere-spe-ch12-dsblanc-01-corrige.pdf
 - num: 2
-  contenu: Orthogonalité · Lignes de niveau
+  contenu: Orthogonalité en repère · Ensembles de points (cercles)
   duree: "55 min"
   pdf: premiere-spe-ch12-dsblanc-02-sujet.pdf
+  correction: premiere-spe-ch12-dsblanc-02-corrige.pdf
 activites:
 - titre: Activités — Version élève
   pdf: premiere-spe-ch12-activites.pdf
@@ -50,7 +54,7 @@ ds:
 erreurs:
 - "Se tromper de formule en repère orthonormé : $\\vec u\\cdot\\vec v = xx' + yy'$, et non $xy' + yx'$"
 - "Croire que deux droites sont perpendiculaires quand leurs vecteurs normaux sont colinéaires : c'est le produit scalaire de ces vecteurs normaux qui doit être nul"
-- "Écrire $\\vec u\\cdot\\vec v = \\lVert\\vec u\\rVert\\,\\lVert\\vec v\\rVert$ : il manque le facteur $\\cos\\theta$, où $\\theta$ est la mesure de l'angle entre $\\vec u$ et $\\vec v$"
+- "Conclure trop vite à un cercle : $(x-\\alpha)^2+(y-\\beta)^2=k$ décrit un cercle si $k>0$, un point si $k=0$, et aucun point si $k<0$"
 - "Utiliser $\\vec u\\cdot\\vec v = xx' + yy'$ dans un repère qui n'est pas orthonormé"
 - "Croire que $\\vec u\\cdot\\vec v = 0$ impose $\\vec u = \\vec 0$ ou $\\vec v = \\vec 0$ : les vecteurs peuvent être orthogonaux"
 - "Oublier le signe avec le projeté orthogonal $H$ de $C$ sur $(AB)$ : $\\overrightarrow{AB}\\cdot\\overrightarrow{AC} = AB \\times AH$ si $H$ appartient à la demi-droite $[AB)$, et $-AB \\times AH$ sinon"
@@ -66,7 +70,7 @@ liens:
   ico: 🎬
   cat: cours
 - nom: GeoGebra — Triangle quelconque
-  desc: "Faites varier les côtés et angles, vérifiez Al-Kashi en direct"
+  desc: "Fais varier les côtés et les angles, vérifie Al-Kashi en direct"
   url: "https://www.geogebra.org/m/n7aSn7gZ"
   ico: 📐
   cat: calcul
@@ -75,10 +79,5 @@ liens:
   url: "https://fr.khanacademy.org/math/trigonometry/trig-with-general-triangles/law-of-cosines/v/law-of-cosines-example"
   ico: 🎬
   cat: cours
-- nom: Maths-Cours — Formules trigonométriques
-  desc: "Toutes les formules d'addition et de duplication avec exercices"
-  url: "https://www.maths-cours.fr/exercices/produit-scalaire-2"
-  ico: 📝
-  cat: entrainement
 ---
 {% include cours-cards.html %}
