@@ -3,7 +3,7 @@ title: Chapitre 7 — Généralités sur les suites
 permalink: /classes/premiere-spe-maths/chapitre7/
 dossier_pdf: premiere-spe-maths
 hero_title: Chapitre 7
-hero_subtitle: Suites — Modes de définition et sens de variation
+hero_subtitle: Suites — Modes de définition, sens de variation, limite (intuition)
 cours:
 - titre: Cours — Version élève
   pdf: premiere-spe-ch7-cours-eleve.pdf
@@ -12,28 +12,32 @@ cours:
 planches:
 - num: 1
   pdf: premiere-spe-ch7-planche-01.pdf
+  correction: premiere-spe-ch7-planche-01-corrige.pdf
 - num: 2
   pdf: premiere-spe-ch7-planche-02.pdf
+  correction: premiere-spe-ch7-planche-02-corrige.pdf
 dm_published: true
 dm:
 - num: 1
-  contenu: "Suites explicites et récurrentes · Fibonacci · Seuil"
+  contenu: "Variante des lapins de Fibonacci (récurrence, seuil) · Rosace (formule explicite) · Réseau social (modélisation)"
   duree: "1 semaine"
   pdf: premiere-spe-ch7-dm-01-sujet.pdf
 - num: 2
-  contenu: "Sens de variation · Seuil · Somme des carrés"
+  contenu: "Limite (conjecture) et sens de variation · Seuil · Somme des carrés"
   duree: "1 semaine"
   pdf: premiere-spe-ch7-dm-02-sujet.pdf
 dsblancs_published: true
 ds_blancs:
 - num: 1
-  contenu: "Premiers termes · Conjecture · Syracuse"
+  contenu: "Automatismes (termes, tableur) · Lecture graphique · Syracuse (Python)"
   duree: "55 min"
   pdf: premiere-spe-ch7-dsblanc-01-sujet.pdf
+  correction: premiere-spe-ch7-dsblanc-01-corrige.pdf
 - num: 2
-  contenu: "Sens de variation · Seuils · Modélisation"
+  contenu: "Limites (conjectures) · Sens de variation · Seuils · Pliage (modélisation)"
   duree: "55 min"
   pdf: premiere-spe-ch7-dsblanc-02-sujet.pdf
+  correction: premiere-spe-ch7-dsblanc-02-corrige.pdf
 activites:
 - titre: Activités — Version élève
   pdf: premiere-spe-ch7-activites.pdf
