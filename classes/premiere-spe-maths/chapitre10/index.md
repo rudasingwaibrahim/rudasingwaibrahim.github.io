@@ -12,28 +12,32 @@ cours:
 planches:
 - num: 1
   pdf: premiere-spe-ch10-planche-01.pdf
+  correction: premiere-spe-ch10-planche-01-corrige.pdf
 - num: 2
   pdf: premiere-spe-ch10-planche-02.pdf
+  correction: premiere-spe-ch10-planche-02-corrige.pdf
 dm_published: true
 dm:
 - num: 1
-  contenu: "Suites arithmétiques · Somme de Gauss · Modélisation"
+  contenu: "Sommes de termes consécutifs · Voyage à vélo (suite arithmétique, somme) · QCM : terme, variations, formule explicite · Croissance d’un arbre"
   duree: "1 semaine"
   pdf: premiere-spe-ch10-dm-01-sujet.pdf
 - num: 2
-  contenu: "Suites géométriques · Évolutions · Somme"
+  contenu: "Suites arithmétique et géométrique : comparer deux tarifs, sommes · Salaire à taux constant, seuil · Carrés emboîtés"
   duree: "1 semaine"
   pdf: premiere-spe-ch10-dm-02-sujet.pdf
 dsblancs_published: true
 ds_blancs:
 - num: 1
-  contenu: "Suites arithmétiques · Reconnaissance · Calcul"
+  contenu: "Automatismes (QCM, sans calculatrice) · Sens de variation · Comparer deux abonnements · Échelle et modélisation"
   duree: "55 min"
   pdf: premiere-spe-ch10-dsblanc-01-sujet.pdf
+  correction: premiere-spe-ch10-dsblanc-01-corrige.pdf
 - num: 2
-  contenu: "Suites géométriques · Application financière"
+  contenu: "Automatismes (QCM, sans calculatrice) · Intérêts simples ou composés, seuil · Suite auxiliaire géométrique et Python"
   duree: "55 min"
   pdf: premiere-spe-ch10-dsblanc-02-sujet.pdf
+  correction: premiere-spe-ch10-dsblanc-02-corrige.pdf
 activites:
 - titre: Activités — Version élève
   pdf: premiere-spe-ch10-activites.pdf
