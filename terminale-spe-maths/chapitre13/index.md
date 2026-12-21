@@ -11,28 +11,32 @@ cours:
 planches:
 - num: 1
   pdf: terminale-spe-ch13-planche-01.pdf
+  correction: terminale-spe-ch13-planche-01-corrige.pdf
 - num: 2
   pdf: terminale-spe-ch13-planche-02.pdf
+  correction: terminale-spe-ch13-planche-02-corrige.pdf
 dm_published: true
 dm:
 - num: 1
-  contenu: Étude de fonction · Optimisation
+  contenu: Module de skateboard · Fonction auxiliaire · Minimum
   duree: 1 semaine
   pdf: terminale-spe-ch13-dm-01-sujet.pdf
 - num: 2
-  contenu: Logarithme décimal (défini dans l'énoncé) · Décibels
+  contenu: Étude de fonction · ln(u) et limites
   duree: 1 semaine
   pdf: terminale-spe-ch13-dm-02-sujet.pdf
 dsblancs_published: true
 ds_blancs:
 - num: 1
-  contenu: Suites et logarithmes · Algorithme
-  duree: 4 h
+  contenu: Signe · Fonction auxiliaire · Aire maximale
+  duree: 55 min
   pdf: terminale-spe-ch13-dsblanc-01-sujet.pdf
+  correction: terminale-spe-ch13-dsblanc-01-corrige.pdf
 - num: 2
-  contenu: Étude de signe · Dichotomie · Distance minimale
-  duree: 4 h
+  contenu: Maximum et deux solutions · Règle des 140
+  duree: 55 min
   pdf: terminale-spe-ch13-dsblanc-02-sujet.pdf
+  correction: terminale-spe-ch13-dsblanc-02-corrige.pdf
 activites:
 - titre: Activités — Version élève
   pdf: terminale-spe-ch13-activites.pdf

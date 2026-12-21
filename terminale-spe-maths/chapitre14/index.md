@@ -11,28 +11,32 @@ cours:
 planches:
 - num: 1
   pdf: terminale-spe-ch14-planche-01.pdf
+  correction: terminale-spe-ch14-planche-01-corrige.pdf
 - num: 2
   pdf: terminale-spe-ch14-planche-02.pdf
+  correction: terminale-spe-ch14-planche-02-corrige.pdf
 dm_published: true
 dm:
 - num: 1
-  contenu: Équations cartésiennes de plans
+  contenu: Plans perpendiculaires, projetés orthogonaux, distances · Droite incluse dans un plan
   duree: 1 semaine
   pdf: terminale-spe-ch14-dm-01-sujet.pdf
 - num: 2
-  contenu: Plan par trois points · Plan dans un cube
+  contenu: Plan dans un cube, projeté, pyramide · Tétraèdre régulier, plan et droite
   duree: 1 semaine
   pdf: terminale-spe-ch14-dm-02-sujet.pdf
 dsblancs_published: true
 ds_blancs:
 - num: 1
-  contenu: Pyramide · Équation de plan · Volumes
-  duree: 4 h
+  contenu: Équation de plan, projeté, volume d'un tétraèdre, angle · Alignement dans un cube
+  duree: 55 min
   pdf: terminale-spe-ch14-dsblanc-01-sujet.pdf
+  correction: terminale-spe-ch14-dsblanc-01-corrige.pdf
 - num: 2
-  contenu: Vrai/Faux · Cube et plan orthogonal
-  duree: 4 h
+  contenu: Distance d'un point à un plan · Plan, droite orthogonale, intersection
+  duree: 55 min
   pdf: terminale-spe-ch14-dsblanc-02-sujet.pdf
+  correction: terminale-spe-ch14-dsblanc-02-corrige.pdf
 activites:
 - titre: Activités — Version élève
   pdf: terminale-spe-ch14-activites.pdf
