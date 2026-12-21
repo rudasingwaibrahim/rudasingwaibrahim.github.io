@@ -343,15 +343,15 @@ def verifier_somme_geo():
 
 def _test_somme(somme):
     r = somme(19)
-    if r == 3145722:
-        _faux("somme(19) renvoie 3 145 722 : il manque u_0 = 3. S doit commencer à u_0 : S = u.")
-    if r == 3 * 2 ** 19:
+    if r == 7340018:
+        _faux("somme(19) renvoie 7 340 018 : il manque u_0 = 7. S doit commencer à u_0 : S = u.")
+    if r == 7 * 2 ** 19:
         _faux("somme(19) renvoie " + str(r) + " = u_19 : il faut ajouter chaque terme à S, S = S + u.")
-    if r != 3145725:
-        _faux("u_0 + ... + u_19 = 3 × (2²⁰ - 1) = 3 145 725. Ta fonction renvoie " + _montre(r) + ".")
-    if somme(0) != 3 or somme(2) != 21:
-        _faux("somme(0) doit renvoyer u_0 = 3 et somme(2) doit renvoyer 3 + 6 + 12 = 21.")
-    return "somme(19) = 3 145 725, somme(2) = 3 + 6 + 12 = 21 et somme(0) = 3."
+    if r != 7340025:
+        _faux("u_0 + ... + u_19 = 7 × (2²⁰ - 1) = 7 340 025. Ta fonction renvoie " + _montre(r) + ".")
+    if somme(0) != 7 or somme(2) != 49:
+        _faux("somme(0) doit renvoyer u_0 = 7 et somme(2) doit renvoyer 7 + 14 + 28 = 49.")
+    return "somme(19) = 7 340 025, somme(2) = 7 + 14 + 28 = 49 et somme(0) = 7."
 
 
 def verifier_somme():

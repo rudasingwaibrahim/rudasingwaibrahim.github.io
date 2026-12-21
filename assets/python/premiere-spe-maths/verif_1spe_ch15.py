@@ -317,7 +317,7 @@ def _test_esperance(esperance):
         _faux("E(X) = 0,5 × (-4) + 0,2 × 0 + 0,2 × 4 + 0,1 × 20 = 0,8. Ta fonction renvoie " + _montre(r) + ".")
     if not _proche(esperance([95, 0, -10], [0.5, 0.22, 0.28]), 44.7) or not _proche(esperance([1, 2, 3, 4, 5, 6], [1 / 6] * 6), 3.5):
         _faux("esperance([95, 0, -10], [0.5, 0.22, 0.28]) doit renvoyer 44,7 et l'espérance d'un dé équilibré vaut 3,5.")
-    return "E(X) = 0,8 pour la loi du cours ; 44,7 pour le gain G ; 3,5 pour un dé équilibré."
+    return "E(X) = 0,8 pour la loi de la méthode 2.3 du cours ; 44,7 pour le gain G ; 3,5 pour un dé équilibré."
 
 
 def verifier_esperance():

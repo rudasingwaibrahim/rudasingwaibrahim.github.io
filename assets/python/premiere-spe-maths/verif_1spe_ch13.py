@@ -336,8 +336,11 @@ def _test_approx_e(approx_e):
         _faux("approx_e(10) renvoie environ 1 : sans parenthèses, Python calcule 1 + 1 / (n ** n). Écris (1 + 1 / n) ** n.")
     if _proche(r, 11):
         _faux("approx_e(10) renvoie 11 : tu multiplies par n au lieu d'élever à la puissance n. Écris (1 + 1 / n) ** n.")
-    if _proche(r, 11 ** 0.1):
-        _faux("approx_e(10) renvoie 11^(1/10) : c'est (1 + 1 / n) qu'on élève à la puissance n : (1 + 1 / n) ** n.")
+    if _proche(r, 1.1 / 10):
+        _faux("approx_e(10) renvoie 0,11 : ta fonction divise (1 + 1 / n) par n au lieu de l'élever à la puissance n. "
+              "Écris (1 + 1 / n) ** n.")
+    if _proche(r, 1.1 ** 0.1):
+        _faux("approx_e(10) renvoie environ 1,0096 : tu as élevé à la puissance 1 / n au lieu de n. Écris (1 + 1 / n) ** n.")
     if not _proche(r, 1.1 ** 10):
         _faux("approx_e(10) = 1,1¹⁰ ≈ 2,5937. Ta fonction renvoie " + _montre(r) + ".")
     if not _proche(approx_e(1), 2) or not _proche(approx_e(1000), 1.001 ** 1000):

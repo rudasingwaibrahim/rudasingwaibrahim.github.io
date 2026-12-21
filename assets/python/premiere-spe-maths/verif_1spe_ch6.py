@@ -9,7 +9,7 @@ appelle une seule fonction, par exemple verifier_fp(), qui affiche
 « ✔ Juste : ... » ou un conseil précis pour corriger.
 """
 
-__all__ = ['verifier_fp', 'verifier_newton', 'verifier_etapes', 'verifier_heron']
+__all__ = ['verifier_fp', 'verifier_newton', 'verifier_etapes', 'verifier_newton_g']
 
 # ─────────────────────────────────────────────────────────────────────────────
 # Mécanique commune des vérifications (elle ne concerne pas l'élève).
@@ -389,24 +389,44 @@ def verifier_etapes():
               aide={"boucle": "Vérifie que x change à chaque tour (x = x - f(x) / fp(x)) et que la condition est abs(f(x)) >= e."})
 
 
-def _test_heron(heron):
-    r = heron(1, 1)
-    _nombre_attendu(r, "heron(1, 1)")
-    if not _proche(r, 1.5):
-        _faux("x₁ = 1 - (1² - 2) / (2 × 1) = 1,5. Ta fonction renvoie " + _montre(r) + ". Mets des parenthèses : "
-              "x - (x ** 2 - 2) / (2 * x).")
-    r = heron(1, 2)
-    if not _proche(r, 17 / 12, 1e-12):
-        _faux("x₂ = 1,5 - (1,5² - 2) / 3 = 17/12 ≈ 1,41667. Ta fonction renvoie " + _montre(r)
-              + ". On divise par g'(x) = 2x, qui change à chaque étape : (2 * x). Vérifie aussi les parenthèses.")
-    if not _proche(heron(1, 5), _math.sqrt(2), 1e-12):
-        _faux("heron(1, 5) doit renvoyer √2 ≈ 1,41421356 avec au moins 12 décimales exactes.")
-    return "heron(1, 1) = 1,5, heron(1, 2) = 17/12 ≈ 1,41667 et heron(1, 5) ≈ 1,414213562373095 = √2."
+def _newton_g(x, p):
+    for n in range(p):
+        x = x - (x ** 2 - x - 1) / (2 * x - 1)
+    return x
 
 
-def verifier_heron():
-    """Vérifie la fonction heron."""
-    _verifier(_test_heron, ["heron"])
+def _test_newton_g(newton_g):
+    r = newton_g(1, 1)
+    _nombre_attendu(r, "newton_g(1, 1)")
+    if _proche(r, 1.5):
+        _faux("newton_g(1, 1) renvoie 1,5 : tu as divisé par 2x. La dérivée de x² - x - 1 est g'(x) = 2x - 1 : "
+              "x - (x ** 2 - x - 1) / (2 * x - 1).")
+    if _proche(r, 0):
+        _faux("newton_g(1, 1) renvoie 0 : vérifie le signe, la relation est x = x - g(x) / g'(x), "
+              "et l'expression g(x) = x ** 2 - x - 1.")
+    if _proche(r, -2) or _proche(r, 0.5):
+        _faux("newton_g(1, 1) renvoie " + _ecrire(r) + " : il manque des parenthèses. Python calcule d'abord les divisions : "
+              "écris x - (x ** 2 - x - 1) / (2 * x - 1).")
+    if _proche(r, 5 / 3):
+        _faux("newton_g(1, 1) renvoie environ 1,6667 = x₂ : ta boucle tourne une fois de trop. Pour p étapes : range(p).")
+    if not _proche(r, 2):
+        _faux("x₁ = 1 - g(1) / g'(1) = 1 - (-1) / 1 = 2. Ta fonction renvoie " + _montre(r) + ".")
+    r = newton_g(1, 2)
+    if not _proche(r, 5 / 3, 1e-12):
+        _faux("x₂ = 2 - g(2) / g'(2) = 2 - 1 / 3 = 5/3 ≈ 1,66667. Ta fonction renvoie " + _montre(r)
+              + ". Vérifie la relation x = x - (x ** 2 - x - 1) / (2 * x - 1) : g(x) au numérateur, g'(x) au dénominateur.")
+    if not _proche(newton_g(1, 0), 1):
+        _faux("newton_g(1, 0) doit renvoyer 1 : aucune étape.")
+    if not _proche(newton_g(1, 6), _newton_g(1, 6), 1e-12) or not _proche(newton_g(-1, 6), _newton_g(-1, 6), 1e-12):
+        _faux("newton_g(1, 6) doit renvoyer environ 1,6180339887 et newton_g(-1, 6) environ -0,6180339887. Ta fonction renvoie "
+              + _montre(newton_g(1, 6)) + " et " + _montre(newton_g(-1, 6)) + ".")
+    return "newton_g(1, 1) = 2, newton_g(1, 2) = 5/3 ≈ 1,66667 et newton_g(1, 6) ≈ 1,618033988749895."
+
+
+def verifier_newton_g():
+    """Vérifie la fonction newton_g."""
+    _verifier(_test_newton_g, ["newton_g"],
+              aide={"division": "g'(x) = 2x - 1 s'annule pour x = 0,5 : pars d'une autre valeur, par exemple x = 1."})
 
 
 print("Vérifications prêtes. Tu peux commencer.")
