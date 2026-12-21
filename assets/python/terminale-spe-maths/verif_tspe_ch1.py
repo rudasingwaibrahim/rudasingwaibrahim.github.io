@@ -346,9 +346,9 @@ def _test_seuil(seuil):
               "la réponse est 10.")
     if r != 10:
         _faux("seuil(1023) doit renvoyer 10. Ta fonction renvoie " + _montre(r) + ".")
-    if seuil(0) != 0 or seuil(10 ** 6) != _seuil(10 ** 6):
-        _faux("seuil(0) doit renvoyer 0 et seuil(10 ** 6) doit renvoyer " + str(_seuil(10 ** 6)) + ".")
-    return "seuil(1000) = 9, seuil(1023) = 10 et seuil(10 ** 6) = " + str(_seuil(10 ** 6)) + "."
+    if seuil(0) != 0 or seuil(10 ** 5) != _seuil(10 ** 5):
+        _faux("seuil(0) doit renvoyer 0 et seuil(10 ** 5) doit renvoyer " + str(_seuil(10 ** 5)) + ".")
+    return "seuil(1000) = 9, seuil(1023) = 10 et seuil(10 ** 5) = " + str(_seuil(10 ** 5)) + "."
 
 
 def verifier_seuil():
@@ -372,6 +372,9 @@ def _test_seuil_convergente(seuil_convergente):
     if r != 32:
         _faux("1/31² ≈ 0,00104 ≥ 0,001 et 1/32² ≈ 0,00098 < 0,001 : seuil_convergente(0.001) doit renvoyer 32. Ta fonction renvoie "
               + _montre(r) + ". La condition porte sur l'écart à la limite : v(n) - 1 >= e.")
+    if seuil_convergente(0.25) != 3:
+        _faux("v_2 - 1 = 1/2² = 0,25 n'est pas strictement inférieur à 0,25 : seuil_convergente(0.25) doit renvoyer 3. Ta fonction renvoie "
+              + _montre(seuil_convergente(0.25)) + ". On continue tant que v(n) - 1 >= e.")
     for e in [0.0002, 0.5]:
         if seuil_convergente(e) != _sc(e):
             _faux("seuil_convergente(" + str(e) + ") doit renvoyer " + str(_sc(e)) + ". Ta fonction renvoie "

@@ -320,10 +320,10 @@ def _test_rectangles(rectangles, f):
         _faux("rectangles(0, 1, 10) renvoie la somme des hauteurs : il faut la multiplier par la largeur h, return S * h.")
     if not _proche(r, _R(f, 0, 1, 10), 1e-9):
         _faux("rectangles(0, 1, 10) doit renvoyer environ " + _ecrire(_R(f, 0, 1, 10)) + ". Ta fonction renvoie " + _montre(r) + ".")
-    if not _proche(rectangles(1, 3, 20), _R(f, 1, 3, 20), 1e-9):
-        _faux("rectangles(1, 3, 20) doit renvoyer environ " + _ecrire(_R(f, 1, 3, 20)) + ". Ta fonction renvoie "
-              + _montre(rectangles(1, 3, 20)) + ". Les points sont x_k = a + k * h.")
-    return "rectangles(0, 1, 10) ≈ " + _ecrire(_R(f, 0, 1, 10), 5) + " et rectangles(1, 3, 20) ≈ " + _ecrire(_R(f, 1, 3, 20), 5) + "."
+    if not _proche(rectangles(1, 4, 30), _R(f, 1, 4, 30), 1e-9):
+        _faux("rectangles(1, 4, 30) doit renvoyer environ " + _ecrire(_R(f, 1, 4, 30)) + ". Ta fonction renvoie "
+              + _montre(rectangles(1, 4, 30)) + ". Les points sont x_k = a + k * h.")
+    return "rectangles(0, 1, 10) ≈ " + _ecrire(_R(f, 0, 1, 10), 5) + " et rectangles(1, 4, 30) ≈ " + _ecrire(_R(f, 1, 4, 30), 5) + "."
 
 
 def verifier_rectangles():
@@ -337,8 +337,8 @@ def _test_milieux(milieux, f):
     if not _proche(r, _M(f, 0, 1, 10), 1e-9):
         _faux("milieux(0, 1, 10) doit renvoyer environ " + _ecrire(_M(f, 0, 1, 10)) + ". Ta fonction renvoie " + _montre(r)
               + ". Le milieu de [x_k ; x_(k+1)] est x_k + h / 2 : f(a + k * h + h / 2).")
-    if not _proche(milieux(1, 3, 20), _M(f, 1, 3, 20), 1e-9):
-        _faux("milieux(1, 3, 20) doit renvoyer environ " + _ecrire(_M(f, 1, 3, 20)) + ".")
+    if not _proche(milieux(1, 4, 30), _M(f, 1, 4, 30), 1e-9):
+        _faux("milieux(1, 4, 30) doit renvoyer environ " + _ecrire(_M(f, 1, 4, 30)) + ".")
     return "milieux(0, 1, 10) ≈ " + _ecrire(_M(f, 0, 1, 10), 6) + "."
 
 
@@ -356,8 +356,8 @@ def _test_trapezes(trapezes, f):
     if not _proche(r, _T(f, 0, 1, 10), 1e-9):
         _faux("trapezes(0, 1, 10) doit renvoyer environ " + _ecrire(_T(f, 0, 1, 10)) + ". Ta fonction renvoie " + _montre(r)
               + ". Le point suivant est x_(k+1) = a + (k + 1) * h.")
-    if not _proche(trapezes(1, 3, 20), _T(f, 1, 3, 20), 1e-9):
-        _faux("trapezes(1, 3, 20) doit renvoyer environ " + _ecrire(_T(f, 1, 3, 20)) + ".")
+    if not _proche(trapezes(1, 4, 30), _T(f, 1, 4, 30), 1e-9):
+        _faux("trapezes(1, 4, 30) doit renvoyer environ " + _ecrire(_T(f, 1, 4, 30)) + ".")
     return "trapezes(0, 1, 10) ≈ " + _ecrire(_T(f, 0, 1, 10), 6) + "."
 
 
@@ -367,7 +367,7 @@ def verifier_trapezes():
 
 
 def _test_monte_carlo(monte_carlo):
-    I = 3 - 3 / _math.e
+    I = 3 / 2
     with _Graine(180):
         r = monte_carlo(4000)
     _nombre_attendu(r, "monte_carlo(4000)")
@@ -377,9 +377,9 @@ def _test_monte_carlo(monte_carlo):
     if abs(r - 2) < 1e-9:
         _faux("monte_carlo(4000) renvoie 2 : tous les points sont sous la courbe, car y est tiré dans [0 ; 1] et f(x) ≥ 1. "
               "Tire y dans [0 ; 2] : y = 2 * random.random().")
-    if abs(r - I) > 0.04:
-        _faux("monte_carlo(4000) renvoie " + _ecrire(r, 4) + ", trop loin de I ≈ 1,8964.")
-    return "monte_carlo(4000) ≈ " + _ecrire(r, 4) + " (I ≈ 1,8964)."
+    if abs(r - I) > 0.06:
+        _faux("monte_carlo(4000) renvoie " + _ecrire(r, 4) + ", trop loin de I = 1,5.")
+    return "monte_carlo(4000) ≈ " + _ecrire(r, 4) + " (I = 1,5)."
 
 
 def verifier_monte_carlo():

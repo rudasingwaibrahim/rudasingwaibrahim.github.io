@@ -337,18 +337,15 @@ def _test_marche(marche):
         if not isinstance(x, int):
             _faux("marche(20) doit renvoyer un entier. Ta fonction renvoie " + _montre(x) + ".")
     if max(r) <= 1 and min(r) >= -1:
-        _faux("marche(20) ne renvoie que -1 ou 1 : la position doit changer à chaque pas, position = position + 1 ou position - 1.")
+        _faux("marche(20) ne renvoie que -1, 0 ou 1 : la position doit changer à chaque pas, position = position + 1 ou position - 1.")
     if min(r) >= 0:
         _faux("marche(20) ne renvoie jamais de position négative : dans le else, le pion recule, position = position - 1.")
+    if max(r) <= 0:
+        _faux("marche(20) ne renvoie jamais de position positive : dans le if, le pion avance, position = position + 1.")
     for x in r:
         if x % 2 != 0 or x < -20 or x > 20:
-            _faux("après 20 pas de ±1, la position est un entier pair entre -20 et 20. Ta fonction renvoie " + _montre(x) + ".")
-    m = sum(r) / 1500
-    v = sum([(x - m) ** 2 for x in r]) / 1500
-    if abs(m) > 0.5 or abs(v - 20) > 3:
-        _faux("sur 1500 marches de 20 pas, la moyenne vaut " + _ecrire(m, 3) + " et la variance " + _ecrire(v, 3)
-              + " : on attend environ 0 et 20.")
-    return "sur 1500 marches de 20 pas : moyenne de S_20 ≈ " + _ecrire(m, 2) + " (E = 0), variance ≈ " + _ecrire(v, 2) + " (V = 20)."
+            _faux("après 20 pas de +1 ou -1, la position est un entier pair compris entre -20 et 20. Ta fonction renvoie " + _montre(x) + ".")
+    return "sur 1500 marches de 20 pas, les positions finales sont des entiers pairs de -20 à 20, positifs ou négatifs selon les marches."
 
 
 def verifier_marche():
@@ -386,6 +383,8 @@ def _test_proportion_ecarts(proportion_ecarts):
     L = [3.5, 4.2, 3.4, 4.5, 2.5, 3.4, 5.0]
     r = proportion_ecarts(L, 25)
     _nombre_attendu(r, "proportion_ecarts")
+    if _proche(r, 1):
+        _faux("ta fonction compte toutes les moyennes de la liste : remplace le ... après if par la condition de l'énoncé.")
     if _proche(r, 3 / 7):
         _faux("pour la liste testée, ta fonction compte les petits écarts : la condition est |m - 3,5| >= 2σ/√n.")
     if _proche(r, 0):

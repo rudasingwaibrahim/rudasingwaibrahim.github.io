@@ -342,6 +342,11 @@ def _test_galton(echantillon, galton):
         if not isinstance(x, int) or x < 0 or x > 10:
             _faux("chaque élément de echantillon(50, 10, 0.5) doit être un entier de 0 à 10 (une réalisation de B(10 ; 0,5)). "
                   "Ta liste contient " + _montre(x) + ".")
+    with _Graine(74):
+        e2 = echantillon(400, 10, 0.2)
+    if not isinstance(e2, list) or len(e2) != 400 or abs(sum(e2) / 400 - 2) > 0.4:
+        _faux("echantillon(400, 10, 0.2) doit contenir 400 réalisations de B(10 ; 0,2), de moyenne proche de 2 : "
+              "utilise les paramètres n et p de la fonction, binomiale(n, p).")
     with _Graine(73):
         g = galton(10, 2000)
     _est_liste(g, "galton(10, 2000)")
@@ -354,7 +359,7 @@ def _test_galton(echantillon, galton):
         _faux("les effectifs de galton(10, 2000) valent au plus 1 : chaque bille doit augmenter de 1 l'effectif de son réceptacle, "
               "effectifs[r] = effectifs[r] + 1.")
     if t != 2000:
-        _faux("la somme des effectifs de galton(10, 2000) doit valoir 2000 (une bille par réceptacle). Elle vaut " + str(t) + ".")
+        _faux("la somme des effectifs de galton(10, 2000) doit valoir 2000 (chaque bille arrive dans un réceptacle). Elle vaut " + str(t) + ".")
     if abs(g[5] / 2000 - 0.2461) > 0.05:
         _faux("le réceptacle 5 reçoit " + _ecrire(g[5] / 2000, 3) + " des billes ; on attend environ P(X = 5) ≈ 0,246.")
     return "galton(10, 2000) renvoie " + _montre(g) + " : le réceptacle 5 reçoit " + _ecrire(100 * g[5] / 2000, 1) + " % des billes (P(X = 5) ≈ 24,6 %)."
@@ -404,20 +409,20 @@ def _seuil(n, q, a):
 
 def _test_seuil_surreservation(seuil_surreservation):
     try:
-        r = seuil_surreservation(100, 0.15, 0.05)
+        r = seuil_surreservation(120, 0.3, 0.05)
     except OverflowError:
         _faux("ta boucle dépasse k = n sans s'arrêter (Python finit par calculer des nombres trop grands) : la condition doit "
               "porter sur P(X > k) = 1 - proba_inf(n, p, k), et non sur P(X = k).")
     if r == 0:
-        _faux("seuil_surreservation(100, 0.15, 0.05) renvoie 0 : ta condition est fausse dès le départ. P(X > k) se calcule "
+        _faux("seuil_surreservation(120, 0.3, 0.05) renvoie 0 : ta condition est fausse dès le départ. P(X > k) se calcule "
               "avec 1 - proba_inf(n, p, k).")
-    if r != 21:
-        _faux("P(X > 20) ≈ 0,066 > 0,05 et P(X > 21) ≈ 0,039 ≤ 0,05 : seuil_surreservation(100, 0.15, 0.05) doit renvoyer 21. "
+    if r != 44:
+        _faux("P(X > 43) ≈ 0,069 > 0,05 et P(X > 44) ≈ 0,047 ≤ 0,05 : seuil_surreservation(120, 0.3, 0.05) doit renvoyer 44. "
               "Ta fonction renvoie " + _montre(r) + ". P(X > k) = 1 - P(X ≤ k) : utilise proba_inf.")
-    for n, q, a in [(100, 0.15, 0.01), (50, 0.1, 0.05)]:
+    for n, q, a in [(120, 0.3, 0.1), (50, 0.1, 0.05)]:
         if seuil_surreservation(n, q, a) != _seuil(n, q, a):
             _faux("seuil_surreservation(" + str(n) + ", " + str(q) + ", " + str(a) + ") doit renvoyer " + str(_seuil(n, q, a)) + ".")
-    return "seuil_surreservation(100, 0.15, 0.05) = 21 ; avec α = 0,01, k = 24 ; pour B(50 ; 0,1) et α = 0,05, k = 9."
+    return "seuil_surreservation(120, 0.3, 0.05) = 44 ; avec α = 0,1, k = 42 ; pour B(50 ; 0,1) et α = 0,05, k = 9."
 
 
 def verifier_seuil_surreservation():
