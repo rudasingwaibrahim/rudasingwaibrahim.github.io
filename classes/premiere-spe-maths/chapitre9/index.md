@@ -12,12 +12,14 @@ cours:
 planches:
 - num: 1
   pdf: premiere-spe-ch9-planche-01.pdf
+  correction: premiere-spe-ch9-planche-01-corrige.pdf
 - num: 2
   pdf: premiere-spe-ch9-planche-02.pdf
+  correction: premiere-spe-ch9-planche-02-corrige.pdf
 dm_published: true
 dm:
 - num: 1
-  contenu: Produit scalaire et relation de Chasles
+  contenu: Triangle équilatéral inscrit · Relation de Chasles et médiane
   duree: "1 semaine"
   pdf: premiere-spe-ch9-dm-01-sujet.pdf
 - num: 2
@@ -27,13 +29,15 @@ dm:
 dsblancs_published: true
 ds_blancs:
 - num: 1
-  contenu: Al-Kashi · Médianes
+  contenu: Al-Kashi · Médiane et hauteur d'un triangle · Formule de la médiane
   duree: "55 min"
   pdf: premiere-spe-ch9-dsblanc-01-sujet.pdf
+  correction: premiere-spe-ch9-dsblanc-01-corrige.pdf
 - num: 2
-  contenu: Produit scalaire dans une configuration
+  contenu: Quadrilatère · Produit scalaire, Al-Kashi et calcul d'angle
   duree: "55 min"
   pdf: premiere-spe-ch9-dsblanc-02-sujet.pdf
+  correction: premiere-spe-ch9-dsblanc-02-corrige.pdf
 activites:
 - titre: Activités — Version élève
   pdf: premiere-spe-ch9-activites.pdf
@@ -49,7 +53,7 @@ ds:
   pdf: premiere-spe-ch9-ds-03-sujet.pdf
 erreurs:
 - "Oublier le cosinus : $\\vec u\\cdot\\vec v = \\lVert\\vec u\\rVert\\,\\lVert\\vec v\\rVert\\cos\\theta$, où $\\theta$ est la mesure de l'angle entre $\\vec u$ et $\\vec v$ (vecteurs non nuls)"
-- Confondre orthogonalité ($\vec u\cdot\vec v = 0$) et colinéarité
+- "Confondre directions perpendiculaires (produit scalaire nul) et vecteurs colinéaires (produit scalaire égal à plus ou moins le produit des normes)"
 - "Se tromper d'angle dans Al-Kashi : dans $a^2 = b^2 + c^2 - 2bc\\cos\\widehat{A}$, l'angle $\\widehat{A}$ est opposé au côté $a$ ; pour $\\widehat{A} = 90^\\circ$, on retrouve le théorème de Pythagore"
 - Oublier que le produit scalaire avec le vecteur nul vaut 0
 - "Confondre $\\vec u^{\\,2} = \\lVert\\vec u\\rVert^2$ et $\\lVert\\vec u\\rVert$"
