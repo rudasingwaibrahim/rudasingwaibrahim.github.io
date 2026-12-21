@@ -11,28 +11,32 @@ cours:
 planches:
 - num: 1
   pdf: terminale-spe-ch1-planche-01.pdf
+  correction: terminale-spe-ch1-planche-01-corrige.pdf
 - num: 2
   pdf: terminale-spe-ch1-planche-02.pdf
+  correction: terminale-spe-ch1-planche-02-corrige.pdf
 dm_published: true
 dm:
 - num: 1
-  contenu: Récurrence · Inégalité de Bernoulli
+  contenu: Récurrence · Limites · Seuils
   duree: 1 semaine
   pdf: terminale-spe-ch1-dm-01-sujet.pdf
 - num: 2
-  contenu: Limites · Opérations · Formes indéterminées
+  contenu: Suites géométriques · Phénomènes d'évolution · Limites
   duree: 1 semaine
   pdf: terminale-spe-ch1-dm-02-sujet.pdf
 dsblancs_published: true
 ds_blancs:
 - num: 1
-  contenu: Récurrence approfondie
-  duree: 2 h
+  contenu: Récurrence · Limites de suites
+  duree: 55 min
   pdf: terminale-spe-ch1-dsblanc-01-sujet.pdf
+  correction: terminale-spe-ch1-dsblanc-01-corrige.pdf
 - num: 2
-  contenu: Limites · Opérations · Formes indéterminées
-  duree: 2 h
+  contenu: Suites géométriques · Évolutions · Limites
+  duree: 55 min
   pdf: terminale-spe-ch1-dsblanc-02-sujet.pdf
+  correction: terminale-spe-ch1-dsblanc-02-corrige.pdf
 activites:
 - titre: Activités — Version élève
   pdf: terminale-spe-ch1-activites.pdf
