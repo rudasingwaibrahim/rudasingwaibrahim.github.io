@@ -11,28 +11,32 @@ cours:
 planches:
 - num: 1
   pdf: terminale-spe-ch7-planche-01.pdf
+  correction: terminale-spe-ch7-planche-01-corrige.pdf
 - num: 2
   pdf: terminale-spe-ch7-planche-02.pdf
+  correction: terminale-spe-ch7-planche-02-corrige.pdf
 dm_published: true
 dm:
 - num: 1
-  contenu: Loi de Bernoulli · Loi binomiale
+  contenu: Schéma de Bernoulli · Seuils · Comparaison de deux lois binomiales
   duree: 1 semaine
   pdf: terminale-spe-ch7-dm-01-sujet.pdf
 - num: 2
-  contenu: Sommes de variables aléatoires · Espérance
+  contenu: Loi binomiale · Intervalles · Surréservation
   duree: 1 semaine
   pdf: terminale-spe-ch7-dm-02-sujet.pdf
 dsblancs_published: true
 ds_blancs:
 - num: 1
-  contenu: Loi binomiale · Probabilités conditionnelles
-  duree: 4 h
+  contenu: Loi binomiale · Problèmes de seuil · Intervalle
+  duree: 55 min
   pdf: terminale-spe-ch7-dsblanc-01-sujet.pdf
+  correction: terminale-spe-ch7-dsblanc-01-corrige.pdf
 - num: 2
-  contenu: Loi binomiale · Indépendance
-  duree: 4 h
+  contenu: Surréservation · Comparaison de lois binomiales · Seuil
+  duree: 55 min
   pdf: terminale-spe-ch7-dsblanc-02-sujet.pdf
+  correction: terminale-spe-ch7-dsblanc-02-corrige.pdf
 activites:
 - titre: Activités — Version élève
   pdf: terminale-spe-ch7-activites.pdf
