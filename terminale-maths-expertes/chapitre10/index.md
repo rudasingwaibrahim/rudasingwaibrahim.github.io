@@ -18,9 +18,11 @@ planches:
 - num: 1
   themes: "Second degré dans ℂ · Somme et produit · Bicarrées"
   pdf: terminale-expertes-ch10-planche-01.pdf
+  correction: terminale-expertes-ch10-planche-01-corrige.pdf
 - num: 2
   themes: "Factorisation de zⁿ − aⁿ · Racine connue · Degré 3 et 4"
   pdf: terminale-expertes-ch10-planche-02.pdf
+  correction: terminale-expertes-ch10-planche-02-corrige.pdf
 dm:
 - num: 1
   contenu: "Degré 4 (Bac) · Racines conjuguées · Degré 3"
@@ -51,11 +53,11 @@ ds:
   pdf: terminale-expertes-ch10-ds-03-sujet.pdf
 erreurs:
 - "Écrire $\\sqrt{\\Delta}$ quand $\\Delta<0$ : on écrit $\\mathrm i\\sqrt{-\\Delta}$, par exemple $\\Delta=-16$ donne $\\mathrm i\\sqrt{16}=4\\mathrm i$"
-- "Oublier de diviser par $2a$ : les solutions de $z^2+2z+5=0$ sont $-1\\pm2\\mathrm i$, pas $-2\\pm4\\mathrm i$"
+- "Oublier de diviser par $2a$ : les solutions de $z^2+6z+34=0$ sont $-3\\pm5\\mathrm i$, pas $-6\\pm10\\mathrm i$"
 - "Conclure « pas de solution » dans $\\mathbb C$ quand $\\Delta<0$ : il y en a deux, conjuguées"
 - "Factoriser par $z+a$ au lieu de $z-a$ quand $P(a)=0$ : si $P(-1)=0$, on factorise par $z+1$"
 - "Mal identifier les coefficients : développer complètement $(z-a)(\\alpha z^2+\\beta z+\\gamma)$ avant de comparer"
-- "Écrire $z^2+9=(z-3)(z+3)$ : c'est $(z-3\\mathrm i)(z+3\\mathrm i)$"
+- "Écrire $z^2+16=(z-4)(z+4)$ : c'est $(z-4\\mathrm i)(z+4\\mathrm i)$"
 - "Annoncer plus de solutions que le degré de l'équation"
 ---
 {% include cours-cards.html %}

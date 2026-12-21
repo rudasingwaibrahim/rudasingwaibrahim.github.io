@@ -18,9 +18,11 @@ planches:
 - num: 1
   themes: "Suites de matrices · Matrices de transition · Graphes probabilistes"
   pdf: terminale-expertes-ch11-planche-01.pdf
+  correction: terminale-expertes-ch11-planche-01-corrige.pdf
 - num: 2
   themes: "Distributions · Transitions en n étapes · Distributions invariantes"
   pdf: terminale-expertes-ch11-planche-02.pdf
+  correction: terminale-expertes-ch11-planche-02-corrige.pdf
 dm:
 - num: 1
   contenu: "Évolution d'un marché · Atome excité (Bac)"
