@@ -12,8 +12,10 @@ cours:
 planches:
 - num: 1
   pdf: premiere-spe-ch6-planche-01.pdf
+  correction: premiere-spe-ch6-planche-01-corrige.pdf
 - num: 2
   pdf: premiere-spe-ch6-planche-02.pdf
+  correction: premiere-spe-ch6-planche-02-corrige.pdf
 dm_published: true
 dm:
 - num: 1
@@ -21,19 +23,21 @@ dm:
   duree: "1 semaine"
   pdf: premiere-spe-ch6-dm-01-sujet.pdf
 - num: 2
-  contenu: "Optimisation · Coût moyen · Problèmes concrets"
+  contenu: "Coût moyen et bénéfice · Rectangle inscrit · Paramètre"
   duree: "1 semaine"
   pdf: premiere-spe-ch6-dm-02-sujet.pdf
 dsblancs_published: true
 ds_blancs:
 - num: 1
-  contenu: "Étude de fonction · Tangente · Position relative"
+  contenu: "Automatismes et QCM · Courbe et tangente · Position relative"
   duree: "55 min"
   pdf: premiere-spe-ch6-dsblanc-01-sujet.pdf
+  correction: premiere-spe-ch6-dsblanc-01-corrige.pdf
 - num: 2
-  contenu: "Optimisation · Courbes de Lorenz · Volume maximal"
+  contenu: "Automatismes et QCM · Courbes de Lorenz · Volume maximal"
   duree: "55 min"
   pdf: premiere-spe-ch6-dsblanc-02-sujet.pdf
+  correction: premiere-spe-ch6-dsblanc-02-corrige.pdf
 activites:
 - titre: Activités — Version élève
   pdf: premiere-spe-ch6-activites.pdf
