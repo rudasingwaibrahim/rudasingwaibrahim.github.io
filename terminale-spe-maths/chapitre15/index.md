@@ -11,28 +11,32 @@ cours:
 planches:
 - num: 1
   pdf: terminale-spe-ch15-planche-01.pdf
+  correction: terminale-spe-ch15-planche-01-corrige.pdf
 - num: 2
   pdf: terminale-spe-ch15-planche-02.pdf
+  correction: terminale-spe-ch15-planche-02-corrige.pdf
 dm_published: true
 dm:
 - num: 1
-  contenu: Primitives composées · Équations différentielles
+  contenu: Primitives (produit, paramètre, étude) · Modèle y' = ay + b
   duree: 1 semaine
   pdf: terminale-spe-ch15-dm-01.pdf
 - num: 2
-  contenu: Équations différentielles · Modélisation
+  contenu: Équations y' = ay et y' = ay + b · Primitives et conditions initiales · Modélisation
   duree: 1 semaine
   pdf: terminale-spe-ch15-dm-02.pdf
 dsblancs_published: true
 ds_blancs:
 - num: 1
-  contenu: Primitives · Équations y' = ay + b
-  duree: 4 h
+  contenu: Primitives composées · Conditions initiales · Modèles y' = ay et y' = ay + b
+  duree: 55 min
   pdf: terminale-spe-ch15-dsblanc-01.pdf
+  correction: terminale-spe-ch15-dsblanc-01-corrige.pdf
 - num: 2
-  contenu: Primitives · Équations différentielles
-  duree: 4 h
+  contenu: Primitives avec condition · Équation y' = ay + f · Refroidissement
+  duree: 55 min
   pdf: terminale-spe-ch15-dsblanc-02.pdf
+  correction: terminale-spe-ch15-dsblanc-02-corrige.pdf
 activites:
 - titre: Activités — Version élève
   pdf: terminale-spe-ch15-activites.pdf

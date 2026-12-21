@@ -11,28 +11,32 @@ cours:
 planches:
 - num: 1
   pdf: terminale-spe-ch17-planche-01.pdf
+  correction: terminale-spe-ch17-planche-01-corrige.pdf
 - num: 2
   pdf: terminale-spe-ch17-planche-02.pdf
+  correction: terminale-spe-ch17-planche-02-corrige.pdf
 dm_published: true
 dm:
 - num: 1
-  contenu: Équations trigonométriques · Parité
+  contenu: Optimisation géométrique (rectangle, trapèze) · Limite et nombre dérivé
   duree: 1 semaine
   pdf: terminale-spe-ch17-dm-01-sujet.pdf
 - num: 2
-  contenu: Étude de fonctions trigonométriques
+  contenu: Second degré en sinus et cosinus · Étude de fonction
   duree: 1 semaine
   pdf: terminale-spe-ch17-dm-02-sujet.pdf
 dsblancs_published: true
 ds_blancs:
 - num: 1
-  contenu: 'Problème : modélisation trigonométrique'
-  duree: 4 h
+  contenu: 'Problème : un lapin et un camion · Équations · Inéquations'
+  duree: 55 min
   pdf: terminale-spe-ch17-dsblanc-01-sujet.pdf
+  correction: terminale-spe-ch17-dsblanc-01-corrige.pdf
 - num: 2
-  contenu: 'Problème : oscillations d''un pendule'
-  duree: 4 h
+  contenu: Fonction composée f(sin x) · Équations · Encadrement de cos x
+  duree: 55 min
   pdf: terminale-spe-ch17-dsblanc-02-sujet.pdf
+  correction: terminale-spe-ch17-dsblanc-02-corrige.pdf
 activites:
 - titre: Activités — Version élève
   pdf: terminale-spe-ch17-activites.pdf

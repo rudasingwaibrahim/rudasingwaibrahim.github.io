@@ -11,28 +11,32 @@ cours:
 planches:
 - num: 1
   pdf: terminale-spe-ch16-planche-01.pdf
+  correction: terminale-spe-ch16-planche-01-corrige.pdf
 - num: 2
   pdf: terminale-spe-ch16-planche-02.pdf
+  correction: terminale-spe-ch16-planche-02-corrige.pdf
 dm_published: true
 dm:
 - num: 1
-  contenu: Espérance, variance · Combinaisons linéaires
+  contenu: Linéarité de l'espérance · Modéliser par une somme · Échantillon
   duree: 1 semaine
   pdf: terminale-spe-ch16-dm-01-sujet.pdf
 - num: 2
-  contenu: Somme de Bernoulli · Loi binomiale
+  contenu: Démonstrations (E(aX), V(aX), variance de la loi binomiale par récurrence) · Espérance et écart type d'une somme
   duree: 1 semaine
   pdf: terminale-spe-ch16-dm-02-sujet.pdf
 dsblancs_published: true
 ds_blancs:
 - num: 1
-  contenu: Somme de variables aléatoires · Échantillon
-  duree: 1 h
+  contenu: Linéarité de l'espérance · Variance d'une somme · Loi binomiale · Échantillon
+  duree: 55 min
   pdf: terminale-spe-ch16-dsblanc-01-sujet.pdf
+  correction: terminale-spe-ch16-dsblanc-01-corrige.pdf
 - num: 2
-  contenu: Loi binomiale · Combinaisons linéaires
-  duree: 1 h
+  contenu: Loi binomiale · Combinaisons linéaires · Moyenne d'un échantillon
+  duree: 55 min
   pdf: terminale-spe-ch16-dsblanc-02-sujet.pdf
+  correction: terminale-spe-ch16-dsblanc-02-corrige.pdf
 activites:
 - titre: Activités — Version élève
   pdf: terminale-spe-ch16-activites.pdf
