@@ -11,28 +11,32 @@ cours:
 planches:
 - num: 1
   pdf: terminale-spe-ch12-planche-01.pdf
+  correction: terminale-spe-ch12-planche-01-corrige.pdf
 - num: 2
   pdf: terminale-spe-ch12-planche-02.pdf
+  correction: terminale-spe-ch12-planche-02-corrige.pdf
 dm_published: true
 dm:
 - num: 1
-  contenu: Domaines · Propriétés algébriques · Équations
+  contenu: Suites et logarithme · Probabilités · Seuils
   duree: 1 semaine
   pdf: terminale-spe-ch12-dm-01-sujet.pdf
 - num: 2
-  contenu: Encadrements · Changement de variable · Inéquations
+  contenu: Logarithme décimal · Nombre de chiffres · Suite récurrente
   duree: 1 semaine
   pdf: terminale-spe-ch12-dm-02-sujet.pdf
 dsblancs_published: true
 ds_blancs:
 - num: 1
-  contenu: Suites et logarithme · Somme télescopique
-  duree: 4 h
+  contenu: Dichotomie · Propriétés algébriques
+  duree: 55 min
   pdf: terminale-spe-ch12-dsblanc-01-sujet.pdf
+  correction: terminale-spe-ch12-dsblanc-01-corrige.pdf
 - num: 2
-  contenu: Équations · Signe d'une fonction avec ln
-  duree: 4 h
+  contenu: Logarithme décimal · Intensité sonore · Seuils
+  duree: 55 min
   pdf: terminale-spe-ch12-dsblanc-02-sujet.pdf
+  correction: terminale-spe-ch12-dsblanc-02-corrige.pdf
 activites:
 - titre: Activités — Version élève
   pdf: terminale-spe-ch12-activites.pdf
