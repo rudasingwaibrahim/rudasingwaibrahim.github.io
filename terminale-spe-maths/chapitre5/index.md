@@ -11,28 +11,32 @@ cours:
 planches:
 - num: 1
   pdf: terminale-spe-ch5-planche-01.pdf
+  correction: terminale-spe-ch5-planche-01-corrige.pdf
 - num: 2
   pdf: terminale-spe-ch5-planche-02.pdf
+  correction: terminale-spe-ch5-planche-02-corrige.pdf
 dm_published: true
 dm:
 - num: 1
-  contenu: Positions relatives · Coplanarité
+  contenu: Décompositions · Alignement · Bases et coplanarité
   duree: 1 semaine
   pdf: terminale-spe-ch5-dm-01-sujet.pdf
 - num: 2
-  contenu: Pavé et cube · Calculs dans un repère
+  contenu: Bases · Centre de gravité · Alignement
   duree: 1 semaine
   pdf: terminale-spe-ch5-dm-02-sujet.pdf
 dsblancs_published: true
 ds_blancs:
 - num: 1
-  contenu: Positions relatives · Coordonnées
+  contenu: Bases · Coplanarité · Parallélisme droite-plan
   duree: 55 min
   pdf: terminale-spe-ch5-dsblanc-01-sujet.pdf
+  correction: terminale-spe-ch5-dsblanc-01-corrige.pdf
 - num: 2
-  contenu: Parallélisme · Coplanarité · Alignement
+  contenu: Alignement · Coordonnées · Section d'un cube
   duree: 55 min
   pdf: terminale-spe-ch5-dsblanc-02-sujet.pdf
+  correction: terminale-spe-ch5-dsblanc-02-corrige.pdf
 activites:
 - titre: Activités — Version élève
   pdf: terminale-spe-ch5-activites.pdf
@@ -52,6 +56,6 @@ erreurs:
 - 'Pour montrer que $\overrightarrow{AD}=\alpha\overrightarrow{AB}+\beta\overrightarrow{AC}$, n''utiliser que deux des trois équations : la troisième doit aussi être vérifiée'
 - 'Confondre « droite strictement parallèle à un plan » et « droite parallèle à un plan » : une droite parallèle à un plan (parallèle à une droite de ce plan) peut être contenue dans ce plan'
 - 'Croire que trois vecteurs deux à deux non colinéaires forment une base : il faut qu''ils soient non coplanaires'
-- Utiliser $AB^2=(x_B-x_A)^2+(y_B-y_A)^2+(z_B-z_A)^2$ dans un repère qui n'est pas orthonormé
+- 'Dans une section d''un cube, relier deux points qui ne sont pas sur une même face : chaque côté de la section joint deux points d''une même face, et deux faces parallèles sont coupées selon deux droites parallèles'
 ---
 {% include cours-cards.html %}
