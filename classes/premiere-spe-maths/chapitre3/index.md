@@ -12,8 +12,10 @@ cours:
 planches:
 - num: 1
   pdf: premiere-spe-ch3-planche-01.pdf
+  correction: premiere-spe-ch3-planche-01-corrige.pdf
 - num: 2
   pdf: premiere-spe-ch3-planche-02.pdf
+  correction: premiere-spe-ch3-planche-02-corrige.pdf
 dm_published: true
 dm:
 - num: 1
@@ -30,10 +32,12 @@ ds_blancs:
   contenu: QCM · Étude complète d'un trinôme
   duree: "55 min"
   pdf: premiere-spe-ch3-dsblanc-01-sujet.pdf
+  correction: premiere-spe-ch3-dsblanc-01-corrige.pdf
 - num: 2
   contenu: Racines · Signe · Forme adaptée · Lecture graphique
   duree: "55 min"
   pdf: premiere-spe-ch3-dsblanc-02-sujet.pdf
+  correction: premiere-spe-ch3-dsblanc-02-corrige.pdf
 activites:
 - titre: Activités — Version élève
   pdf: premiere-spe-ch3-activites.pdf
@@ -51,8 +55,8 @@ erreurs:
 - "Se tromper dans le signe du trinôme : signe de $a$ à l'extérieur des racines, signe de $-a$ entre elles"
 - "Oublier de changer le sens de l'inégalité quand on multiplie ou divise par un nombre négatif"
 - "Conclure trop vite quand $\\Delta = 0$ : le trinôme est du signe de $a$ et s'annule seulement en $\\alpha$"
-- "Mal poser le problème d'optimisation : oublier les contraintes (longueurs > 0, etc.)"
-- "Confondre maximum d'une fonction et valeur de x où ce maximum est atteint"
+- "Garder une solution qui ne convient pas au problème : une longueur est positive, un nombre de personnes est un entier"
+- "Oublier le coefficient $a$ dans la forme factorisée : $a(x - x_1)(x - x_2)$, et non $(x - x_1)(x - x_2)$"
 - Oublier de vérifier les bornes du domaine dans un problème concret
 liens:
 - nom: Jaicompris — Inéquations second degré
